@@ -1,202 +1,304 @@
 /**
- * Athar Tab - Quran Module
- * Handles Quran verse fetching, caching, audio recitation,
- * bookmarks, and translation support.
+ * Athar TAB - Quran Module
+ * Powered by fawazahmed0/quran-api, Tarteel QUL API (qul.tarteel.ai),
+ * and Al-Quran Cloud, with curated offline fallback.
  */
 
-// ─── Constants ───────────────────────────────────────────────────────────────
+import { OFFLINE_VERSES } from '../data/offline_verses.js';
+
+// ─── Constants & API Endpoints ───────────────────────────────────────────────
 
 const TOTAL_VERSES = 6236;
-const API_BASE = 'https://api.alquran.cloud/v1/ayah';
 
-const RECITERS = [
-  { id: 'ar.alafasy', name: 'مشاري العفاسي', audioPrefix: 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/' },
-  { id: 'ar.abdulbasit', name: 'عبد الباسط عبد الصمد', audioPrefix: 'https://cdn.islamic.network/quran/audio/128/ar.abdulbasitmurattal/' },
+// fawazahmed0/quran-api CDN base
+const FAWAZ_CDN_BASE = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1';
+const FAWAZ_RAW_BASE = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1';
+
+// Tarteel QUL API base
+const TARTEEL_QUL_BASE = 'https://qul.tarteel.ai/api/v1';
+
+// Al-Quran Cloud API base (backup)
+const ALQURAN_CLOUD_BASE = 'https://api.alquran.cloud/v1';
+
+// Reciters list (using Islamic Network & Quranicaudio high-quality CDN)
+export const RECITERS = [
+  { id: 'ar.alafasy', name: 'مشاري بن راشد العفاسي', audioPrefix: 'https://cdn.islamic.network/quran/audio/128/ar.alafasy/' },
   { id: 'ar.abdurrahmaansudais', name: 'عبد الرحمن السديس', audioPrefix: 'https://cdn.islamic.network/quran/audio/128/ar.abdurrahmaansudais/' },
-  { id: 'ar.hudhaify', name: 'علي الحذيفي', audioPrefix: 'https://cdn.islamic.network/quran/audio/128/ar.hudhaify/' },
-  { id: 'ar.minshawi', name: 'محمد صديق المنشاوي', audioPrefix: 'https://cdn.islamic.network/quran/audio/128/ar.minshawi/' },
   { id: 'ar.saoodshuraym', name: 'سعود الشريم', audioPrefix: 'https://cdn.islamic.network/quran/audio/128/ar.saoodshuraym/' },
+  { id: 'ar.abdulbasit', name: 'عبد الباسط عبد الصمد (مرتل)', audioPrefix: 'https://cdn.islamic.network/quran/audio/128/ar.abdulbasitmurattal/' },
+  { id: 'ar.minshawi', name: 'محمد صديق المنشاوي', audioPrefix: 'https://cdn.islamic.network/quran/audio/128/ar.minshawi/' },
+  { id: 'ar.hudhaify', name: 'علي بن عبد الرحمن الحذيفي', audioPrefix: 'https://cdn.islamic.network/quran/audio/128/ar.hudhaify/' },
+  { id: 'ar.husary', name: 'محمود خليل الحصري', audioPrefix: 'https://cdn.islamic.network/quran/audio/128/ar.husary/' },
+  { id: 'ar.mahermuaiqly', name: 'ماهر المعيقلي', audioPrefix: 'https://cdn.islamic.network/quran/audio/128/ar.mahermuaiqly/' },
+  { id: 'ar.ahmedajamy', name: 'أحمد بن علي العجمي', audioPrefix: 'https://cdn.islamic.network/quran/audio/128/ar.ahmedajamy/' }
 ];
 
-const TRANSLATIONS = {
-  'en.sahih': 'English',
-  'ur.jalandhry': 'Urdu',
-  'fr.hamidullah': 'French',
-  'tr.diyanet': 'Turkish',
-  'id.indonesian': 'Indonesian',
-  'ms.basmeih': 'Malay',
+// Translations mapping (fawazahmed0/quran-api edition keys)
+export const TRANSLATIONS = {
+  'eng-abdelhaleem': { name: 'English (Abdel Haleem)', lang: 'en', fallbackCloud: 'en.sahih' },
+  'eng-sahih': { name: 'English (Saheeh International)', lang: 'en', fallbackCloud: 'en.sahih' },
+  'fra-hamidullah': { name: 'Français (Hamidullah)', lang: 'fr', fallbackCloud: 'fr.hamidullah' },
+  'urd-jalandhry': { name: 'اردو (جالندھری)', lang: 'ur', fallbackCloud: 'ur.jalandhry' },
+  'tur-diyanetisleri': { name: 'Türkçe (Diyanet İşleri)', lang: 'tr', fallbackCloud: 'tr.diyanet' },
+  'ind-indonesianminis': { name: 'Bahasa Indonesia (Kemenag)', lang: 'id', fallbackCloud: 'id.indonesian' }
 };
 
-// ─── State ───────────────────────────────────────────────────────────────────
+// 114 Surahs metadata cache (loaded from Tarteel QUL or fawazahmed0/info.json)
+let chaptersCache = null;
 
+// State
 let currentVerse = null;
 let currentReciter = RECITERS[0];
-let currentTranslation = 'en.sahih';
+let currentTranslationKey = 'eng-abdelhaleem';
 let audioPlayer = null;
 let isRepeatMode = false;
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+// ─── Storage Helpers ─────────────────────────────────────────────────────────
 
-/**
- * Read a value from chrome.storage.local (Promise wrapper).
- */
-function storageLocalGet(keys) {
+function storageGet(area, keys) {
   return new Promise((resolve) => {
-    chrome.storage.local.get(keys, (result) => resolve(result));
+    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage[area]) {
+      chrome.storage[area].get(keys, (res) => resolve(res || {}));
+    } else {
+      resolve({});
+    }
   });
 }
 
-/**
- * Write a value to chrome.storage.local (Promise wrapper).
- */
-function storageLocalSet(data) {
+function storageSet(area, items) {
   return new Promise((resolve) => {
-    chrome.storage.local.set(data, () => resolve());
+    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage[area]) {
+      chrome.storage[area].set(items, () => resolve());
+    } else {
+      resolve();
+    }
   });
 }
 
-/**
- * Read a value from chrome.storage.sync (Promise wrapper).
- */
-function storageSyncGet(keys) {
-  return new Promise((resolve) => {
-    chrome.storage.sync.get(keys, (result) => resolve(result));
-  });
-}
-
-/**
- * Write a value to chrome.storage.sync (Promise wrapper).
- */
-function storageSyncSet(data) {
-  return new Promise((resolve) => {
-    chrome.storage.sync.set(data, () => resolve());
-  });
-}
-
-/**
- * Generate a random integer between min and max (inclusive).
- */
 function randomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-// ─── Core Functions ──────────────────────────────────────────────────────────
+// ─── Chapters & Surah Metadata (Tarteel QUL + Fawaz API) ────────────────────
 
 /**
- * Fetch a random Quran verse from the API.
- * Returns a structured verse object or null on failure.
+ * Load Chapters metadata from Tarteel QUL API or fallback to fawazahmed0 info.json
  */
-async function fetchVerse(verseNumber, translationEdition) {
-  const edition = translationEdition || currentTranslation;
-  const url = `${API_BASE}/${verseNumber}/editions/quran-uthmani,${edition}`;
+export async function getChaptersMetadata() {
+  if (chaptersCache && chaptersCache.length === 114) {
+    return chaptersCache;
+  }
 
+  // 1. Try Tarteel QUL API
   try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`API responded with status ${response.status}`);
+    const res = await fetch(`${TARTEEL_QUL_BASE}/chapters`, { signal: AbortSignal.timeout(3500) });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.chapters && data.chapters.length === 114) {
+        chaptersCache = data.chapters.map((ch) => ({
+          number: ch.id,
+          nameArabic: ch.name_arabic,
+          nameEnglish: ch.name_simple || ch.name_complex,
+          nameTranslated: ch.translated_name?.name || ch.name_simple,
+          revelationPlace: ch.revelation_place === 'makkah' ? 'مكية' : 'مدنية',
+          totalVerses: ch.verses_count
+        }));
+        await storageSet('local', { chaptersMetadata: chaptersCache });
+        return chaptersCache;
+      }
+    }
+  } catch (e) {
+    console.warn('Athar TAB: Tarteel QUL chapters fetch error, trying Fawaz CDN:', e.message);
+  }
+
+  // 2. Try fawazahmed0 info.json
+  try {
+    const res = await fetch(`${FAWAZ_CDN_BASE}/info.json`, { signal: AbortSignal.timeout(3500) });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.chapters && data.chapters.length === 114) {
+        chaptersCache = data.chapters.map((ch) => ({
+          number: ch.chapter,
+          nameArabic: ch.arabicname,
+          nameEnglish: ch.name,
+          nameTranslated: ch.englishname,
+          revelationPlace: ch.revelation === 'Mecca' ? 'مكية' : 'مدنية',
+          totalVerses: ch.verses.length
+        }));
+        await storageSet('local', { chaptersMetadata: chaptersCache });
+        return chaptersCache;
+      }
+    }
+  } catch (e) {
+    console.warn('Athar TAB: Fawaz chapters fetch error:', e.message);
+  }
+
+  // 3. Try cached in chrome.storage.local
+  const cached = await storageGet('local', ['chaptersMetadata']);
+  if (cached.chaptersMetadata && cached.chaptersMetadata.length === 114) {
+    chaptersCache = cached.chaptersMetadata;
+    return chaptersCache;
+  }
+
+  // 4. Fallback minimal map of common surahs
+  return Array.from({ length: 114 }, (_, i) => ({
+    number: i + 1,
+    nameArabic: `سورة ${i + 1}`,
+    nameEnglish: `Surah ${i + 1}`,
+    revelationPlace: 'مكية',
+    totalVerses: 7
+  }));
+}
+
+// Convert global verse number (1..6236) to { chapterNumber, verseInChapter }
+function verseNumberToChapterAndVerse(verseNum, chapters) {
+  let count = 0;
+  for (const ch of chapters) {
+    if (verseNum <= count + ch.totalVerses) {
+      return {
+        chapterNumber: ch.number,
+        verseInChapter: verseNum - count,
+        surah: ch
+      };
+    }
+    count += ch.totalVerses;
+  }
+  return { chapterNumber: 1, verseInChapter: 1, surah: chapters[0] };
+}
+
+// ─── Fetching Verse & Tafseer ────────────────────────────────────────────────
+
+/**
+ * Fetch a verse using fawazahmed0/quran-api + Tarteel QUL with fallbacks
+ */
+export async function fetchVerse(verseNumber, translationKey = currentTranslationKey) {
+  const chapters = await getChaptersMetadata();
+  const { chapterNumber, verseInChapter, surah } = verseNumberToChapterAndVerse(verseNumber, chapters);
+
+  let arabicText = '';
+  let translationText = '';
+  let tafseerText = '';
+
+  // 1. Fetch Uthmani text & translation from fawazahmed0/quran-api
+  try {
+    const arabicUrl = `${FAWAZ_CDN_BASE}/editions/ara-quranuthmanihaf/${chapterNumber}.json`;
+    const transUrl = `${FAWAZ_CDN_BASE}/editions/${translationKey}/${chapterNumber}.json`;
+
+    const [araRes, transRes] = await Promise.all([
+      fetch(arabicUrl, { signal: AbortSignal.timeout(4000) }).then((r) => r.json()).catch(() => null),
+      fetch(transUrl, { signal: AbortSignal.timeout(4000) }).then((r) => r.json()).catch(() => null)
+    ]);
+
+    if (araRes && araRes.chapter && araRes.chapter[verseInChapter - 1]) {
+      arabicText = araRes.chapter[verseInChapter - 1].text;
     }
 
-    const data = await response.json();
-
-    if (data.code !== 200 || !data.data || data.data.length < 2) {
-      throw new Error('Unexpected API response structure');
+    if (transRes && transRes.chapter && transRes.chapter[verseInChapter - 1]) {
+      translationText = transRes.chapter[verseInChapter - 1].text;
     }
+  } catch (err) {
+    console.warn('Athar TAB: Fawaz CDN fetch failed, trying Al-Quran Cloud:', err.message);
+  }
 
-    const arabicData = data.data[0];
-    const translationData = data.data[1];
+  // 2. Fetch Tafseer (تفسير السراج أو الميسر)
+  try {
+    const tafseerUrl = `${FAWAZ_CDN_BASE}/editions/ara-sirajtafseer/${chapterNumber}.json`;
+    const tafRes = await fetch(tafseerUrl, { signal: AbortSignal.timeout(3000) }).then((r) => r.json()).catch(() => null);
+    if (tafRes && tafRes.chapter && tafRes.chapter[verseInChapter - 1]) {
+      tafseerText = tafRes.chapter[verseInChapter - 1].text;
+    }
+  } catch (e) {
+    // Ignore tafseer error
+  }
 
-    const verse = {
-      number: arabicData.number,
-      arabicText: arabicData.text,
-      translationText: translationData.text,
-      translationEdition: edition,
-      surahName: arabicData.surah.name,
-      surahEnglishName: arabicData.surah.englishName,
-      surahNumber: arabicData.surah.number,
-      ayahNumber: arabicData.numberInSurah,
-      totalAyahs: arabicData.surah.numberOfAyahs,
-      revelationType: arabicData.surah.revelationType,
-      juz: arabicData.juz,
-      page: arabicData.page,
-      timestamp: Date.now(),
+  // 3. Fallback to AlQuran Cloud if Fawaz CDN did not return Arabic text
+  if (!arabicText) {
+    try {
+      const cloudEdition = TRANSLATIONS[translationKey]?.fallbackCloud || 'en.sahih';
+      const cloudUrl = `${ALQURAN_CLOUD_BASE}/ayah/${verseNumber}/editions/quran-uthmani,${cloudEdition}`;
+      const cloudRes = await fetch(cloudUrl, { signal: AbortSignal.timeout(4000) }).then((r) => r.json());
+
+      if (cloudRes && cloudRes.data && cloudRes.data.length >= 1) {
+        arabicText = cloudRes.data[0].text;
+        if (cloudRes.data[1]) translationText = cloudRes.data[1].text;
+      }
+    } catch (e) {
+      console.warn('Athar TAB: Al-Quran Cloud fallback failed:', e.message);
+    }
+  }
+
+  // 4. If all network calls fail, use offline verses database
+  if (!arabicText) {
+    const offlineMatch = OFFLINE_VERSES.find((v) => v.number === verseNumber) || OFFLINE_VERSES[0];
+    return {
+      number: offlineMatch.number,
+      numberInSurah: offlineMatch.numberInSurah,
+      text: offlineMatch.text,
+      translation: offlineMatch.translation,
+      tafseer: offlineMatch.tafseer,
+      surah: offlineMatch.surah,
+      revelationPlace: 'مكية',
+      timestamp: Date.now()
     };
-
-    return verse;
-  } catch (error) {
-    console.error('Athar Tab – Failed to fetch verse:', error.message);
-    return null;
   }
+
+  const verseObj = {
+    number: verseNumber,
+    numberInSurah: verseInChapter,
+    text: arabicText,
+    translation: translationText,
+    tafseer: tafseerText,
+    surah: {
+      number: chapterNumber,
+      name: surah.nameArabic,
+      englishName: surah.nameEnglish,
+      numberOfAyahs: surah.totalVerses
+    },
+    revelationPlace: surah.revelationPlace,
+    timestamp: Date.now()
+  };
+
+  return verseObj;
 }
 
 /**
- * Cache the current verse to chrome.storage.local.
+ * Fetch on-demand Tafseer for a specific chapter and verse
  */
-async function cacheVerse(verse) {
+export async function getTafseer(chapterNumber, verseInChapter) {
+  try {
+    const url = `${FAWAZ_CDN_BASE}/editions/ara-sirajtafseer/${chapterNumber}.json`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.chapter && data.chapter[verseInChapter - 1]) {
+        return data.chapter[verseInChapter - 1].text;
+      }
+    }
+  } catch (e) {
+    console.warn('Athar TAB: getTafseer error:', e.message);
+  }
+  return null;
+}
+
+// ─── Verse Caching & Preferences ─────────────────────────────────────────────
+
+export async function cacheVerse(verse) {
   if (!verse) return;
-  try {
-    await storageLocalSet({
-      cachedVerse: verse,
-      verseCachedAt: Date.now(),
-    });
-  } catch (error) {
-    console.error('Athar Tab – Failed to cache verse:', error.message);
-  }
+  await storageSet('local', {
+    cachedVerse: verse,
+    verseCachedAt: Date.now()
+  });
 }
 
-/**
- * Load the cached verse from chrome.storage.local.
- * Returns the verse object or null if not found / expired.
- */
-async function loadCachedVerse() {
-  try {
-    const result = await storageLocalGet(['cachedVerse', 'verseCachedAt']);
-
-    if (!result.cachedVerse) return null;
-
-    // Check if we should show a new verse based on settings
-    const settings = await storageLocalGet(['verseRotationMinutes']);
-    const rotationMs = (settings.verseRotationMinutes || 0) * 60 * 1000;
-
-    // If rotation is 0, show a new verse on every new tab (return null to force fetch)
-    if (rotationMs === 0) return null;
-
-    // If rotation is set, check if enough time has passed
-    const elapsed = Date.now() - (result.verseCachedAt || 0);
-    if (elapsed >= rotationMs) return null;
-
-    return result.cachedVerse;
-  } catch (error) {
-    console.error('Athar Tab – Failed to load cached verse:', error.message);
-    return null;
-  }
+export async function loadCachedVerse() {
+  const data = await storageGet('local', ['cachedVerse', 'verseCachedAt']);
+  if (!data.cachedVerse) return null;
+  return data.cachedVerse;
 }
 
-/**
- * Load saved user preferences (reciter, translation).
- */
-async function loadPreferences() {
-  try {
-    const result = await storageLocalGet(['selectedReciter', 'selectedTranslation']);
+// ─── Audio Recitation ────────────────────────────────────────────────────────
 
-    if (result.selectedReciter) {
-      const found = RECITERS.find((r) => r.id === result.selectedReciter);
-      if (found) currentReciter = found;
-    }
-
-    if (result.selectedTranslation && TRANSLATIONS[result.selectedTranslation]) {
-      currentTranslation = result.selectedTranslation;
-    }
-  } catch (error) {
-    console.error('Athar Tab – Failed to load preferences:', error.message);
-  }
-}
-
-// ─── Audio ───────────────────────────────────────────────────────────────────
-
-/**
- * Create or reuse the global Audio player instance.
- */
-function getAudioPlayer() {
+export function getAudioPlayer() {
   if (!audioPlayer) {
     audioPlayer = new Audio();
     audioPlayer.addEventListener('ended', () => {
@@ -209,268 +311,123 @@ function getAudioPlayer() {
   return audioPlayer;
 }
 
-/**
- * Play the audio recitation for a given verse number.
- */
-function playAudio(verseNumber) {
-  const num = verseNumber || (currentVerse ? currentVerse.number : null);
-  if (!num) return;
-
+export function playAudio(verseNumber) {
+  const num = verseNumber || (currentVerse ? currentVerse.number : 1);
   const player = getAudioPlayer();
-  const url = `${currentReciter.audioPrefix}${num}.mp3`;
-
-  player.src = url;
-  player.play().catch((error) => {
-    console.error('Athar Tab – Audio playback failed:', error.message);
-  });
+  player.src = `${currentReciter.audioPrefix}${num}.mp3`;
+  return player.play();
 }
 
-/**
- * Pause the audio player.
- */
-function pauseAudio() {
-  if (audioPlayer && !audioPlayer.paused) {
-    audioPlayer.pause();
-  }
+export function pauseAudio() {
+  if (audioPlayer) audioPlayer.pause();
 }
 
-/**
- * Toggle repeat mode for memorization.
- */
-function toggleRepeat() {
+export function toggleRepeat() {
   isRepeatMode = !isRepeatMode;
   return isRepeatMode;
 }
 
-/**
- * Get the current audio player state.
- */
-function getAudioState() {
-  if (!audioPlayer) {
-    return { playing: false, paused: true, repeat: isRepeatMode, currentTime: 0, duration: 0 };
-  }
-  return {
-    playing: !audioPlayer.paused,
-    paused: audioPlayer.paused,
-    repeat: isRepeatMode,
-    currentTime: audioPlayer.currentTime,
-    duration: audioPlayer.duration || 0,
-  };
-}
-
 // ─── Bookmarks ───────────────────────────────────────────────────────────────
 
-/**
- * Get all bookmarked verses from chrome.storage.sync.
- */
-async function getBookmarks() {
-  try {
-    const result = await storageSyncGet(['quranBookmarks']);
-    return result.quranBookmarks || [];
-  } catch (error) {
-    console.error('Athar Tab – Failed to get bookmarks:', error.message);
-    return [];
-  }
+export async function getBookmarks() {
+  const data = await storageGet('sync', ['quranBookmarks']);
+  return data.quranBookmarks || [];
 }
 
-/**
- * Toggle a verse bookmark (add if not present, remove if present).
- * Returns { bookmarked: boolean } indicating the new state.
- */
-async function toggleBookmark(verse) {
-  if (!verse || !verse.number) return { bookmarked: false };
-
-  try {
-    const bookmarks = await getBookmarks();
-    const index = bookmarks.findIndex((b) => b.number === verse.number);
-
-    if (index !== -1) {
-      // Remove bookmark
-      bookmarks.splice(index, 1);
-      await storageSyncSet({ quranBookmarks: bookmarks });
-      return { bookmarked: false };
-    } else {
-      // Add bookmark
-      const bookmark = {
-        number: verse.number,
-        arabicText: verse.arabicText,
-        translationText: verse.translationText,
-        translationEdition: verse.translationEdition,
-        surahName: verse.surahName,
-        surahEnglishName: verse.surahEnglishName,
-        surahNumber: verse.surahNumber,
-        ayahNumber: verse.ayahNumber,
-        savedAt: Date.now(),
-      };
-      bookmarks.push(bookmark);
-      await storageSyncSet({ quranBookmarks: bookmarks });
-      return { bookmarked: true };
-    }
-  } catch (error) {
-    console.error('Athar Tab – Failed to toggle bookmark:', error.message);
-    return { bookmarked: false };
-  }
-}
-
-/**
- * Check if a verse is bookmarked.
- */
-async function isBookmarked(verseNumber) {
+export async function isBookmarked(verseNumber) {
   const bookmarks = await getBookmarks();
   return bookmarks.some((b) => b.number === verseNumber);
 }
 
-// ─── Reciter & Translation ───────────────────────────────────────────────────
+export async function toggleBookmark(verse) {
+  if (!verse || !verse.number) return false;
+  const bookmarks = await getBookmarks();
+  const idx = bookmarks.findIndex((b) => b.number === verse.number);
 
-/**
- * Change the active reciter.
- */
-async function setReciter(reciterId) {
-  const found = RECITERS.find((r) => r.id === reciterId);
-  if (!found) {
-    console.warn('Athar Tab – Unknown reciter ID:', reciterId);
+  if (idx !== -1) {
+    bookmarks.splice(idx, 1);
+    await storageSet('sync', { quranBookmarks: bookmarks });
     return false;
+  } else {
+    bookmarks.unshift({
+      number: verse.number,
+      numberInSurah: verse.numberInSurah,
+      text: verse.text,
+      translation: verse.translation,
+      tafseer: verse.tafseer,
+      surah: verse.surah,
+      savedAt: Date.now()
+    });
+    await storageSet('sync', { quranBookmarks: bookmarks });
+    return true;
   }
-
-  currentReciter = found;
-  try {
-    await storageLocalSet({ selectedReciter: reciterId });
-  } catch (error) {
-    console.error('Athar Tab – Failed to save reciter preference:', error.message);
-  }
-  return true;
 }
 
-/**
- * Change the active translation edition.
- * Re-fetches the current verse with the new translation.
- */
-async function setTranslation(edition) {
-  if (!TRANSLATIONS[edition]) {
-    console.warn('Athar Tab – Unknown translation edition:', edition);
-    return null;
-  }
+// ─── Public API ─────────────────────────────────────────────────────────────
 
-  currentTranslation = edition;
-  try {
-    await storageLocalSet({ selectedTranslation: edition });
-  } catch (error) {
-    console.error('Athar Tab – Failed to save translation preference:', error.message);
-  }
+export function setReciter(reciterId) {
+  const found = RECITERS.find((r) => r.id === reciterId || r.id.includes(reciterId));
+  if (found) currentReciter = found;
+  return currentReciter;
+}
 
-  // Re-fetch the current verse with the new translation
-  if (currentVerse) {
-    const updated = await fetchVerse(currentVerse.number, edition);
-    if (updated) {
-      currentVerse = updated;
-      await cacheVerse(updated);
-      return updated;
-    }
+export function setTranslation(transKey) {
+  if (TRANSLATIONS[transKey]) {
+    currentTranslationKey = transKey;
   }
+}
 
+export function getReciters() {
+  return RECITERS;
+}
+
+export function getTranslations() {
+  return Object.entries(TRANSLATIONS).map(([key, item]) => ({
+    key,
+    name: item.name,
+    lang: item.lang
+  }));
+}
+
+export function getCurrentVerse() {
   return currentVerse;
 }
 
-/**
- * Get available reciters list.
- */
-function getReciters() {
-  return RECITERS.map((r) => ({
-    id: r.id,
-    name: r.name,
-    active: r.id === currentReciter.id,
-  }));
-}
-
-/**
- * Get available translations list.
- */
-function getTranslations() {
-  return Object.entries(TRANSLATIONS).map(([edition, label]) => ({
-    edition,
-    label,
-    active: edition === currentTranslation,
-  }));
-}
-
-// ─── Initialization & Public API ─────────────────────────────────────────────
-
-/**
- * Fetch a new random verse.
- */
-async function getRandomVerse() {
-  const verseNumber = randomInt(1, TOTAL_VERSES);
-  const verse = await fetchVerse(verseNumber);
-
+export async function getRandomVerse() {
+  const num = randomInt(1, TOTAL_VERSES);
+  const verse = await fetchVerse(num);
   if (verse) {
     currentVerse = verse;
     await cacheVerse(verse);
     return verse;
   }
+  return OFFLINE_VERSES[0];
+}
 
-  // If fetch failed, try to return cached verse
+export async function initQuran() {
+  // Pre-warm chapters metadata in background
+  getChaptersMetadata().catch(() => {});
+
+  // Try cached verse first
   const cached = await loadCachedVerse();
   if (cached) {
     currentVerse = cached;
     return cached;
   }
 
-  // Absolute fallback – a well-known verse (Al-Fatiha:1) stored locally
-  const fallback = {
-    number: 1,
-    arabicText: 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ',
-    translationText: 'In the name of Allah, the Entirely Merciful, the Especially Merciful.',
-    translationEdition: 'en.sahih',
-    surahName: 'سُورَةُ ٱلْفَاتِحَةِ',
-    surahEnglishName: 'Al-Faatiha',
-    surahNumber: 1,
-    ayahNumber: 1,
-    totalAyahs: 7,
-    revelationType: 'Meccan',
-    juz: 1,
-    page: 1,
-    timestamp: Date.now(),
-  };
-
-  currentVerse = fallback;
-  return fallback;
-}
-
-/**
- * Get the currently displayed verse.
- */
-function getCurrentVerse() {
-  return currentVerse;
-}
-
-/**
- * Initialize the Quran module.
- * Loads preferences, then loads a cached verse or fetches a new one.
- */
-async function initQuran() {
-  await loadPreferences();
-
-  // Try to load a cached verse first
-  const cached = await loadCachedVerse();
-  if (cached) {
-    currentVerse = cached;
-    return cached;
-  }
-
-  // No valid cache – fetch a new verse
   return await getRandomVerse();
 }
-
-// ─── Exports ─────────────────────────────────────────────────────────────────
 
 const QuranModule = {
   initQuran,
   getRandomVerse,
   getCurrentVerse,
+  fetchVerse,
+  getTafseer,
+  getChaptersMetadata,
   playAudio,
   pauseAudio,
   toggleRepeat,
-  getAudioState,
   toggleBookmark,
   getBookmarks,
   isBookmarked,
@@ -479,30 +436,11 @@ const QuranModule = {
   getReciters,
   getTranslations,
   RECITERS,
-  TRANSLATIONS,
+  TRANSLATIONS
 };
 
 if (typeof window !== 'undefined') {
   window.QuranModule = QuranModule;
 }
-
-export {
-  initQuran,
-  getRandomVerse,
-  getCurrentVerse,
-  playAudio,
-  pauseAudio,
-  toggleRepeat,
-  getAudioState,
-  toggleBookmark,
-  getBookmarks,
-  isBookmarked,
-  setReciter,
-  setTranslation,
-  getReciters,
-  getTranslations,
-  RECITERS,
-  TRANSLATIONS,
-};
 
 export default QuranModule;

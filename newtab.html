@@ -20,7 +20,9 @@
 
   <!-- Background Layer -->
   <div id="background-layer" class="background-layer">
+    <div class="background-pattern"></div>
     <div class="background-overlay"></div>
+    <div class="background-ambient-glow"></div>
   </div>
 
   <!-- Toast Notification -->
@@ -115,9 +117,10 @@
 
           <!-- Surah Reference -->
           <div class="quran-reference" id="quran-reference">
-            <span class="surah-name">سورة الطلاق</span>
+            <span class="surah-badge-revelation" id="surah-revelation">مكية</span>
+            <span class="surah-name" id="surah-name-display">سورة الطلاق</span>
             <span class="verse-separator">•</span>
-            <span class="verse-number">الآية ٢-٣</span>
+            <span class="verse-number" id="verse-number-display">الآية ٢-٣</span>
           </div>
 
           <!-- Decorative bottom ornament -->
@@ -133,6 +136,10 @@
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
               <span>استماع</span>
             </button>
+            <button class="btn-quran-action" id="btn-tafseer" aria-label="تفسير الآية" title="التفسير">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span>التفسير</span>
+            </button>
             <button class="btn-quran-action" id="btn-bookmark" aria-label="حفظ الآية" title="حفظ">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
               <span>حفظ</span>
@@ -145,6 +152,22 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
               <span>آية أخرى</span>
             </button>
+          </div>
+
+          <!-- Tafseer Expandable Drawer -->
+          <div class="quran-tafseer-card" id="quran-tafseer-card" style="display:none;">
+            <div class="tafseer-header">
+              <div class="tafseer-title-wrapper">
+                <span class="tafseer-badge">تفسير السراج والمُيسَّر</span>
+                <span class="tafseer-source-tag">مكتبة ترتيل QUL & فواز أحمد</span>
+              </div>
+              <button class="btn-tafseer-close" id="btn-tafseer-close" aria-label="إغلاق التفسير">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <div class="tafseer-body" id="tafseer-body-text">
+              جارٍ تحميل التفسير ومعاني الكلمات...
+            </div>
           </div>
         </div>
 
@@ -600,12 +623,24 @@
         </div>
         <div class="bg-gradient-options" id="bg-gradient-options">
           <div class="bg-preset-grid">
-            <button class="bg-preset active" data-bg="default" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);"></button>
-            <button class="bg-preset" data-bg="night" style="background: linear-gradient(135deg, #0c0c1d 0%, #1a1a3e 50%, #2d1b69 100%);"></button>
-            <button class="bg-preset" data-bg="ocean" style="background: linear-gradient(135deg, #0a192f 0%, #112240 50%, #1d3461 100%);"></button>
-            <button class="bg-preset" data-bg="forest" style="background: linear-gradient(135deg, #1a2a1a 0%, #0d2818 50%, #1a3c2a 100%);"></button>
-            <button class="bg-preset" data-bg="sunset" style="background: linear-gradient(135deg, #2d1b2e 0%, #3d1c3e 50%, #4a1942 100%);"></button>
-            <button class="bg-preset" data-bg="warm" style="background: linear-gradient(135deg, #2c1810 0%, #3d2014 50%, #4a2c1a 100%);"></button>
+            <button class="bg-preset active" data-bg="royal_gold" title="الذهب الملكي" style="background: linear-gradient(135deg, #0b0f19 0%, #111827 50%, #1e293b 100%);">
+              <span class="preset-label">الذهب الملكي</span>
+            </button>
+            <button class="bg-preset" data-bg="emerald_mosque" title="الزمرد النبوي" style="background: linear-gradient(135deg, #061a14 0%, #0b2e22 50%, #08231a 100%);">
+              <span class="preset-label">الزمرد النبوي</span>
+            </button>
+            <button class="bg-preset" data-bg="fajr_sky" title="سماء الفجر" style="background: linear-gradient(135deg, #0d0c1d 0%, #1f1a3a 50%, #2f204d 100%);">
+              <span class="preset-label">سماء الفجر</span>
+            </button>
+            <button class="bg-preset" data-bg="sapphire_mihrab" title="المحراب الأزرق" style="background: linear-gradient(135deg, #051329 0%, #0b2246 50%, #0d3268 100%);">
+              <span class="preset-label">المحراب الأزرق</span>
+            </button>
+            <button class="bg-preset" data-bg="andalusian_sunset" title="الغروب الأندلسي" style="background: linear-gradient(135deg, #1d0d17 0%, #2d1424 50%, #3d1a2b 100%);">
+              <span class="preset-label">الغروب الأندلسي</span>
+            </button>
+            <button class="bg-preset" data-bg="madinah_slate" title="الحجر المدني" style="background: linear-gradient(135deg, #121316 0%, #1c1e24 50%, #252830 100%);">
+              <span class="preset-label">الحجر المدني</span>
+            </button>
           </div>
         </div>
       </div>

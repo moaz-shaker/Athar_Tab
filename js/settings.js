@@ -5,7 +5,7 @@
 
 const DEFAULT_SETTINGS = {
   language: 'ar',
-  translation: 'en.sahih',
+  translation: 'eng-abdelhaleem',
   reciter: 'ar.alafasy',
   calcMethod: 4, // 4: Umm Al-Qura
   madhab: 'shafi',
@@ -13,7 +13,7 @@ const DEFAULT_SETTINGS = {
   showSeconds: true,
   showBismillah: true,
   bgType: 'gradient',
-  bgPreset: 'default',
+  bgPreset: 'royal_gold',
   prayerNotification: true,
   azkarNotification: false,
   locationName: 'مكة المكرمة (افتراضي)',
@@ -21,14 +21,78 @@ const DEFAULT_SETTINGS = {
   longitude: 39.8262
 };
 
-// Preset gradient CSS definitions
+// Enhanced theme palettes with rich styling and custom highlights
+const THEMES = {
+  royal_gold: {
+    name: 'الذهب الملكي',
+    gradient: 'linear-gradient(135deg, #080c14 0%, #0f172a 45%, #1e293b 100%)',
+    accent: '#d4af37',
+    accentRgb: '212, 175, 55',
+    accentHover: '#e5c058',
+    glow: 'rgba(212, 175, 55, 0.25)',
+    bgCard: 'rgba(15, 23, 42, 0.72)'
+  },
+  emerald_mosque: {
+    name: 'الزمرد النبوي',
+    gradient: 'linear-gradient(135deg, #04140f 0%, #08281d 45%, #0d3829 100%)',
+    accent: '#34d399',
+    accentRgb: '52, 211, 153',
+    accentHover: '#10b981',
+    glow: 'rgba(52, 211, 153, 0.25)',
+    bgCard: 'rgba(8, 40, 29, 0.72)'
+  },
+  fajr_sky: {
+    name: 'سماء الفجر',
+    gradient: 'linear-gradient(135deg, #090817 0%, #171330 45%, #2a1b42 100%)',
+    accent: '#c084fc',
+    accentRgb: '192, 132, 252',
+    accentHover: '#a855f7',
+    glow: 'rgba(192, 132, 252, 0.25)',
+    bgCard: 'rgba(23, 19, 48, 0.72)'
+  },
+  sapphire_mihrab: {
+    name: 'المحراب الأزرق',
+    gradient: 'linear-gradient(135deg, #030d1c 0%, #081a38 45%, #0c2b5c 100%)',
+    accent: '#38bdf8',
+    accentRgb: '56, 189, 248',
+    accentHover: '#0284c7',
+    glow: 'rgba(56, 189, 248, 0.25)',
+    bgCard: 'rgba(8, 26, 56, 0.72)'
+  },
+  andalusian_sunset: {
+    name: 'الغروب الأندلسي',
+    gradient: 'linear-gradient(135deg, #14070e 0%, #240d1c 45%, #381329 100%)',
+    accent: '#fb923c',
+    accentRgb: '251, 146, 60',
+    accentHover: '#ea580c',
+    glow: 'rgba(251, 146, 60, 0.25)',
+    bgCard: 'rgba(36, 13, 28, 0.72)'
+  },
+  madinah_slate: {
+    name: 'الحجر المدني',
+    gradient: 'linear-gradient(135deg, #0d0e11 0%, #16181e 45%, #21252d 100%)',
+    accent: '#f1f5f9',
+    accentRgb: '241, 245, 249',
+    accentHover: '#ffffff',
+    glow: 'rgba(241, 245, 249, 0.2)',
+    bgCard: 'rgba(22, 24, 30, 0.72)'
+  }
+};
+
+// Aliases for backwards compatibility
 const BG_GRADIENTS = {
-  default: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
-  night: 'linear-gradient(135deg, #0c0c1d 0%, #1a1a3e 50%, #2d1b69 100%)',
-  ocean: 'linear-gradient(135deg, #0a192f 0%, #112240 50%, #1d3461 100%)',
-  forest: 'linear-gradient(135deg, #1a2a1a 0%, #0d2818 50%, #1a3c2a 100%)',
-  sunset: 'linear-gradient(135deg, #2d1b2e 0%, #3d1c3e 50%, #4a1942 100%)',
-  warm: 'linear-gradient(135deg, #2c1810 0%, #3d2014 50%, #4a2c1a 100%)'
+  royal_gold: THEMES.royal_gold.gradient,
+  emerald_mosque: THEMES.emerald_mosque.gradient,
+  fajr_sky: THEMES.fajr_sky.gradient,
+  sapphire_mihrab: THEMES.sapphire_mihrab.gradient,
+  andalusian_sunset: THEMES.andalusian_sunset.gradient,
+  madinah_slate: THEMES.madinah_slate.gradient,
+  default: THEMES.royal_gold.gradient,
+  night: THEMES.fajr_sky.gradient,
+  ocean: THEMES.sapphire_mihrab.gradient,
+  forest: THEMES.emerald_mosque.gradient,
+  sunset: THEMES.andalusian_sunset.gradient,
+  warm: THEMES.royal_gold.gradient
 };
 
 const SettingsModule = (() => {
@@ -161,7 +225,8 @@ const SettingsModule = (() => {
     resetSettings,
     onChange,
     DEFAULT_SETTINGS,
-    BG_GRADIENTS
+    BG_GRADIENTS,
+    THEMES
   };
 })();
 
@@ -171,4 +236,4 @@ if (typeof window !== 'undefined') {
 }
 
 export default SettingsModule;
-export { SettingsModule, DEFAULT_SETTINGS, BG_GRADIENTS };
+export { SettingsModule, DEFAULT_SETTINGS, BG_GRADIENTS, THEMES };

@@ -3,7 +3,7 @@
  * Orchestrates Clock, Quran, Prayer Times, Azkar, Bookmarks, and Settings.
  */
 
-import SettingsModule, { BG_GRADIENTS } from './settings.js';
+import SettingsModule, { BG_GRADIENTS, THEMES } from './settings.js';
 import PrayerModule, { PRAYER_NAMES_AR } from './prayer.js';
 import QuranModule from './quran.js';
 import AzkarModule from './azkar.js';
@@ -257,9 +257,15 @@ class AtharApp {
 
     const arabicEl = document.getElementById('quran-arabic-text');
     const translationEl = document.getElementById('quran-translation-text');
-    const refEl = document.getElementById('quran-reference');
+    const surahNameEl = document.getElementById('surah-name-display');
+    const verseNumEl = document.getElementById('verse-number-display');
+    const revelationEl = document.getElementById('surah-revelation');
     const bismillahEl = document.getElementById('quran-bismillah');
-    const btnBookmark = document.getElementById('btn-bookmark');
+    const drawer = document.getElementById('quran-tafseer-card');
+    const btnTafseer = document.getElementById('btn-tafseer');
+
+    if (drawer) drawer.style.display = 'none';
+    if (btnTafseer) btnTafseer.classList.remove('active');
 
     if (arabicEl) arabicEl.textContent = verse.text || '';
 
@@ -274,15 +280,16 @@ class AtharApp {
       }
     }
 
-    // Reference
-    if (refEl) {
-      const surahName = verse.surah ? (verse.surah.name || verse.surah.englishName) : '';
+    // Reference & Metadata
+    if (surahNameEl) {
+      surahNameEl.textContent = verse.surah ? (verse.surah.name || verse.surah.englishName) : '';
+    }
+    if (verseNumEl) {
       const ayahNum = verse.numberInSurah || verse.number;
-      refEl.innerHTML = `
-        <span class="surah-name">${surahName}</span>
-        <span class="verse-separator">•</span>
-        <span class="verse-number">الآية ${toArabicNumerals(ayahNum)}</span>
-      `;
+      verseNumEl.textContent = `الآية ${toArabicNumerals(ayahNum)}`;
+    }
+    if (revelationEl) {
+      revelationEl.textContent = verse.revelationPlace || 'مكية';
     }
 
     // Bismillah display
@@ -295,6 +302,37 @@ class AtharApp {
 
     // Bookmark state
     this.updateBookmarkButtonState(verse);
+  }
+
+  async toggleTafseer() {
+    const drawer = document.getElementById('quran-tafseer-card');
+    const bodyText = document.getElementById('tafseer-body-text');
+    const btnTafseer = document.getElementById('btn-tafseer');
+    if (!drawer) return;
+
+    if (drawer.style.display !== 'none') {
+      drawer.style.display = 'none';
+      if (btnTafseer) btnTafseer.classList.remove('active');
+      return;
+    }
+
+    drawer.style.display = 'block';
+    if (btnTafseer) btnTafseer.classList.add('active');
+
+    if (this.currentVerse && this.currentVerse.tafseer) {
+      bodyText.textContent = this.currentVerse.tafseer;
+    } else if (this.currentVerse) {
+      bodyText.textContent = 'جارٍ جلب التفسير من مكتبة QUL...';
+      const surahNum = this.currentVerse.surah?.number || 1;
+      const ayahNum = this.currentVerse.numberInSurah || 1;
+      const taf = await QuranModule.getTafseer(surahNum, ayahNum);
+      if (taf) {
+        this.currentVerse.tafseer = taf;
+        bodyText.textContent = taf;
+      } else {
+        bodyText.textContent = 'التفسير غير متوفر لهذه الآية حالياً.';
+      }
+    }
   }
 
   async updateBookmarkButtonState(verse) {
@@ -538,6 +576,31 @@ class AtharApp {
     this.updateAzkarProgress();
   }
 
+  playClickSound() {
+    try {
+      if (!this.audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) this.audioCtx = new AudioContextClass();
+      }
+      if (this.audioCtx && this.audioCtx.state === 'suspended') {
+        this.audioCtx.resume();
+      }
+      if (this.audioCtx) {
+        const osc = this.audioCtx.createOscillator();
+        const gain = this.audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(640, this.audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(320, this.audioCtx.currentTime + 0.04);
+        gain.gain.setValueAtTime(0.06, this.audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(this.audioCtx.destination);
+        osc.start();
+        osc.stop(this.audioCtx.currentTime + 0.04);
+      }
+    } catch {}
+  }
+
   setupAzkarCounters() {
     const btns = document.querySelectorAll('.azkar-counter-btn');
     btns.forEach((btn, index) => {
@@ -549,6 +612,7 @@ class AtharApp {
         if (remaining > 0) {
           remaining--;
           numSpan.textContent = remaining;
+          this.playClickSound();
 
           if (remaining === 0) {
             btn.classList.add('done');
@@ -610,12 +674,21 @@ class AtharApp {
   // ─── THEME & BACKGROUND ──────────────────────────────────────────────────────
 
   applyThemeAndBackground() {
-    const bgPreset = SettingsModule.getSetting('bgPreset') || 'default';
-    const gradient = BG_GRADIENTS[bgPreset] || BG_GRADIENTS.default;
+    const bgPreset = SettingsModule.getSetting('bgPreset') || 'royal_gold';
+    const theme = THEMES[bgPreset] || THEMES.royal_gold;
 
     const bgLayer = document.getElementById('background-layer');
     if (bgLayer) {
-      bgLayer.style.background = gradient;
+      bgLayer.style.background = theme.gradient;
+    }
+
+    // Apply dynamic theme accents to CSS variables
+    const root = document.documentElement;
+    if (theme.accent) {
+      root.style.setProperty('--color-accent', theme.accent);
+      root.style.setProperty('--color-accent-hover', theme.accentHover);
+      root.style.setProperty('--theme-glow', theme.glow);
+      root.style.setProperty('--glass-bg', theme.bgCard);
     }
   }
 
@@ -636,6 +709,12 @@ class AtharApp {
 
     // Quran Action buttons
     document.getElementById('btn-audio')?.addEventListener('click', () => this.toggleAudio());
+    document.getElementById('btn-tafseer')?.addEventListener('click', () => this.toggleTafseer());
+    document.getElementById('btn-tafseer-close')?.addEventListener('click', () => {
+      const drawer = document.getElementById('quran-tafseer-card');
+      if (drawer) drawer.style.display = 'none';
+      document.getElementById('btn-tafseer')?.classList.remove('active');
+    });
     document.getElementById('btn-bookmark')?.addEventListener('click', () => this.toggleCurrentBookmark());
     document.getElementById('btn-share')?.addEventListener('click', () => this.shareVerse());
     document.getElementById('btn-next-verse')?.addEventListener('click', () => this.fetchNextVerse());
@@ -697,18 +776,18 @@ class AtharApp {
         const lang = e.target.value;
         await SettingsModule.setSetting('language', lang);
 
-        // Map language to translation edition
+        // Map language to fawazahmed0 translation editions
         const editionMap = {
           ar: null,
-          en: 'en.sahih',
-          fr: 'fr.hamidullah',
-          ur: 'ur.jalandhry',
-          tr: 'tr.diyanet',
-          id: 'id.indonesian'
+          en: 'eng-abdelhaleem',
+          fr: 'fra-hamidullah',
+          ur: 'urd-jalandhry',
+          tr: 'tur-diyanetisleri',
+          id: 'ind-indonesianminis'
         };
         const edition = editionMap[lang];
         if (edition) {
-          await QuranModule.setTranslation(edition);
+          QuranModule.setTranslation(edition);
         }
         await this.loadQuranVerse();
         showToast('تم حفظ اللغة المفضلة', 'success');
@@ -810,9 +889,10 @@ class AtharApp {
 
     // Background Preset selector
     const presets = document.querySelectorAll('.bg-preset');
-    const savedPreset = SettingsModule.getSetting('bgPreset') || 'default';
+    const savedPreset = SettingsModule.getSetting('bgPreset') || 'royal_gold';
     presets.forEach((preset) => {
-      if (preset.getAttribute('data-bg') === savedPreset) {
+      const bgKey = preset.getAttribute('data-bg');
+      if (bgKey === savedPreset || (savedPreset === 'default' && bgKey === 'royal_gold')) {
         preset.classList.add('active');
       } else {
         preset.classList.remove('active');
