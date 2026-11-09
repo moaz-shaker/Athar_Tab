@@ -15,15 +15,15 @@ class WeatherModule {
     this.apiKey = WEATHER_API_KEY;
   }
 
-  async init() {
-    return await this.getWeather(false);
+  async init(lang = 'ar') {
+    return await this.getWeather(false, lang);
   }
 
-  async getWeather(force = false) {
+  async getWeather(force = false, lang = 'ar') {
     if (!force) {
       try {
         const cached = await this.getCachedWeather();
-        if (cached) {
+        if (cached && cached.lang === lang) {
           this.currentData = cached;
           return cached;
         }
@@ -34,8 +34,9 @@ class WeatherModule {
 
     try {
       const coords = await this.getUserCoordinates();
-      const data = await this.fetchWeather(coords.latitude, coords.longitude);
+      const data = await this.fetchWeather(coords.latitude, coords.longitude, lang);
       if (data) {
+        data.lang = lang;
         this.currentData = data;
         await this.cacheWeather(data);
         return data;

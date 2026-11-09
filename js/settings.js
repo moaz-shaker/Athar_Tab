@@ -27,6 +27,7 @@ const DEFAULT_SETTINGS = {
   prayerSoonNotification: true,
   autoVerse: true,
   bgSource: 'pixabay_nature', // 'pixabay_nature', 'pixabay_islamic', 'pixabay_all', 'gradient'
+  bgBlur: 0, // 0 to 25 px blur
   bgType: 'gradient',
   bgPreset: 'royal_gold',
   prayerNotification: true,

@@ -443,7 +443,22 @@ async function fetchFreshHijriDate(force = false) {
 /**
  * Get the formatted Hijri date (always returns a clean display string).
  */
-function getHijriDate() {
+function getHijriDate(lang = 'ar') {
+  if (lang !== 'ar') {
+    try {
+      const now = new Date();
+      const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(now);
+      const dateStr = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }).format(now);
+      return `${weekday}, ${dateStr}`;
+    } catch {
+      // fallback to Arabic
+    }
+  }
+
   if (hijriDate) {
     if (typeof hijriDate === 'string') return hijriDate;
     if (hijriDate.formatted) return hijriDate.formatted;

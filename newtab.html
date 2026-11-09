@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Athar TAB</title>
+  <title>Athar Tab</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -24,10 +24,6 @@
     <!-- ========== TOP BAR ========== -->
     <header class="top-bar">
       <div class="top-bar-content">
-        <div class="top-bar-brand" id="top-bar-brand" title="Athar TAB - أثر تاب">
-          <img src="icon.png" alt="Athar TAB" class="brand-logo-img">
-          <span class="brand-title">أثر تاب</span>
-        </div>
         <div class="date-hijri" id="hijri-date">
           <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
           <span id="hijri-date-text">١٥ جمادى الأولى ١٤٤٦</span>
@@ -889,6 +885,13 @@
             <option value="pixabay_all">خليط طبيعة وإسلامي ( Nature & Islamic)</option>
             <option value="gradient">التدرجات الملكية الفاخرة (Luxury Gradients)</option>
           </select>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label" for="setting-bg-blur">تغبيش الخلفية (Background Blur)</label>
+          <div class="range-slider-container">
+            <input type="range" class="settings-range" id="setting-bg-blur" min="0" max="25" step="1" value="0">
+            <span class="range-val" id="setting-bg-blur-val">0px</span>
+          </div>
         </div>
         <div class="settings-item settings-item-column" id="bg-presets-container">
           <label class="settings-label">الثيمات الملكية (عند اختيار التدرجات)</label>

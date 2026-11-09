@@ -85,7 +85,7 @@
   --glass-blur: blur(24px);
 
   /* Panel */
-  --panel-bg: rgba(10, 14, 26, 0.96);
+  --panel-bg: rgba(10, 14, 26, 0.78);
   --panel-width: 440px;
 
   /* Gradients */
@@ -2595,7 +2595,7 @@ input[type="checkbox"] {
   --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
 
   /* Side Panel */
-  --panel-bg: rgba(255, 255, 255, 0.98);
+  --panel-bg: rgba(255, 255, 255, 0.82);
 }
 
 [data-theme-mode="light"] .background-layer {
@@ -2631,13 +2631,14 @@ input[type="checkbox"] {
    ========================================= */
 .background-image-container {
   position: absolute;
-  inset: 0;
+  inset: -15px;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), background-image 0.5s ease;
+  transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), background-image 0.5s ease, filter 0.3s ease;
   opacity: 0;
   z-index: 1;
+  filter: blur(var(--bg-blur, 0px));
 }
 
 .background-image-container.loaded {
@@ -4054,4 +4055,55 @@ body.has-bg-image .background-overlay {
 
 [data-theme-mode="light"] .stat-val {
   color: #0f172a;
+}
+
+/* ==========================================================================
+   30. RANGE SLIDER FOR BACKGROUND BLUR
+   ========================================================================== */
+.range-slider-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.settings-range {
+  flex: 1;
+  height: 6px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.settings-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-accent, #d4af37);
+  box-shadow: 0 0 8px rgba(212, 175, 55, 0.5);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.settings-range::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.range-val {
+  min-width: 44px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-accent, #d4af37);
+  direction: ltr;
+}
+
+[data-theme-mode="light"] .settings-range {
+  background: rgba(15, 23, 42, 0.12);
 }

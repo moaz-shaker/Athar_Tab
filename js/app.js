@@ -67,149 +67,207 @@ const UI_TRANSLATIONS = {
   ar: {
     dir: 'rtl',
     appName: 'أثر تاب',
-    nextPrayer: 'الصلاة القادمة',
-    hour: 'ساعة',
-    min: 'دقيقة',
-    sec: 'ثانية',
+    hijriSuffix: 'هـ',
     fajr: 'الفجر',
+    sunrise: 'الشروق',
     dhuhr: 'الظهر',
     asr: 'العصر',
     maghrib: 'المغرب',
     isha: 'العشاء',
-    azkarBtn: 'الأذكار',
-    bookmarksBtn: 'المحفوظات',
-    settingsBtn: 'الإعدادات',
-    audioBtn: 'استمع',
-    tafseerBtn: 'التفسير',
-    bookmarkBtn: 'حفظ',
-    shareBtn: 'مشاركة',
-    nextVerseBtn: 'آية أخرى',
+    hour: 'ساعة',
+    min: 'دقيقة',
+    sec: 'ثانية',
+    toggleTheme: 'الوضع الليلي / النهاري',
+    refreshBg: 'تغيير صورة الخلفية',
+    whatsNew: 'ما الجديد',
+    settings: 'الإعدادات',
+    weatherTooltipFeels: 'المحسوسة:',
+    weatherTooltipHum: 'الرطوبة:',
+    weatherTooltipWind: 'الرياح:',
+    listen: 'استماع',
+    surahs: 'السور',
+    autoplay: 'تلقائي',
+    repeat: 'تكرار',
+    tafseer: 'التفسير',
+    bookmark: 'حفظ',
+    share: 'مشاركة',
+    tafseerTitle: 'التفسير الميسر',
+    shareThawab: 'شارك الثواب',
+    support: 'ادعمني',
+    azkar: 'الأذكار',
+    bookmarks: 'المحفوظات',
+    azkarTitle: 'الأذكار والأدعية',
     morningTab: 'أذكار الصباح',
     eveningTab: 'أذكار المساء',
     quranicTab: 'أدعية قرآنية',
     customTab: 'أدعيتي الخاصة',
-    bookmarksTitle: 'الآيات المحفوظة',
-    emptyBookmarks: 'لم تقم بحفظ أي آيات بعد.',
-    settingsTitle: 'إعدادات أثر تاب',
-    makkahDefault: 'مكة المكرمة (افتراضي)'
+    addDuaBtn: 'إضافة',
+    addFirstDua: '+ أضف دعاءك الأول',
+    bookmarksTitle: 'المحفوظات',
+    bookmarksEmptyTitle: 'لا توجد آيات محفوظة',
+    bookmarksEmptyDesc: 'اضغط على زر الحفظ في أي آية لإضافتها هنا',
+    settingsTitle: 'الإعدادات',
+    groupLang: 'اللغات والترجمة',
+    groupGeneral: 'عام (General)',
+    groupThemes: 'المظهر والخلفيات (Themes)',
+    groupAudio: 'الصوت والتلاوة',
+    groupPrayer: 'مواقيت الصلاة والأذان',
+    groupAbout: 'عن أثر تاب',
+    labelUiLang: 'لغة الواجهة (UI Language)',
+    labelTranslation: 'ترجمة معاني القرآن (+40 لغة)',
+    labelThemeMode: 'نمط الإضاءة (Theme Mode)',
+    labelBgSource: 'نوع ومصدر الخلفية',
+    labelBgBlur: 'تغبيش الخلفية (Background Blur)',
+    labelBgPreset: 'الثيمات الملكية (عند اختيار التدرجات)',
+    btnRefreshBgSettings: 'تغيير الخلفية الآن',
+    labelReciter: 'القارئ الصوتي (تلاوات عالية الجودة)',
+    labelAzanVoice: 'صوت الأذان للتنبيهات',
+    labelCalcMethod: 'طريقة حساب مواقيت الصلاة',
+    labelMadhab: 'المذهب الفقهي (حساب صلاة العصر)',
+    labelSoonAlert: 'تنبيه قبل الأذان بـ ١٥ دقيقة',
+    labelPrayerAlert: 'تنبيه وقت الأذان (إشعار)',
+    labelAzanSound: 'تشغيل صوت الأذان عند دخول الوقت',
+    labelTimeFormat: 'تنسيق عرض الوقت',
+    labelShowClock: 'إظهار الساعة',
+    labelShowSeconds: 'إظهار الثواني',
+    labelShowCountdown: 'إظهار عداد الصلاة القادمة',
+    labelShowPrayerBar: 'إظهار شريط مواقيت الصلاة',
+    labelShowBismillah: 'إظهار البسملة في الآيات',
+    labelShowWeather: 'إظهار حالة الطقس (Weather)',
+    labelWeatherUnit: 'وحدة درجة الحرارة',
+    labelShowQuickLinks: 'إظهار الروابط السريعة (Quick Links)',
+    labelQuickLinksSource: 'مصدر الروابط السريعة',
+    labelAutoVerse: 'آية جديدة تلقائياً مع كل تبويب',
+    labelLocation: 'موقعي الجغرافي',
+    btnDetectLocation: 'تحديد موقعي التلقائي',
+    darkMode: 'الوضع الليلي 🌙',
+    lightMode: 'الوضع النهاري ☀️',
+    aboutBrand: 'Athar TAB',
+    aboutVersion: 'الإصدار ١.١.٠ (مُحدَّث)',
+    aboutDesc: 'لوحة تبويب إسلامية متميزة تُلهمك بآيات من الذكر الحكيم مع كل تبويب جديد، مع مواقيت دقيقة للصلاة وأذكار يومية وتلاوات عذبة.',
+    shareModalTitle: 'انشر تؤجر — شارك الثواب',
+    shareModalHadith: '«مَنْ دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ»',
+    shareModalIntro: 'ساهم في نشر كتاب الله والأذكار اليومية ليكون لك أجر كل من قرأ آية أو سبّح بحمد ربه صدقةً جارية.',
+    shareLinkLabel: 'رابط الإضافة:',
+    btnCopyLink: 'نسخ الرابط',
+    supportModalTitle: 'ادعم مشروع أثر تاب (Athar TAB)',
+    supportModalDesc: 'مشروع أثر تاب هو عمل إسلامي خالص صدقة جارية، مجاني وبدون أي إعلانات. مساهمتك تساعدنا على توفير خوادم سريعة لتلاوات القرآن، وتطوير ميزات جديدة مستمرة.',
+    surahPickerTitle: 'اختر سورة وآية',
+    surahPickerSearch: 'ابحث باسم السورة (مثلاً: البقرة، الكهف، يس، الملك)...',
+    btnCancel: 'إلغاء',
+    btnListenDirect: 'استماع مباشر',
+    btnShowVerse: 'عرض الآية',
+    customZikrTitle: 'إضافة ذكر أو دعاء مخصص',
+    customZikrTextPlaceholder: 'أدخل نص الذكر أو الدعاء الذي تود المداومة عليه...',
+    customZikrCountPlaceholder: 'العدد',
+    customZikrRefPlaceholder: 'مثال: دعاء الرزق / التيسير',
+    btnSaveDua: 'حفظ الذكر',
+    whatsNewTitle: 'ما الجديد في أثر تاب',
+    btnClose: 'إغلاق'
   },
   en: {
     dir: 'ltr',
     appName: 'Athar TAB',
-    nextPrayer: 'Next Prayer',
-    hour: 'Hour',
-    min: 'Min',
-    sec: 'Sec',
+    hijriSuffix: 'AH',
     fajr: 'Fajr',
+    sunrise: 'Sunrise',
     dhuhr: 'Dhuhr',
     asr: 'Asr',
     maghrib: 'Maghrib',
     isha: 'Isha',
-    azkarBtn: 'Supplications',
-    bookmarksBtn: 'Bookmarks',
-    settingsBtn: 'Settings',
-    audioBtn: 'Listen',
-    tafseerBtn: 'Tafseer',
-    bookmarkBtn: 'Save',
-    shareBtn: 'Share',
-    nextVerseBtn: 'New Verse',
+    hour: 'Hours',
+    min: 'Minutes',
+    sec: 'Seconds',
+    toggleTheme: 'Toggle Theme (Dark / Light)',
+    refreshBg: 'Change Background Photo',
+    whatsNew: "What's New",
+    settings: 'Settings',
+    weatherTooltipFeels: 'Feels Like:',
+    weatherTooltipHum: 'Humidity:',
+    weatherTooltipWind: 'Wind:',
+    listen: 'Listen',
+    surahs: 'Surahs',
+    autoplay: 'Autoplay',
+    repeat: 'Repeat',
+    tafseer: 'Tafseer',
+    bookmark: 'Bookmark',
+    share: 'Share',
+    tafseerTitle: 'Tafseer (Exegesis)',
+    shareThawab: 'Share Thawab',
+    support: 'Support',
+    azkar: 'Azkar',
+    bookmarks: 'Bookmarks',
+    azkarTitle: 'Azkar & Supplications',
     morningTab: 'Morning Prayers',
     eveningTab: 'Evening Prayers',
     quranicTab: 'Quranic Duas',
     customTab: 'My Prayers',
-    bookmarksTitle: 'Saved Verses',
-    emptyBookmarks: 'No verses bookmarked yet.',
-    settingsTitle: 'Athar TAB Settings',
-    makkahDefault: 'Makkah Al-Mukarramah (Default)'
-  },
-  fr: {
-    dir: 'ltr',
-    appName: 'Athar TAB',
-    nextPrayer: 'Prochaine Prière',
-    hour: 'Heure',
-    min: 'Min',
-    sec: 'Sec',
-    fajr: 'Fajr',
-    dhuhr: 'Dhuhr',
-    asr: 'Asr',
-    maghrib: 'Maghrib',
-    isha: 'Isha',
-    azkarBtn: 'Invocations',
-    bookmarksBtn: 'Signets',
-    settingsBtn: 'Paramètres',
-    audioBtn: 'Écouter',
-    tafseerBtn: 'Tafsir',
-    bookmarkBtn: 'Sauvegarder',
-    shareBtn: 'Partager',
-    nextVerseBtn: 'Nouveau Verset',
-    morningTab: 'Prières du matin',
-    eveningTab: 'Prières du soir',
-    quranicTab: 'Duas Coraniques',
-    customTab: 'Mes Prières',
-    bookmarksTitle: 'Versets Enregistrés',
-    emptyBookmarks: 'Aucun verset enregistré pour le moment.',
-    settingsTitle: 'Paramètres d\'Athar TAB',
-    makkahDefault: 'La Mecque (Par défaut)'
-  },
-  tr: {
-    dir: 'ltr',
-    appName: 'Athar TAB',
-    nextPrayer: 'Sonraki Namaz',
-    hour: 'Saat',
-    min: 'Dakika',
-    sec: 'Saniye',
-    fajr: 'İmsak',
-    dhuhr: 'Öğle',
-    asr: 'İkindi',
-    maghrib: 'Akşam',
-    isha: 'Yatsı',
-    azkarBtn: 'Dualar & Zikirler',
-    bookmarksBtn: 'Kaydedilenler',
-    settingsBtn: 'Ayarlar',
-    audioBtn: 'Dinle',
-    tafseerBtn: 'Tefsir',
-    bookmarkBtn: 'Kaydet',
-    shareBtn: 'Paylaş',
-    nextVerseBtn: 'Yeni Ayet',
-    morningTab: 'Sabah Duaları',
-    eveningTab: 'Akşam Duaları',
-    quranicTab: 'Kuran Duaları',
-    customTab: 'Özel Dualarım',
-    bookmarksTitle: 'Kaydedilen Ayetler',
-    emptyBookmarks: 'Henüz kaydedilmiş bir ayet yok.',
-    settingsTitle: 'Athar TAB Ayarları',
-    makkahDefault: 'Mekke-i Mükerreme (Varsayılan)'
+    addDuaBtn: 'Add Dua',
+    addFirstDua: '+ Add Your First Dua',
+    bookmarksTitle: 'Bookmarks',
+    bookmarksEmptyTitle: 'No Verses Bookmarked Yet',
+    bookmarksEmptyDesc: 'Click the bookmark icon on any verse to save it here for quick access.',
+    settingsTitle: 'Settings',
+    groupLang: 'Languages & Translation',
+    groupGeneral: 'General Settings',
+    groupThemes: 'Appearance & Themes',
+    groupAudio: 'Audio & Recitation',
+    groupPrayer: 'Prayer Times & Azan',
+    groupAbout: 'About Athar TAB',
+    labelUiLang: 'Interface Language (UI Language)',
+    labelTranslation: 'Quran Translation (+40 Languages)',
+    labelThemeMode: 'Theme Mode',
+    labelBgSource: 'Background Type & Source',
+    labelBgBlur: 'Background Blur',
+    labelBgPreset: 'Royal Themes (Gradients)',
+    btnRefreshBgSettings: 'Change Background Now',
+    labelReciter: 'Quran Reciter (High-Quality Audio)',
+    labelAzanVoice: 'Azan Voice for Notifications',
+    labelCalcMethod: 'Prayer Calculation Method',
+    labelMadhab: 'Juristic School (Asr Calculation)',
+    labelSoonAlert: '15-Minute Pre-Azan Reminder',
+    labelPrayerAlert: 'Prayer Time Notification',
+    labelAzanSound: 'Play Azan Audio at Prayer Time',
+    labelTimeFormat: 'Time Display Format',
+    labelShowClock: 'Show Clock',
+    labelShowSeconds: 'Show Seconds',
+    labelShowCountdown: 'Show Next Prayer Countdown',
+    labelShowPrayerBar: 'Show Prayer Times Bar',
+    labelShowBismillah: 'Show Bismillah in Verses',
+    labelShowWeather: 'Show Weather Widget',
+    labelWeatherUnit: 'Temperature Unit',
+    labelShowQuickLinks: 'Show Quick Links',
+    labelQuickLinksSource: 'Quick Links Source',
+    labelAutoVerse: 'New Verse on Every New Tab',
+    labelLocation: 'My Geographical Location',
+    btnDetectLocation: 'Auto-Detect Location',
+    darkMode: 'Dark Mode 🌙',
+    lightMode: 'Light Mode ☀️',
+    aboutBrand: 'Athar TAB',
+    aboutVersion: 'Version 1.1.0 (Updated)',
+    aboutDesc: 'A distinguished Islamic new tab dashboard inspiring you with Quranic verses on every tab, alongside accurate prayer times, daily azkar, and serene recitations.',
+    shareModalTitle: 'Share Thawab — Spread Goodness',
+    shareModalHadith: '“Whoever guides someone to goodness will have a reward like one who did it.” [Sahih Muslim]',
+    shareModalIntro: 'Help spread the Holy Quran and daily supplications to earn ongoing reward (Sadaqah Jariyah) for everyone who reads or remembers Allah.',
+    shareLinkLabel: 'Extension Link:',
+    btnCopyLink: 'Copy Link',
+    supportModalTitle: 'Support Athar TAB Project',
+    supportModalDesc: 'Athar TAB is a completely free, ad-free Islamic project dedicated as continuous charity (Sadaqah Jariyah). Your support helps fund recitation servers and ongoing feature development.',
+    surahPickerTitle: 'Select Surah & Ayah',
+    surahPickerSearch: 'Search surah by name (e.g. Al-Baqarah, Al-Kahf, Yasin)...',
+    btnCancel: 'Cancel',
+    btnListenDirect: 'Listen Now',
+    btnShowVerse: 'Display Verse',
+    customZikrTitle: 'Add Custom Dua / Zikr',
+    customZikrTextPlaceholder: 'Enter the dua or supplication text you wish to maintain...',
+    customZikrCountPlaceholder: 'Count',
+    customZikrRefPlaceholder: 'e.g. Dua for Sustenance / Ease',
+    btnSaveDua: 'Save Dua',
+    whatsNewTitle: "What's New in Athar TAB",
+    btnClose: 'Close'
   }
 };
 
-/**
- * Toast Notification System
- */
-function showToast(message, type = 'info', duration = 3000) {
-  const container = document.getElementById('toast-container');
-  if (!container) return;
-
-  const toast = document.createElement('div');
-  toast.className = `toast ${type}`;
-
-  const iconSvg = type === 'success'
-    ? '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>'
-    : type === 'error'
-    ? '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
-    : '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
-
-  toast.innerHTML = `${iconSvg}<span>${message}</span>`;
-  container.appendChild(toast);
-
-  setTimeout(() => {
-    toast.classList.add('toast-out');
-    toast.addEventListener('animationend', () => toast.remove());
-  }, duration);
-}
-
-/**
- * Main Athar App Class
- */
 class AtharApp {
   constructor() {
     this.currentVerse = null;
@@ -1575,16 +1633,27 @@ class AtharApp {
     if (weatherWidget) weatherWidget.style.display = showWeather ? 'inline-flex' : 'none';
   }
 
-  applyUILanguage(lang = 'ar') {
+    applyUILanguage(lang = 'ar') {
     const trans = UI_TRANSLATIONS[lang] || UI_TRANSLATIONS.ar;
     const html = document.documentElement;
 
     html.setAttribute('lang', lang);
     html.setAttribute('dir', trans.dir);
 
-    const brandName = document.querySelector('.brand-name');
-    if (brandName) brandName.textContent = trans.appName;
+    // Top Bar
+    const brandTitle = document.querySelector('.brand-title');
+    if (brandTitle) brandTitle.textContent = trans.appName;
 
+    const btnThemeMode = document.getElementById('btn-theme-mode');
+    if (btnThemeMode) btnThemeMode.title = trans.toggleTheme;
+    const btnRefreshBg = document.getElementById('btn-refresh-bg');
+    if (btnRefreshBg) btnRefreshBg.title = trans.refreshBg;
+    const btnWhatsNewTop = document.getElementById('btn-whats-new-top');
+    if (btnWhatsNewTop) btnWhatsNewTop.title = trans.whatsNew;
+    const btnSettings = document.getElementById('btn-settings');
+    if (btnSettings) btnSettings.title = trans.settings;
+
+    // Countdown Units
     const unitLabels = document.querySelectorAll('.countdown-unit-label');
     if (unitLabels.length >= 3) {
       unitLabels[0].textContent = trans.hour;
@@ -1592,15 +1661,186 @@ class AtharApp {
       unitLabels[2].textContent = trans.sec;
     }
 
-    const bookmarksEmpty = document.querySelector('.bookmarks-empty-text');
-    if (bookmarksEmpty) bookmarksEmpty.textContent = trans.emptyBookmarks;
+    // Quran Actions
+    const setBtnText = (id, text) => {
+      const el = document.getElementById(id);
+      const span = el?.querySelector('span');
+      if (span) span.textContent = text;
+      else if (el && !el.querySelector('svg')) el.textContent = text;
+    };
+    setBtnText('audio-autoplay-btn', trans.autoplay);
+    setBtnText('audio-repeat-btn', trans.repeat);
+    setBtnText('btn-audio', trans.listen);
+    setBtnText('btn-select-surah', trans.surahs);
+    setBtnText('btn-tafseer', trans.tafseer);
+    setBtnText('btn-bookmark', trans.bookmark);
+    setBtnText('btn-share', trans.share);
+    const tafseerTitle = document.getElementById('tafseer-title');
+    if (tafseerTitle) tafseerTitle.textContent = trans.tafseerTitle;
+
+    // Footer Left & Right
+    setBtnText('btn-share-thawab', trans.shareThawab);
+    setBtnText('btn-support-toggle', trans.support);
+    setBtnText('btn-azkar', trans.azkar);
+    setBtnText('btn-bookmarks', trans.bookmarks);
+    setBtnText('btn-settings-bottom', trans.settings);
+
+    // Prayer Cards Names
+    document.querySelectorAll('.prayer-time-card').forEach((card) => {
+      const prayer = card.getAttribute('data-prayer');
+      const nameEl = card.querySelector('.prayer-name');
+      if (prayer && nameEl && trans[prayer]) {
+        nameEl.textContent = trans[prayer];
+      }
+    });
+
+    // Azkar Panel
+    const azkarHeader = document.querySelector('#azkar-panel .panel-title');
+    if (azkarHeader) {
+      const svg = azkarHeader.querySelector('svg')?.outerHTML || '';
+      azkarHeader.innerHTML = `${svg} ${trans.azkarTitle}`;
+    }
+    const tabMorning = document.querySelector('.azkar-tab[data-tab="morning"]');
+    if (tabMorning) tabMorning.textContent = trans.morningTab;
+    const tabEvening = document.querySelector('.azkar-tab[data-tab="evening"]');
+    if (tabEvening) tabEvening.textContent = trans.eveningTab;
+    const tabGeneral = document.querySelector('.azkar-tab[data-tab="general"]');
+    if (tabGeneral) tabGeneral.textContent = trans.quranicTab;
+    const tabCustom = document.querySelector('.azkar-tab[data-tab="custom"]');
+    if (tabCustom) tabCustom.textContent = trans.customTab;
+    setBtnText('btn-add-custom-zikr', trans.addDuaBtn);
+    const btnOpenCustomEmpty = document.getElementById('btn-open-custom-modal-empty');
+    if (btnOpenCustomEmpty) btnOpenCustomEmpty.textContent = trans.addFirstDua;
+
+    // Bookmarks Panel
+    const bookmarksHeader = document.querySelector('#bookmarks-panel .panel-title');
+    if (bookmarksHeader) {
+      const svg = bookmarksHeader.querySelector('svg')?.outerHTML || '';
+      bookmarksHeader.innerHTML = `${svg} ${trans.bookmarksTitle}`;
+    }
+    const emptyTitle = document.querySelector('.bookmarks-empty .empty-title');
+    if (emptyTitle) emptyTitle.textContent = trans.bookmarksEmptyTitle;
+    const emptyDesc = document.querySelector('.bookmarks-empty .empty-desc');
+    if (emptyDesc) emptyDesc.textContent = trans.bookmarksEmptyDesc;
+
+    // Settings Panel
+    const settingsHeader = document.querySelector('#settings-panel .panel-title');
+    if (settingsHeader) {
+      const svg = settingsHeader.querySelector('svg')?.outerHTML || '';
+      settingsHeader.innerHTML = `${svg} ${trans.settingsTitle}`;
+    }
+
+    const groupTitles = document.querySelectorAll('.settings-group-title');
+    if (groupTitles[0]) groupTitles[0].textContent = trans.groupLang;
+    if (groupTitles[1]) groupTitles[1].textContent = trans.groupGeneral;
+    if (groupTitles[2]) groupTitles[2].textContent = trans.groupThemes;
+    if (groupTitles[3]) groupTitles[3].textContent = trans.groupAudio;
+    if (groupTitles[4]) groupTitles[4].textContent = trans.groupPrayer;
+    if (groupTitles[5]) groupTitles[5].textContent = trans.groupAbout;
+
+    // Settings Labels
+    const labelMap = {
+      'setting-ui-lang': trans.labelUiLang,
+      'setting-language': trans.labelTranslation,
+      'setting-bg-source': trans.labelBgSource,
+      'setting-bg-blur': trans.labelBgBlur,
+      'setting-reciter': trans.labelReciter,
+      'setting-azan-voice': trans.labelAzanVoice,
+      'setting-calc-method': trans.labelCalcMethod,
+      'setting-madhab': trans.labelMadhab,
+      'setting-time-format': trans.labelTimeFormat,
+      'setting-weather-unit': trans.labelWeatherUnit,
+      'setting-quick-links-source': trans.labelQuickLinksSource
+    };
+    for (const [forId, labelText] of Object.entries(labelMap)) {
+      const labelEl = document.querySelector(`label[for="${forId}"]`);
+      if (labelEl) labelEl.textContent = labelText;
+    }
+
+    // Toggle Labels
+    const toggleMap = [
+      { id: 'setting-show-clock', text: trans.labelShowClock },
+      { id: 'setting-show-seconds', text: trans.labelShowSeconds },
+      { id: 'setting-show-countdown', text: trans.labelShowCountdown },
+      { id: 'setting-show-prayer-bar', text: trans.labelShowPrayerBar },
+      { id: 'setting-show-bismillah', text: trans.labelShowBismillah },
+      { id: 'setting-show-weather', text: trans.labelShowWeather },
+      { id: 'setting-show-quick-links', text: trans.labelShowQuickLinks },
+      { id: 'setting-auto-verse', text: trans.labelAutoVerse },
+      { id: 'setting-prayer-soon-notification', text: trans.labelSoonAlert },
+      { id: 'setting-prayer-notification', text: trans.labelPrayerAlert },
+      { id: 'setting-azan-sound', text: trans.labelAzanSound }
+    ];
+    toggleMap.forEach(({ id, text }) => {
+      const input = document.getElementById(id);
+      const label = input?.closest('.settings-item')?.querySelector('.settings-label');
+      if (label) label.textContent = text;
+    });
+
+    // Dark/Light Toggle Buttons
+    const darkBtn = document.getElementById('toggle-dark-mode');
+    if (darkBtn) darkBtn.textContent = trans.darkMode;
+    const lightBtn = document.getElementById('toggle-light-mode');
+    if (lightBtn) lightBtn.textContent = trans.lightMode;
+
+    // Refresh Background Button in Settings
+    setBtnText('btn-refresh-bg-settings', trans.btnRefreshBgSettings);
+
+    // Detect Location Button
+    setBtnText('btn-detect-location', trans.btnDetectLocation);
+
+    // About Section
+    const aboutDesc = document.querySelector('.about-desc');
+    if (aboutDesc) aboutDesc.textContent = trans.aboutDesc;
+    const aboutVersion = document.querySelector('.about-version');
+    if (aboutVersion) aboutVersion.textContent = trans.aboutVersion;
+
+    // Modals
+    const shareModalTitle = document.querySelector('#share-thawab-modal .custom-modal-title span');
+    if (shareModalTitle) shareModalTitle.textContent = trans.shareModalTitle;
+    const shareHadith = document.querySelector('.thawab-hadith-box .thawab-hadith-text');
+    if (shareHadith) shareHadith.textContent = trans.shareModalHadith;
+    const shareIntro = document.querySelector('.share-modal-intro');
+    if (shareIntro) shareIntro.textContent = trans.shareModalIntro;
+    const shareLabel = document.querySelector('.share-label');
+    if (shareLabel) shareLabel.textContent = trans.shareLinkLabel;
+    setBtnText('btn-copy-share-link', trans.btnCopyLink);
+    const btnCloseShareFooter = document.getElementById('btn-close-share-thawab-footer');
+    if (btnCloseShareFooter) btnCloseShareFooter.textContent = trans.btnClose;
+
+    const supportModalTitle = document.querySelector('#support-modal .custom-modal-title span');
+    if (supportModalTitle) supportModalTitle.textContent = trans.supportModalTitle;
+    const supportDesc = document.querySelector('.support-modal-desc');
+    if (supportDesc) supportDesc.textContent = trans.supportModalDesc;
+    const btnCloseSupportFooter = document.getElementById('btn-close-support-footer');
+    if (btnCloseSupportFooter) btnCloseSupportFooter.textContent = trans.btnClose;
+
+    const surahPickerTitle = document.querySelector('#surah-picker-modal .custom-modal-title span');
+    if (surahPickerTitle) surahPickerTitle.textContent = trans.surahPickerTitle;
+    const pickerSearch = document.getElementById('picker-search-input');
+    if (pickerSearch) pickerSearch.placeholder = trans.surahPickerSearch;
+    const btnCancelSurah = document.getElementById('btn-cancel-surah-picker');
+    if (btnCancelSurah) btnCancelSurah.textContent = trans.btnCancel;
+    setBtnText('btn-play-selected-verse', trans.btnListenDirect);
+    setBtnText('btn-apply-surah-picker', trans.btnShowVerse);
+
+    // Weather popover labels
+    const statLabels = document.querySelectorAll('.weather-popover .stat-label');
+    if (statLabels.length >= 3) {
+      statLabels[0].textContent = trans.weatherTooltipFeels;
+      statLabels[1].textContent = trans.weatherTooltipHum;
+      statLabels[2].textContent = trans.weatherTooltipWind;
+    }
+
+    // Refresh dynamic data
+    this.updateHijriDate(PrayerModule.getHijriDate(lang));
+    this.updatePrayerTimesDisplay();
 
     const uiLangSelect = document.getElementById('setting-ui-lang');
     if (uiLangSelect && uiLangSelect.value !== lang) {
       uiLangSelect.value = lang;
     }
   }
-
 
   // ─── WEATHER SYSTEM (WEATHERAPI) ──────────────────────────────────────────
 
@@ -1613,7 +1853,8 @@ class AtharApp {
     if (!showWeather) return;
 
     try {
-      const data = await WeatherModule.init();
+      const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
+      const data = await WeatherModule.init(lang);
       if (data) {
         this.renderWeather(data);
       }
@@ -1664,10 +1905,16 @@ class AtharApp {
     try {
       const iconEl = document.getElementById('weather-icon');
       if (iconEl) iconEl.classList.add('weather-spinning');
-      const data = await WeatherModule.getWeather(force);
+      const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
+      const data = await WeatherModule.getWeather(force, lang);
       if (data) {
         this.renderWeather(data);
-        showToast(`الطقس: ${data.cityName} (${data.tempC}°C - ${data.conditionText})`, 'success');
+        showToast(
+          lang === 'ar'
+            ? `الطقس: ${data.cityName} (${data.tempC}°C - ${data.conditionText})`
+            : `Weather: ${data.cityName} (${data.tempC}°C - ${data.conditionText})`,
+          'success'
+        );
       }
       if (iconEl) iconEl.classList.remove('weather-spinning');
     } catch (err) {
@@ -2263,6 +2510,22 @@ class AtharApp {
     });
     this.updateThemeListVisibility();
 
+    // Background Blur slider
+    const blurSlider = document.getElementById('setting-bg-blur');
+    const blurVal = document.getElementById('setting-bg-blur-val');
+    if (blurSlider) {
+      const savedBlur = SettingsModule.getSetting('bgBlur') || 0;
+      blurSlider.value = savedBlur;
+      if (blurVal) blurVal.textContent = `${savedBlur}px`;
+      document.documentElement.style.setProperty('--bg-blur', `${savedBlur}px`);
+      blurSlider.addEventListener('input', async (e) => {
+        const val = parseInt(e.target.value, 10) || 0;
+        if (blurVal) blurVal.textContent = `${val}px`;
+        document.documentElement.style.setProperty('--bg-blur', `${val}px`);
+        await SettingsModule.setSetting('bgBlur', val);
+      });
+    }
+
     // Quick links source
     const srcSelect = document.getElementById('setting-quick-links-source');
     if (srcSelect) {
@@ -2441,7 +2704,8 @@ class AtharApp {
         this.applyUILanguage(lang);
         this.startClock();
         this.updatePrayerTimesDisplay();
-        showToast('تم تغيير لغة الواجهة', 'success');
+        this.refreshWeather(true);
+        showToast(lang === 'ar' ? 'تم تغيير لغة الواجهة' : 'Interface language updated', 'success');
       });
     }
 
