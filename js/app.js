@@ -732,7 +732,10 @@ class AtharApp {
     if (drawer) drawer.style.display = 'none';
     if (btnTafseer) btnTafseer.classList.remove('active');
 
-    if (arabicEl) arabicEl.textContent = verse.text || '';
+    if (arabicEl) {
+      arabicEl.textContent = verse.text || '';
+      arabicEl.classList.toggle('long-verse', (verse.text || '').length > 250);
+    }
 
     // Translation
     const lang = SettingsModule.getSetting('language');

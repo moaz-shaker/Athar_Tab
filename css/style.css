@@ -709,18 +709,23 @@ input[type="checkbox"] {
 /* Arabic Verse */
 .quran-arabic {
   font-family: var(--font-quran);
-  font-size: 2.15rem;
-  line-height: 2.5;
+  font-size: 1.55rem;
+  line-height: 2.2;
   color: var(--color-text-primary);
-  margin-bottom: var(--spacing-lg);
+  margin-bottom: var(--spacing-md);
   padding: 0 var(--spacing-lg);
-  word-spacing: 6px;
+  word-spacing: 4px;
   letter-spacing: 0px;
   direction: rtl;
   text-align: center;
   font-feature-settings: "cv01", "cv02", "calt", "liga", "clig";
   -webkit-font-smoothing: antialiased;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.4);
+}
+
+.quran-arabic.long-verse {
+  font-size: 1.35rem;
+  line-height: 2.05;
 }
 
 /* Translation */
@@ -1841,7 +1846,8 @@ input[type="checkbox"] {
   }
 
   .quran-arabic {
-    font-size: 1.6rem;
+    font-size: 1.35rem;
+    line-height: 2.1;
   }
 
   .prayer-time-card {
@@ -1877,8 +1883,8 @@ input[type="checkbox"] {
   }
 
   .quran-arabic {
-    font-size: 1.4rem;
-    line-height: 2.2;
+    font-size: 1.2rem;
+    line-height: 2;
     padding: 0 var(--spacing-xs);
   }
 
@@ -1964,8 +1970,8 @@ input[type="checkbox"] {
   }
 
   .quran-arabic {
-    font-size: 1.2rem;
-    line-height: 2;
+    font-size: 1.05rem;
+    line-height: 1.9;
   }
 
   .quran-bismillah {
