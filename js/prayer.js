@@ -305,15 +305,16 @@ function getNextPrayer() {
     const prayer = prayerTimes[name];
     if (!prayer || !prayer.date) continue;
 
-    if (prayer.date > now) {
+    if (prayer.date.getTime() > now.getTime()) {
       const diffMs = prayer.date.getTime() - now.getTime();
-      const diffSeconds = Math.floor(diffMs / 1000);
+      const diffSeconds = Math.max(0, Math.floor(diffMs / 1000));
 
       return {
         name,
         nameAr: PRAYER_NAMES_AR[name],
         time: prayer.formatted,
         remainingSeconds: diffSeconds,
+        secondsRemaining: diffSeconds,
         remainingFormatted: formatCountdown(diffSeconds),
       };
     }
@@ -325,13 +326,14 @@ function getNextPrayer() {
     const tomorrowFajr = new Date(fajr.date);
     tomorrowFajr.setDate(tomorrowFajr.getDate() + 1);
     const diffMs = tomorrowFajr.getTime() - now.getTime();
-    const diffSeconds = Math.floor(diffMs / 1000);
+    const diffSeconds = Math.max(0, Math.floor(diffMs / 1000));
 
     return {
       name: 'Fajr',
       nameAr: PRAYER_NAMES_AR.Fajr,
       time: fajr.formatted,
       remainingSeconds: diffSeconds,
+      secondsRemaining: diffSeconds,
       remainingFormatted: formatCountdown(diffSeconds),
       isTomorrow: true,
     };
@@ -375,11 +377,25 @@ function getCurrentPrayer() {
 }
 
 /**
- * Get the formatted Hijri date.
+ * Get the formatted Hijri date (always returns a clean display string).
  */
 function getHijriDate() {
-  if (!hijriDate) return null;
-  return hijriDate;
+  if (hijriDate) {
+    if (typeof hijriDate === 'string') return hijriDate;
+    if (hijriDate.formatted) return hijriDate.formatted;
+    return `${hijriDate.day || ''} ${hijriDate.monthAr || ''} ${hijriDate.year || ''}`.trim();
+  }
+
+  // Native algorithmic offline fallback
+  try {
+    return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    }).format(new Date());
+  } catch {
+    return '١٥ جمادى الأولى ١٤٤٦ هـ';
+  }
 }
 
 // ─── Azan Alarms ─────────────────────────────────────────────────────────────

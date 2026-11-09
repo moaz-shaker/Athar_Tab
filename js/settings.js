@@ -4,6 +4,7 @@
  */
 
 const DEFAULT_SETTINGS = {
+  themeMode: 'dark', // 'dark' or 'light'
   language: 'ar',
   uiLanguage: 'ar',
   translation: 'eng-abdelhaleem',
@@ -18,7 +19,9 @@ const DEFAULT_SETTINGS = {
   showCountdown: true,
   showPrayerBar: true,
   showBismillah: true,
+  showQuickLinks: true,
   autoVerse: true,
+  bgSource: 'pixabay_nature', // 'pixabay_nature', 'pixabay_islamic', 'pixabay_all', 'gradient'
   bgType: 'gradient',
   bgPreset: 'royal_gold',
   prayerNotification: true,

@@ -7,21 +7,9 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Loading Screen -->
-  <div id="loading-screen" class="loading-screen">
-    <div class="loading-content">
-      <div class="loading-logo">
-        <img src="logo.jpg" alt="Athar TAB Logo" class="loading-logo-img">
-      </div>
-      <div class="loading-spinner">
-        <div class="spinner-ring"></div>
-      </div>
-      <div class="loading-text">أثر تاب • جارٍ التحميل...</div>
-    </div>
-  </div>
-
   <!-- Background Layer -->
   <div id="background-layer" class="background-layer">
+    <div class="background-image-container" id="background-image-container"></div>
     <div class="background-pattern"></div>
     <div class="background-overlay"></div>
     <div class="background-ambient-glow"></div>
@@ -39,20 +27,22 @@
         <!-- Hijri Date (Right side in RTL) -->
         <div class="date-hijri" id="hijri-date">
           <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-          <span id="hijri-date-text">١٤ جمادى الأولى ١٤٤٦</span>
+          <span id="hijri-date-text">١٥ جمادى الأولى ١٤٤٦</span>
         </div>
-
-        <!-- Center brand -->
-        <div class="top-bar-brand" id="top-brand" title="أثر تاب - Athar TAB">
-          <img src="logo.jpg" alt="Athar TAB" class="brand-logo-img">
-          <span class="brand-name">أثر تاب</span>
-        </div>
-
-        <!-- Gregorian Date (Left side in RTL) + Settings -->
+        <!-- Gregorian Date, Theme Mode, Refresh BG, What's New & Settings -->
         <div class="top-bar-left">
           <div class="date-gregorian" id="gregorian-date">
             <span id="gregorian-date-text">Sunday, November 17, 2024</span>
           </div>
+          <!-- Dark / Light Mode Toggle Button -->
+          <button class="btn-icon theme-toggle" id="btn-theme-mode" aria-label="تبديل المظهر" title="الوضع الليلي / النهاري (Dark/Light Mode)">
+            <svg class="icon-sun" id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg class="icon-moon" id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <!-- Pixabay Refresh Background Button -->
+          <button class="btn-icon" id="btn-refresh-bg" aria-label="تغيير الخلفية" title="تغيير صورة الخلفية (Pixabay)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </button>
           <button class="btn-icon" id="btn-whats-new-top" aria-label="ما الجديد" title="ما الجديد (What's New)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
           </button>
@@ -78,7 +68,7 @@
 
       <!-- Next Prayer Countdown -->
       <section class="prayer-countdown">
-        <div class="countdown-label">الصلاة القادمة</div>
+      <div class="countdown-label"></div>
         <div class="countdown-prayer-name" id="next-prayer-name">المغرب</div>
         <div class="countdown-timer" id="countdown-timer">
           <div class="countdown-unit">
@@ -164,8 +154,7 @@
           <div class="quran-tafseer-card" id="quran-tafseer-card" style="display:none;">
             <div class="tafseer-header">
               <div class="tafseer-title-wrapper">
-                <span class="tafseer-badge">تفسير السراج والمُيسَّر</span>
-                <span class="tafseer-source-tag">مكتبة ترتيل QUL & فواز أحمد</span>
+                <span class="tafseer-badge">تفسير الآية وبيان معانيها</span>
               </div>
               <button class="btn-tafseer-close" id="btn-tafseer-close" aria-label="إغلاق التفسير">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -204,6 +193,13 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
           </div>
+        </div>
+      </section>
+
+      <!-- Quick Links Section (روابط سريعة) -->
+      <section class="quick-links-section" id="quick-links-section">
+        <div class="quick-links-container" id="quick-links-container">
+          <!-- Dynamic links injected via app.js -->
         </div>
       </section>
     </main>
@@ -761,6 +757,15 @@
           </div>
         </div>
         <div class="settings-item">
+          <label class="settings-label">إظهار الروابط السريعة (Quick Links)</label>
+          <div class="switch-container">
+            <label class="switch">
+              <input type="checkbox" id="setting-show-quick-links" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-item">
           <label class="settings-label">آية جديدة تلقائياً مع كل تبويب</label>
           <div class="switch-container">
             <label class="switch">
@@ -768,6 +773,44 @@
               <span class="switch-slider"></span>
             </label>
           </div>
+        </div>
+      </div>
+
+      <!-- Appearance & Backgrounds (Pixabay & Themes) -->
+      <div class="settings-group">
+        <h3 class="settings-group-title">المظهر والخلفيات (Pixabay & Themes)</h3>
+        <div class="settings-item">
+          <label class="settings-label">نمط الإضاءة (Theme Mode)</label>
+          <div class="settings-toggle-group">
+            <button class="settings-toggle active" data-mode="dark" id="toggle-dark-mode">الوضع الليلي 🌙</button>
+            <button class="settings-toggle" data-mode="light" id="toggle-light-mode">الوضع النهاري ☀️</button>
+          </div>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label" for="setting-bg-source">نوع ومصدر الخلفية</label>
+          <select class="settings-select" id="setting-bg-source">
+            <option value="pixabay_nature" selected>صور طبيعة فائقة الدقة (Pixabay Nature)</option>
+            <option value="pixabay_islamic">معالم ومساجد إسلامية (Pixabay Islamic)</option>
+            <option value="pixabay_all">خليط طبيعة وإسلامي (Pixabay Mix)</option>
+            <option value="gradient">التدرجات الملكية الفاخرة (Luxury Gradients)</option>
+          </select>
+        </div>
+        <div class="settings-item" id="bg-presets-container">
+          <label class="settings-label">الثيمات الملكية (عند اختيار التدرجات)</label>
+          <div class="bg-presets-grid">
+            <button class="bg-preset active" data-bg="royal_gold" title="الذهب الملكي" style="background: linear-gradient(135deg, #080c14, #1e293b); border: 2px solid #d4af37;"></button>
+            <button class="bg-preset" data-bg="emerald_mosque" title="الزمرد النبوي" style="background: linear-gradient(135deg, #04140f, #0d3829); border: 2px solid #34d399;"></button>
+            <button class="bg-preset" data-bg="fajr_sky" title="سماء الفجر" style="background: linear-gradient(135deg, #090817, #2a1b42); border: 2px solid #c084fc;"></button>
+            <button class="bg-preset" data-bg="sapphire_mihrab" title="المحراب الأزرق" style="background: linear-gradient(135deg, #030d1c, #0c2b5c); border: 2px solid #38bdf8;"></button>
+            <button class="bg-preset" data-bg="andalusian_sunset" title="الغروب الأندلسي" style="background: linear-gradient(135deg, #14070e, #381329); border: 2px solid #fb923c;"></button>
+            <button class="bg-preset" data-bg="madinah_slate" title="الحجر المدني" style="background: linear-gradient(135deg, #0d0e11, #21252d); border: 2px solid #f1f5f9;"></button>
+          </div>
+        </div>
+        <div class="settings-item">
+          <button class="btn-settings-action" id="btn-refresh-bg-settings" style="width:100%; justify-content:center;">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            تحديث صورة الخلفية الآن من Pixabay
+          </button>
         </div>
       </div>
 
@@ -812,21 +855,6 @@
         <div class="about-version">الإصدار ١.١.٠ (مُحدَّث ومُحسَّن)</div>
         <div class="about-desc">
           لوحة تبويب إسلامية متميزة تُلهمك بآيات من الذكر الحكيم مع كل تبويب جديد، مع مواقيت دقيقة للصلاة وأذكار يومية وتلاوات عذبة.
-        </div>
-        <div class="credits-block">
-          <div class="credits-title">شكر خاص للمشاريع مفتوحة المصدر:</div>
-          <ul class="credits-list">
-            <li><strong>Qurani.ai MCP:</strong> <a href="https://qurani.ai/en/docs/mcp" target="_blank" rel="noreferrer">qurani.ai/en/docs/mcp</a></li>
-            <li><strong>Quran Text & Tafseer:</strong> <a href="https://github.com/fawazahmed0/quran-api" target="_blank" rel="noreferrer">fawazahmed0/quran-api</a> & <a href="https://alquran.cloud/" target="_blank" rel="noreferrer">AlQuran Cloud</a></li>
-            <li><strong>Metadata & Library:</strong> <a href="https://qul.tarteel.ai/" target="_blank" rel="noreferrer">Tarteel QUL</a> (Quranic Universal Library)</li>
-            <li><strong>Audio Recitations:</strong> <a href="https://islamic.network/" target="_blank" rel="noreferrer">Islamic Network</a> & QuranicAudio</li>
-            <li><strong>Translation Encyclopedia:</strong> <a href="https://quranenc.com/en/home" target="_blank" rel="noreferrer">The Noble Qur'an Encyclopedia</a></li>
-            <li><strong>Prayer Times:</strong> <a href="https://aladhan.com/" target="_blank" rel="noreferrer">Aladhan API</a></li>
-            <li><strong>Fonts:</strong> <a href="https://fonts.google.com/" target="_blank" rel="noreferrer">Google Fonts (Amiri & Readex Pro)</a></li>
-            <li><strong>Design System:</strong> <a href="https://chakra-ui.com/" target="_blank" rel="noreferrer">Chakra-UI</a></li>
-            <li><strong>Icons:</strong> <a href="https://react-icons.github.io/react-icons/" target="_blank" rel="noreferrer">React Icons</a></li>
-            <li><strong>Backgrounds:</strong> <a href="https://www.freepik.com/" target="_blank" rel="noreferrer">Freepik</a></li>
-          </ul>
         </div>
       </div>
     </div>
@@ -938,6 +966,35 @@
             <p>نقوش الأرابيسك الإسلامية الهندسية مع هالة ضوئية نابضة وثيمات جديدة مستوحاة من الروضة الشريفة وقصر الحمراء.</p>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== QUICK LINK MODAL ========== -->
+  <div class="custom-modal-backdrop" id="quick-link-modal" style="display:none;">
+    <div class="custom-modal-card">
+      <div class="custom-modal-header">
+        <h3 class="custom-modal-title">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          إضافة رابط سريع جديد
+        </h3>
+        <button class="btn-modal-close" id="btn-close-quick-link">&times;</button>
+      </div>
+      <div class="custom-modal-body">
+        <div class="custom-modal-field">
+          <label class="modal-label" for="quick-link-title">اسم الموقع</label>
+          <input type="text" class="modal-input" id="quick-link-title" placeholder="مثال: Google أو قرآن.كوم">
+        </div>
+        <div class="custom-modal-field">
+          <label class="modal-label" for="quick-link-url">عنوان الرابط (URL)</label>
+          <input type="url" class="modal-input" id="quick-link-url" placeholder="https://example.com">
+        </div>
+      </div>
+      <div class="custom-modal-footer">
+        <button class="btn-save-modal-action" id="btn-save-quick-link">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          حفظ الرابط
+        </button>
       </div>
     </div>
   </div>

@@ -2559,3 +2559,202 @@ input[type="checkbox"] {
   animation: pulse 1.5s infinite;
 }
 
+/* =========================================
+   25. LIGHT MODE OVERRIDES
+   ========================================= */
+[data-theme-mode="light"] {
+  --color-bg-primary: #f8fafc;
+  --color-bg-secondary: #f1f5f9;
+  --color-bg-tertiary: #e2e8f0;
+  --color-accent: #b48a1c;
+  --color-accent-hover: #967215;
+  --theme-glow: rgba(180, 138, 28, 0.18);
+
+  /* Text Colors */
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #334155;
+  --color-text-muted: #64748b;
+  --color-text-dimmed: #94a3b8;
+
+  /* Glass Morphism */
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-bg-hover: rgba(255, 255, 255, 0.98);
+  --glass-bg-strong: rgba(255, 255, 255, 0.95);
+  --glass-border: rgba(15, 23, 42, 0.10);
+  --glass-border-hover: rgba(180, 138, 28, 0.45);
+  --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+
+  /* Side Panel */
+  --panel-bg: rgba(255, 255, 255, 0.98);
+}
+
+[data-theme-mode="light"] .background-layer {
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%);
+}
+
+[data-theme-mode="light"] .background-pattern {
+  opacity: 0.05;
+  filter: invert(1);
+}
+
+[data-theme-mode="light"] .background-overlay {
+  background: radial-gradient(circle at center, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.65) 100%);
+}
+
+[data-theme-mode="light"] .custom-modal-backdrop {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+[data-theme-mode="light"] .modal-textarea,
+[data-theme-mode="light"] .modal-input {
+  background: rgba(0, 0, 0, 0.04);
+  color: #0f172a;
+}
+
+[data-theme-mode="light"] .settings-select {
+  background-color: rgba(0, 0, 0, 0.04);
+  color: #0f172a;
+}
+
+/* =========================================
+   26. PIXABAY BACKGROUND LAYER
+   ========================================= */
+.background-image-container {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), background-image 0.5s ease;
+  opacity: 0;
+  z-index: 1;
+}
+
+.background-image-container.loaded {
+  opacity: 1;
+}
+
+.has-bg-image .background-overlay {
+  background: radial-gradient(circle at center, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+[data-theme-mode="light"].has-bg-image .background-overlay {
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.82) 100%);
+}
+
+/* =========================================
+   27. QUICK LINKS SECTION
+   ========================================= */
+.quick-links-section {
+  width: 100%;
+  max-width: 780px;
+  margin: var(--spacing-sm) auto 0;
+  display: flex;
+  justify-content: center;
+  animation: fadeIn 0.4s ease;
+}
+
+.quick-links-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-sm);
+}
+
+.quick-link-tile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 6px 14px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  text-decoration: none;
+  color: var(--color-text-primary);
+  font-size: 0.86rem;
+  font-weight: 500;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  transition: all var(--transition-fast);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.quick-link-tile:hover {
+  background: var(--glass-bg-hover);
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  color: var(--color-accent);
+}
+
+.quick-link-icon-img {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  object-fit: contain;
+}
+
+.quick-link-icon-fallback {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(201, 162, 39, 0.18);
+  color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.quick-link-delete {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #e94560;
+  color: #ffffff;
+  border: none;
+  font-size: 11px;
+  line-height: 1;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  transition: all var(--transition-fast);
+}
+
+.quick-link-tile:hover .quick-link-delete {
+  display: flex;
+}
+
+.btn-add-quick-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--glass-bg);
+  border: 1px dashed var(--color-text-muted);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.btn-add-quick-link:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background: var(--glass-bg-hover);
+  transform: scale(1.1);
+}
+
+

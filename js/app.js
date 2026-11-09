@@ -3,20 +3,23 @@
  * Comprehensive Islamic New Tab Extension
  * 
  * Orchestrates:
- * - High-Precision Clock & Dual Hijri/Gregorian Calendars
- * - Quran Engine with Uthmani Script, 40+ Translations, Tafseer, Audio Recitations
- * - Audio Repetition (Memorization Mode: 1x, 3x, 5x, 10x, Infinite)
+ * - High-Precision Clock & Dual Hijri/Gregorian Calendars (Native Offline Fallback)
+ * - Pixabay HD Wallpapers (Nature & Islamic Architecture) with Instant Refresh
+ * - Dark & Light Mode Toggle
+ * - Quran Engine with Uthmani Script, 40+ Translations, Clean Tafseer Drawer
+ * - Memorization Audio Repetition (1x, 3x, 5x, 10x, Infinite)
+ * - Prayer Times Countdown & 8 Azan Voices Preview (Aladhan CDN + Web Audio Fallback)
+ * - Quick Links customizable shortcuts
  * - Azkar Engine (Morning, Evening, Quranic Duas, Custom User Prayers, Interactive Tasbeeh Beads)
- * - Prayer Times (12 Calculation Methods, Hanafi/Shafi Madhab, Alarms, 8 Azan Voices Preview)
- * - 4 UI Languages (Arabic, English, French, Turkish) with Instant Dynamic Localization
+ * - 4 UI Languages (Arabic, English, French, Turkish) with Instant Localization
  * - 6 Luxury Geometric Themes & Ambient Glow Customization
- * - What's New Feature Changelog & Credits
  */
 
 import SettingsModule, { BG_GRADIENTS, THEMES } from './settings.js';
 import PrayerModule, { PRAYER_NAMES_AR, CALCULATION_METHODS } from './prayer.js';
 import QuranModule from './quran.js';
 import AzkarModule from './azkar.js';
+import PixabayModule from './pixabay.js';
 
 // Eastern Arabic numerals mapping
 const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -33,12 +36,23 @@ const AZAN_AUDIO_URLS = {
   makkah: 'https://cdn.aladhan.com/audio/adhans/1.mp3',
   madinah: 'https://cdn.aladhan.com/audio/adhans/2.mp3',
   aqsa: 'https://cdn.aladhan.com/audio/adhans/3.mp3',
-  abdulbasit: 'https://cdn.aladhan.com/audio/adhans/4.mp3',
-  rifai: 'https://cdn.aladhan.com/audio/adhans/9.mp3',
-  mansoor: 'https://cdn.aladhan.com/audio/adhans/11.mp3',
   egypt: 'https://cdn.aladhan.com/audio/adhans/6.mp3',
-  turkey: 'https://cdn.aladhan.com/audio/adhans/8.mp3'
+  alafasy: 'https://cdn.aladhan.com/audio/adhans/9.mp3',
+  abdulbasit: 'https://cdn.aladhan.com/audio/adhans/4.mp3',
+  turkey: 'https://cdn.aladhan.com/audio/adhans/8.mp3',
+  zahrani: 'https://cdn.aladhan.com/audio/adhans/11.mp3'
 };
+
+/**
+ * Default Quick Links
+ */
+const DEFAULT_QUICK_LINKS = [
+  { id: '1', title: 'Google', url: 'https://www.google.com' },
+  { id: '2', title: 'القرآن الكريم', url: 'https://quran.com' },
+  { id: '3', title: 'موسوعة السنة', url: 'https://sunnah.com' },
+  { id: '4', title: 'YouTube', url: 'https://www.youtube.com' },
+  { id: '5', title: 'Gmail', url: 'https://mail.google.com' }
+];
 
 /**
  * UI Localization Dictionary (Arabic, English, French, Turkish)
@@ -199,6 +213,9 @@ class AtharApp {
     this.activePanel = null;
     this.audioCtx = null;
 
+    // Theme Mode
+    this.themeMode = 'dark'; // 'dark' or 'light'
+
     // Memorization Audio Repetition State
     this.repeatTarget = 1; // 1 (off), 3, 5, 10, or 'infinite'
     this.repeatCurrent = 0;
@@ -208,7 +225,15 @@ class AtharApp {
     try {
       // 1. Initialize settings & UI language
       await SettingsModule.initSettings();
-      this.applyThemeAndBackground();
+      
+      // Theme Mode (Dark / Light)
+      this.themeMode = SettingsModule.getSetting('themeMode') || 'dark';
+      this.applyThemeMode(this.themeMode);
+
+      // Background System (Pixabay Nature/Islamic or Luxury Gradients)
+      await this.applyBackground();
+
+      // UI Localization & Feature Visibilities
       this.applyUILanguage(SettingsModule.getSetting('uiLanguage') || 'ar');
       this.applyFeatureVisibilities();
 
@@ -225,35 +250,128 @@ class AtharApp {
       // 3. Initialize Quran Module
       await this.loadQuranVerse();
 
-      // 4. Initialize Azkar Module
+      // 4. Initialize Azkar Module & Custom Prayers
       this.initAzkarSection();
       await this.renderCustomAzkar();
 
-      // 5. Setup Clock & Countdown timers
+      // 5. Initialize Quick Links
+      await this.loadQuickLinks();
+
+      // 6. Setup Clock & Countdown timers
       this.startClock();
       this.startPrayerCountdown();
 
-      // 6. Bind UI event listeners
+      // 7. Bind UI event listeners
       this.bindEvents();
       this.bindSettingsEvents();
       this.bindModalEvents();
       this.loadBookmarks();
 
-      // 7. Hide loading screen
-      setTimeout(() => {
-        const loading = document.getElementById('loading-screen');
-        if (loading) loading.classList.add('hidden');
-      }, 350);
-
     } catch (err) {
       console.error('Athar TAB initialization error:', err);
-      const loading = document.getElementById('loading-screen');
-      if (loading) loading.classList.add('hidden');
-      showToast('تم تحميل أثر تاب في وضع عدم الاتصال', 'info');
     }
   }
 
-  // ─── CLOCK & DATES ───────────────────────────────────────────────────────────
+  // ─── THEME MODE (DARK / LIGHT) ──────────────────────────────────────────────
+
+  applyThemeMode(mode = 'dark') {
+    this.themeMode = mode;
+    document.documentElement.setAttribute('data-theme-mode', mode);
+
+    const sunIcon = document.getElementById('theme-icon-sun');
+    const moonIcon = document.getElementById('theme-icon-moon');
+    const toggleDark = document.getElementById('toggle-dark-mode');
+    const toggleLight = document.getElementById('toggle-light-mode');
+
+    if (mode === 'light') {
+      if (sunIcon) sunIcon.style.display = 'block';
+      if (moonIcon) moonIcon.style.display = 'none';
+      toggleLight?.classList.add('active');
+      toggleDark?.classList.remove('active');
+    } else {
+      if (sunIcon) sunIcon.style.display = 'none';
+      if (moonIcon) moonIcon.style.display = 'block';
+      toggleDark?.classList.add('active');
+      toggleLight?.classList.remove('active');
+    }
+
+    SettingsModule.setSetting('themeMode', mode);
+  }
+
+  toggleThemeMode() {
+    const nextMode = this.themeMode === 'dark' ? 'light' : 'dark';
+    this.applyThemeMode(nextMode);
+    showToast(nextMode === 'dark' ? 'تم تفعيل الوضع الليلي 🌙' : 'تم تفعيل الوضع النهاري ☀️', 'info', 2000);
+  }
+
+  // ─── BACKGROUND SYSTEM (PIXABAY NATURE & ISLAMIC) ────────────────────────────
+
+  async applyBackground(forceRefresh = false) {
+    const bgSource = SettingsModule.getSetting('bgSource') || 'pixabay_nature';
+    const container = document.getElementById('background-image-container');
+    const bgLayer = document.getElementById('background-layer');
+
+    if (bgSource.startsWith('pixabay_')) {
+      const categoryMap = {
+        pixabay_nature: 'nature',
+        pixabay_islamic: 'islamic',
+        pixabay_all: 'all'
+      };
+      const category = categoryMap[bgSource] || 'nature';
+
+      const photo = await PixabayModule.getRandomPixabayImage(category);
+      if (photo && photo.url) {
+        const img = new Image();
+        img.onload = () => {
+          if (container) {
+            container.style.backgroundImage = `url('${photo.url}')`;
+            container.classList.add('loaded');
+            document.body.classList.add('has-bg-image');
+          }
+        };
+        img.src = photo.url;
+        return;
+      }
+    }
+
+    // Fallback to luxury royal theme gradient
+    if (container) {
+      container.classList.remove('loaded');
+      container.style.backgroundImage = 'none';
+    }
+    document.body.classList.remove('has-bg-image');
+
+    const bgPreset = SettingsModule.getSetting('bgPreset') || 'royal_gold';
+    const theme = THEMES[bgPreset] || THEMES.royal_gold;
+
+    if (bgLayer) {
+      bgLayer.style.background = theme.gradient;
+    }
+
+    const root = document.documentElement;
+    if (theme.accent) {
+      root.style.setProperty('--color-accent', theme.accent);
+      root.style.setProperty('--color-accent-hover', theme.accentHover);
+      root.style.setProperty('--theme-glow', theme.glow);
+      root.style.setProperty('--glass-bg', theme.bgCard);
+    }
+  }
+
+  async refreshPixabayBackground() {
+    const refreshBtn = document.getElementById('btn-refresh-bg');
+    if (refreshBtn) refreshBtn.classList.add('spinning');
+
+    try {
+      await this.applyBackground(true);
+      showToast('تم تحديث صورة الخلفية ✨', 'success', 2000);
+    } catch {
+      showToast('تعذر تحديث الخلفية حالياً', 'error');
+    } finally {
+      if (refreshBtn) refreshBtn.classList.remove('spinning');
+    }
+  }
+
+  // ─── CLOCK & DATES (100% OFFLINE SAFE) ───────────────────────────────────────
 
   startClock() {
     const update = () => {
@@ -266,11 +384,7 @@ class AtharApp {
       let ampm = '';
 
       if (timeFormat === '12') {
-        if (lang === 'ar') {
-          ampm = hours >= 12 ? 'م' : 'ص';
-        } else {
-          ampm = hours >= 12 ? 'PM' : 'AM';
-        }
+        ampm = lang === 'ar' ? (hours >= 12 ? 'م' : 'ص') : (hours >= 12 ? 'PM' : 'AM');
         hours = hours % 12 || 12;
       }
 
@@ -294,7 +408,6 @@ class AtharApp {
         elS.style.display = showSeconds ? 'block' : 'none';
       }
 
-      // Update Gregorian date
       this.updateGregorianDate(now, lang);
     };
 
@@ -324,14 +437,30 @@ class AtharApp {
     }
   }
 
-  updateHijriDate(hijriStr) {
+  updateHijriDate(hijriData) {
     const el = document.getElementById('hijri-date-text');
-    if (el && hijriStr) {
-      el.textContent = hijriStr;
+    if (!el) return;
+
+    // Never render [object Object]
+    if (typeof hijriData === 'string') {
+      el.textContent = hijriData;
+    } else if (hijriData && typeof hijriData === 'object') {
+      el.textContent = hijriData.formatted || `${hijriData.day || ''} ${hijriData.monthAr || ''} ${hijriData.year || ''}`.trim();
+    } else {
+      try {
+        const formatted = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).format(new Date());
+        el.textContent = formatted;
+      } catch {
+        el.textContent = '١٥ جمادى الأولى ١٤٤٦ هـ';
+      }
     }
   }
 
-  // ─── PRAYER TIMES & COUNTDOWN ───────────────────────────────────────────────
+  // ─── PRAYER TIMES & COUNTDOWN (NO NaN GUARANTEED) ───────────────────────────
 
   startPrayerCountdown() {
     const updateCountdown = () => {
@@ -350,7 +479,8 @@ class AtharApp {
         nameEl.textContent = trans[prayerKey] || next.nameAr || next.name;
       }
 
-      const totalSec = Math.max(0, next.secondsRemaining);
+      // Safe number extraction: never NaN
+      const totalSec = Math.max(0, Number(next.secondsRemaining ?? next.remainingSeconds) || 0);
       const hours = Math.floor(totalSec / 3600);
       const minutes = Math.floor((totalSec % 3600) / 60);
       const seconds = totalSec % 60;
@@ -363,7 +493,6 @@ class AtharApp {
       if (mEl) mEl.textContent = lang === 'ar' ? toArabicNumerals(mStr) : mStr;
       if (sEl) sEl.textContent = lang === 'ar' ? toArabicNumerals(sStr) : sStr;
 
-      // Highlight active prayer card
       this.highlightCurrentPrayer(next.name);
     };
 
@@ -417,7 +546,7 @@ class AtharApp {
     });
   }
 
-  // ─── QURAN VERSE ────────────────────────────────────────────────────────────
+  // ─── QURAN VERSE & CLEAN TAFSEER DRAWER ─────────────────────────────────────
 
   async loadQuranVerse() {
     try {
@@ -478,7 +607,6 @@ class AtharApp {
       bismillahEl.style.display = (showBismillah && !isTawbah) ? 'block' : 'none';
     }
 
-    // Bookmark state
     this.updateBookmarkButtonState(verse);
   }
 
@@ -500,7 +628,7 @@ class AtharApp {
     if (this.currentVerse && this.currentVerse.tafseer) {
       bodyText.textContent = this.currentVerse.tafseer;
     } else if (this.currentVerse) {
-      bodyText.textContent = 'جارٍ جلب التفسير من مكتبة QUL...';
+      bodyText.textContent = 'جارٍ تحميل التفسير وبيان معاني الكلمات...';
       const surahNum = this.currentVerse.surah?.number || 1;
       const ayahNum = this.currentVerse.numberInSurah || 1;
       const taf = await QuranModule.getTafseer(surahNum, ayahNum);
@@ -604,7 +732,6 @@ class AtharApp {
     const pauseIcon = document.getElementById('audio-icon-pause');
     const btnAudio = document.getElementById('btn-audio');
 
-    // Get reciter audio prefix
     const reciterId = SettingsModule.getSetting('reciter') || 'ar.alafasy';
     const reciters = QuranModule.getReciters();
     const reciter = reciters.find((r) => r.id === reciterId || r.id.includes(reciterId)) || reciters[0];
@@ -738,7 +865,6 @@ class AtharApp {
     showToast('جارٍ تشغيل صوت الأذان...', 'info');
 
     azanAudio.play().catch(() => {
-      // Graceful Web Audio synthesizer fallback for offline or blocked streams
       this.playSpiritualChimeSequence();
     });
 
@@ -764,7 +890,6 @@ class AtharApp {
         this.audioCtx.resume();
       }
 
-      // Play 4 spiritual harmonic tones
       const notes = [440, 554.37, 659.25, 880];
       notes.forEach((freq, idx) => {
         setTimeout(() => {
@@ -782,6 +907,105 @@ class AtharApp {
         }, idx * 450);
       });
     } catch {}
+  }
+
+  // ─── QUICK LINKS SHORTCUTS SYSTEM ───────────────────────────────────────────
+
+  async loadQuickLinks() {
+    const container = document.getElementById('quick-links-container');
+    if (!container) return;
+
+    let links = [];
+    try {
+      const data = await chrome.storage.local.get(['athar_quick_links']);
+      links = data.athar_quick_links || DEFAULT_QUICK_LINKS;
+    } catch {
+      links = DEFAULT_QUICK_LINKS;
+    }
+
+    container.innerHTML = '';
+
+    links.forEach((link) => {
+      const tile = document.createElement('a');
+      tile.className = 'quick-link-tile';
+      tile.href = link.url;
+      tile.target = '_blank';
+      tile.rel = 'noreferrer';
+
+      let domain = '';
+      try {
+        domain = new URL(link.url).hostname;
+      } catch {
+        domain = link.url;
+      }
+
+      const faviconUrl = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`;
+      const firstLetter = (link.title || domain).charAt(0).toUpperCase();
+
+      tile.innerHTML = `
+        <img class="quick-link-icon-img" src="${faviconUrl}" alt="${link.title}" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+        <span class="quick-link-icon-fallback" style="display:none;">${firstLetter}</span>
+        <span class="quick-link-title">${link.title}</span>
+        <button class="quick-link-delete" title="حذف الرابط">&times;</button>
+      `;
+
+      // Delete shortcut
+      const delBtn = tile.querySelector('.quick-link-delete');
+      delBtn.onclick = async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        await this.removeQuickLink(link.id || link.url);
+      };
+
+      container.appendChild(tile);
+    });
+
+    // Add "+" button
+    const addBtn = document.createElement('button');
+    addBtn.className = 'btn-add-quick-link';
+    addBtn.id = 'btn-open-add-quick-link';
+    addBtn.title = 'إضافة رابط سريع جديد';
+    addBtn.innerHTML = '+';
+    addBtn.onclick = () => {
+      document.getElementById('quick-link-modal').style.display = 'flex';
+      document.getElementById('quick-link-title')?.focus();
+    };
+    container.appendChild(addBtn);
+  }
+
+  async addQuickLink(title, url) {
+    let cleanUrl = url.trim();
+    if (!/^https?:\/\//i.test(cleanUrl)) {
+      cleanUrl = 'https://' + cleanUrl;
+    }
+
+    try {
+      const data = await chrome.storage.local.get(['athar_quick_links']);
+      const links = data.athar_quick_links || [...DEFAULT_QUICK_LINKS];
+      links.push({
+        id: String(Date.now()),
+        title: title.trim() || 'رابط جديد',
+        url: cleanUrl
+      });
+      await chrome.storage.local.set({ athar_quick_links: links });
+      await this.loadQuickLinks();
+      showToast('تمت إضافة الرابط السريع بنجاح', 'success');
+    } catch (err) {
+      console.error('Error saving quick link:', err);
+    }
+  }
+
+  async removeQuickLink(id) {
+    try {
+      const data = await chrome.storage.local.get(['athar_quick_links']);
+      let links = data.athar_quick_links || [...DEFAULT_QUICK_LINKS];
+      links = links.filter((l) => l.id !== id && l.url !== id);
+      await chrome.storage.local.set({ athar_quick_links: links });
+      await this.loadQuickLinks();
+      showToast('تم حذف الرابط السريع', 'info');
+    } catch (err) {
+      console.error('Error removing quick link:', err);
+    }
   }
 
   // ─── BOOKMARKS ──────────────────────────────────────────────────────────────
@@ -845,13 +1069,11 @@ class AtharApp {
         </div>
       `;
 
-      // Copy
       card.querySelector('.btn-copy-bkmk').onclick = () => {
         navigator.clipboard.writeText(`${item.text}\n[${surahName}: ${ayahNum}]`);
         showToast('تم نسخ الآية', 'success');
       };
 
-      // Delete
       card.querySelector('.btn-delete-bkmk').onclick = async () => {
         await QuranModule.toggleBookmark(item);
         this.loadBookmarks();
@@ -993,7 +1215,6 @@ class AtharApp {
         </div>
       `;
 
-      // Delete listener
       card.querySelector('.custom-zikr-delete').onclick = async () => {
         await AzkarModule.removeCustomZikr(item.id);
         await this.renderCustomAzkar();
@@ -1051,25 +1272,7 @@ class AtharApp {
     this.activePanel = null;
   }
 
-  // ─── THEME & FEATURE VISIBILITY ─────────────────────────────────────────────
-
-  applyThemeAndBackground() {
-    const bgPreset = SettingsModule.getSetting('bgPreset') || 'royal_gold';
-    const theme = THEMES[bgPreset] || THEMES.royal_gold;
-
-    const bgLayer = document.getElementById('background-layer');
-    if (bgLayer) {
-      bgLayer.style.background = theme.gradient;
-    }
-
-    const root = document.documentElement;
-    if (theme.accent) {
-      root.style.setProperty('--color-accent', theme.accent);
-      root.style.setProperty('--color-accent-hover', theme.accentHover);
-      root.style.setProperty('--theme-glow', theme.glow);
-      root.style.setProperty('--glass-bg', theme.bgCard);
-    }
-  }
+  // ─── FEATURE VISIBILITY & LOCALIZATION ──────────────────────────────────────
 
   applyFeatureVisibilities() {
     const showClock = SettingsModule.getSetting('showClock') !== false;
@@ -1087,6 +1290,10 @@ class AtharApp {
     const showBismillah = SettingsModule.getSetting('showBismillah') !== false;
     const bismillahEl = document.getElementById('quran-bismillah');
     if (bismillahEl) bismillahEl.style.display = showBismillah ? 'block' : 'none';
+
+    const showQuickLinks = SettingsModule.getSetting('showQuickLinks') !== false;
+    const quickSection = document.getElementById('quick-links-section');
+    if (quickSection) quickSection.style.display = showQuickLinks ? 'flex' : 'none';
   }
 
   applyUILanguage(lang = 'ar') {
@@ -1096,7 +1303,6 @@ class AtharApp {
     html.setAttribute('lang', lang);
     html.setAttribute('dir', trans.dir);
 
-    // Apply translations to text nodes
     const brandName = document.querySelector('.brand-name');
     if (brandName) brandName.textContent = trans.appName;
 
@@ -1113,14 +1319,13 @@ class AtharApp {
     const bookmarksEmpty = document.querySelector('.bookmarks-empty-text');
     if (bookmarksEmpty) bookmarksEmpty.textContent = trans.emptyBookmarks;
 
-    // Synchronize select in settings
     const uiLangSelect = document.getElementById('setting-ui-lang');
     if (uiLangSelect && uiLangSelect.value !== lang) {
       uiLangSelect.value = lang;
     }
   }
 
-  // ─── MODALS & CUSTOM ZIKR BINDINGS ──────────────────────────────────────────
+  // ─── MODALS & INPUT EVENT BINDINGS ──────────────────────────────────────────
 
   bindModalEvents() {
     // Custom Zikr Modal open/close
@@ -1167,6 +1372,38 @@ class AtharApp {
       showToast('تمت إضافة الدعاء إلى قائمتك بنجاح', 'success');
     });
 
+    // Quick Link Modal open/close
+    const quickModal = document.getElementById('quick-link-modal');
+    const closeQuickBtn = document.getElementById('btn-close-quick-link');
+    const saveQuickBtn = document.getElementById('btn-save-quick-link');
+
+    const closeQuickModal = () => {
+      if (quickModal) quickModal.style.display = 'none';
+    };
+
+    closeQuickBtn?.addEventListener('click', closeQuickModal);
+    quickModal?.addEventListener('click', (e) => {
+      if (e.target === quickModal) closeQuickModal();
+    });
+
+    saveQuickBtn?.addEventListener('click', async () => {
+      const titleInput = document.getElementById('quick-link-title');
+      const urlInput = document.getElementById('quick-link-url');
+
+      const title = titleInput ? titleInput.value.trim() : '';
+      const url = urlInput ? urlInput.value.trim() : '';
+
+      if (!url) {
+        showToast('يرجى إدخال عنوان الرابط (URL)', 'error');
+        return;
+      }
+
+      await this.addQuickLink(title || url, url);
+      if (titleInput) titleInput.value = '';
+      if (urlInput) urlInput.value = '';
+      closeQuickModal();
+    });
+
     // What's New Modal open/close
     const whatsNewModal = document.getElementById('whats-new-modal');
     const openWhatsNewSettings = document.getElementById('btn-whats-new');
@@ -1194,6 +1431,13 @@ class AtharApp {
   // ─── GENERAL UI EVENT BINDINGS ──────────────────────────────────────────────
 
   bindEvents() {
+    // Theme Mode Toggle (Sun/Moon button)
+    document.getElementById('btn-theme-mode')?.addEventListener('click', () => this.toggleThemeMode());
+
+    // Refresh Pixabay Background
+    document.getElementById('btn-refresh-bg')?.addEventListener('click', () => this.refreshPixabayBackground());
+    document.getElementById('btn-refresh-bg-settings')?.addEventListener('click', () => this.refreshPixabayBackground());
+
     // Panel triggers
     document.getElementById('btn-azkar')?.addEventListener('click', () => this.openPanel('azkar-panel'));
     document.getElementById('btn-bookmarks')?.addEventListener('click', () => this.openPanel('bookmarks-panel'));
@@ -1258,8 +1502,12 @@ class AtharApp {
 
       if (e.key === 'Escape') {
         this.closeAllPanels();
-        document.getElementById('custom-zikr-modal').style.display = 'none';
-        document.getElementById('whats-new-modal').style.display = 'none';
+        const customModal = document.getElementById('custom-zikr-modal');
+        const whatsNew = document.getElementById('whats-new-modal');
+        const quickModal = document.getElementById('quick-link-modal');
+        if (customModal) customModal.style.display = 'none';
+        if (whatsNew) whatsNew.style.display = 'none';
+        if (quickModal) quickModal.style.display = 'none';
         this.stopAudio();
       } else if (e.code === 'Space') {
         e.preventDefault();
@@ -1273,6 +1521,25 @@ class AtharApp {
   // ─── SETTINGS UI BINDINGS ───────────────────────────────────────────────────
 
   bindSettingsEvents() {
+    // Theme Mode Toggle in Settings
+    const toggleDarkBtn = document.getElementById('toggle-dark-mode');
+    const toggleLightBtn = document.getElementById('toggle-light-mode');
+
+    toggleDarkBtn?.addEventListener('click', () => this.applyThemeMode('dark'));
+    toggleLightBtn?.addEventListener('click', () => this.applyThemeMode('light'));
+
+    // Background Source Selector (Pixabay Nature / Islamic / Luxury Gradients)
+    const bgSourceSelect = document.getElementById('setting-bg-source');
+    if (bgSourceSelect) {
+      bgSourceSelect.value = SettingsModule.getSetting('bgSource') || 'pixabay_nature';
+      bgSourceSelect.addEventListener('change', async (e) => {
+        const val = e.target.value;
+        await SettingsModule.setSetting('bgSource', val);
+        await this.applyBackground();
+        showToast('تم حفظ مصدر الخلفية', 'success');
+      });
+    }
+
     // UI Language Selector (4 Languages: Arabic, English, French, Turkish)
     const uiLangSelect = document.getElementById('setting-ui-lang');
     if (uiLangSelect) {
@@ -1450,6 +1717,17 @@ class AtharApp {
       });
     }
 
+    // Show Quick Links toggle
+    const toggleQuickLinks = document.getElementById('setting-show-quick-links');
+    if (toggleQuickLinks) {
+      toggleQuickLinks.checked = SettingsModule.getSetting('showQuickLinks') !== false;
+      toggleQuickLinks.addEventListener('change', async (e) => {
+        await SettingsModule.setSetting('showQuickLinks', e.target.checked);
+        const quick = document.getElementById('quick-links-section');
+        if (quick) quick.style.display = e.target.checked ? 'flex' : 'none';
+      });
+    }
+
     // Auto Verse per new tab toggle
     const toggleAutoVerse = document.getElementById('setting-auto-verse');
     if (toggleAutoVerse) {
@@ -1464,7 +1742,7 @@ class AtharApp {
     const savedPreset = SettingsModule.getSetting('bgPreset') || 'royal_gold';
     presets.forEach((preset) => {
       const bgKey = preset.getAttribute('data-bg');
-      if (bgKey === savedPreset || (savedPreset === 'default' && bgKey === 'royal_gold')) {
+      if (bgKey === savedPreset) {
         preset.classList.add('active');
       } else {
         preset.classList.remove('active');
@@ -1476,7 +1754,9 @@ class AtharApp {
 
         const key = preset.getAttribute('data-bg');
         await SettingsModule.setSetting('bgPreset', key);
-        this.applyThemeAndBackground();
+        await SettingsModule.setSetting('bgSource', 'gradient');
+        if (bgSourceSelect) bgSourceSelect.value = 'gradient';
+        await this.applyBackground();
       });
     });
 
@@ -1527,15 +1807,6 @@ class AtharApp {
           chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
         }
         showToast(e.target.checked ? 'تم تفعيل إشعارات الصلاة' : 'تم تعطيل إشعارات الصلاة', 'info');
-      });
-    }
-
-    // Azan Audio notification toggle
-    const toggleAzanSound = document.getElementById('setting-azan-sound');
-    if (toggleAzanSound) {
-      toggleAzanSound.checked = SettingsModule.getSetting('azanSoundNotification') !== false;
-      toggleAzanSound.addEventListener('change', async (e) => {
-        await SettingsModule.setSetting('azanSoundNotification', e.target.checked);
       });
     }
   }
