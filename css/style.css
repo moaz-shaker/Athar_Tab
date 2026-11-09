@@ -508,6 +508,8 @@ input[type="checkbox"] {
 
 .clock-display {
   display: flex;
+  direction: ltr !important;
+  unicode-bidi: isolate;
   align-items: baseline;
   justify-content: center;
   gap: 4px;
@@ -535,7 +537,8 @@ input[type="checkbox"] {
 .clock-ampm {
   font-size: 1.5rem;
   color: var(--color-text-muted);
-  margin-right: var(--spacing-sm);
+  margin-left: var(--spacing-sm);
+  margin-right: 0;
   font-weight: 400;
   letter-spacing: 0;
 }
@@ -575,6 +578,8 @@ input[type="checkbox"] {
 
 .countdown-timer {
   display: flex;
+  direction: ltr !important;
+  unicode-bidi: isolate;
   align-items: center;
   justify-content: center;
   gap: var(--spacing-sm);
@@ -1076,7 +1081,12 @@ input[type="checkbox"] {
   font-size: 1rem;
   color: var(--color-text-primary);
   font-weight: 500;
-  direction: ltr;
+  direction: ltr !important;
+  unicode-bidi: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
 }
 
 /* Quick Access Buttons */

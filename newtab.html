@@ -55,22 +55,27 @@
 
     <!-- ========== CENTER CONTENT ========== -->
     <main class="center-content">
+       <!-- Quick Links Section (روابط سريعة) -->
+      <section class="quick-links-section" id="quick-links-section">
+        <div class="quick-links-container" id="quick-links-container">
+          <!-- Dynamic links injected via app.js -->
+        </div>
+      </section>
       <!-- Clock -->
       <section class="clock-section">
-        <div class="clock-display" id="clock-display">
+        <div class="clock-display" id="clock-display" dir="ltr">
           <span class="clock-hours" id="clock-hours">12</span>
           <span class="clock-separator">:</span>
           <span class="clock-minutes" id="clock-minutes">00</span>
           <span class="clock-ampm" id="clock-ampm">PM</span>
         </div>
-        <div class="clock-seconds" id="clock-seconds">00</div>
+        <div class="clock-seconds" id="clock-seconds" dir="ltr">00</div>
       </section>
 
       <!-- Next Prayer Countdown -->
       <section class="prayer-countdown">
-      <div class="countdown-label"></div>
         <div class="countdown-prayer-name" id="next-prayer-name">المغرب</div>
-        <div class="countdown-timer" id="countdown-timer">
+        <div class="countdown-timer" id="countdown-timer" dir="ltr">
           <div class="countdown-unit">
             <span class="countdown-value" id="countdown-hours">02</span>
             <span class="countdown-unit-label">ساعة</span>
@@ -193,13 +198,6 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
           </div>
-        </div>
-      </section>
-
-      <!-- Quick Links Section (روابط سريعة) -->
-      <section class="quick-links-section" id="quick-links-section">
-        <div class="quick-links-container" id="quick-links-container">
-          <!-- Dynamic links injected via app.js -->
         </div>
       </section>
     </main>

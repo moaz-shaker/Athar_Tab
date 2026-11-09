@@ -521,14 +521,17 @@ class AtharApp {
       const timeStr = times[prayerCap];
 
       if (el && timeStr) {
+        const [h, m] = timeStr.split(':').map(Number);
         if (timeFormat === '12') {
-          const [h, m] = timeStr.split(':').map(Number);
-          const ampm = lang === 'ar' ? (h >= 12 ? ' م' : ' ص') : (h >= 12 ? ' PM' : ' AM');
+          const ampm = lang === 'ar' ? (h >= 12 ? 'م' : 'ص') : (h >= 12 ? 'PM' : 'AM');
           const h12 = h % 12 || 12;
-          const formatted = `${h12}:${String(m).padStart(2, '0')}${ampm}`;
-          el.textContent = lang === 'ar' ? toArabicNumerals(formatted) : formatted;
+          const hFormatted = lang === 'ar' ? toArabicNumerals(String(h12).padStart(2, '0')) : String(h12).padStart(2, '0');
+          const mFormatted = lang === 'ar' ? toArabicNumerals(String(m).padStart(2, '0')) : String(m).padStart(2, '0');
+          el.innerHTML = `<span dir="ltr">${hFormatted}:${mFormatted}</span> <span class="prayer-ampm">${ampm}</span>`;
         } else {
-          el.textContent = lang === 'ar' ? toArabicNumerals(timeStr) : timeStr;
+          const hFormatted = lang === 'ar' ? toArabicNumerals(String(h).padStart(2, '0')) : String(h).padStart(2, '0');
+          const mFormatted = lang === 'ar' ? toArabicNumerals(String(m).padStart(2, '0')) : String(m).padStart(2, '0');
+          el.innerHTML = `<span dir="ltr">${hFormatted}:${mFormatted}</span>`;
         }
       }
     }
@@ -1305,9 +1308,6 @@ class AtharApp {
 
     const brandName = document.querySelector('.brand-name');
     if (brandName) brandName.textContent = trans.appName;
-
-    const countdownLabel = document.querySelector('.countdown-label');
-    if (countdownLabel) countdownLabel.textContent = trans.nextPrayer;
 
     const unitLabels = document.querySelectorAll('.countdown-unit-label');
     if (unitLabels.length >= 3) {
