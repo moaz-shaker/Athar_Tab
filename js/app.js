@@ -1,10 +1,20 @@
 /**
- * Athar TAB - Main Application Controller
- * Orchestrates Clock, Quran, Prayer Times, Azkar, Bookmarks, and Settings.
+ * Athar TAB (أثر تاب) - Main Application Controller
+ * Comprehensive Islamic New Tab Extension
+ * 
+ * Orchestrates:
+ * - High-Precision Clock & Dual Hijri/Gregorian Calendars
+ * - Quran Engine with Uthmani Script, 40+ Translations, Tafseer, Audio Recitations
+ * - Audio Repetition (Memorization Mode: 1x, 3x, 5x, 10x, Infinite)
+ * - Azkar Engine (Morning, Evening, Quranic Duas, Custom User Prayers, Interactive Tasbeeh Beads)
+ * - Prayer Times (12 Calculation Methods, Hanafi/Shafi Madhab, Alarms, 8 Azan Voices Preview)
+ * - 4 UI Languages (Arabic, English, French, Turkish) with Instant Dynamic Localization
+ * - 6 Luxury Geometric Themes & Ambient Glow Customization
+ * - What's New Feature Changelog & Credits
  */
 
 import SettingsModule, { BG_GRADIENTS, THEMES } from './settings.js';
-import PrayerModule, { PRAYER_NAMES_AR } from './prayer.js';
+import PrayerModule, { PRAYER_NAMES_AR, CALCULATION_METHODS } from './prayer.js';
 import QuranModule from './quran.js';
 import AzkarModule from './azkar.js';
 
@@ -15,6 +25,142 @@ function toArabicNumerals(num) {
   if (num === null || num === undefined) return '';
   return String(num).replace(/[0-9]/g, (d) => ARABIC_DIGITS[d]);
 }
+
+/**
+ * 8 Azan Audio Endpoints (Aladhan / Islamic Network CDN)
+ */
+const AZAN_AUDIO_URLS = {
+  makkah: 'https://cdn.aladhan.com/audio/adhans/1.mp3',
+  madinah: 'https://cdn.aladhan.com/audio/adhans/2.mp3',
+  aqsa: 'https://cdn.aladhan.com/audio/adhans/3.mp3',
+  abdulbasit: 'https://cdn.aladhan.com/audio/adhans/4.mp3',
+  rifai: 'https://cdn.aladhan.com/audio/adhans/9.mp3',
+  mansoor: 'https://cdn.aladhan.com/audio/adhans/11.mp3',
+  egypt: 'https://cdn.aladhan.com/audio/adhans/6.mp3',
+  turkey: 'https://cdn.aladhan.com/audio/adhans/8.mp3'
+};
+
+/**
+ * UI Localization Dictionary (Arabic, English, French, Turkish)
+ */
+const UI_TRANSLATIONS = {
+  ar: {
+    dir: 'rtl',
+    appName: 'أثر تاب',
+    nextPrayer: 'الصلاة القادمة',
+    hour: 'ساعة',
+    min: 'دقيقة',
+    sec: 'ثانية',
+    fajr: 'الفجر',
+    dhuhr: 'الظهر',
+    asr: 'العصر',
+    maghrib: 'المغرب',
+    isha: 'العشاء',
+    azkarBtn: 'الأذكار',
+    bookmarksBtn: 'المحفوظات',
+    settingsBtn: 'الإعدادات',
+    audioBtn: 'استمع',
+    tafseerBtn: 'التفسير',
+    bookmarkBtn: 'حفظ',
+    shareBtn: 'مشاركة',
+    nextVerseBtn: 'آية أخرى',
+    morningTab: 'أذكار الصباح',
+    eveningTab: 'أذكار المساء',
+    quranicTab: 'أدعية قرآنية',
+    customTab: 'أدعيتي الخاصة',
+    bookmarksTitle: 'الآيات المحفوظة',
+    emptyBookmarks: 'لم تقم بحفظ أي آيات بعد.',
+    settingsTitle: 'إعدادات أثر تاب',
+    makkahDefault: 'مكة المكرمة (افتراضي)'
+  },
+  en: {
+    dir: 'ltr',
+    appName: 'Athar TAB',
+    nextPrayer: 'Next Prayer',
+    hour: 'Hour',
+    min: 'Min',
+    sec: 'Sec',
+    fajr: 'Fajr',
+    dhuhr: 'Dhuhr',
+    asr: 'Asr',
+    maghrib: 'Maghrib',
+    isha: 'Isha',
+    azkarBtn: 'Supplications',
+    bookmarksBtn: 'Bookmarks',
+    settingsBtn: 'Settings',
+    audioBtn: 'Listen',
+    tafseerBtn: 'Tafseer',
+    bookmarkBtn: 'Save',
+    shareBtn: 'Share',
+    nextVerseBtn: 'New Verse',
+    morningTab: 'Morning Prayers',
+    eveningTab: 'Evening Prayers',
+    quranicTab: 'Quranic Duas',
+    customTab: 'My Prayers',
+    bookmarksTitle: 'Saved Verses',
+    emptyBookmarks: 'No verses bookmarked yet.',
+    settingsTitle: 'Athar TAB Settings',
+    makkahDefault: 'Makkah Al-Mukarramah (Default)'
+  },
+  fr: {
+    dir: 'ltr',
+    appName: 'Athar TAB',
+    nextPrayer: 'Prochaine Prière',
+    hour: 'Heure',
+    min: 'Min',
+    sec: 'Sec',
+    fajr: 'Fajr',
+    dhuhr: 'Dhuhr',
+    asr: 'Asr',
+    maghrib: 'Maghrib',
+    isha: 'Isha',
+    azkarBtn: 'Invocations',
+    bookmarksBtn: 'Signets',
+    settingsBtn: 'Paramètres',
+    audioBtn: 'Écouter',
+    tafseerBtn: 'Tafsir',
+    bookmarkBtn: 'Sauvegarder',
+    shareBtn: 'Partager',
+    nextVerseBtn: 'Nouveau Verset',
+    morningTab: 'Prières du matin',
+    eveningTab: 'Prières du soir',
+    quranicTab: 'Duas Coraniques',
+    customTab: 'Mes Prières',
+    bookmarksTitle: 'Versets Enregistrés',
+    emptyBookmarks: 'Aucun verset enregistré pour le moment.',
+    settingsTitle: 'Paramètres d\'Athar TAB',
+    makkahDefault: 'La Mecque (Par défaut)'
+  },
+  tr: {
+    dir: 'ltr',
+    appName: 'Athar TAB',
+    nextPrayer: 'Sonraki Namaz',
+    hour: 'Saat',
+    min: 'Dakika',
+    sec: 'Saniye',
+    fajr: 'İmsak',
+    dhuhr: 'Öğle',
+    asr: 'İkindi',
+    maghrib: 'Akşam',
+    isha: 'Yatsı',
+    azkarBtn: 'Dualar & Zikirler',
+    bookmarksBtn: 'Kaydedilenler',
+    settingsBtn: 'Ayarlar',
+    audioBtn: 'Dinle',
+    tafseerBtn: 'Tefsir',
+    bookmarkBtn: 'Kaydet',
+    shareBtn: 'Paylaş',
+    nextVerseBtn: 'Yeni Ayet',
+    morningTab: 'Sabah Duaları',
+    eveningTab: 'Akşam Duaları',
+    quranicTab: 'Kuran Duaları',
+    customTab: 'Özel Dualarım',
+    bookmarksTitle: 'Kaydedilen Ayetler',
+    emptyBookmarks: 'Henüz kaydedilmiş bir ayet yok.',
+    settingsTitle: 'Athar TAB Ayarları',
+    makkahDefault: 'Mekke-i Mükerreme (Varsayılan)'
+  }
+};
 
 /**
  * Toast Notification System
@@ -48,16 +194,27 @@ class AtharApp {
   constructor() {
     this.currentVerse = null;
     this.prayerTimings = null;
-    this.activeAudio = null;
     this.isPlaying = false;
+    this.isAzanPlaying = false;
     this.activePanel = null;
+    this.audioCtx = null;
+
+    // Memorization Audio Repetition State
+    this.repeatTarget = 1; // 1 (off), 3, 5, 10, or 'infinite'
+    this.repeatCurrent = 0;
   }
 
   async init() {
     try {
-      // 1. Initialize settings
+      // 1. Initialize settings & UI language
       await SettingsModule.initSettings();
       this.applyThemeAndBackground();
+      this.applyUILanguage(SettingsModule.getSetting('uiLanguage') || 'ar');
+      this.applyFeatureVisibilities();
+
+      // Read audio repeat setting
+      const savedRepeat = SettingsModule.getSetting('audioRepeat') || '1';
+      this.setRepeatTarget(savedRepeat, false);
 
       // 2. Initialize Prayer Module
       const prayerData = await PrayerModule.initPrayer();
@@ -70,6 +227,7 @@ class AtharApp {
 
       // 4. Initialize Azkar Module
       this.initAzkarSection();
+      await this.renderCustomAzkar();
 
       // 5. Setup Clock & Countdown timers
       this.startClock();
@@ -78,6 +236,7 @@ class AtharApp {
       // 6. Bind UI event listeners
       this.bindEvents();
       this.bindSettingsEvents();
+      this.bindModalEvents();
       this.loadBookmarks();
 
       // 7. Hide loading screen
@@ -101,12 +260,17 @@ class AtharApp {
       const now = new Date();
       const timeFormat = SettingsModule.getSetting('timeFormat') || '12';
       const showSeconds = SettingsModule.getSetting('showSeconds') !== false;
+      const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
 
       let hours = now.getHours();
       let ampm = '';
 
       if (timeFormat === '12') {
-        ampm = hours >= 12 ? 'م' : 'ص';
+        if (lang === 'ar') {
+          ampm = hours >= 12 ? 'م' : 'ص';
+        } else {
+          ampm = hours >= 12 ? 'PM' : 'AM';
+        }
         hours = hours % 12 || 12;
       }
 
@@ -119,41 +283,45 @@ class AtharApp {
       const elS = document.getElementById('clock-seconds');
       const elAmpm = document.getElementById('clock-ampm');
 
-      if (elH) elH.textContent = toArabicNumerals(hStr);
-      if (elM) elM.textContent = toArabicNumerals(mStr);
+      if (elH) elH.textContent = lang === 'ar' ? toArabicNumerals(hStr) : hStr;
+      if (elM) elM.textContent = lang === 'ar' ? toArabicNumerals(mStr) : mStr;
       if (elAmpm) {
         elAmpm.textContent = ampm;
         elAmpm.style.display = timeFormat === '12' ? 'inline-block' : 'none';
       }
       if (elS) {
-        elS.textContent = toArabicNumerals(sStr);
+        elS.textContent = lang === 'ar' ? toArabicNumerals(sStr) : sStr;
         elS.style.display = showSeconds ? 'block' : 'none';
       }
 
       // Update Gregorian date
-      this.updateGregorianDate(now);
+      this.updateGregorianDate(now, lang);
     };
 
     update();
     setInterval(update, 1000);
   }
 
-  updateGregorianDate(date) {
+  updateGregorianDate(date, lang = 'ar') {
     const el = document.getElementById('gregorian-date-text');
     if (!el) return;
 
-    const daysAr = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-    const monthsAr = [
-      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
-      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
-    ];
-
-    const dayName = daysAr[date.getDay()];
-    const day = toArabicNumerals(date.getDate());
-    const month = monthsAr[date.getMonth()];
-    const year = toArabicNumerals(date.getFullYear());
-
-    el.textContent = `${dayName}، ${day} ${month} ${year}`;
+    if (lang === 'ar') {
+      const daysAr = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+      const monthsAr = [
+        'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+        'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+      ];
+      const dayName = daysAr[date.getDay()];
+      const day = toArabicNumerals(date.getDate());
+      const month = monthsAr[date.getMonth()];
+      const year = toArabicNumerals(date.getFullYear());
+      el.textContent = `${dayName}، ${day} ${month} ${year}`;
+    } else {
+      const locale = lang === 'fr' ? 'fr-FR' : lang === 'tr' ? 'tr-TR' : 'en-US';
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      el.textContent = date.toLocaleDateString(locale, options);
+    }
   }
 
   updateHijriDate(hijriStr) {
@@ -163,7 +331,7 @@ class AtharApp {
     }
   }
 
-  // ─── PRAYER TIMES & COUNTDOWN ────────────────────────────────────────────────
+  // ─── PRAYER TIMES & COUNTDOWN ───────────────────────────────────────────────
 
   startPrayerCountdown() {
     const updateCountdown = () => {
@@ -174,17 +342,26 @@ class AtharApp {
       const hEl = document.getElementById('countdown-hours');
       const mEl = document.getElementById('countdown-minutes');
       const sEl = document.getElementById('countdown-seconds');
+      const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
 
-      if (nameEl) nameEl.textContent = next.nameAr || next.name;
+      if (nameEl) {
+        const trans = UI_TRANSLATIONS[lang] || UI_TRANSLATIONS.ar;
+        const prayerKey = next.name.toLowerCase();
+        nameEl.textContent = trans[prayerKey] || next.nameAr || next.name;
+      }
 
       const totalSec = Math.max(0, next.secondsRemaining);
       const hours = Math.floor(totalSec / 3600);
       const minutes = Math.floor((totalSec % 3600) / 60);
       const seconds = totalSec % 60;
 
-      if (hEl) hEl.textContent = toArabicNumerals(String(hours).padStart(2, '0'));
-      if (mEl) mEl.textContent = toArabicNumerals(String(minutes).padStart(2, '0'));
-      if (sEl) sEl.textContent = toArabicNumerals(String(seconds).padStart(2, '0'));
+      const hStr = String(hours).padStart(2, '0');
+      const mStr = String(minutes).padStart(2, '0');
+      const sStr = String(seconds).padStart(2, '0');
+
+      if (hEl) hEl.textContent = lang === 'ar' ? toArabicNumerals(hStr) : hStr;
+      if (mEl) mEl.textContent = lang === 'ar' ? toArabicNumerals(mStr) : mStr;
+      if (sEl) sEl.textContent = lang === 'ar' ? toArabicNumerals(sStr) : sStr;
 
       // Highlight active prayer card
       this.highlightCurrentPrayer(next.name);
@@ -207,6 +384,7 @@ class AtharApp {
     };
 
     const timeFormat = SettingsModule.getSetting('timeFormat') || '12';
+    const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
 
     for (const [prayer, elemId] of Object.entries(mapping)) {
       const el = document.getElementById(elemId);
@@ -216,11 +394,12 @@ class AtharApp {
       if (el && timeStr) {
         if (timeFormat === '12') {
           const [h, m] = timeStr.split(':').map(Number);
-          const ampm = h >= 12 ? ' م' : ' ص';
+          const ampm = lang === 'ar' ? (h >= 12 ? ' م' : ' ص') : (h >= 12 ? ' PM' : ' AM');
           const h12 = h % 12 || 12;
-          el.textContent = toArabicNumerals(`${h12}:${String(m).padStart(2, '0')}`) + ampm;
+          const formatted = `${h12}:${String(m).padStart(2, '0')}${ampm}`;
+          el.textContent = lang === 'ar' ? toArabicNumerals(formatted) : formatted;
         } else {
-          el.textContent = toArabicNumerals(timeStr);
+          el.textContent = lang === 'ar' ? toArabicNumerals(timeStr) : timeStr;
         }
       }
     }
@@ -238,7 +417,7 @@ class AtharApp {
     });
   }
 
-  // ─── QURAN VERSE ─────────────────────────────────────────────────────────────
+  // ─── QURAN VERSE ────────────────────────────────────────────────────────────
 
   async loadQuranVerse() {
     try {
@@ -295,7 +474,6 @@ class AtharApp {
     // Bismillah display
     const showBismillah = SettingsModule.getSetting('showBismillah') !== false;
     if (bismillahEl) {
-      // Don't show Bismillah if verse itself is from Surah At-Tawbah (9) or verse already includes it
       const isTawbah = verse.surah && verse.surah.number === 9;
       bismillahEl.style.display = (showBismillah && !isTawbah) ? 'block' : 'none';
     }
@@ -367,7 +545,50 @@ class AtharApp {
     }
   }
 
-  // ─── AUDIO RECITATION ────────────────────────────────────────────────────────
+  // ─── AUDIO RECITATION & MEMORIZATION REPETITION ─────────────────────────────
+
+  setRepeatTarget(target, showNotification = true) {
+    this.repeatTarget = target === 'infinite' ? 'infinite' : (parseInt(target, 10) || 1);
+    this.repeatCurrent = 0;
+
+    const repeatBtn = document.getElementById('audio-repeat-btn');
+    const badge = document.getElementById('repeat-badge');
+    const select = document.getElementById('setting-audio-repeat');
+
+    if (select && select.value !== String(target)) {
+      select.value = String(target);
+    }
+
+    if (this.repeatTarget === 'infinite') {
+      if (repeatBtn) repeatBtn.classList.add('active');
+      if (badge) {
+        badge.style.display = 'block';
+        badge.textContent = '∞';
+      }
+      if (showNotification) showToast('وضع حفظ القرآن: تكرار دائم للآية', 'info');
+    } else if (this.repeatTarget > 1) {
+      if (repeatBtn) repeatBtn.classList.add('active');
+      if (badge) {
+        badge.style.display = 'block';
+        badge.textContent = `${this.repeatTarget}x`;
+      }
+      if (showNotification) showToast(`وضع حفظ القرآن: تكرار ${this.repeatTarget} مرات`, 'info');
+    } else {
+      if (repeatBtn) repeatBtn.classList.remove('active');
+      if (badge) badge.style.display = 'none';
+      if (showNotification) showToast('إيقاف تكرار التلاوة', 'info');
+    }
+
+    SettingsModule.setSetting('audioRepeat', String(target));
+  }
+
+  cycleRepeatMode() {
+    const modes = ['1', '3', '5', '10', 'infinite'];
+    const current = String(this.repeatTarget);
+    const idx = modes.indexOf(current);
+    const next = modes[(idx + 1) % modes.length];
+    this.setRepeatTarget(next, true);
+  }
 
   async toggleAudio() {
     if (this.isPlaying) {
@@ -396,6 +617,8 @@ class AtharApp {
     try {
       await audioEl.play();
       this.isPlaying = true;
+      this.repeatCurrent = 0;
+
       if (playerPanel) playerPanel.style.display = 'block';
       if (playIcon) playIcon.style.display = 'none';
       if (pauseIcon) pauseIcon.style.display = 'block';
@@ -421,6 +644,8 @@ class AtharApp {
     }
 
     this.isPlaying = false;
+    this.repeatCurrent = 0;
+
     if (playerPanel) playerPanel.style.display = 'none';
     if (playIcon) playIcon.style.display = 'block';
     if (pauseIcon) pauseIcon.style.display = 'none';
@@ -449,11 +674,117 @@ class AtharApp {
     };
 
     audioEl.onended = () => {
+      if (this.repeatTarget === 'infinite') {
+        audioEl.currentTime = 0;
+        audioEl.play().catch(() => {});
+        return;
+      }
+
+      const count = parseInt(this.repeatTarget, 10) || 1;
+      this.repeatCurrent++;
+
+      if (this.repeatCurrent < count) {
+        audioEl.currentTime = 0;
+        audioEl.play().catch(() => {});
+        showToast(`تكرار التلاوة (${this.repeatCurrent + 1} من ${count})`, 'info', 1500);
+        return;
+      }
+
       this.stopAudio();
     };
   }
 
-  // ─── BOOKMARKS ───────────────────────────────────────────────────────────────
+  // ─── 8 AZAN VOICES AUDIO PREVIEW ────────────────────────────────────────────
+
+  toggleAzanPreview() {
+    const azanAudio = document.getElementById('azan-audio');
+    const testBtn = document.getElementById('btn-test-azan');
+    const voiceSelect = document.getElementById('setting-azan-voice');
+
+    if (this.isAzanPlaying) {
+      if (azanAudio) {
+        azanAudio.pause();
+        azanAudio.currentTime = 0;
+      }
+      this.isAzanPlaying = false;
+      if (testBtn) {
+        testBtn.classList.remove('btn-test-playing');
+        testBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M8 5v14l11-7z"/></svg>
+          تجربة صوت الأذان
+        `;
+      }
+      showToast('تم إيقاف الأذان', 'info');
+      return;
+    }
+
+    const voice = voiceSelect ? voiceSelect.value : 'makkah';
+    const voiceUrl = AZAN_AUDIO_URLS[voice] || AZAN_AUDIO_URLS.makkah;
+
+    if (!azanAudio) return;
+
+    azanAudio.src = voiceUrl;
+    azanAudio.load();
+
+    this.isAzanPlaying = true;
+    if (testBtn) {
+      testBtn.classList.add('btn-test-playing');
+      testBtn.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        إيقاف صوت الأذان
+      `;
+    }
+
+    showToast('جارٍ تشغيل صوت الأذان...', 'info');
+
+    azanAudio.play().catch(() => {
+      // Graceful Web Audio synthesizer fallback for offline or blocked streams
+      this.playSpiritualChimeSequence();
+    });
+
+    azanAudio.onended = () => {
+      this.isAzanPlaying = false;
+      if (testBtn) {
+        testBtn.classList.remove('btn-test-playing');
+        testBtn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M8 5v14l11-7z"/></svg>
+          تجربة صوت الأذان
+        `;
+      }
+    };
+  }
+
+  playSpiritualChimeSequence() {
+    try {
+      if (!this.audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.audioCtx = new AudioCtx();
+      }
+      if (this.audioCtx && this.audioCtx.state === 'suspended') {
+        this.audioCtx.resume();
+      }
+
+      // Play 4 spiritual harmonic tones
+      const notes = [440, 554.37, 659.25, 880];
+      notes.forEach((freq, idx) => {
+        setTimeout(() => {
+          if (!this.audioCtx) return;
+          const osc = this.audioCtx.createOscillator();
+          const gain = this.audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, this.audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.08, this.audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 1.2);
+          osc.connect(gain);
+          gain.connect(this.audioCtx.destination);
+          osc.start();
+          osc.stop(this.audioCtx.currentTime + 1.2);
+        }, idx * 450);
+      });
+    } catch {}
+  }
+
+  // ─── BOOKMARKS ──────────────────────────────────────────────────────────────
 
   async toggleCurrentBookmark() {
     if (!this.currentVerse) return;
@@ -550,7 +881,7 @@ class AtharApp {
     }
   }
 
-  // ─── AZKAR MODULE & TRACKER ──────────────────────────────────────────────────
+  // ─── AZKAR MODULE, CUSTOM PRAYERS & TASBEEH BEADS ───────────────────────────
 
   async initAzkarSection() {
     const tabs = document.querySelectorAll('.azkar-tab');
@@ -571,7 +902,6 @@ class AtharApp {
       });
     });
 
-    // Populate interactive counters
     this.setupAzkarCounters();
     this.updateAzkarProgress();
   }
@@ -602,8 +932,9 @@ class AtharApp {
   }
 
   setupAzkarCounters() {
-    const btns = document.querySelectorAll('.azkar-counter-btn');
-    btns.forEach((btn, index) => {
+    const btns = document.querySelectorAll('.azkar-counter-btn:not(.bound)');
+    btns.forEach((btn) => {
+      btn.classList.add('bound');
       const initialCount = parseInt(btn.getAttribute('data-count'), 10) || 1;
       let remaining = initialCount;
       const numSpan = btn.querySelector('.azkar-counter-num') || btn;
@@ -617,7 +948,7 @@ class AtharApp {
           if (remaining === 0) {
             btn.classList.add('done');
             btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
-            const item = btn.closest('.azkar-item');
+            const item = btn.closest('.azkar-item') || btn.closest('.custom-zikr-card');
             if (item) item.classList.add('completed');
           }
 
@@ -625,6 +956,55 @@ class AtharApp {
         }
       });
     });
+  }
+
+  async renderCustomAzkar() {
+    const emptyEl = document.getElementById('custom-azkar-empty');
+    const itemsContainer = document.getElementById('custom-azkar-items');
+    if (!itemsContainer) return;
+
+    const customAzkar = await AzkarModule.getCustomAzkar();
+
+    if (!customAzkar || customAzkar.length === 0) {
+      if (emptyEl) emptyEl.style.display = 'flex';
+      itemsContainer.innerHTML = '';
+      this.updateAzkarProgress();
+      return;
+    }
+
+    if (emptyEl) emptyEl.style.display = 'none';
+    itemsContainer.innerHTML = '';
+
+    customAzkar.forEach((item) => {
+      const card = document.createElement('div');
+      card.className = 'custom-zikr-card';
+      card.innerHTML = `
+        <div class="custom-zikr-text">${item.text}</div>
+        <div class="custom-zikr-meta">
+          <button class="azkar-counter-btn" data-count="${item.count || 1}">
+            <span class="azkar-counter-num">${item.count || 1}</span>
+          </button>
+          <div class="custom-zikr-actions">
+            <span class="azkar-repeat">${toArabicNumerals(item.count || 1)} مرات</span>
+            <button class="custom-zikr-delete" title="حذف هذا الدعاء">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+
+      // Delete listener
+      card.querySelector('.custom-zikr-delete').onclick = async () => {
+        await AzkarModule.removeCustomZikr(item.id);
+        await this.renderCustomAzkar();
+        showToast('تم حذف الدعاء المخصص', 'info');
+      };
+
+      itemsContainer.appendChild(card);
+    });
+
+    this.setupAzkarCounters();
+    this.updateAzkarProgress();
   }
 
   updateAzkarProgress() {
@@ -644,7 +1024,7 @@ class AtharApp {
     }
   }
 
-  // ─── PANELS & OVERLAY ────────────────────────────────────────────────────────
+  // ─── PANELS & OVERLAY ───────────────────────────────────────────────────────
 
   openPanel(panelId) {
     this.closeAllPanels();
@@ -671,7 +1051,7 @@ class AtharApp {
     this.activePanel = null;
   }
 
-  // ─── THEME & BACKGROUND ──────────────────────────────────────────────────────
+  // ─── THEME & FEATURE VISIBILITY ─────────────────────────────────────────────
 
   applyThemeAndBackground() {
     const bgPreset = SettingsModule.getSetting('bgPreset') || 'royal_gold';
@@ -682,7 +1062,6 @@ class AtharApp {
       bgLayer.style.background = theme.gradient;
     }
 
-    // Apply dynamic theme accents to CSS variables
     const root = document.documentElement;
     if (theme.accent) {
       root.style.setProperty('--color-accent', theme.accent);
@@ -692,7 +1071,127 @@ class AtharApp {
     }
   }
 
-  // ─── EVENT BINDINGS ──────────────────────────────────────────────────────────
+  applyFeatureVisibilities() {
+    const showClock = SettingsModule.getSetting('showClock') !== false;
+    const clockSection = document.querySelector('.clock-section');
+    if (clockSection) clockSection.style.display = showClock ? 'flex' : 'none';
+
+    const showCountdown = SettingsModule.getSetting('showCountdown') !== false;
+    const countdownSec = document.querySelector('.prayer-countdown');
+    if (countdownSec) countdownSec.style.display = showCountdown ? 'flex' : 'none';
+
+    const showPrayerBar = SettingsModule.getSetting('showPrayerBar') !== false;
+    const prayerBar = document.querySelector('.prayer-times-bar');
+    if (prayerBar) prayerBar.style.display = showPrayerBar ? 'flex' : 'none';
+
+    const showBismillah = SettingsModule.getSetting('showBismillah') !== false;
+    const bismillahEl = document.getElementById('quran-bismillah');
+    if (bismillahEl) bismillahEl.style.display = showBismillah ? 'block' : 'none';
+  }
+
+  applyUILanguage(lang = 'ar') {
+    const trans = UI_TRANSLATIONS[lang] || UI_TRANSLATIONS.ar;
+    const html = document.documentElement;
+
+    html.setAttribute('lang', lang);
+    html.setAttribute('dir', trans.dir);
+
+    // Apply translations to text nodes
+    const brandName = document.querySelector('.brand-name');
+    if (brandName) brandName.textContent = trans.appName;
+
+    const countdownLabel = document.querySelector('.countdown-label');
+    if (countdownLabel) countdownLabel.textContent = trans.nextPrayer;
+
+    const unitLabels = document.querySelectorAll('.countdown-unit-label');
+    if (unitLabels.length >= 3) {
+      unitLabels[0].textContent = trans.hour;
+      unitLabels[1].textContent = trans.min;
+      unitLabels[2].textContent = trans.sec;
+    }
+
+    const bookmarksEmpty = document.querySelector('.bookmarks-empty-text');
+    if (bookmarksEmpty) bookmarksEmpty.textContent = trans.emptyBookmarks;
+
+    // Synchronize select in settings
+    const uiLangSelect = document.getElementById('setting-ui-lang');
+    if (uiLangSelect && uiLangSelect.value !== lang) {
+      uiLangSelect.value = lang;
+    }
+  }
+
+  // ─── MODALS & CUSTOM ZIKR BINDINGS ──────────────────────────────────────────
+
+  bindModalEvents() {
+    // Custom Zikr Modal open/close
+    const customModal = document.getElementById('custom-zikr-modal');
+    const openCustomBtn = document.getElementById('btn-add-custom-zikr');
+    const openCustomEmptyBtn = document.getElementById('btn-open-custom-modal-empty');
+    const closeCustomBtn = document.getElementById('btn-close-custom-modal');
+    const saveCustomBtn = document.getElementById('btn-save-custom-zikr');
+
+    const openCustomModal = () => {
+      if (customModal) {
+        customModal.style.display = 'flex';
+        document.getElementById('custom-zikr-input-text')?.focus();
+      }
+    };
+
+    const closeCustomModal = () => {
+      if (customModal) customModal.style.display = 'none';
+    };
+
+    openCustomBtn?.addEventListener('click', openCustomModal);
+    openCustomEmptyBtn?.addEventListener('click', openCustomModal);
+    closeCustomBtn?.addEventListener('click', closeCustomModal);
+    customModal?.addEventListener('click', (e) => {
+      if (e.target === customModal) closeCustomModal();
+    });
+
+    saveCustomBtn?.addEventListener('click', async () => {
+      const textInput = document.getElementById('custom-zikr-input-text');
+      const countInput = document.getElementById('custom-zikr-input-count');
+
+      const text = textInput ? textInput.value.trim() : '';
+      const count = countInput ? (parseInt(countInput.value, 10) || 1) : 1;
+
+      if (!text) {
+        showToast('يرجى كتابة نص الدعاء أو الذكر أولاً', 'error');
+        return;
+      }
+
+      await AzkarModule.addCustomZikr(text, count);
+      if (textInput) textInput.value = '';
+      closeCustomModal();
+      await this.renderCustomAzkar();
+      showToast('تمت إضافة الدعاء إلى قائمتك بنجاح', 'success');
+    });
+
+    // What's New Modal open/close
+    const whatsNewModal = document.getElementById('whats-new-modal');
+    const openWhatsNewSettings = document.getElementById('btn-whats-new');
+    const openWhatsNewTop = document.getElementById('btn-whats-new-top');
+    const openWhatsNewBrand = document.getElementById('top-brand');
+    const closeWhatsNewBtn = document.getElementById('btn-close-whats-new');
+
+    const openWhatsNew = () => {
+      if (whatsNewModal) whatsNewModal.style.display = 'flex';
+    };
+
+    const closeWhatsNew = () => {
+      if (whatsNewModal) whatsNewModal.style.display = 'none';
+    };
+
+    openWhatsNewSettings?.addEventListener('click', openWhatsNew);
+    openWhatsNewTop?.addEventListener('click', openWhatsNew);
+    openWhatsNewBrand?.addEventListener('click', openWhatsNew);
+    closeWhatsNewBtn?.addEventListener('click', closeWhatsNew);
+    whatsNewModal?.addEventListener('click', (e) => {
+      if (e.target === whatsNewModal) closeWhatsNew();
+    });
+  }
+
+  // ─── GENERAL UI EVENT BINDINGS ──────────────────────────────────────────────
 
   bindEvents() {
     // Panel triggers
@@ -709,6 +1208,7 @@ class AtharApp {
 
     // Quran Action buttons
     document.getElementById('btn-audio')?.addEventListener('click', () => this.toggleAudio());
+    document.getElementById('audio-repeat-btn')?.addEventListener('click', () => this.cycleRepeatMode());
     document.getElementById('btn-tafseer')?.addEventListener('click', () => this.toggleTafseer());
     document.getElementById('btn-tafseer-close')?.addEventListener('click', () => {
       const drawer = document.getElementById('quran-tafseer-card');
@@ -749,12 +1249,17 @@ class AtharApp {
       }
     });
 
+    // Azan Voice Test button
+    document.getElementById('btn-test-azan')?.addEventListener('click', () => this.toggleAzanPreview());
+
     // Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
 
       if (e.key === 'Escape') {
         this.closeAllPanels();
+        document.getElementById('custom-zikr-modal').style.display = 'none';
+        document.getElementById('whats-new-modal').style.display = 'none';
         this.stopAudio();
       } else if (e.code === 'Space') {
         e.preventDefault();
@@ -765,78 +1270,101 @@ class AtharApp {
     });
   }
 
-  // ─── SETTINGS UI BINDINGS ────────────────────────────────────────────────────
+  // ─── SETTINGS UI BINDINGS ───────────────────────────────────────────────────
 
   bindSettingsEvents() {
-    // Language
+    // UI Language Selector (4 Languages: Arabic, English, French, Turkish)
+    const uiLangSelect = document.getElementById('setting-ui-lang');
+    if (uiLangSelect) {
+      uiLangSelect.value = SettingsModule.getSetting('uiLanguage') || 'ar';
+      uiLangSelect.addEventListener('change', async (e) => {
+        const lang = e.target.value;
+        await SettingsModule.setSetting('uiLanguage', lang);
+        this.applyUILanguage(lang);
+        this.startClock();
+        this.updatePrayerTimesDisplay();
+        showToast('تم تغيير لغة الواجهة', 'success');
+      });
+    }
+
+    // Quran Translation Edition (+40 Languages)
     const langSelect = document.getElementById('setting-language');
     if (langSelect) {
-      langSelect.value = SettingsModule.getSetting('language') || 'ar';
+      langSelect.value = SettingsModule.getSetting('translation') || 'eng-abdelhaleem';
       langSelect.addEventListener('change', async (e) => {
-        const lang = e.target.value;
-        await SettingsModule.setSetting('language', lang);
-
-        // Map language to fawazahmed0 translation editions
-        const editionMap = {
-          ar: null,
-          en: 'eng-abdelhaleem',
-          fr: 'fra-hamidullah',
-          ur: 'urd-jalandhry',
-          tr: 'tur-diyanetisleri',
-          id: 'ind-indonesianminis'
-        };
-        const edition = editionMap[lang];
-        if (edition) {
+        const edition = e.target.value;
+        await SettingsModule.setSetting('translation', edition);
+        if (edition === 'ar') {
+          await SettingsModule.setSetting('language', 'ar');
+          QuranModule.setTranslation(null);
+        } else {
+          await SettingsModule.setSetting('language', 'translated');
           QuranModule.setTranslation(edition);
         }
         await this.loadQuranVerse();
-        showToast('تم حفظ اللغة المفضلة', 'success');
+        showToast('تم حفظ ترجمة القرآن المختارة', 'success');
       });
     }
 
-    // Reciter
+    // Reciter Selector (18 Famous Reciters)
     const reciterSelect = document.getElementById('setting-reciter');
     if (reciterSelect) {
       const reciterId = SettingsModule.getSetting('reciter') || 'ar.alafasy';
-      // Map back to value
-      reciterSelect.value = reciterId.replace('ar.', '');
+      reciterSelect.value = reciterId;
       reciterSelect.addEventListener('change', async (e) => {
-        const map = {
-          mishari: 'ar.alafasy',
-          sudais: 'ar.abdurrahmaansudais',
-          shuraim: 'ar.saoodshuraym',
-          abdulbasit: 'ar.abdulbasit',
-          husary: 'ar.hudhaify',
-          minshawi: 'ar.minshawi',
-          ajamy: 'ar.alafasy',
-          maher: 'ar.alafasy'
-        };
-        const mappedId = map[e.target.value] || 'ar.alafasy';
+        const mappedId = e.target.value;
         await SettingsModule.setSetting('reciter', mappedId);
         QuranModule.setReciter(mappedId);
-        showToast('تم تغيير القارئ', 'success');
+        showToast('تم تغيير القارئ بنجاح', 'success');
       });
     }
 
-    // Calculation Method
+    // Memorization Audio Repeat Selector
+    const repeatSelect = document.getElementById('setting-audio-repeat');
+    if (repeatSelect) {
+      repeatSelect.value = SettingsModule.getSetting('audioRepeat') || '1';
+      repeatSelect.addEventListener('change', (e) => {
+        this.setRepeatTarget(e.target.value, true);
+      });
+    }
+
+    // Azan Voice Selector
+    const azanVoiceSelect = document.getElementById('setting-azan-voice');
+    if (azanVoiceSelect) {
+      azanVoiceSelect.value = SettingsModule.getSetting('azanVoice') || 'makkah';
+      azanVoiceSelect.addEventListener('change', async (e) => {
+        await SettingsModule.setSetting('azanVoice', e.target.value);
+        showToast('تم اختيار صوت الأذان', 'success');
+      });
+    }
+
+    // Calculation Method (12 Methods)
     const calcSelect = document.getElementById('setting-calc-method');
     if (calcSelect) {
+      calcSelect.value = SettingsModule.getSetting('calcMethod') || 4;
       calcSelect.addEventListener('change', async (e) => {
-        const methodMap = {
-          umm_al_qura: 4,
-          isna: 2,
-          mwl: 3,
-          egyptian: 5,
-          karachi: 1,
-          tehran: 7
-        };
-        const methodId = methodMap[e.target.value] || 4;
+        const methodId = parseInt(e.target.value, 10) || 4;
         await SettingsModule.setSetting('calcMethod', methodId);
         PrayerModule.setCalculationMethod(methodId);
         const data = await PrayerModule.initPrayer();
         this.prayerTimings = data.prayerTimes;
         this.updatePrayerTimesDisplay();
         showToast('تم تحديث طريقة حساب المواقيت', 'success');
+      });
+    }
+
+    // Asr Madhab (Shafi/Hanbali/Maliki vs Hanafi)
+    const madhabSelect = document.getElementById('setting-madhab');
+    if (madhabSelect) {
+      madhabSelect.value = SettingsModule.getSetting('madhab') || 'shafi';
+      madhabSelect.addEventListener('change', async (e) => {
+        const madhab = e.target.value;
+        await SettingsModule.setSetting('madhab', madhab);
+        PrayerModule.setMadhab(madhab);
+        const data = await PrayerModule.initPrayer();
+        this.prayerTimings = data.prayerTimes;
+        this.updatePrayerTimesDisplay();
+        showToast('تم تحديث مذهب صلاة العصر', 'success');
       });
     }
 
@@ -867,12 +1395,47 @@ class AtharApp {
       this.updatePrayerTimesDisplay();
     });
 
+    // Show Clock toggle
+    const toggleClock = document.getElementById('setting-show-clock');
+    if (toggleClock) {
+      toggleClock.checked = SettingsModule.getSetting('showClock') !== false;
+      toggleClock.addEventListener('change', async (e) => {
+        await SettingsModule.setSetting('showClock', e.target.checked);
+        const clock = document.querySelector('.clock-section');
+        if (clock) clock.style.display = e.target.checked ? 'flex' : 'none';
+      });
+    }
+
     // Show Seconds toggle
     const toggleSeconds = document.getElementById('setting-show-seconds');
     if (toggleSeconds) {
       toggleSeconds.checked = SettingsModule.getSetting('showSeconds') !== false;
       toggleSeconds.addEventListener('change', async (e) => {
         await SettingsModule.setSetting('showSeconds', e.target.checked);
+        const sec = document.getElementById('clock-seconds');
+        if (sec) sec.style.display = e.target.checked ? 'block' : 'none';
+      });
+    }
+
+    // Show Countdown toggle
+    const toggleCountdown = document.getElementById('setting-show-countdown');
+    if (toggleCountdown) {
+      toggleCountdown.checked = SettingsModule.getSetting('showCountdown') !== false;
+      toggleCountdown.addEventListener('change', async (e) => {
+        await SettingsModule.setSetting('showCountdown', e.target.checked);
+        const cd = document.querySelector('.prayer-countdown');
+        if (cd) cd.style.display = e.target.checked ? 'flex' : 'none';
+      });
+    }
+
+    // Show Prayer Bar toggle
+    const togglePrayerBar = document.getElementById('setting-show-prayer-bar');
+    if (togglePrayerBar) {
+      togglePrayerBar.checked = SettingsModule.getSetting('showPrayerBar') !== false;
+      togglePrayerBar.addEventListener('change', async (e) => {
+        await SettingsModule.setSetting('showPrayerBar', e.target.checked);
+        const bar = document.querySelector('.prayer-times-bar');
+        if (bar) bar.style.display = e.target.checked ? 'flex' : 'none';
       });
     }
 
@@ -887,7 +1450,16 @@ class AtharApp {
       });
     }
 
-    // Background Preset selector
+    // Auto Verse per new tab toggle
+    const toggleAutoVerse = document.getElementById('setting-auto-verse');
+    if (toggleAutoVerse) {
+      toggleAutoVerse.checked = SettingsModule.getSetting('autoVerse') !== false;
+      toggleAutoVerse.addEventListener('change', async (e) => {
+        await SettingsModule.setSetting('autoVerse', e.target.checked);
+      });
+    }
+
+    // Background Luxury Themes selector
     const presets = document.querySelectorAll('.bg-preset');
     const savedPreset = SettingsModule.getSetting('bgPreset') || 'royal_gold';
     presets.forEach((preset) => {
@@ -951,10 +1523,19 @@ class AtharApp {
       toggleNotif.checked = SettingsModule.getSetting('prayerNotification') !== false;
       toggleNotif.addEventListener('change', async (e) => {
         await SettingsModule.setSetting('prayerNotification', e.target.checked);
-        if (chrome && chrome.runtime && chrome.runtime.sendMessage) {
+        if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
           chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
         }
         showToast(e.target.checked ? 'تم تفعيل إشعارات الصلاة' : 'تم تعطيل إشعارات الصلاة', 'info');
+      });
+    }
+
+    // Azan Audio notification toggle
+    const toggleAzanSound = document.getElementById('setting-azan-sound');
+    if (toggleAzanSound) {
+      toggleAzanSound.checked = SettingsModule.getSetting('azanSoundNotification') !== false;
+      toggleAzanSound.addEventListener('change', async (e) => {
+        await SettingsModule.setSetting('azanSoundNotification', e.target.checked);
       });
     }
   }

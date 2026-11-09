@@ -5,47 +5,99 @@
    ========================================= */
 
 /* =========================================
+   0. LOCAL GOOGLE FONTS (HIGH RESOLUTION)
+   ========================================= */
+@font-face {
+  font-family: 'Amiri Quran';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/amiri-quran.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Amiri';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/amiri-regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Amiri';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/amiri-bold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/readexpro-regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/readexpro-semibold.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Readex Pro';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/readexpro-bold.ttf') format('truetype');
+}
+
+/* =========================================
    1. CSS CUSTOM PROPERTIES (THEME VARIABLES)
    ========================================= */
 :root {
   /* Primary Colors */
-  --color-bg-primary: #1a1a2e;
-  --color-bg-secondary: #16213e;
-  --color-bg-tertiary: #0f3460;
-  --color-accent: #c9a227;
-  --color-accent-hover: #d4af37;
+  --color-bg-primary: #080c14;
+  --color-bg-secondary: #0f172a;
+  --color-bg-tertiary: #1e293b;
+  --color-accent: #d4af37;
+  --color-accent-hover: #e5c058;
   --color-accent-red: #e94560;
   --color-accent-red-hover: #f25672;
+  --theme-glow: rgba(212, 175, 55, 0.22);
 
   /* Text Colors */
   --color-text-primary: #ffffff;
-  --color-text-secondary: rgba(255, 255, 255, 0.85);
-  --color-text-muted: rgba(255, 255, 255, 0.55);
-  --color-text-dimmed: rgba(255, 255, 255, 0.35);
+  --color-text-secondary: rgba(255, 255, 255, 0.88);
+  --color-text-muted: rgba(255, 255, 255, 0.62);
+  --color-text-dimmed: rgba(255, 255, 255, 0.40);
 
   /* Glass Morphism */
-  --glass-bg: rgba(255, 255, 255, 0.06);
-  --glass-bg-hover: rgba(255, 255, 255, 0.1);
+  --glass-bg: rgba(15, 23, 42, 0.68);
+  --glass-bg-hover: rgba(255, 255, 255, 0.08);
   --glass-bg-strong: rgba(255, 255, 255, 0.12);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-border-hover: rgba(255, 255, 255, 0.18);
-  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  --glass-blur: blur(20px);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-border-hover: rgba(212, 175, 55, 0.35);
+  --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --glass-blur: blur(24px);
 
   /* Panel */
-  --panel-bg: rgba(15, 15, 30, 0.95);
-  --panel-width: 420px;
+  --panel-bg: rgba(10, 14, 26, 0.96);
+  --panel-width: 440px;
 
   /* Gradients */
-  --gradient-primary: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-  --gradient-accent: linear-gradient(135deg, #c9a227 0%, #d4af37 50%, #e5c038 100%);
-  --gradient-overlay: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.1) 30%, rgba(0,0,0,0.1) 70%, rgba(0,0,0,0.4) 100%);
+  --gradient-primary: linear-gradient(135deg, #080c14 0%, #0f172a 45%, #1e293b 100%);
+  --gradient-accent: linear-gradient(135deg, #d4af37 0%, #e5c058 50%, #f3e8c8 100%);
+  --gradient-overlay: radial-gradient(circle at center, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.6) 100%);
 
-  /* Fonts */
-  --font-arabic: 'Amiri', 'Traditional Arabic', 'Simplified Arabic', 'Sakkal Majalla', 'Segoe UI', Tahoma, serif;
-  --font-arabic-ui: 'Segoe UI', 'Sakkal Majalla', Tahoma, Arial, sans-serif;
-  --font-english: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-quran: 'Amiri', 'Traditional Arabic', 'Scheherazade New', 'KFGQPC Uthmanic Script HAFS', serif;
+  /* High Quality Fonts */
+  --font-arabic: 'Amiri', 'Traditional Arabic', serif;
+  --font-arabic-ui: 'Readex Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-english: 'Readex Pro', system-ui, -apple-system, sans-serif;
+  --font-quran: 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
   --font-mono: 'Consolas', 'Courier New', monospace;
 
   /* Spacing */
@@ -624,17 +676,46 @@ input[type="checkbox"] {
   letter-spacing: 1px;
 }
 
+.brand-logo-img {
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 6px;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.35));
+}
+
+.loading-logo-img {
+  max-width: 240px;
+  max-height: 130px;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+  margin-bottom: var(--spacing-lg);
+}
+
+.about-logo-img {
+  max-width: 190px;
+  height: auto;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-md);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
 /* Arabic Verse */
 .quran-arabic {
   font-family: var(--font-quran);
-  font-size: 1.85rem;
-  line-height: 2.4;
+  font-size: 2.15rem;
+  line-height: 2.5;
   color: var(--color-text-primary);
   margin-bottom: var(--spacing-lg);
-  padding: 0 var(--spacing-md);
-  word-spacing: 3px;
+  padding: 0 var(--spacing-lg);
+  word-spacing: 6px;
+  letter-spacing: 0px;
   direction: rtl;
   text-align: center;
+  font-feature-settings: "cv01", "cv02", "calt", "liga", "clig";
+  -webkit-font-smoothing: antialiased;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.4);
 }
 
 /* Translation */
@@ -2128,3 +2209,353 @@ input[type="checkbox"] {
     border-top-color: var(--color-accent);
   }
 }
+
+/* =========================================
+   24. MODALS & CUSTOM AZKAR & ENHANCEMENTS
+   ========================================= */
+
+/* Modal Backdrop */
+.custom-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 11, 19, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-lg);
+  opacity: 0;
+  animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Modal Card */
+.custom-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 40px var(--theme-glow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 85vh;
+  animation: modalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes modalSlideUp {
+  from {
+    transform: translateY(20px) scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+/* Modal Header */
+.custom-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-bottom: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.custom-modal-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.custom-modal-title svg {
+  color: var(--color-accent);
+}
+
+.btn-modal-close {
+  background: none;
+  border: none;
+  font-size: 1.7rem;
+  line-height: 1;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+
+.btn-modal-close:hover {
+  color: var(--color-text-primary);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Modal Body */
+.custom-modal-body {
+  padding: var(--spacing-lg);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.custom-modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.modal-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.modal-textarea,
+.modal-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  resize: vertical;
+  transition: all var(--transition-fast);
+}
+
+.modal-textarea:focus,
+.modal-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Modal Footer */
+.custom-modal-footer {
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-top: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.02);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+}
+
+.btn-save-modal-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  background: var(--color-accent);
+  color: #0b0f19;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  box-shadow: 0 4px 14px rgba(201, 162, 39, 0.35);
+}
+
+.btn-save-modal-action:hover {
+  background: var(--color-accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(201, 162, 39, 0.5);
+}
+
+/* What's New Specific */
+.whats-new-card {
+  max-width: 580px;
+}
+
+.whats-new-body {
+  gap: var(--spacing-md);
+}
+
+.whats-new-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+
+.whats-new-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(201, 162, 39, 0.3);
+  transform: translateX(-2px);
+}
+
+.whats-new-icon {
+  font-size: 1.6rem;
+  line-height: 1;
+  flex-shrink: 0;
+  padding: 8px;
+  background: rgba(201, 162, 39, 0.12);
+  border-radius: var(--radius-md);
+}
+
+.whats-new-info h4 {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 4px;
+}
+
+.whats-new-info p {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+/* Custom Azkar Elements */
+.btn-add-custom-zikr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  background: rgba(201, 162, 39, 0.15);
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  margin-right: auto;
+}
+
+.btn-add-custom-zikr:hover {
+  background: var(--color-accent);
+  color: #0b0f19;
+  transform: scale(1.08);
+}
+
+.custom-azkar-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xl) var(--spacing-md);
+  text-align: center;
+  gap: var(--spacing-sm);
+  color: var(--color-text-muted);
+}
+
+.custom-empty-icon {
+  font-size: 2.8rem;
+  margin-bottom: var(--spacing-xs);
+  opacity: 0.7;
+}
+
+.custom-azkar-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.custom-zikr-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  transition: all var(--transition-fast);
+}
+
+.custom-zikr-card:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(201, 162, 39, 0.35);
+}
+
+.custom-zikr-text {
+  font-family: var(--font-arabic-text);
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--color-text-primary);
+}
+
+.custom-zikr-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: var(--spacing-xs);
+}
+
+.custom-zikr-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.custom-zikr-delete {
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.custom-zikr-delete:hover {
+  color: #ff6b6b;
+  background: rgba(255, 107, 107, 0.12);
+}
+
+/* Audio Repeat Button & Badge */
+.audio-repeat-btn {
+  position: relative;
+}
+
+.audio-repeat-btn.active {
+  color: var(--color-accent);
+  background: rgba(201, 162, 39, 0.2);
+  border-color: var(--color-accent);
+}
+
+.repeat-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: var(--color-accent);
+  color: #0b0f19;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: var(--radius-full);
+  line-height: 1;
+}
+
+/* Test Azan playing animation */
+.btn-test-playing {
+  background: rgba(201, 162, 39, 0.25) !important;
+  color: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+  animation: pulse 1.5s infinite;
+}
+

@@ -57,6 +57,7 @@ let prayerTimes = null;
 let hijriDate = null;
 let userLocation = null;
 let calculationMethod = 4; // Default: Umm Al-Qura
+let currentSchool = 0; // 0: Shafi/default, 1: Hanafi
 let countdownInterval = null;
 let use24hFormat = false;
 
@@ -178,7 +179,7 @@ async function fetchPrayerTimes(location, method) {
   const lng = location.longitude;
   const m = method !== undefined ? method : calculationMethod;
 
-  const url = `${ALADHAN_API}/${dateStr}?latitude=${lat}&longitude=${lng}&method=${m}`;
+  const url = `${ALADHAN_API}/${dateStr}?latitude=${lat}&longitude=${lng}&method=${m}&school=${currentSchool}`;
 
   try {
     const response = await fetch(url);
@@ -496,6 +497,30 @@ async function setCalculationMethod(methodId) {
 }
 
 /**
+ * Change the Asr calculation school (0: Shafi/Hanbali/Maliki, 1: Hanafi).
+ */
+async function setMadhab(madhab) {
+  currentSchool = (madhab === 'hanafi' || madhab === 1) ? 1 : 0;
+  try {
+    await storageLocalSet({ prayerMadhab: madhab });
+  } catch (error) {
+    console.error('Athar Tab – Failed to save prayer madhab:', error.message);
+  }
+
+  const location = userLocation || DEFAULT_LOCATION;
+  const result = await fetchPrayerTimes(location, calculationMethod);
+  if (result) {
+    prayerTimes = result.times;
+    hijriDate = result.hijri;
+    await cachePrayerData(result);
+    await setupAzanAlarms();
+    return getPrayerTimes();
+  }
+
+  return null;
+}
+
+/**
  * Get calculation methods list.
  */
 function getCalculationMethods() {
@@ -609,6 +634,7 @@ const PrayerModule = {
   getCurrentPrayer,
   getHijriDate,
   setCalculationMethod,
+  setMadhab,
   getCalculationMethods,
   setTimeFormat,
   formatCountdown,
@@ -629,6 +655,7 @@ export {
   getCurrentPrayer,
   getHijriDate,
   setCalculationMethod,
+  setMadhab,
   getCalculationMethods,
   setTimeFormat,
   formatCountdown,

@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>أثر تاب - Athar TAB</title>
+  <title>Athar TAB</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <!-- Loading Screen -->
   <div id="loading-screen" class="loading-screen">
     <div class="loading-content">
-      <div class="loading-logo">أثر</div>
+      <div class="loading-logo">
+        <img src="logo.jpg" alt="Athar TAB Logo" class="loading-logo-img">
+      </div>
       <div class="loading-spinner">
         <div class="spinner-ring"></div>
       </div>
-      <div class="loading-text">جارٍ التحميل...</div>
+      <div class="loading-text">أثر تاب • جارٍ التحميل...</div>
     </div>
   </div>
 
@@ -41,7 +43,8 @@
         </div>
 
         <!-- Center brand -->
-        <div class="top-bar-brand">
+        <div class="top-bar-brand" id="top-brand" title="أثر تاب - Athar TAB">
+          <img src="logo.jpg" alt="Athar TAB" class="brand-logo-img">
           <span class="brand-name">أثر تاب</span>
         </div>
 
@@ -50,6 +53,9 @@
           <div class="date-gregorian" id="gregorian-date">
             <span id="gregorian-date-text">Sunday, November 17, 2024</span>
           </div>
+          <button class="btn-icon" id="btn-whats-new-top" aria-label="ما الجديد" title="ما الجديد (What's New)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          </button>
           <button class="btn-icon settings-trigger" id="btn-settings" aria-label="الإعدادات" title="الإعدادات">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
@@ -174,20 +180,27 @@
         <!-- Audio Player (Hidden by default, shown when playing) -->
         <div class="audio-player" id="audio-player" style="display:none;">
           <div class="audio-player-inner">
-            <button class="audio-btn" id="audio-play-pause" aria-label="تشغيل/إيقاف">
+            <button class="audio-btn" id="audio-play-pause" aria-label="تشغيل/إيقاف" title="تشغيل / إيقاف">
               <svg id="audio-icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
               <svg id="audio-icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
             </button>
             <div class="audio-progress-container">
+              <div class="audio-player-meta">
+                <span class="audio-reciter-tag" id="audio-reciter-name">مشاري العفاسي</span>
+                <div class="audio-time">
+                  <span id="audio-current-time">0:00</span> / <span id="audio-total-time">0:00</span>
+                </div>
+              </div>
               <div class="audio-progress-bar" id="audio-progress-bar">
                 <div class="audio-progress-fill" id="audio-progress-fill"></div>
               </div>
-              <div class="audio-time">
-                <span id="audio-current-time">0:00</span>
-                <span id="audio-total-time">0:00</span>
-              </div>
             </div>
-            <button class="audio-btn audio-close-btn" id="audio-close" aria-label="إغلاق المشغل">
+            <!-- Memorization Audio Repetition Button -->
+            <button class="audio-btn audio-repeat-btn" id="audio-repeat-btn" aria-label="تكرار الآية للحفظ" title="تكرار الآية (وضع الحفظ)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              <span class="repeat-badge" id="repeat-badge" style="display:none;">1x</span>
+            </button>
+            <button class="audio-btn audio-close-btn" id="audio-close" aria-label="إغلاق المشغل" title="إغلاق">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
           </div>
@@ -270,10 +283,17 @@
     </div>
 
     <!-- Azkar Category Tabs -->
-    <div class="azkar-tabs">
-      <button class="azkar-tab active" data-tab="morning">أذكار الصباح</button>
-      <button class="azkar-tab" data-tab="evening">أذكار المساء</button>
-      <button class="azkar-tab" data-tab="general">أدعية عامة</button>
+    <div class="azkar-tabs-header">
+      <div class="azkar-tabs">
+        <button class="azkar-tab active" data-tab="morning">أذكار الصباح</button>
+        <button class="azkar-tab" data-tab="evening">أذكار المساء</button>
+        <button class="azkar-tab" data-tab="general">أدعية قرآنية</button>
+        <button class="azkar-tab" data-tab="custom">أدعيتي الخاصة</button>
+      </div>
+      <button class="btn-add-custom-zikr" id="btn-add-custom-zikr" title="إضافة دعاء مخصص">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>إضافة</span>
+      </button>
     </div>
 
     <!-- Azkar Content -->
@@ -481,6 +501,17 @@
           </div>
         </div>
       </div>
+
+      <!-- Custom Azkar List -->
+      <div class="azkar-list" data-content="custom" id="azkar-custom">
+        <div class="custom-azkar-empty" id="custom-azkar-empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48" style="opacity:0.4; margin-bottom:12px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <p style="color:var(--color-text-muted); font-size:0.95rem; margin-bottom:6px;">لا توجد أدعية مخصصة بعد</p>
+          <p style="color:var(--color-text-dimmed); font-size:0.8rem; margin-bottom:14px;">أضف أدعيتك وأذكارك الشخصية لمتابعتها يومياً</p>
+          <button class="btn-settings-action" id="btn-open-custom-modal-empty">+ أضف دعاءك الأول</button>
+        </div>
+        <div class="custom-azkar-items" id="custom-azkar-items"></div>
+      </div>
     </div>
 
     <!-- Azkar Progress -->
@@ -508,70 +539,164 @@
     </div>
 
     <div class="settings-content">
-      <!-- Language -->
+      <!-- UI Language & Translations -->
       <div class="settings-group">
-        <h3 class="settings-group-title">اللغة</h3>
+        <h3 class="settings-group-title">اللغات والترجمة</h3>
         <div class="settings-item">
-          <label class="settings-label" for="setting-language">لغة الترجمة</label>
-          <select class="settings-select" id="setting-language">
+          <label class="settings-label" for="setting-ui-lang">لغة الواجهة (UI Language)</label>
+          <select class="settings-select" id="setting-ui-lang">
             <option value="ar" selected>العربية</option>
             <option value="en">English</option>
             <option value="fr">Français</option>
-            <option value="ur">اردو</option>
             <option value="tr">Türkçe</option>
-            <option value="id">Bahasa Indonesia</option>
+          </select>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label" for="setting-language">ترجمة معاني القرآن (+40 لغة)</label>
+          <select class="settings-select" id="setting-language">
+            <option value="ar" selected>بدون ترجمة (عربي فقط)</option>
+            <optgroup label="الإنجليزية (English)">
+              <option value="eng-abdelhaleem">English - Abdel Haleem</option>
+              <option value="eng-sahih">English - Saheeh International</option>
+              <option value="eng-yusufali">English - Yusuf Ali</option>
+              <option value="eng-clearquran">English - The Clear Quran</option>
+            </optgroup>
+            <optgroup label="اللغات الأوروبية">
+              <option value="fra-hamidullah">Français - Hamidullah</option>
+              <option value="deu-bubenheim">Deutsch - Bubenheim</option>
+              <option value="spa-cortes">Español - Cortes</option>
+              <option value="ita-piccardo">Italiano - Piccardo</option>
+              <option value="por-hayek">Português - Samir Hayek</option>
+              <option value="rus-kuliev">Русский - Кулиев</option>
+              <option value="tur-diyanetisleri">Türkçe - Diyanet İşleri</option>
+              <option value="bos-korkut">Bosanski - Korkut</option>
+              <option value="sqi-nahi">Shqip - Hasan Nahi</option>
+              <option value="nld-keyzer">Nederlands - Keyzer</option>
+              <option value="swe-bernstrom">Svenska - Bernström</option>
+              <option value="pol-bielawski">Polski - Bielawski</option>
+              <option value="ron-grigore">Română - Grigore</option>
+            </optgroup>
+            <optgroup label="اللغات الآسيوية والإفريقية">
+              <option value="urd-jalandhry">اردو - جالندھری</option>
+              <option value="ind-indonesianminis">Bahasa Indonesia - Kemenag</option>
+              <option value="msa-basmeih">Bahasa Melayu - Basmeih</option>
+              <option value="fas-gharaati">فارسی - قرائتی</option>
+              <option value="ben-muhiuddinkhan">বাংলা - মহিউদ্দিন খান</option>
+              <option value="hin-farooq">हिन्दी - फ़ारूक़ ख़ान</option>
+              <option value="zho-majian">中文 - 马坚</option>
+              <option value="jpn-ryoichimita">日本語 - 三田了一</option>
+              <option value="kor-hamid">한국어 - حامد تشوي</option>
+              <option value="swa-barwani">Kiswahili - Al-Barwani</option>
+              <option value="som-abduh">Soomaali - Cabduh</option>
+              <option value="hau-gumi">Hausa - Abubakar Gumi</option>
+              <option value="tam-jantrust">தமிழ் - ஜான் டிரஸ்ட்</option>
+              <option value="mal-abdulhameed">മലയാളം - അബ്ദുൽ ഹമീദ്</option>
+              <option value="kur-asan">کوردی - ئاسان</option>
+              <option value="uzb-mansoor">Oʻzbekcha - Alouddin Mansur</option>
+              <option value="aze-mammadaliyev">Azərbaycan - Məmmədəliyev</option>
+              <option value="tha-kingfahad">ภาษาไทย - คิงฟะฮัด</option>
+              <option value="tgl-salih">Tagalog - Abdullatif</option>
+              <option value="pus-abdulwali">پښتو - عبدالولي</option>
+            </optgroup>
           </select>
         </div>
       </div>
 
-      <!-- Reciter -->
+      <!-- Reciter (18+ Famous Reciters) -->
       <div class="settings-group">
-        <h3 class="settings-group-title">القارئ</h3>
+        <h3 class="settings-group-title">القارئ والتلاوة (+15 قارئاً)</h3>
         <div class="settings-item">
           <label class="settings-label" for="setting-reciter">اختر القارئ</label>
           <select class="settings-select" id="setting-reciter">
-            <option value="mishari" selected>مشاري العفاسي</option>
-            <option value="sudais">عبدالرحمن السديس</option>
-            <option value="shuraim">سعود الشريم</option>
-            <option value="abdulbasit">عبدالباسط عبدالصمد</option>
-            <option value="husary">محمود خليل الحصري</option>
-            <option value="minshawi">محمد صديق المنشاوي</option>
-            <option value="ajamy">أحمد العجمي</option>
-            <option value="maher">ماهر المعيقلي</option>
+            <option value="ar.alafasy" selected>مشاري بن راشد العفاسي</option>
+            <option value="ar.abdurrahmaansudais">عبدالرحمن السديس</option>
+            <option value="ar.saoodshuraym">سعود الشريم</option>
+            <option value="ar.abdulbasitmurattal">عبدالباسط عبدالصمد (مرتل)</option>
+            <option value="ar.abdulbasitmujawwad">عبدالباسط عبدالصمد (مجود)</option>
+            <option value="ar.minshawi">محمد صديق المنشاوي (مرتل)</option>
+            <option value="ar.minshawimujawwad">محمد صديق المنشاوي (مجود)</option>
+            <option value="ar.husary">محمود خليل الحصري (مرتل)</option>
+            <option value="ar.husarymuallim">محمود خليل الحصري (المعلّم)</option>
+            <option value="ar.hudhaify">علي بن عبدالرحمن الحذيفي</option>
+            <option value="ar.mahermuaiqly">ماهر المعيقلي</option>
+            <option value="ar.ahmedajamy">أحمد بن علي العجمي</option>
+            <option value="ar.yasseraddossari">ياسر الدوسري</option>
+            <option value="ar.saadghamidi">سعد الغامدي</option>
+            <option value="ar.shaatree">أبو بكر الشاطري</option>
+            <option value="ar.muhammadayyoub">محمد أيوب</option>
+            <option value="ar.alijaber">علي جابر</option>
+            <option value="ar.nasserqatami">ناصر القطامي</option>
+          </select>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label" for="setting-audio-repeat">تكرار التلاوة (لحفظ القرآن)</label>
+          <select class="settings-select" id="setting-audio-repeat">
+            <option value="1" selected>مرة واحدة (بدون تكرار)</option>
+            <option value="3">٣ مرات</option>
+            <option value="5">٥ مرات</option>
+            <option value="10">١٠ مرات</option>
+            <option value="infinite">تكرار لا نهائي (وضع التحفيظ)</option>
           </select>
         </div>
       </div>
 
-      <!-- Prayer Calculation Method -->
+      <!-- Prayer Calculation Method (12 Methods) -->
       <div class="settings-group">
-        <h3 class="settings-group-title">حساب مواقيت الصلاة</h3>
+        <h3 class="settings-group-title">مواقيت الصلاة والأذان (١٢ طريقة)</h3>
         <div class="settings-item">
           <label class="settings-label" for="setting-calc-method">طريقة الحساب</label>
           <select class="settings-select" id="setting-calc-method">
-            <option value="umm_al_qura" selected>أم القرى</option>
-            <option value="isna">الجمعية الإسلامية لأمريكا الشمالية</option>
-            <option value="mwl">رابطة العالم الإسلامي</option>
-            <option value="egyptian">الهيئة المصرية العامة</option>
-            <option value="karachi">جامعة العلوم الإسلامية - كراتشي</option>
-            <option value="tehran">معهد الجيوفيزياء - طهران</option>
+            <option value="4" selected>جامعة أم القرى - مكة المكرمة</option>
+            <option value="3">رابطة العالم الإسلامي</option>
+            <option value="5">الهيئة المصرية العامة للمساحة</option>
+            <option value="2">الجمعية الإسلامية لأمريكا الشمالية (ISNA)</option>
+            <option value="1">جامعة العلوم الإسلامية - كراتشي</option>
+            <option value="8">منطقة الخليج العربي</option>
+            <option value="9">وزارة الأوقاف والشؤون الإسلامية - الكويت</option>
+            <option value="10">وزارة الأوقاف والشؤون الإسلامية - قطر</option>
+            <option value="11">مجلس أوغاما الإسلامي - سنغافورة</option>
+            <option value="12">اتحاد المنظمات الإسلامية - فرنسا</option>
+            <option value="13">رئاسة الشؤون الدينية (ديانت) - تركيا</option>
+            <option value="14">الإدارة الروحية لمسلمي روسيا</option>
           </select>
         </div>
         <div class="settings-item">
-          <label class="settings-label" for="setting-madhab">المذهب (العصر)</label>
+          <label class="settings-label" for="setting-madhab">مذهب صلاة العصر</label>
           <select class="settings-select" id="setting-madhab">
-            <option value="shafi" selected>الشافعي / المالكي / الحنبلي</option>
+            <option value="shafi" selected>الشافعي / المالكي / الحنبلي (الجمهور)</option>
             <option value="hanafi">الحنفي</option>
           </select>
+        </div>
+
+        <!-- 8 Azan Voices -->
+        <div class="settings-item">
+          <label class="settings-label" for="setting-azan-voice">صوت الأذان والتنبيه (٨ أصوات)</label>
+          <select class="settings-select" id="setting-azan-voice">
+            <option value="makkah" selected>أذان الحرم المكي الشريف</option>
+            <option value="madinah">أذان الحرم النبوي الشريف</option>
+            <option value="aqsa">أذان المسجد الأقصى المبارك</option>
+            <option value="egypt">أذان مصر (الشيخ محمد رفعت)</option>
+            <option value="alafasy">أذان مشاري راشد العفاسي</option>
+            <option value="abdulbasit">أذان الشيخ عبدالباسط عبدالصمد</option>
+            <option value="turkey">أذان إسطنبول (تركيا)</option>
+            <option value="zahrani">أذان الشيخ منصور الزهراني</option>
+          </select>
+        </div>
+        <div class="settings-item">
+          <button class="btn-settings-action" id="btn-test-azan" title="استمع لنموذج الأذان">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M8 5v14l11-7z"/></svg>
+            تجربة صوت الأذان
+          </button>
         </div>
       </div>
 
       <!-- Location -->
       <div class="settings-group">
-        <h3 class="settings-group-title">الموقع</h3>
+        <h3 class="settings-group-title">الموقع الجغرافي</h3>
         <div class="settings-item">
           <label class="settings-label">موقعك الحالي</label>
           <div class="settings-location">
-            <span id="current-location">غير محدد</span>
+            <span id="current-location">مكة المكرمة (افتراضي)</span>
             <button class="btn-settings-action" id="btn-detect-location">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
               تحديد تلقائي
@@ -580,14 +705,23 @@
         </div>
       </div>
 
-      <!-- Display -->
+      <!-- Feature Toggles & Display -->
       <div class="settings-group">
-        <h3 class="settings-group-title">العرض</h3>
+        <h3 class="settings-group-title">تخصيص الواجهة والعرض</h3>
         <div class="settings-item">
           <label class="settings-label">تنسيق الوقت</label>
           <div class="settings-toggle-group">
             <button class="settings-toggle active" data-format="12" id="toggle-12h">١٢ ساعة</button>
             <button class="settings-toggle" data-format="24" id="toggle-24h">٢٤ ساعة</button>
+          </div>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label">إظهار الساعة</label>
+          <div class="switch-container">
+            <label class="switch">
+              <input type="checkbox" id="setting-show-clock" checked>
+              <span class="switch-slider"></span>
+            </label>
           </div>
         </div>
         <div class="settings-item">
@@ -600,7 +734,25 @@
           </div>
         </div>
         <div class="settings-item">
-          <label class="settings-label">إظهار البسملة</label>
+          <label class="settings-label">إظهار العد التنازلي للصلاة</label>
+          <div class="switch-container">
+            <label class="switch">
+              <input type="checkbox" id="setting-show-countdown" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label">إظهار شريط مواقيت الصلاة</label>
+          <div class="switch-container">
+            <label class="switch">
+              <input type="checkbox" id="setting-show-prayer-bar" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label">إظهار البسملة في الآيات</label>
           <div class="switch-container">
             <label class="switch">
               <input type="checkbox" id="setting-show-bismillah" checked>
@@ -608,48 +760,22 @@
             </label>
           </div>
         </div>
-      </div>
-
-      <!-- Background -->
-      <div class="settings-group">
-        <h3 class="settings-group-title">الخلفية</h3>
         <div class="settings-item">
-          <label class="settings-label" for="setting-bg-type">نوع الخلفية</label>
-          <select class="settings-select" id="setting-bg-type">
-            <option value="gradient" selected>تدرج لوني</option>
-            <option value="solid">لون ثابت</option>
-            <option value="image">صورة</option>
-          </select>
-        </div>
-        <div class="bg-gradient-options" id="bg-gradient-options">
-          <div class="bg-preset-grid">
-            <button class="bg-preset active" data-bg="royal_gold" title="الذهب الملكي" style="background: linear-gradient(135deg, #0b0f19 0%, #111827 50%, #1e293b 100%);">
-              <span class="preset-label">الذهب الملكي</span>
-            </button>
-            <button class="bg-preset" data-bg="emerald_mosque" title="الزمرد النبوي" style="background: linear-gradient(135deg, #061a14 0%, #0b2e22 50%, #08231a 100%);">
-              <span class="preset-label">الزمرد النبوي</span>
-            </button>
-            <button class="bg-preset" data-bg="fajr_sky" title="سماء الفجر" style="background: linear-gradient(135deg, #0d0c1d 0%, #1f1a3a 50%, #2f204d 100%);">
-              <span class="preset-label">سماء الفجر</span>
-            </button>
-            <button class="bg-preset" data-bg="sapphire_mihrab" title="المحراب الأزرق" style="background: linear-gradient(135deg, #051329 0%, #0b2246 50%, #0d3268 100%);">
-              <span class="preset-label">المحراب الأزرق</span>
-            </button>
-            <button class="bg-preset" data-bg="andalusian_sunset" title="الغروب الأندلسي" style="background: linear-gradient(135deg, #1d0d17 0%, #2d1424 50%, #3d1a2b 100%);">
-              <span class="preset-label">الغروب الأندلسي</span>
-            </button>
-            <button class="bg-preset" data-bg="madinah_slate" title="الحجر المدني" style="background: linear-gradient(135deg, #121316 0%, #1c1e24 50%, #252830 100%);">
-              <span class="preset-label">الحجر المدني</span>
-            </button>
+          <label class="settings-label">آية جديدة تلقائياً مع كل تبويب</label>
+          <div class="switch-container">
+            <label class="switch">
+              <input type="checkbox" id="setting-auto-verse" checked>
+              <span class="switch-slider"></span>
+            </label>
           </div>
         </div>
       </div>
 
       <!-- Notifications -->
       <div class="settings-group">
-        <h3 class="settings-group-title">الإشعارات</h3>
+        <h3 class="settings-group-title">الإشعارات والتنبيهات</h3>
         <div class="settings-item">
-          <label class="settings-label">تنبيه وقت الصلاة</label>
+          <label class="settings-label">تنبيهات دخول وقت الصلاة (الأذان)</label>
           <div class="switch-container">
             <label class="switch">
               <input type="checkbox" id="setting-prayer-notification" checked>
@@ -668,11 +794,40 @@
         </div>
       </div>
 
-      <!-- About -->
+      <!-- What's New & Credits -->
+      <div class="settings-group">
+        <h3 class="settings-group-title">التحديثات والمصادر</h3>
+        <div class="settings-item">
+          <button class="btn-settings-action" id="btn-whats-new" style="width:100%; justify-content:center;">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            ما الجديد في أثر تاب؟ (What's New)
+          </button>
+        </div>
+      </div>
+
+      <!-- About & Open Source Credits -->
       <div class="settings-group settings-about">
-        <div class="about-brand">أثر تاب</div>
-        <div class="about-version">الإصدار ١.٠.٠</div>
-        <div class="about-desc">صفحة تبويب جديدة إسلامية جميلة تعرض آيات القرآن الكريم ومواقيت الصلاة والأذكار</div>
+        <img src="logo.jpg" alt="Athar TAB" class="about-logo-img">
+        <div class="about-brand">Athar TAB - أثر تاب</div>
+        <div class="about-version">الإصدار ١.١.٠ (مُحدَّث ومُحسَّن)</div>
+        <div class="about-desc">
+          لوحة تبويب إسلامية متميزة تُلهمك بآيات من الذكر الحكيم مع كل تبويب جديد، مع مواقيت دقيقة للصلاة وأذكار يومية وتلاوات عذبة.
+        </div>
+        <div class="credits-block">
+          <div class="credits-title">شكر خاص للمشاريع مفتوحة المصدر:</div>
+          <ul class="credits-list">
+            <li><strong>Qurani.ai MCP:</strong> <a href="https://qurani.ai/en/docs/mcp" target="_blank" rel="noreferrer">qurani.ai/en/docs/mcp</a></li>
+            <li><strong>Quran Text & Tafseer:</strong> <a href="https://github.com/fawazahmed0/quran-api" target="_blank" rel="noreferrer">fawazahmed0/quran-api</a> & <a href="https://alquran.cloud/" target="_blank" rel="noreferrer">AlQuran Cloud</a></li>
+            <li><strong>Metadata & Library:</strong> <a href="https://qul.tarteel.ai/" target="_blank" rel="noreferrer">Tarteel QUL</a> (Quranic Universal Library)</li>
+            <li><strong>Audio Recitations:</strong> <a href="https://islamic.network/" target="_blank" rel="noreferrer">Islamic Network</a> & QuranicAudio</li>
+            <li><strong>Translation Encyclopedia:</strong> <a href="https://quranenc.com/en/home" target="_blank" rel="noreferrer">The Noble Qur'an Encyclopedia</a></li>
+            <li><strong>Prayer Times:</strong> <a href="https://aladhan.com/" target="_blank" rel="noreferrer">Aladhan API</a></li>
+            <li><strong>Fonts:</strong> <a href="https://fonts.google.com/" target="_blank" rel="noreferrer">Google Fonts (Amiri & Readex Pro)</a></li>
+            <li><strong>Design System:</strong> <a href="https://chakra-ui.com/" target="_blank" rel="noreferrer">Chakra-UI</a></li>
+            <li><strong>Icons:</strong> <a href="https://react-icons.github.io/react-icons/" target="_blank" rel="noreferrer">React Icons</a></li>
+            <li><strong>Backgrounds:</strong> <a href="https://www.freepik.com/" target="_blank" rel="noreferrer">Freepik</a></li>
+          </ul>
+        </div>
       </div>
     </div>
   </aside>
@@ -704,8 +859,92 @@
     </div>
   </aside>
 
+  <!-- ========== ADD CUSTOM ZIKR MODAL ========== -->
+  <div class="custom-modal-backdrop" id="custom-zikr-modal" style="display:none;">
+    <div class="custom-modal-card">
+      <div class="custom-modal-header">
+        <h3 class="custom-modal-title">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          إضافة ذكر أو دعاء مخصص
+        </h3>
+        <button class="btn-modal-close" id="btn-close-custom-modal">&times;</button>
+      </div>
+      <div class="custom-modal-body">
+        <div class="modal-form-group">
+          <label class="modal-label" for="custom-zikr-input-text">نص الذكر أو الدعاء:</label>
+          <textarea class="modal-textarea" id="custom-zikr-input-text" rows="3" placeholder="أدخل نص الذكر أو الدعاء الذي تود المداومة عليه..."></textarea>
+        </div>
+        <div class="modal-form-row">
+          <div class="modal-form-group" style="flex:1;">
+            <label class="modal-label" for="custom-zikr-input-count">عدد التكرار المستهدف:</label>
+            <input type="number" class="modal-input" id="custom-zikr-input-count" min="1" max="1000" value="33">
+          </div>
+          <div class="modal-form-group" style="flex:1.5;">
+            <label class="modal-label" for="custom-zikr-input-ref">المصدر أو المناسبة (اختياري):</label>
+            <input type="text" class="modal-input" id="custom-zikr-input-ref" placeholder="مثال: دعاء الرزق / التيسير">
+          </div>
+        </div>
+        <button class="btn-save-modal-action" id="btn-save-custom-zikr">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          حفظ الذكر إلى قائمتي
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== WHAT'S NEW MODAL ========== -->
+  <div class="custom-modal-backdrop" id="whats-new-modal" style="display:none;">
+    <div class="custom-modal-card whats-new-card">
+      <div class="custom-modal-header">
+        <h3 class="custom-modal-title">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          ما الجديد في أثر تاب • الإصدار ١.١.٠
+        </h3>
+        <button class="btn-modal-close" id="btn-close-whats-new">&times;</button>
+      </div>
+      <div class="custom-modal-body whats-new-body">
+        <div class="whats-new-item">
+          <div class="whats-new-icon">✨</div>
+          <div class="whats-new-info">
+            <h4>خطوط عثمانية عالية الدقة مدمجة محلياً</h4>
+            <p>تم تضمين خط 'Amiri Quran' و 'Readex Pro' محلياً لدقة وجمال فائقين في عرض الآيات والواجهة دون تأخير أو وميض.</p>
+          </div>
+        </div>
+        <div class="whats-new-item">
+          <div class="whats-new-icon">📖</div>
+          <div class="whats-new-info">
+            <h4>تكامل مباشر مع مكتبة ترتيل QUL وفواز أحمد</h4>
+            <p>جلب نصوص الآيات بدقة عثمانية موثقة مع تفسير السراج والميسر ومعاني الكلمات المفردة لكل آية.</p>
+          </div>
+        </div>
+        <div class="whats-new-item">
+          <div class="whats-new-icon">🔊</div>
+          <div class="whats-new-info">
+            <h4>أكثر من ١٥ قارئاً و ٨ أصوات أذان مع وضع التحفيظ</h4>
+            <p>تلاوات خاشعة لـ ١٨ قارئاً مع خاصية تكرار الآية (١، ٣، ٥، ١٠، وتكرار دائم) للمساعدة في حفظ وتثبيت القرآن.</p>
+          </div>
+        </div>
+        <div class="whats-new-item">
+          <div class="whats-new-icon">📿</div>
+          <div class="whats-new-info">
+            <h4>إضافة الأدعية المخصصة وصوت المسبحة</h4>
+            <p>يمكنك الآن إضافة أدعيتك الخاصة وتتبعها يومياً، مع صوت نقر ناعم يحاكي حبات المسبحة الحقيقية.</p>
+          </div>
+        </div>
+        <div class="whats-new-item">
+          <div class="whats-new-icon">🎨</div>
+          <div class="whats-new-info">
+            <h4>زخارف إسلامية هندسية و ٦ ثيمات ملكية فاخرة</h4>
+            <p>نقوش الأرابيسك الإسلامية الهندسية مع هالة ضوئية نابضة وثيمات جديدة مستوحاة من الروضة الشريفة وقصر الحمراء.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Audio element -->
   <audio id="quran-audio" preload="none"></audio>
+  <audio id="azan-audio" preload="none"></audio>
 
   <!-- Scripts -->
   <script type="module" src="js/app.js"></script>

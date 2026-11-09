@@ -5,16 +5,24 @@
 
 const DEFAULT_SETTINGS = {
   language: 'ar',
+  uiLanguage: 'ar',
   translation: 'eng-abdelhaleem',
   reciter: 'ar.alafasy',
+  audioRepeat: '1',
+  azanVoice: 'makkah',
   calcMethod: 4, // 4: Umm Al-Qura
   madhab: 'shafi',
   timeFormat: '12', // '12' or '24'
+  showClock: true,
   showSeconds: true,
+  showCountdown: true,
+  showPrayerBar: true,
   showBismillah: true,
+  autoVerse: true,
   bgType: 'gradient',
   bgPreset: 'royal_gold',
   prayerNotification: true,
+  azanSoundNotification: true,
   azkarNotification: false,
   locationName: 'مكة المكرمة (افتراضي)',
   latitude: 21.4225,
