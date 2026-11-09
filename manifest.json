@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Athar TAB - القرآن الكريم",
   "short_name": "Athar TAB",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Transform your new tab into a beautiful Islamic dashboard with Quran verses, prayer times, Azkar, and stunning backgrounds. - حوّل تبويبك الجديد إلى لوحة إسلامية جميلة",
   "author": "Athar TAB",
   "chrome_url_overrides": {

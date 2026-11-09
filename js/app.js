@@ -143,7 +143,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'الوضع الليلي 🌙',
     lightMode: 'الوضع النهاري ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'الإصدار ١.١.٠ (مُحدَّث)',
+    aboutVersion: 'الإصدار ١.٢.٠ (مُحدَّث)',
     aboutDesc: 'لوحة تبويب إسلامية متميزة تُلهمك بآيات من الذكر الحكيم مع كل تبويب جديد، مع مواقيت دقيقة للصلاة وأذكار يومية وتلاوات عذبة.',
     shareModalTitle: 'انشر تؤجر — شارك الثواب',
     shareModalHadith: '«مَنْ دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ»',
@@ -244,7 +244,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'Dark Mode 🌙',
     lightMode: 'Light Mode ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Version 1.1.0 (Updated)',
+    aboutVersion: 'Version 1.2.0 (Updated)',
     aboutDesc: 'A distinguished Islamic new tab dashboard inspiring you with Quranic verses on every tab, alongside accurate prayer times, daily azkar, and serene recitations.',
     shareModalTitle: 'Share Thawab — Spread Goodness',
     shareModalHadith: '“Whoever guides someone to goodness will have a reward like one who did it.” [Sahih Muslim]',
@@ -1842,6 +1842,7 @@ class AtharApp {
     // Refresh dynamic data
     this.updateHijriDate(PrayerModule.getHijriDate(lang));
     this.updatePrayerTimesDisplay();
+    this.renderWhatsNew(lang);
 
     const uiLangSelect = document.getElementById('setting-ui-lang');
     if (uiLangSelect && uiLangSelect.value !== lang) {
@@ -2074,6 +2075,7 @@ class AtharApp {
     const closeWhatsNewBtn = document.getElementById('btn-close-whats-new');
 
     const openWhatsNew = () => {
+      this.renderWhatsNew();
       if (whatsNewModal) whatsNewModal.style.display = 'flex';
     };
 
@@ -2088,6 +2090,102 @@ class AtharApp {
     whatsNewModal?.addEventListener('click', (e) => {
       if (e.target === whatsNewModal) closeWhatsNew();
     });
+  }
+
+  renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
+    const titleEl = document.getElementById('whats-new-modal-title');
+    const bodyEl = document.getElementById('whats-new-body');
+    if (!bodyEl) return;
+
+    const isEn = lang === 'en';
+    const svgIcon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+    if (titleEl) {
+      titleEl.innerHTML = `${svgIcon} ${isEn ? "What's New in Athar TAB • Version 1.2.0" : "ما الجديد في أثر تاب • الإصدار ١.٢.٠"}`;
+    }
+
+    const items = isEn ? [
+      {
+        icon: '🌤️',
+        title: 'Live Weather Widget (WeatherAPI)',
+        desc: 'Advanced real-time widget in the top bar displaying temperature, conditions, wind speed, and humidity, with °C/°F toggling and an elegant stats popover.'
+      },
+      {
+        icon: '🖼️',
+        title: 'Ultra HD 4K Pixabay Backgrounds & Blur Slider',
+        desc: 'Curated 4K nature and Islamic landmarks via Pixabay, complete with a custom background blur slider and frosted glass side panels.'
+      },
+      {
+        icon: '🔁',
+        title: 'Continuous Recitation & Surah Picker',
+        desc: 'Continuous verse-by-verse autoplay of complete surahs, accompanied by a comprehensive index to browse, search, and jump to any surah or ayah.'
+      },
+      {
+        icon: '🔗',
+        title: 'Smart Quick Links',
+        desc: 'Seamlessly switch between your open browser tabs, most visited websites, or custom shortcuts with total isolation and modern tile design.'
+      },
+      {
+        icon: '⏰',
+        title: '15-Minute Prayer Reminder & Live Hijri Date',
+        desc: 'Pre-prayer reminders to get ready for wudu, pulsing golden countdown alerts when prayer time nears, and live Hijri date synced with Aladhan API.'
+      },
+      {
+        icon: '🌐',
+        title: 'Complete English Localization & Polished Light Mode',
+        desc: 'End-to-end English translation for every single header, tab, card, and setting, alongside enhanced high-contrast daylight styling.'
+      },
+      {
+        icon: '🤲',
+        title: 'Share Thawab & Support Developer',
+        desc: 'One-click modal to share the extension across WhatsApp, Telegram, and X, with direct support options via Buy Me a Coffee and PayPal.'
+      }
+    ] : [
+      {
+        icon: '🌤️',
+        title: 'تكامل حالة الطقس المباشرة (WeatherAPI)',
+        desc: 'ويدجت حي متطور في الشريط العلوي يعرض درجة الحرارة وحالة الطقس وسرعة الرياح والرطوبة، مع دعم التبديل بين المئوية والفهرنهايت وبطاقة تفصيلية أنيقة.'
+      },
+      {
+        icon: '🖼️',
+        title: 'خلفيات فائقة الدقة 4K من Pixabay وشريط تغبيش متطور',
+        desc: 'مئات الخلفيات الطبيعية والمعالم والمساجد الإسلامية المتجددة، مع شريط تحكم كامل بدرجة تغبيش الخلفية (Background Blur) وتصميم زجاجي مصنفر فخم للوحات.'
+      },
+      {
+        icon: '🔁',
+        title: 'التلاوة المستمرة واختيار السور والآيات (Surah Picker)',
+        desc: 'خاصية إكمال السورة تلقائياً آية تلو آية، مع نافذة متكاملة للبحث في فهرس سور القرآن واختيار أي سورة وآية مباشرة للتشغيل أو العرض.'
+      },
+      {
+        icon: '🔗',
+        title: 'الروابط السريعة الذكية (Quick Links)',
+        desc: 'إمكانية الاختيار بين عرض آخر التبويبات المفتوحة في المتصفح، المواقع الأكثر زيارة، أو قائمة روابطك الشخصية المخصصة مع عزل تام وتصميم عصري.'
+      },
+      {
+        icon: '⏰',
+        title: 'تنبيهات استباقية للصلاة وتنسيق العد التنازلي',
+        desc: 'تنبيه تلقائي قبل دخول وقت الصلاة بـ ١٥ دقيقة للاستعداد للوضوء، مع تمييز العد التنازلي بلون ذهبي نابض، وتاريخ هجري حي متصل بـ Aladhan API.'
+      },
+      {
+        icon: '🌐',
+        title: 'تعريب وترجمة كاملة للغة الإنجليزية والوضع النهاري',
+        desc: 'دعم كامل وثنائي الاتجاه للغة الإنجليزية في جميع اللوحات والإعدادات والتنبيهات، مع تحسينات شاملة لتباين وأناقة الوضع النهاري (Light Mode).'
+      },
+      {
+        icon: '🤲',
+        title: 'مشاركة الثواب ودعم المطور',
+        desc: 'نافذة سريعة لمشاركة أجر التبويب عبر واتساب، تيليجرام، وتويتر، مع خيارات لدعم استمرار وتطوير المشروع عبر PayPal و Buy Me a Coffee.'
+      }
+    ];
+
+    bodyEl.innerHTML = items.map(it => `
+      <div class="whats-new-item">
+        <div class="whats-new-icon">${it.icon}</div>
+        <div class="whats-new-info">
+          <h4>${it.title}</h4>
+          <p>${it.desc}</p>
+        </div>
+      </div>
+    `).join('');
   }
 
   // ─── SURAH & AYAH PICKER / AUTOPLAY ─────────────────────────────────────────

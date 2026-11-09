@@ -78,9 +78,6 @@
           <button class="btn-icon" id="btn-whats-new-top" aria-label="ما الجديد" title="ما الجديد (What's New)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
           </button>
-          <button class="btn-icon settings-trigger" id="btn-settings" aria-label="الإعدادات" title="الإعدادات">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          </button>
         </div>
       </div>
     </header>
@@ -865,13 +862,6 @@
       <div class="settings-group">
         <h3 class="settings-group-title">المظهر والخلفيات (Themes)</h3>
         <div class="settings-item">
-          <label class="settings-label">نمط الإضاءة (Theme Mode)</label>
-          <div class="settings-toggle-group">
-            <button class="settings-toggle active" data-mode="dark" id="toggle-dark-mode">الوضع الليلي 🌙</button>
-            <button class="settings-toggle" data-mode="light" id="toggle-light-mode">الوضع النهاري ☀️</button>
-          </div>
-        </div>
-        <div class="settings-item">
           <label class="settings-label" for="setting-bg-source">نوع ومصدر الخلفية</label>
           <select class="settings-select" id="setting-bg-source">
             <option value="pixabay_nature" selected>صور طبيعة فائقة الدقة ( Nature)</option>
@@ -983,7 +973,7 @@
       <div class="settings-group settings-about">
         <div class="athar-logo-wrap"><img src="icon.png" alt="Athar TAB" class="athar-logo-img" width="90" height="90"></div>
         <div class="about-brand">Athar Tab</div>
-        <div class="about-version">الإصدار ١.١.٠</div>
+        <div class="about-version">الإصدار ١.٢.٠</div>
         <div class="about-desc">
           لوحة تبويب إسلامية متميزة تُلهمك بآيات من الذكر الحكيم مع كل تبويب جديد، مع مواقيت دقيقة للصلاة وأذكار يومية وتلاوات عذبة.
         </div>
@@ -1057,44 +1047,58 @@
       <div class="custom-modal-header">
         <h3 class="custom-modal-title">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-          ما الجديد في أثر تاب • الإصدار ١.١.٠
+          ما الجديد في أثر تاب • الإصدار ١.٢.٠
         </h3>
         <button class="btn-modal-close" id="btn-close-whats-new">&times;</button>
       </div>
-      <div class="custom-modal-body whats-new-body">
+      <div class="custom-modal-body whats-new-body" id="whats-new-body">
         <div class="whats-new-item">
-          <div class="whats-new-icon">✨</div>
+          <div class="whats-new-icon">🌤️</div>
           <div class="whats-new-info">
-            <h4>خطوط عثمانية عالية الدقة مدمجة محلياً</h4>
-            <p>تم تضمين خط 'Amiri Quran' و 'Readex Pro' محلياً لدقة وجمال فائقين في عرض الآيات والواجهة دون تأخير أو وميض.</p>
+            <h4>تكامل حالة الطقس المباشرة (WeatherAPI)</h4>
+            <p>ويدجت حي متطور في الشريط العلوي يعرض درجة الحرارة وحالة الطقس وسرعة الرياح والرطوبة، مع دعم التبديل بين المئوية والفهرنهايت وبطاقة تفصيلية أنيقة.</p>
           </div>
         </div>
         <div class="whats-new-item">
-          <div class="whats-new-icon">📖</div>
+          <div class="whats-new-icon">🖼️</div>
           <div class="whats-new-info">
-            <h4>تكامل مباشر مع مكتبة ترتيل QUL وفواز أحمد</h4>
-            <p>جلب نصوص الآيات بدقة عثمانية موثقة مع تفسير السراج والميسر ومعاني الكلمات المفردة لكل آية.</p>
+            <h4>خلفيات فائقة الدقة 4K من Pixabay وشريط تغبيش متطور</h4>
+            <p>مئات الخلفيات الطبيعية والمعالم والمساجد الإسلامية المتجددة، مع شريط تحكم كامل بدرجة تغبيش الخلفية (Background Blur) وتصميم زجاجي مصنفر فخم للوحات.</p>
           </div>
         </div>
         <div class="whats-new-item">
-          <div class="whats-new-icon">🔊</div>
+          <div class="whats-new-icon">🔁</div>
           <div class="whats-new-info">
-            <h4>أكثر من ١٥ قارئاً و ٨ أصوات أذان مع وضع التحفيظ</h4>
-            <p>تلاوات خاشعة لـ ١٨ قارئاً مع خاصية تكرار الآية (١، ٣، ٥، ١٠، وتكرار دائم) للمساعدة في حفظ وتثبيت القرآن.</p>
+            <h4>التلاوة المستمرة واختيار السور والآيات (Surah Picker)</h4>
+            <p>خاصية إكمال السورة تلقائياً آية تلو آية، مع نافذة متكاملة للبحث في فهرس سور القرآن واختيار أي سورة وآية مباشرة للتشغيل أو العرض.</p>
           </div>
         </div>
         <div class="whats-new-item">
-          <div class="whats-new-icon">📿</div>
+          <div class="whats-new-icon">🔗</div>
           <div class="whats-new-info">
-            <h4>إضافة الأدعية المخصصة وصوت المسبحة</h4>
-            <p>يمكنك الآن إضافة أدعيتك الخاصة وتتبعها يومياً، مع صوت نقر ناعم يحاكي حبات المسبحة الحقيقية.</p>
+            <h4>الروابط السريعة الذكية (Quick Links)</h4>
+            <p>إمكانية الاختيار بين عرض آخر التبويبات المفتوحة في المتصفح، المواقع الأكثر زيارة، أو قائمة روابطك الشخصية المخصصة مع عزل تام وتصميم عصري.</p>
           </div>
         </div>
         <div class="whats-new-item">
-          <div class="whats-new-icon">🎨</div>
+          <div class="whats-new-icon">⏰</div>
           <div class="whats-new-info">
-            <h4>زخارف إسلامية هندسية و ٦ ثيمات ملكية فاخرة</h4>
-            <p>نقوش الأرابيسك الإسلامية الهندسية مع هالة ضوئية نابضة وثيمات جديدة مستوحاة من الروضة الشريفة وقصر الحمراء.</p>
+            <h4>تنبيهات استباقية للصلاة وتنسيق العد التنازلي</h4>
+            <p>تنبيه تلقائي قبل دخول وقت الصلاة بـ ١٥ دقيقة للاستعداد للوضوء، مع تمييز العد التنازلي بلون ذهبي نابض، وتاريخ هجري حي متصل بـ Aladhan API.</p>
+          </div>
+        </div>
+        <div class="whats-new-item">
+          <div class="whats-new-icon">🌐</div>
+          <div class="whats-new-info">
+            <h4>تعريب وترجمة كاملة للغة الإنجليزية والوضع النهاري</h4>
+            <p>دعم كامل وثنائي الاتجاه للغة الإنجليزية في جميع اللوحات والإعدادات والتنبيهات، مع تحسينات شاملة لتباين وأناقة الوضع النهاري (Light Mode).</p>
+          </div>
+        </div>
+        <div class="whats-new-item">
+          <div class="whats-new-icon">🤲</div>
+          <div class="whats-new-info">
+            <h4>مشاركة الثواب ودعم المطور</h4>
+            <p>نافذة سريعة لمشاركة أجر التبويب عبر واتساب، تيليجرام، وتويتر، مع خيارات لدعم استمرار وتطوير المشروع عبر PayPal و Buy Me a Coffee.</p>
           </div>
         </div>
       </div>
