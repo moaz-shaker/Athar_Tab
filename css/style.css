@@ -2836,17 +2836,33 @@ body.has-bg-image .background-overlay {
   color: #fff;
 }
 
-/* Surah Picker Modal */
+/* Surah Picker Modal (two-pane) */
 .surah-picker-card {
-  max-width: 680px;
-  max-height: 88vh;
+  max-width: 900px;
+  width: min(94vw, 900px);
+  max-height: 86vh;
 }
 
-.surah-picker-controls-row {
+.sp-body {
   display: grid;
-  grid-template-columns: 2.2fr 1fr;
-  gap: var(--spacing-md);
-  margin-top: var(--spacing-xs);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sp-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  min-height: 0;
+  min-width: 0;
+}
+
+.sp-surahs {
+  border-inline-end: 1px solid var(--glass-border);
 }
 
 .picker-search-box {
@@ -2857,121 +2873,254 @@ body.has-bg-image .background-overlay {
 
 .picker-search-box svg {
   position: absolute;
-  right: 14px;
+  inset-inline-start: 12px;
   color: var(--color-text-muted);
   pointer-events: none;
 }
 
 .picker-search-box .modal-input {
-  padding-right: 42px;
-  padding-left: 36px;
-  width: 100%;
+  padding-inline-start: 38px;
+  padding-inline-end: 34px;
+  border-radius: var(--radius-full, 999px);
 }
 
 .picker-search-clear {
   position: absolute;
-  left: 12px;
-  background: none;
+  inset-inline-end: 8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
   border: none;
-  color: var(--color-text-muted);
-  font-size: 1.25rem;
+  background: var(--glass-bg-strong);
+  color: var(--color-text-secondary);
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   line-height: 1;
-  padding: 2px 6px;
-  border-radius: 4px;
 }
 
-.picker-search-clear:hover {
-  color: var(--color-text-primary);
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.surah-grid-title-row {
+.sp-filters {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-top: var(--spacing-sm);
-  padding: 0 4px;
+  gap: 6px;
 }
 
-.surah-grid-title {
-  font-size: 0.85rem;
-  color: var(--color-text-secondary);
+.sp-chip {
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-family: var(--font-arabic-ui);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.sp-chip:hover { color: var(--color-accent); border-color: var(--glass-border-hover); }
+
+.sp-chip.active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #111827;
   font-weight: 600;
 }
 
 .surah-grid-count {
+  margin-inline-start: auto;
   font-size: 0.75rem;
-  color: var(--color-accent);
-  background: rgba(201, 162, 39, 0.12);
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
+  color: var(--color-text-dimmed);
+  font-family: var(--font-arabic-ui);
 }
 
-.surahs-grid-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 8px;
-  max-height: 270px;
+.sp-list {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: 4px;
-  scrollbar-width: thin;
-}
-
-.surah-grid-item {
   display: flex;
   flex-direction: column;
-  padding: 8px 10px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  text-align: right;
+  gap: 4px;
+  padding-inline-end: 4px;
+  scroll-behavior: smooth;
 }
 
-.surah-grid-item:hover {
-  background: rgba(201, 162, 39, 0.12);
-  border-color: var(--color-accent);
-  transform: translateY(-1px);
-}
-
-.surah-grid-item.selected {
-  background: rgba(201, 162, 39, 0.22);
-  border-color: var(--color-accent);
-  box-shadow: 0 0 12px rgba(201, 162, 39, 0.3);
-}
-
-.surah-item-header {
+.sp-row {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 2px;
+  gap: var(--spacing-md);
+  width: 100%;
+  padding: 8px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  text-align: start;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
 }
 
-.surah-item-num {
+.sp-row:hover { background: var(--glass-bg-hover); }
+
+.sp-row.selected {
+  background: var(--glass-bg-strong);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent) inset;
+}
+
+.sp-num {
+  position: relative;
+  flex: 0 0 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  font-family: var(--font-arabic-ui);
+}
+
+.sp-num::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 6px;
+  transform: rotate(45deg);
+  opacity: 0.7;
+}
+
+.sp-row.selected .sp-num::before { background: var(--theme-glow); opacity: 1; }
+
+.sp-names {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sp-name-ar {
+  font-family: var(--font-arabic);
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+.sp-name-en {
   font-size: 0.7rem;
   color: var(--color-text-muted);
+  direction: ltr;
+  text-align: start;
 }
 
-.surah-item-type {
+.sp-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-family: var(--font-arabic-ui);
+}
+
+.sp-type {
   font-size: 0.65rem;
-  color: var(--color-text-muted);
-  background: rgba(255, 255, 255, 0.06);
-  padding: 1px 4px;
-  border-radius: 4px;
-}
-
-.surah-item-name {
-  font-size: 0.95rem;
+  padding: 1px 8px;
+  border-radius: 999px;
   font-weight: 600;
-  color: var(--color-text-primary);
 }
 
-.surah-item-verses {
-  font-size: 0.72rem;
+.sp-type.makki { background: rgba(212, 175, 55, 0.18); color: var(--color-accent); }
+.sp-type.madani { background: rgba(52, 211, 153, 0.18); color: #10b981; }
+
+.sp-verses {
+  font-size: 0.7rem;
+  color: var(--color-text-dimmed);
+}
+
+/* Ayah pane */
+.sp-selected {
+  text-align: center;
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--glass-bg-strong), transparent);
+  border: 1px solid var(--glass-border);
+}
+
+.sp-selected-name {
+  font-family: var(--font-arabic);
+  font-size: 1.8rem;
   color: var(--color-accent);
-  margin-top: 2px;
+  line-height: 1.3;
+}
+
+.sp-selected-meta {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  font-family: var(--font-arabic-ui);
+}
+
+.sp-ayah-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.sp-stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sp-ayah-input {
+  width: 84px;
+  text-align: center;
+  padding: 6px 8px;
+}
+
+.sp-step {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--color-text-primary);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.sp-step:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+.sp-ayah-grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+  gap: 6px;
+  align-content: start;
+  padding: 2px 4px 2px 2px;
+}
+
+.sp-ayah {
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--color-text-secondary);
+  font-family: var(--font-arabic-ui);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.sp-ayah:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+.sp-ayah.selected {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #111827;
+  font-weight: 700;
+  transform: scale(1.06);
 }
 
 .surah-picker-footer {
@@ -2980,43 +3129,810 @@ body.has-bg-image .background-overlay {
   gap: var(--spacing-sm);
 }
 
-.btn-picker-play {
-  background: rgba(201, 162, 39, 0.2) !important;
-  color: var(--color-accent) !important;
-  border: 1px solid var(--color-accent) !important;
-}
+.btn-picker-play { background: var(--glass-bg-strong); color: var(--color-accent); border: 1px solid var(--color-accent); }
 
-.btn-picker-play:hover {
-  background: var(--color-accent) !important;
-  color: #0b0f19 !important;
-}
+[data-theme-mode="light"] .sp-chip.active,
+[data-theme-mode="light"] .sp-ayah.selected { color: #ffffff; }
+[data-theme-mode="light"] .sp-type.madani { color: #047857; }
 
-/* Light mode adjustments */
-[data-theme-mode="light"] .surah-grid-item {
-  background: rgba(0, 0, 0, 0.03);
-  border-color: rgba(0, 0, 0, 0.08);
-}
-
-[data-theme-mode="light"] .surah-grid-item:hover {
-  background: rgba(180, 130, 20, 0.12);
-  border-color: var(--color-accent);
-}
-
-[data-theme-mode="light"] .surah-grid-item.selected {
-  background: rgba(180, 130, 20, 0.22);
-  border-color: var(--color-accent);
-}
-
-[data-theme-mode="light"] .surah-item-type {
-  background: rgba(0, 0, 0, 0.06);
-}
-
-@media (max-width: 640px) {
-  .surah-picker-controls-row {
+@media (max-width: 720px) {
+  .sp-body {
     grid-template-columns: 1fr;
+    overflow-y: auto;
   }
-  .surahs-grid-container {
-    grid-template-columns: repeat(2, 1fr);
-    max-height: 200px;
+  .sp-surahs { border-inline-end: none; border-bottom: 1px solid var(--glass-border); }
+  .sp-list { max-height: 36vh; }
+  .sp-ayah-grid { max-height: 28vh; }
+}
+
+/* Listen button: listen -> pause -> continue */
+.btn-audio-toggle {
+  position: relative;
+  overflow: hidden;
+  min-width: 118px;
+  justify-content: center;
+}
+
+.audio-btn-icon { display: inline-flex; }
+.audio-btn-icon svg { width: 16px; height: 16px; }
+.audio-btn-icon svg.spin { animation: spinIcon 0.9s linear infinite; }
+
+@keyframes spinIcon { to { transform: rotate(360deg); } }
+
+.audio-btn-progress {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  height: 3px;
+  width: var(--audio-progress, 0%);
+  background: var(--color-accent);
+  transition: width 0.4s linear;
+  pointer-events: none;
+}
+
+.btn-audio-toggle.audio-playing {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #111827;
+  box-shadow: 0 0 18px var(--theme-glow);
+}
+
+.btn-audio-toggle.audio-playing .audio-btn-progress { background: rgba(17, 24, 39, 0.55); }
+
+.btn-audio-toggle.audio-paused {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+[data-theme-mode="light"] .btn-audio-toggle.audio-playing { color: #ffffff; }
+[data-theme-mode="light"] .btn-audio-toggle.audio-playing .audio-btn-progress { background: rgba(255, 255, 255, 0.7); }
+
+/* Surah button */
+.btn-surah-select {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: 600;
+  max-width: 220px;
+}
+
+.btn-surah-select #btn-select-surah-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-surah-select .chev { width: 14px; height: 14px; opacity: 0.8; transition: transform var(--transition-fast); }
+.btn-surah-select:hover .chev { transform: translateY(2px); }
+.btn-surah-select:hover { background: var(--theme-glow); }
+
+/* The bottom audio panel is replaced by the listen button */
+.audio-player { display: none !important; }
+
+
+
+/* =========================================
+   29. PRAYER COUNTDOWN - "SOON" STATES
+   ========================================= */
+.prayer-countdown.soon .countdown-value,
+.prayer-countdown.soon .countdown-sep {
+  color: #f59e0b;
+  text-shadow: 0 0 18px rgba(245, 158, 11, 0.55);
+  transition: color 0.4s ease;
+}
+
+.prayer-countdown.soon .countdown-prayer-name::after {
+  content: ' • اقترب الوقت';
+  font-family: var(--font-arabic-ui);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #f59e0b;
+}
+
+.prayer-countdown.urgent .countdown-value,
+.prayer-countdown.urgent .countdown-sep {
+  color: #ef4444;
+  text-shadow: 0 0 20px rgba(239, 68, 68, 0.6);
+  animation: countdownPulse 1s ease-in-out infinite;
+}
+
+.prayer-countdown.urgent .countdown-prayer-name::after {
+  color: #ef4444;
+}
+
+@keyframes countdownPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.62; }
+}
+
+[data-theme-mode="light"] .prayer-countdown.soon .countdown-value,
+[data-theme-mode="light"] .prayer-countdown.soon .countdown-sep,
+[data-theme-mode="light"] .prayer-countdown.soon .countdown-prayer-name::after {
+  color: #b45309;
+  text-shadow: none;
+}
+
+[data-theme-mode="light"] .prayer-countdown.urgent .countdown-value,
+[data-theme-mode="light"] .prayer-countdown.urgent .countdown-sep,
+[data-theme-mode="light"] .prayer-countdown.urgent .countdown-prayer-name::after {
+  color: #b91c1c;
+  text-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prayer-countdown.urgent .countdown-value,
+  .prayer-countdown.urgent .countdown-sep { animation: none; }
+}
+
+/* =========================================
+   30. QUICK LINKS - EMPTY STATE
+   ========================================= */
+.quick-links-empty {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  font-family: var(--font-arabic-ui);
+}
+
+.quick-link-title {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* =========================================
+   31. FOOTER: SHARE THAWAB & SUPPORT (left)
+   ========================================= */
+.bottom-bar {
+  position: relative;
+}
+
+.footer-support {
+  position: absolute;
+  left: var(--spacing-xl);
+  bottom: var(--spacing-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  z-index: 5;
+}
+
+.btn-support {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-family: var(--font-arabic-ui);
+  cursor: pointer;
+  transition: all var(--transition-normal);
+}
+
+.btn-support svg {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-support:hover,
+.btn-support[aria-expanded="true"] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  transform: translateY(-2px);
+}
+
+.btn-share-thawab {
+  color: var(--color-accent);
+}
+
+.support-popover {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  min-width: 250px;
+  padding: var(--spacing-md);
+  background: var(--panel-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  animation: fadeIn 0.2s ease;
+}
+
+.support-popover[hidden] {
+  display: none;
+}
+
+.support-popover-title {
+  font-family: var(--font-arabic-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  padding-bottom: var(--spacing-xs);
+  margin-bottom: var(--spacing-xs);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.support-link {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-family: var(--font-english);
+  direction: ltr;
+  transition: all var(--transition-fast);
+}
+
+.support-link[hidden] {
+  display: none;
+}
+
+.support-link:hover {
+  background: var(--glass-bg-hover);
+  color: var(--color-accent);
+}
+
+.support-emoji {
+  font-size: 1.05rem;
+}
+
+@media (max-width: 900px) {
+  .footer-support {
+    position: static;
+    justify-content: center;
+    margin-bottom: var(--spacing-md);
   }
+  .support-popover {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+/* =========================================
+   32. ROYAL THEMES LIST
+   ========================================= */
+.settings-item-column {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-sm);
+}
+
+.theme-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.theme-option {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font-family: var(--font-arabic-ui);
+  text-align: start;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.theme-option:hover {
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-hover);
+}
+
+.theme-option.active {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent), 0 6px 18px var(--theme-glow);
+}
+
+.theme-swatch {
+  flex: 0 0 52px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--swatch-accent);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.theme-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.theme-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.theme-desc {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+.theme-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: 0 0 10px;
+  box-shadow: 0 0 0 2px var(--glass-border);
+}
+
+.theme-check {
+  width: 18px;
+  height: 18px;
+  color: var(--color-accent);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: all var(--transition-fast);
+}
+
+.theme-option.active .theme-check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* =========================================
+   33. SETTINGS LOGO
+   ========================================= */
+.athar-logo-wrap {
+  width: 132px;
+  height: 132px;
+  margin: 0 auto var(--spacing-md);
+  border-radius: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 30% 25%, #11332f 0%, #07121a 75%);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 36px rgba(212, 175, 55, 0.18);
+}
+
+.athar-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 10px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+}
+
+/* =========================================
+   34. LIGHT MODE REFINEMENTS
+   ========================================= */
+[data-theme-mode="light"] {
+  --color-accent-red: #dc2626;
+  --panel-bg: rgba(255, 255, 255, 0.97);
+}
+
+[data-theme-mode="light"] .top-bar,
+[data-theme-mode="light"] .bottom-bar {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+[data-theme-mode="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.22);
+}
+
+[data-theme-mode="light"] .panel-overlay {
+  background: rgba(15, 23, 42, 0.35);
+}
+
+[data-theme-mode="light"] .switch-slider,
+[data-theme-mode="light"] .audio-progress-bar,
+[data-theme-mode="light"] .azkar-progress-bar {
+  background: rgba(15, 23, 42, 0.14);
+}
+
+[data-theme-mode="light"] .btn-tafseer-close,
+[data-theme-mode="light"] .btn-modal-close:hover,
+[data-theme-mode="light"] .picker-search-clear:hover,
+[data-theme-mode="light"] .custom-modal-header,
+[data-theme-mode="light"] .custom-modal-footer,
+[data-theme-mode="light"] .whats-new-item,
+[data-theme-mode="light"] .custom-zikr-card {
+  background: rgba(15, 23, 42, 0.04);
+}
+
+[data-theme-mode="light"] .whats-new-item:hover,
+[data-theme-mode="light"] .custom-zikr-card:hover,
+[data-theme-mode="light"] .modal-input:focus {
+  background: rgba(15, 23, 42, 0.07);
+}
+
+[data-theme-mode="light"] .tafseer-header,
+[data-theme-mode="light"] .custom-zikr-meta {
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+[data-theme-mode="light"] .toast {
+  background: rgba(255, 255, 255, 0.97);
+  color: #0f172a;
+}
+
+[data-theme-mode="light"] .quran-arabic {
+  text-shadow: none;
+}
+
+[data-theme-mode="light"] .quran-card,
+[data-theme-mode="light"] .prayer-time-card,
+[data-theme-mode="light"] .quick-link-tile,
+[data-theme-mode="light"] .btn-quick,
+[data-theme-mode="light"] .btn-support {
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme-mode="light"] .athar-logo-wrap {
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
+}
+
+/* ==========================================================================
+   28. ATHAR TAB LUXURY BRANDING, QUICK LINKS MODES, MODALS & POLISH
+   ========================================================================== */
+
+/* Urgent countdown (< 15 min) */
+.countdown-timer.countdown-urgent .countdown-value {
+  color: #f59e0b !important;
+  text-shadow: 0 0 14px rgba(245, 158, 11, 0.65), 0 0 28px rgba(245, 158, 11, 0.35) !important;
+  animation: urgentPulse 2s ease-in-out infinite;
+}
+.countdown-timer.countdown-urgent .countdown-unit-label {
+  color: #fbbf24 !important;
+}
+@keyframes urgentPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.88;
+  }
+}
+
+/* Quick Links Modes */
+.quick-links-modes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 4px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  width: fit-content;
+  margin-inline: auto;
+}
+.quick-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-secondary, #94a3b8);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+.quick-mode-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+.quick-mode-btn.active {
+  color: #0f172a;
+  background: linear-gradient(135deg, #d4af37, #f3e5ab);
+  border-color: rgba(212, 175, 55, 0.8);
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(212, 175, 55, 0.35);
+}
+
+/* Share Thawab Modal */
+.share-thawab-card,
+.support-modal-card {
+  max-width: 520px;
+  width: 92%;
+}
+.thawab-hadith-box {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.12), rgba(212, 175, 55, 0.03));
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.thawab-hadith-text {
+  font-family: 'Amiri', 'Traditional Arabic', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #f3e5ab;
+  line-height: 1.6;
+  margin-bottom: 6px;
+}
+.thawab-hadith-ref {
+  font-size: 12px;
+  color: rgba(212, 175, 55, 0.8);
+}
+.share-modal-intro {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--color-text-secondary, #cbd5e1);
+  margin-bottom: 16px;
+}
+.share-copy-box {
+  margin-bottom: 18px;
+}
+.share-label {
+  display: block;
+  font-size: 12.5px;
+  color: var(--color-text-muted, #94a3b8);
+  margin-bottom: 6px;
+}
+.share-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.share-input {
+  flex: 1;
+  direction: ltr;
+  text-align: left;
+  font-size: 12px;
+  font-family: monospace;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: #f1f5f9;
+}
+.btn-copy-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  background: linear-gradient(135deg, #d4af37, #b89326);
+  color: #0f172a;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.btn-copy-link:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+}
+.share-social-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.btn-social-share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.25s ease;
+  color: #fff;
+}
+.share-wa {
+  background: #25d366;
+  color: #fff;
+}
+.share-wa:hover {
+  background: #20ba59;
+  box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35);
+  transform: translateY(-2px);
+}
+.share-x {
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.share-x:hover {
+  background: #111;
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-2px);
+}
+.share-tg {
+  background: #229ed9;
+  color: #fff;
+}
+.share-tg:hover {
+  background: #1d8bc0;
+  box-shadow: 0 4px 14px rgba(34, 158, 217, 0.35);
+  transform: translateY(-2px);
+}
+
+/* Support Modal */
+.support-modal-desc {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--color-text-secondary, #cbd5e1);
+  margin-bottom: 20px;
+}
+.support-cards-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.support-option-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-decoration: none;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.support-option-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(212, 175, 55, 0.45);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+.option-icon-box {
+  font-size: 24px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.card-coffee .option-icon-box { background: rgba(255, 129, 63, 0.15); }
+.card-paypal .option-icon-box { background: rgba(0, 112, 186, 0.15); }
+.card-contact .option-icon-box { background: rgba(212, 175, 55, 0.15); }
+.option-text-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.option-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+}
+.option-sub {
+  font-size: 12px;
+  color: var(--color-text-muted, #94a3b8);
+}
+.option-arrow {
+  font-size: 18px;
+  color: var(--color-text-dimmed, #64748b);
+  transition: transform 0.2s ease;
+}
+.support-option-card:hover .option-arrow {
+  transform: translateX(-4px);
+  color: var(--color-accent, #d4af37);
+}
+
+/* Settings About Logo enhancement */
+.athar-logo-wrap {
+  display: inline-flex;
+  padding: 8px;
+  border-radius: 24px;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.2) 0%, rgba(15, 23, 42, 0) 70%);
+  border: 2px solid rgba(212, 175, 55, 0.45);
+  box-shadow: 0 0 24px rgba(212, 175, 55, 0.25);
+  margin-bottom: 12px;
+}
+.athar-logo-img {
+  border-radius: 18px;
+  display: block;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   LIGHT MODE POLISH & CONTRAST
+   ────────────────────────────────────────────────────────────────────────── */
+[data-theme-mode="light"] .top-bar-brand {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(180, 138, 28, 0.4);
+}
+[data-theme-mode="light"] .quick-links-modes {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+[data-theme-mode="light"] .quick-mode-btn {
+  color: #475569;
+}
+[data-theme-mode="light"] .quick-mode-btn:hover {
+  color: #0f172a;
+  background: rgba(15, 23, 42, 0.06);
+}
+[data-theme-mode="light"] .quick-mode-btn.active {
+  background: linear-gradient(135deg, #d4af37, #c69b26);
+  color: #0f172a;
+  border-color: rgba(180, 138, 28, 0.7);
+}
+[data-theme-mode="light"] .thawab-hadith-box {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05));
+  border-color: rgba(180, 138, 28, 0.35);
+}
+[data-theme-mode="light"] .thawab-hadith-text {
+  color: #92400e;
+}
+[data-theme-mode="light"] .share-input {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.18);
+  color: #0f172a;
+}
+[data-theme-mode="light"] .support-option-card {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+[data-theme-mode="light"] .support-option-card:hover {
+  background: #f8fafc;
+  border-color: rgba(180, 138, 28, 0.5);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+[data-theme-mode="light"] .option-name {
+  color: #0f172a;
+}
+[data-theme-mode="light"] .option-sub {
+  color: #64748b;
+}
+[data-theme-mode="light"] .clock-display {
+  color: #0f172a;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+[data-theme-mode="light"] .countdown-timer {
+  color: #0f172a;
+}
+[data-theme-mode="light"] .countdown-prayer-name {
+  color: #b48a1c;
+}
+[data-theme-mode="light"] .countdown-unit-label {
+  color: #64748b;
+}
+[data-theme-mode="light"] .prayer-name {
+  color: #0f172a;
+  font-weight: 700;
+}
+[data-theme-mode="light"] .prayer-time {
+  color: #334155;
+  font-weight: 700;
+}
+[data-theme-mode="light"] .quran-card {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(180, 138, 28, 0.35);
+}
+[data-theme-mode="light"] .quran-arabic {
+  color: #0f172a !important;
+}
+[data-theme-mode="light"] .quran-translation {
+  color: #334155 !important;
 }

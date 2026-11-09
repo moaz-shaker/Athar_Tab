@@ -239,6 +239,34 @@ export function getVerseAudioUrls(reciterId, surahNumber, ayahInSurah, globalVer
 // ─── Fetching Verse & Tafseer ────────────────────────────────────────────────
 
 /**
+ * Whole-chapter downloads are cached per edition+surah, so reading ayah after
+ * ayah (continuous recitation) never re-downloads the same file.
+ */
+const chapterCache = new Map();
+function fetchChapter(edition, surahNumber, timeoutMs = 4000) {
+  const key = `${edition}/${surahNumber}`;
+  if (!chapterCache.has(key)) {
+    const p = fetch(`${FAWAZ_CDN_BASE}/editions/${edition}/${surahNumber}.json`, { signal: AbortSignal.timeout(timeoutMs) })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then((data) => {
+        if (!data) chapterCache.delete(key); // allow a retry later
+        return data;
+      });
+    chapterCache.set(key, p);
+  }
+  return chapterCache.get(key);
+}
+
+/**
+ * Warm the cache for a surah (text + translation) without blocking anything.
+ */
+export function prefetchSurah(surahNumber, translationKey = currentTranslationKey) {
+  fetchChapter('ara-quranuthmanihaf', surahNumber);
+  fetchChapter(translationKey, surahNumber);
+}
+
+/**
  * Fetch a specific Ayah by Surah number and Ayah number
  */
 export async function fetchAyahBySurah(surahNumber, ayahInSurah, translationKey = currentTranslationKey) {
@@ -252,12 +280,9 @@ export async function fetchAyahBySurah(surahNumber, ayahInSurah, translationKey 
 
   // 1. Fetch Uthmani text & translation from fawazahmed0/quran-api
   try {
-    const arabicUrl = `${FAWAZ_CDN_BASE}/editions/ara-quranuthmanihaf/${surah.number}.json`;
-    const transUrl = `${FAWAZ_CDN_BASE}/editions/${translationKey}/${surah.number}.json`;
-
     const [araRes, transRes] = await Promise.all([
-      fetch(arabicUrl, { signal: AbortSignal.timeout(4000) }).then((r) => r.json()).catch(() => null),
-      fetch(transUrl, { signal: AbortSignal.timeout(4000) }).then((r) => r.json()).catch(() => null)
+      fetchChapter('ara-quranuthmanihaf', surah.number),
+      fetchChapter(translationKey, surah.number)
     ]);
 
     if (araRes && araRes.chapter && araRes.chapter[ayah - 1]) {
@@ -271,16 +296,8 @@ export async function fetchAyahBySurah(surahNumber, ayahInSurah, translationKey 
     console.warn('Athar TAB: Fawaz CDN fetch failed, trying Al-Quran Cloud:', err.message);
   }
 
-  // 2. Fetch Tafseer (تفسير السراج أو الميسر)
-  try {
-    const tafseerUrl = `${FAWAZ_CDN_BASE}/editions/ara-sirajtafseer/${surah.number}.json`;
-    const tafRes = await fetch(tafseerUrl, { signal: AbortSignal.timeout(3000) }).then((r) => r.json()).catch(() => null);
-    if (tafRes && tafRes.chapter && tafRes.chapter[ayah - 1]) {
-      tafseerText = tafRes.chapter[ayah - 1].text;
-    }
-  } catch (e) {
-    // Ignore tafseer error
-  }
+  // 2. Tafseer is loaded lazily (getTafseer) when the user opens it; never block the verse on it.
+  fetchChapter('ara-sirajtafseer', surah.number, 8000); // warm cache in the background
 
   // 3. Fallback to AlQuran Cloud if Fawaz CDN did not return Arabic text
   if (!arabicText) {
@@ -351,19 +368,8 @@ export async function fetchVerse(verseNumber, translationKey = currentTranslatio
  * Fetch on-demand Tafseer for a specific chapter and verse
  */
 export async function getTafseer(chapterNumber, verseInChapter) {
-  try {
-    const url = `${FAWAZ_CDN_BASE}/editions/ara-sirajtafseer/${chapterNumber}.json`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.chapter && data.chapter[verseInChapter - 1]) {
-        return data.chapter[verseInChapter - 1].text;
-      }
-    }
-  } catch (e) {
-    console.warn('Athar TAB: getTafseer error:', e.message);
-  }
-  return null;
+  const data = await fetchChapter('ara-sirajtafseer', chapterNumber, 8000);
+  return data?.chapter?.[verseInChapter - 1]?.text || null;
 }
 
 // ─── Verse Caching & Preferences ─────────────────────────────────────────────
@@ -518,6 +524,7 @@ const QuranModule = {
   getCurrentVerse,
   fetchVerse,
   fetchAyahBySurah,
+  prefetchSurah,
   getSurah,
   getAllSurahs,
   getTafseer,

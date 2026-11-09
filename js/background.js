@@ -7,6 +7,9 @@
 const ALARM_MIDNIGHT_RESET = 'athar_midnight_reset';
 const ALARM_PRAYER_PREFIX = 'athar_prayer_';
 const ALARM_CHECK_PRAYERS = 'athar_check_prayers';
+const ALARM_SOON_PREFIX = 'athar_soon_';
+const ALARM_BADGE_CLEAR = 'athar_badge_clear';
+const SOON_MINUTES = 15;
 
 /**
  * Extension installation / update handler
@@ -48,6 +51,11 @@ chrome.runtime.onInstalled.addListener((details) => {
   schedulePrayerAlarms();
 });
 
+chrome.runtime.onStartup.addListener(() => {
+  chrome.alarms.create(ALARM_CHECK_PRAYERS, { periodInMinutes: 30 });
+  schedulePrayerAlarms();
+});
+
 /**
  * Setup midnight alarm for daily azkar progress reset
  */
@@ -62,21 +70,50 @@ function setupMidnightAlarm() {
   });
 }
 
+function todayKey(d = new Date()) {
+  return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+}
+
 /**
- * Schedule upcoming prayer alarms based on cached timings
+ * Make sure we have today's prayer times even if no new tab was opened today.
+ */
+async function ensureTodaysTimings(data) {
+  if (data.cachedPrayerTimes && data.prayerCacheDate === todayKey()) return data.cachedPrayerTimes;
+
+  try {
+    const loc = data.savedLocation || { latitude: 21.4225, longitude: 39.8262 };
+    const method = data.calculationMethod ?? 4;
+    const school = (data.prayerMadhab === 'hanafi' || data.prayerMadhab === 1) ? 1 : 0;
+    const url = `https://api.aladhan.com/v1/timings/${todayKey()}?latitude=${loc.latitude}&longitude=${loc.longitude}&method=${method}&school=${school}`;
+    const res = await fetch(url);
+    const json = await res.json();
+    if (json.code === 200 && json.data) {
+      const times = {};
+      for (const name of ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']) {
+        times[name] = { name, time: json.data.timings[name] };
+      }
+      await chrome.storage.local.set({ cachedPrayerTimes: times, prayerCacheDate: todayKey() });
+      return times;
+    }
+  } catch (err) {
+    console.warn('Athar TAB: background prayer refresh failed:', err.message);
+  }
+  return data.cachedPrayerTimes || null;
+}
+
+/**
+ * Schedule upcoming prayer alarms (at prayer time and 15 minutes before)
  */
 async function schedulePrayerAlarms() {
   try {
-    const data = await chrome.storage.local.get(['cachedPrayerTimes', 'cachedPrayerTimings', 'prayerCacheDate', 'cachedTimingsDate']);
-    const timings = data.cachedPrayerTimes || data.cachedPrayerTimings;
+    const data = await chrome.storage.local.get(['cachedPrayerTimes', 'cachedPrayerTimings', 'prayerCacheDate', 'savedLocation', 'calculationMethod', 'prayerMadhab']);
+    const timings = (await ensureTodaysTimings(data)) || data.cachedPrayerTimings;
     if (!timings) return;
 
     const syncData = await chrome.storage.sync.get(['settings']);
     const settings = syncData.settings || {};
-    if (settings.prayerNotification === false) {
-      clearPrayerAlarms();
-      return;
-    }
+    await clearPrayerAlarms();
+    if (settings.prayerNotification === false && settings.prayerSoonNotification === false) return;
 
     const now = new Date();
     const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
@@ -94,11 +131,13 @@ async function schedulePrayerAlarms() {
 
       const prayerDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0);
 
-      if (prayerDate.getTime() > now.getTime()) {
-        const alarmName = `${ALARM_PRAYER_PREFIX}${prayer}`;
-        chrome.alarms.create(alarmName, {
-          when: prayerDate.getTime()
-        });
+      if (prayerDate.getTime() > now.getTime() && settings.prayerNotification !== false) {
+        chrome.alarms.create(`${ALARM_PRAYER_PREFIX}${prayer}`, { when: prayerDate.getTime() });
+      }
+
+      const soonTime = prayerDate.getTime() - SOON_MINUTES * 60 * 1000;
+      if (soonTime > now.getTime() && settings.prayerSoonNotification !== false) {
+        chrome.alarms.create(`${ALARM_SOON_PREFIX}${prayer}`, { when: soonTime });
       }
     }
   } catch (err) {
@@ -112,8 +151,8 @@ async function schedulePrayerAlarms() {
 async function clearPrayerAlarms() {
   const alarms = await chrome.alarms.getAll();
   for (const alarm of alarms) {
-    if (alarm.name.startsWith(ALARM_PRAYER_PREFIX)) {
-      chrome.alarms.clear(alarm.name);
+    if (alarm.name.startsWith(ALARM_PRAYER_PREFIX) || alarm.name.startsWith(ALARM_SOON_PREFIX)) {
+      await chrome.alarms.clear(alarm.name);
     }
   }
 }
@@ -132,6 +171,25 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   // Periodic check
   if (alarm.name === ALARM_CHECK_PRAYERS) {
     schedulePrayerAlarms();
+    return;
+  }
+
+  if (alarm.name === ALARM_BADGE_CLEAR) {
+    chrome.action.setBadgeText({ text: '' });
+    return;
+  }
+
+  // "Prayer is near" notification (15 minutes before)
+  if (alarm.name.startsWith(ALARM_SOON_PREFIX)) {
+    const prayer = alarm.name.replace(ALARM_SOON_PREFIX, '');
+    const namesAr = { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
+    chrome.notifications.create(`soon_${prayer}_${Date.now()}`, {
+      type: 'basic',
+      iconUrl: 'icons/icon128.png',
+      title: 'اقترب موعد الصلاة',
+      message: `باقي ${SOON_MINUTES} دقيقة على أذان ${namesAr[prayer] || prayer} — استعد للصلاة`,
+      priority: 1
+    });
     return;
   }
 
@@ -162,10 +220,8 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     chrome.action.setBadgeText({ text: 'صلاة' });
     chrome.action.setBadgeBackgroundColor({ color: '#c9a227' });
 
-    // Clear badge after 15 minutes
-    setTimeout(() => {
-      chrome.action.setBadgeText({ text: '' });
-    }, 15 * 60 * 1000);
+    // Clear badge after 15 minutes (alarms survive service-worker shutdown, timers don't)
+    chrome.alarms.create(ALARM_BADGE_CLEAR, { delayInMinutes: 15 });
   }
 });
 

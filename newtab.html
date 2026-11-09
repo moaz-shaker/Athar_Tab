@@ -24,7 +24,6 @@
     <!-- ========== TOP BAR ========== -->
     <header class="top-bar">
       <div class="top-bar-content">
-        <!-- Hijri Date (Right side in RTL) -->
         <div class="date-hijri" id="hijri-date">
           <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
           <span id="hijri-date-text">١٥ جمادى الأولى ١٤٤٦</span>
@@ -55,8 +54,22 @@
 
     <!-- ========== CENTER CONTENT ========== -->
     <main class="center-content">
-       <!-- Quick Links Section (روابط سريعة) -->
+       <!-- Quick Links Section (روابط سريعة والتبويبات المفتوحة) -->
       <section class="quick-links-section" id="quick-links-section">
+        <div class="quick-links-modes" id="quick-links-modes">
+          <button class="quick-mode-btn active" id="btn-quick-mode-custom" data-mode="custom" title="روابطي المفضلة">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            <span>روابطي</span>
+          </button>
+          <button class="quick-mode-btn" id="btn-quick-mode-recent" data-mode="recent" title="آخر التبويبات المفتوحة في المتصفح">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+            <span>التبويبات المفتوحة</span>
+          </button>
+          <button class="quick-mode-btn" id="btn-quick-mode-top" data-mode="top" title="المواقع الأكثر زيارة">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            <span>الأكثر زيارة</span>
+          </button>
+        </div>
         <div class="quick-links-container" id="quick-links-container">
           <!-- Dynamic links injected via app.js -->
         </div>
@@ -76,17 +89,17 @@
       <section class="prayer-countdown">
         <div class="countdown-prayer-name" id="next-prayer-name">المغرب</div>
         <div class="countdown-timer" id="countdown-timer" dir="ltr">
-          <div class="countdown-unit">
+          <div class="countdown-unit" id="countdown-hours-unit">
             <span class="countdown-value" id="countdown-hours">02</span>
             <span class="countdown-unit-label">ساعة</span>
           </div>
-          <span class="countdown-sep">:</span>
-          <div class="countdown-unit">
+          <span class="countdown-sep" id="countdown-hours-sep">:</span>
+          <div class="countdown-unit" id="countdown-minutes-unit">
             <span class="countdown-value" id="countdown-minutes">34</span>
             <span class="countdown-unit-label">دقيقة</span>
           </div>
-          <span class="countdown-sep">:</span>
-          <div class="countdown-unit">
+          <span class="countdown-sep" id="countdown-minutes-sep">:</span>
+          <div class="countdown-unit" id="countdown-seconds-unit">
             <span class="countdown-value" id="countdown-seconds">15</span>
             <span class="countdown-unit-label">ثانية</span>
           </div>
@@ -134,13 +147,15 @@
 
           <!-- Action Buttons -->
           <div class="quran-actions">
-            <button class="btn-quran-action" id="btn-audio" aria-label="تشغيل الصوت" title="استماع">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-              <span>استماع</span>
+            <button class="btn-quran-action btn-audio-toggle" id="btn-audio" aria-label="تشغيل التلاوة" title="استماع">
+              <span class="audio-btn-icon" id="btn-audio-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+              <span id="btn-audio-label">استماع</span>
+              <span class="audio-btn-progress" aria-hidden="true"></span>
             </button>
-            <button class="btn-quran-action" id="btn-select-surah" aria-label="اختيار سورة وآية" title="فهرس القرآن واختيار سورة وآية">
+            <button class="btn-quran-action btn-surah-select" id="btn-select-surah" aria-haspopup="dialog" aria-label="اختيار سورة وآية" title="فهرس القرآن واختيار سورة وآية">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-              <span>اختيار سورة</span>
+              <span id="btn-select-surah-label">اختيار سورة</span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
             <button class="btn-quran-action" id="btn-tafseer" aria-label="تفسير الآية" title="التفسير">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
@@ -215,6 +230,29 @@
 
     <!-- ========== BOTTOM BAR ========== -->
     <footer class="bottom-bar">
+      <!-- Share / Support (left side of footer) -->
+      <div class="footer-support" id="footer-support">
+        <button class="btn-support btn-share-thawab" id="btn-share-thawab" title="شارك الثواب - انشر الإضافة لتنال أجرها">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>شارك الثواب</span>
+        </button>
+        <button class="btn-support" id="btn-support-toggle" aria-haspopup="true" aria-expanded="false" title="ادعم المطوّر وتواصل معه">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+          <span>ادعمني</span>
+        </button>
+        <div class="support-popover" id="support-popover" hidden>
+          <div class="support-popover-title">تواصل معي وادعم المشروع</div>
+          <a class="support-link" id="link-bmc" href="#" target="_blank" rel="noopener noreferrer"><span class="support-emoji">☕</span> Buy Me a Coffee</a>
+          <a class="support-link" id="link-paypal" href="#" target="_blank" rel="noopener noreferrer"><span class="support-emoji">💳</span> PayPal</a>
+          <a class="support-link" id="link-email" href="#" target="_blank" rel="noopener noreferrer"><span class="support-emoji">✉️</span> <span id="link-email-text">البريد الإلكتروني</span></a>
+          <a class="support-link" id="link-github" href="#" target="_blank" rel="noopener noreferrer"><span class="support-emoji">💻</span> GitHub</a>
+          <a class="support-link" id="link-linkedin" href="#" target="_blank" rel="noopener noreferrer"><span class="support-emoji">🔗</span> LinkedIn</a>
+          <a class="support-link" id="link-github" href="#" target="_blank" rel="noopener noreferrer" hidden><span class="support-emoji">🐙</span> GitHub</a>
+          <a class="support-link" id="link-linkedin" href="#" target="_blank" rel="noopener noreferrer" hidden><span class="support-emoji">💼</span> LinkedIn</a>
+          <a class="support-link" id="link-website" href="#" target="_blank" rel="noopener noreferrer" hidden><span class="support-emoji">🌐</span> الموقع</a>
+        </div>
+      </div>
+
       <!-- Prayer Times Row -->
       <div class="prayer-times-row" id="prayer-times-row">
         <div class="prayer-time-card" data-prayer="fajr">
@@ -255,7 +293,7 @@
       </div>
 
       <!-- Quick Access Buttons -->
-      <div class="quick-access">
+        <div class="quick-access">
         <button class="btn-quick" id="btn-azkar" aria-label="الأذكار">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>أذكار</span>
@@ -784,6 +822,14 @@
           </div>
         </div>
         <div class="settings-item">
+          <label class="settings-label" for="setting-quick-links-source">مصدر الروابط السريعة</label>
+          <select class="settings-select" id="setting-quick-links-source">
+            <option value="custom">روابطي المخصصة</option>
+            <option value="recent">آخر التبويبات المفتوحة (Recent Tabs)</option>
+            <option value="top">الأكثر زيارة (Most Visited)</option>
+          </select>
+        </div>
+        <div class="settings-item">
           <label class="settings-label">آية جديدة تلقائياً مع كل تبويب</label>
           <div class="switch-container">
             <label class="switch">
@@ -809,19 +855,49 @@
           <select class="settings-select" id="setting-bg-source">
             <option value="pixabay_nature" selected>صور طبيعة فائقة الدقة ( Nature)</option>
             <option value="pixabay_islamic">معالم ومساجد إسلامية ( Islamic)</option>
-            <option value="pixabay_all">خليط طبيعة وإسلامي ( Nature & Islamic)</option> <option value="royal">الثيمات الملكية (Royal Mix)</option>
+            <option value="pixabay_all">خليط طبيعة وإسلامي ( Nature & Islamic)</option>
             <option value="gradient">التدرجات الملكية الفاخرة (Luxury Gradients)</option>
           </select>
         </div>
-        <div class="settings-item" id="bg-presets-container">
+        <div class="settings-item settings-item-column" id="bg-presets-container">
           <label class="settings-label">الثيمات الملكية (عند اختيار التدرجات)</label>
-          <div class="bg-presets-grid">
-            <button class="bg-preset active" data-bg="royal_gold" title="الذهب الملكي" style="background: linear-gradient(135deg, #080c14, #1e293b); border: 2px solid #d4af37;"></button>
-            <button class="bg-preset" data-bg="emerald_mosque" title="الزمرد " style="background: linear-gradient(135deg, #04140f, #0d3829); border: 2px solid #34d399;"></button>
-            <button class="bg-preset" data-bg="fajr_sky" title="سماء الفجر" style="background: linear-gradient(135deg, #090817, #2a1b42); border: 2px solid #c084fc;"></button>
-            <button class="bg-preset" data-bg="sapphire_mihrab" title="المحراب الأزرق" style="background: linear-gradient(135deg, #030d1c, #0c2b5c); border: 2px solid #38bdf8;"></button>
-            <button class="bg-preset" data-bg="andalusian_sunset" title="الغروب " style="background: linear-gradient(135deg, #14070e, #381329); border: 2px solid #fb923c;"></button>
-            <button class="bg-preset" data-bg="madinah_slate" title="الحجر المدني" style="background: linear-gradient(135deg, #0d0e11, #21252d); border: 2px solid #f1f5f9;"></button>
+          <div class="theme-list" id="theme-list" role="radiogroup" aria-label="الثيمات الملكية">
+            <button type="button" class="theme-option" role="radio" aria-checked="false" data-bg="royal_gold">
+              <span class="theme-swatch" style="background: linear-gradient(135deg, #080c14, #1e293b); --swatch-accent: #d4af37;"></span>
+              <span class="theme-info"><span class="theme-name">الذهب الملكي</span><span class="theme-desc">ذهبي فاخر على أرضية داكنة</span></span>
+              <span class="theme-dot" style="background:#d4af37"></span>
+              <svg class="theme-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button type="button" class="theme-option" role="radio" aria-checked="false" data-bg="emerald_mosque">
+              <span class="theme-swatch" style="background: linear-gradient(135deg, #04140f, #0d3829); --swatch-accent: #34d399;"></span>
+              <span class="theme-info"><span class="theme-name">الزمرد النبوي</span><span class="theme-desc">أخضر زمردي هادئ</span></span>
+              <span class="theme-dot" style="background:#34d399"></span>
+              <svg class="theme-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button type="button" class="theme-option" role="radio" aria-checked="false" data-bg="fajr_sky">
+              <span class="theme-swatch" style="background: linear-gradient(135deg, #090817, #2a1b42); --swatch-accent: #c084fc;"></span>
+              <span class="theme-info"><span class="theme-name">سماء الفجر</span><span class="theme-desc">بنفسجي ليلي عميق</span></span>
+              <span class="theme-dot" style="background:#c084fc"></span>
+              <svg class="theme-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button type="button" class="theme-option" role="radio" aria-checked="false" data-bg="sapphire_mihrab">
+              <span class="theme-swatch" style="background: linear-gradient(135deg, #030d1c, #0c2b5c); --swatch-accent: #38bdf8;"></span>
+              <span class="theme-info"><span class="theme-name">المحراب الأزرق</span><span class="theme-desc">أزرق ياقوتي صافٍ</span></span>
+              <span class="theme-dot" style="background:#38bdf8"></span>
+              <svg class="theme-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button type="button" class="theme-option" role="radio" aria-checked="false" data-bg="andalusian_sunset">
+              <span class="theme-swatch" style="background: linear-gradient(135deg, #14070e, #381329); --swatch-accent: #fb923c;"></span>
+              <span class="theme-info"><span class="theme-name">الغروب الأندلسي</span><span class="theme-desc">برتقالي دافئ عند الغروب</span></span>
+              <span class="theme-dot" style="background:#fb923c"></span>
+              <svg class="theme-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <button type="button" class="theme-option" role="radio" aria-checked="false" data-bg="madinah_slate">
+              <span class="theme-swatch" style="background: linear-gradient(135deg, #0d0e11, #21252d); --swatch-accent: #f1f5f9;"></span>
+              <span class="theme-info"><span class="theme-name">الحجر المدني</span><span class="theme-desc">رمادي أنيق بلمسة فضية</span></span>
+              <span class="theme-dot" style="background:#f1f5f9"></span>
+              <svg class="theme-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
           </div>
         </div>
         <div class="settings-item">
@@ -840,6 +916,15 @@
           <div class="switch-container">
             <label class="switch">
               <input type="checkbox" id="setting-prayer-notification" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label">تنبيه قبل الأذان بـ ١٥ دقيقة</label>
+          <div class="switch-container">
+            <label class="switch">
+              <input type="checkbox" id="setting-prayer-soon-notification" checked>
               <span class="switch-slider"></span>
             </label>
           </div>
@@ -868,7 +953,7 @@
 
       <!-- About & Open Source Credits -->
       <div class="settings-group settings-about">
-        <img src="icon.png" alt="Athar TAB" class="athar-logo-img">
+        <div class="athar-logo-wrap"><img src="icon.png" alt="Athar TAB" class="athar-logo-img" width="110" height="110"></div>
         <div class="about-brand">Athar TAB</div>
         <div class="about-version">الإصدار ١.١.٠ (مُحدَّث )</div>
         <div class="about-desc">
@@ -1019,46 +1104,50 @@
 
   <!-- ========== SURAH & AYAH SELECTOR MODAL ========== -->
   <div class="custom-modal-backdrop" id="surah-picker-modal" style="display:none;">
-    <div class="custom-modal-card surah-picker-card">
+    <div class="custom-modal-card surah-picker-card" role="dialog" aria-modal="true" aria-labelledby="surah-picker-title">
       <div class="custom-modal-header">
-        <h3 class="custom-modal-title">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-          </svg>
-          فهرس القرآن الكريم - اختيار سورة وآية
+        <h3 class="custom-modal-title" id="surah-picker-title">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          فهرس القرآن الكريم
         </h3>
-        <button class="btn-modal-close" id="btn-close-surah-picker">&times;</button>
+        <button class="btn-modal-close" id="btn-close-surah-picker" aria-label="إغلاق">&times;</button>
       </div>
-      <div class="custom-modal-body">
-        <!-- Search Bar for quick filtering -->
-        <div class="modal-form-group">
+
+      <div class="sp-body">
+        <!-- Surah list -->
+        <div class="sp-pane sp-surahs">
           <div class="picker-search-box">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" class="modal-input" id="picker-search-input" placeholder="ابحث باسم السورة (مثلاً: البقرة، الكهف، يس، الملك)...">
-            <button class="picker-search-clear" id="picker-search-clear" style="display:none;">&times;</button>
+            <input type="text" class="modal-input" id="picker-search-input" placeholder="ابحث باسم السورة أو رقمها..." autocomplete="off">
+            <button class="picker-search-clear" id="picker-search-clear" style="display:none;" aria-label="مسح">&times;</button>
           </div>
+          <div class="sp-filters" id="sp-filters" role="group" aria-label="تصفية السور">
+            <button type="button" class="sp-chip active" data-filter="all">الكل</button>
+            <button type="button" class="sp-chip" data-filter="مكية">مكية</button>
+            <button type="button" class="sp-chip" data-filter="مدنية">مدنية</button>
+            <span class="surah-grid-count" id="surah-grid-count">١١٤ سورة</span>
+          </div>
+          <div class="sp-list" id="surahs-grid-container" role="listbox" aria-label="السور"></div>
         </div>
 
-        <!-- Quick Select Row -->
-        <div class="surah-picker-controls-row">
-          <div class="modal-form-group surah-picker-group-surah">
-            <label class="modal-label" for="picker-surah-select">اختر السورة (١ - ١١٤):</label>
-            <select class="modal-input modal-select" id="picker-surah-select"></select>
+        <!-- Ayah chooser -->
+        <div class="sp-pane sp-ayahs">
+          <div class="sp-selected">
+            <div class="sp-selected-name" id="sp-selected-name">الفاتحة</div>
+            <div class="sp-selected-meta" id="sp-selected-meta">مكية • ٧ آيات</div>
           </div>
-          <div class="modal-form-group surah-picker-group-ayah">
-            <label class="modal-label" for="picker-ayah-select">اختر الآية:</label>
-            <select class="modal-input modal-select" id="picker-ayah-select"></select>
+          <div class="sp-ayah-head">
+            <label class="modal-label" for="picker-ayah-input">رقم الآية</label>
+            <div class="sp-stepper">
+              <button type="button" class="sp-step" id="sp-ayah-prev" aria-label="الآية السابقة">&rsaquo;</button>
+              <input type="number" class="modal-input sp-ayah-input" id="picker-ayah-input" min="1" value="1" inputmode="numeric">
+              <button type="button" class="sp-step" id="sp-ayah-next" aria-label="الآية التالية">&lsaquo;</button>
+            </div>
           </div>
+          <div class="sp-ayah-grid" id="picker-ayah-grid" role="listbox" aria-label="الآيات"></div>
         </div>
-
-        <!-- Interactive Surahs Grid -->
-        <div class="surah-grid-title-row">
-          <span class="surah-grid-title">أو تصفّح جميع سور القرآن الكريم:</span>
-          <span class="surah-grid-count" id="surah-grid-count">١١٤ سورة</span>
-        </div>
-        <div class="surahs-grid-container" id="surahs-grid-container"></div>
       </div>
+
       <div class="custom-modal-footer surah-picker-footer">
         <button class="btn-modal-secondary" id="btn-cancel-surah-picker">إلغاء</button>
         <button class="btn-modal-primary btn-picker-play" id="btn-play-selected-verse">

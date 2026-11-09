@@ -20,6 +20,11 @@ import PrayerModule, { PRAYER_NAMES_AR, CALCULATION_METHODS } from './prayer.js'
 import QuranModule from './quran.js';
 import AzkarModule from './azkar.js';
 import PixabayModule from './pixabay.js';
+import { SUPPORT_CONFIG } from './config.js';
+
+const SOON_THRESHOLD_SEC = 15 * 60;
+const URGENT_THRESHOLD_SEC = 5 * 60;
+const QUICK_LINKS_LIMIT = 8;
 
 // Eastern Arabic numerals mapping
 const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -225,60 +230,84 @@ class AtharApp {
   }
 
   async init() {
+    // 1. Bind listeners that do not depend on saved settings first, so buttons are never unresponsive
     try {
-      // 1. Initialize settings & UI language
+      this.bindEvents();
+      this.bindModalEvents();
+      this.initSupportFooter();
+      this.initSurahPicker();
+    } catch (err) {
+      console.error('Athar TAB: Event binding error:', err);
+    }
+
+    // 2. Settings & Localization
+    try {
       await SettingsModule.initSettings();
-      
-      // Theme Mode (Dark / Light)
+      this.bindSettingsEvents(); // needs the saved values to pre-fill every control
       this.themeMode = SettingsModule.getSetting('themeMode') || 'dark';
       this.applyThemeMode(this.themeMode);
-
-      // Background System (Pixabay Nature/Islamic or Luxury Gradients)
-      await this.applyBackground();
-
-      // UI Localization & Feature Visibilities
       this.applyUILanguage(SettingsModule.getSetting('uiLanguage') || 'ar');
       this.applyFeatureVisibilities();
 
-      // Read audio repeat setting
-      const savedRepeat = SettingsModule.getSetting('audioRepeat') || '1';
-      this.setRepeatTarget(savedRepeat, false);
-
-      // Read autoPlaySurah setting
       this.autoPlaySurah = SettingsModule.getSetting('autoPlaySurah') !== false;
       this.updateAutoplayUI(this.autoPlaySurah);
 
-      // Initialize Surah & Ayah Picker
-      this.initSurahPicker();
+      const savedRepeat = SettingsModule.getSetting('audioRepeat') || '1';
+      this.setRepeatTarget(savedRepeat, false);
+    } catch (err) {
+      console.error('Athar TAB: Settings init error:', err);
+    }
 
-      // 2. Initialize Prayer Module
-      const prayerData = await PrayerModule.initPrayer();
-      this.prayerTimings = prayerData.prayerTimes;
-      this.updateHijriDate(prayerData.hijriDate);
-      this.updatePrayerTimesDisplay();
+    // 3. Background System
+    try {
+      await this.applyBackground();
+    } catch (err) {
+      console.error('Athar TAB: Background init error:', err);
+    }
 
-      // 3. Initialize Quran Module
+    // 4. Hijri Date & Prayer Module
+    try {
+      this.updateHijriDate(PrayerModule.getHijriDate());
+      this.refreshHijriDate();
+      // not awaited: geolocation/API latency must not delay the verse, azkar and quick links
+      PrayerModule.initPrayer().then((prayerData) => {
+        if (!prayerData) return;
+        this.prayerTimings = prayerData.prayerTimes;
+        this.updatePrayerTimesDisplay();
+      }).catch((err) => console.error('Athar TAB: Prayer init error:', err));
+    } catch (err) {
+      console.error('Athar TAB: Prayer init error:', err);
+    }
+
+    // 5. Quran Module
+    try {
       await this.loadQuranVerse();
+    } catch (err) {
+      console.error('Athar TAB: Quran verse load error:', err);
+    }
 
-      // 4. Initialize Azkar Module & Custom Prayers
+    // 6. Azkar Module
+    try {
       this.initAzkarSection();
       await this.renderCustomAzkar();
+    } catch (err) {
+      console.error('Athar TAB: Azkar init error:', err);
+    }
 
-      // 5. Initialize Quick Links
+    // 7. Quick Links
+    try {
       await this.loadQuickLinks();
+    } catch (err) {
+      console.error('Athar TAB: Quick links load error:', err);
+    }
 
-      // 6. Setup Clock & Countdown timers
+    // 8. Timers & Bookmarks
+    try {
       this.startClock();
       this.startPrayerCountdown();
-
-      // 7. Bind UI event listeners
-      this.bindEvents();
-      this.bindSettingsEvents();
-      this.bindModalEvents();
       this.loadBookmarks();
-
     } catch (err) {
-      console.error('Athar TAB initialization error:', err);
+      console.error('Athar TAB: Timers init error:', err);
     }
   }
 
@@ -305,7 +334,38 @@ class AtharApp {
       toggleLight?.classList.remove('active');
     }
 
+    this.applyThemePalette();
     SettingsModule.setSetting('themeMode', mode);
+  }
+
+  /**
+   * Applies the selected royal theme (accent + background) for the active
+   * light/dark mode. Light mode must never receive the dark glass/gradient
+   * values, otherwise dark text lands on dark cards.
+   */
+  applyThemePalette() {
+    const root = document.documentElement;
+    const bgLayer = document.getElementById('background-layer');
+    const isLight = this.themeMode === 'light';
+    const bgSource = SettingsModule.getSetting('bgSource') || 'pixabay_nature';
+    const isGradient = !bgSource.startsWith('pixabay_');
+    const theme = THEMES[SettingsModule.getSetting('bgPreset')] || THEMES.royal_gold;
+
+    if (bgLayer) {
+      bgLayer.style.background = isGradient ? (isLight ? theme.lightGradient : theme.gradient) : '';
+    }
+
+    const accent = isLight ? theme.accentLight : theme.accent;
+    const accentHover = isLight ? theme.accentLightHover : theme.accentHover;
+    root.style.setProperty('--color-accent', accent);
+    root.style.setProperty('--color-accent-hover', accentHover);
+    root.style.setProperty('--theme-glow', isLight ? `${accent}2e` : theme.glow);
+
+    if (isGradient && !isLight) {
+      root.style.setProperty('--glass-bg', theme.bgCard);
+    } else {
+      root.style.removeProperty('--glass-bg');
+    }
   }
 
   toggleThemeMode() {
@@ -319,7 +379,7 @@ class AtharApp {
   async applyBackground(forceRefresh = false) {
     const bgSource = SettingsModule.getSetting('bgSource') || 'pixabay_nature';
     const container = document.getElementById('background-image-container');
-    const bgLayer = document.getElementById('background-layer');
+    this.applyThemePalette();
 
     if (bgSource.startsWith('pixabay_')) {
       const categoryMap = {
@@ -353,20 +413,6 @@ class AtharApp {
     document.body.classList.remove('has-bg-image');
     document.documentElement.classList.remove('has-bg-image');
 
-    const bgPreset = SettingsModule.getSetting('bgPreset') || 'royal_gold';
-    const theme = THEMES[bgPreset] || THEMES.royal_gold;
-
-    if (bgLayer) {
-      bgLayer.style.background = theme.gradient;
-    }
-
-    const root = document.documentElement;
-    if (theme.accent) {
-      root.style.setProperty('--color-accent', theme.accent);
-      root.style.setProperty('--color-accent-hover', theme.accentHover);
-      root.style.setProperty('--theme-glow', theme.glow);
-      root.style.setProperty('--glass-bg', theme.bgCard);
-    }
   }
 
   async refreshPixabayBackground() {
@@ -421,10 +467,37 @@ class AtharApp {
       }
 
       this.updateGregorianDate(now, lang);
+      this.checkDayRollover(now);
     };
 
     update();
-    setInterval(update, 1000);
+    clearInterval(this._clockTimer);
+    this._clockTimer = setInterval(update, 1000);
+  }
+
+  /** Re-sync Hijri date + prayer times when the (local) day changes while the tab stays open. */
+  checkDayRollover(now) {
+    const key = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+    if (this._dayKey === undefined) {
+      this._dayKey = key;
+      return;
+    }
+    if (key === this._dayKey) return;
+    this._dayKey = key;
+    this.refreshHijriDate();
+    PrayerModule.initPrayer().then((data) => {
+      this.prayerTimings = data.prayerTimes;
+      this.updatePrayerTimesDisplay();
+    }).catch(() => {});
+  }
+
+  async refreshHijriDate() {
+    try {
+      const text = await PrayerModule.fetchFreshHijriDate();
+      if (text) this.updateHijriDate(text);
+    } catch {
+      this.updateHijriDate(PrayerModule.getHijriDate());
+    }
   }
 
   updateGregorianDate(date, lang = 'ar') {
@@ -467,7 +540,7 @@ class AtharApp {
         }).format(new Date());
         el.textContent = formatted;
       } catch {
-        el.textContent = '١٥ جمادى الأولى ١٤٤٦ هـ';
+        el.textContent = '';
       }
     }
   }
@@ -505,6 +578,13 @@ class AtharApp {
       if (mEl) mEl.textContent = lang === 'ar' ? toArabicNumerals(mStr) : mStr;
       if (sEl) sEl.textContent = lang === 'ar' ? toArabicNumerals(sStr) : sStr;
 
+      const cdSection = document.querySelector('.prayer-countdown');
+      if (cdSection) {
+        const isSoon = totalSec > 0 && totalSec <= SOON_THRESHOLD_SEC;
+        cdSection.classList.toggle('soon', isSoon);
+        cdSection.classList.toggle('urgent', isSoon && totalSec <= URGENT_THRESHOLD_SEC);
+      }
+
       this.highlightCurrentPrayer(next.name);
     };
 
@@ -513,8 +593,10 @@ class AtharApp {
   }
 
   updatePrayerTimesDisplay() {
-    const times = PrayerModule.getPrayerTimes();
-    if (!times) return;
+    const list = PrayerModule.getPrayerTimes();
+    if (!list) return;
+    const times = {};
+    list.forEach((p) => { if (p.raw) times[p.name] = String(p.raw).replace(/\s*\(.*\)/, '').trim(); });
 
     const mapping = {
       fajr: 'fajr-time',
@@ -621,6 +703,9 @@ class AtharApp {
       const isTawbah = verse.surah && verse.surah.number === 9;
       bismillahEl.style.display = (showBismillah && !isTawbah) ? 'block' : 'none';
     }
+
+    const surahBtnLabel = document.getElementById('btn-select-surah-label');
+    if (surahBtnLabel && verse.surah?.name) surahBtnLabel.textContent = `سورة ${verse.surah.name}`;
 
     this.updateBookmarkButtonState(verse);
   }
@@ -734,10 +819,31 @@ class AtharApp {
   }
 
   async toggleAudio() {
+    const audioEl = document.getElementById('quran-audio');
+
+    // Playing -> pause (keep the position so the button can continue)
     if (this.isPlaying) {
-      this.stopAudio();
+      audioEl?.pause();
+      this.isPlaying = false;
+      this.isPaused = true;
+      this.setAudioButtonState('paused');
       return;
     }
+
+    // Paused -> continue from the same spot
+    if (this.isPaused && audioEl?.src && !audioEl.ended) {
+      try {
+        await audioEl.play();
+        this.isPlaying = true;
+        this.isPaused = false;
+        this.setAudioButtonState('playing');
+        return;
+      } catch (e) {
+        console.warn('Resume failed, restarting ayah:', e);
+      }
+    }
+
+    this.isPaused = false;
     await this.playAudioInternal();
   }
 
@@ -763,6 +869,7 @@ class AtharApp {
     }
 
     if (!audioEl) return;
+    if (!this.isPlaying) this.setAudioButtonState('loading');
 
     // Retry fallback on error
     audioEl.onerror = () => {
@@ -789,12 +896,12 @@ class AtharApp {
       this.isPlaying = true;
       this.repeatCurrent = 0;
 
-      if (playerPanel) playerPanel.style.display = 'block';
       if (playIcon) playIcon.style.display = 'none';
       if (pauseIcon) pauseIcon.style.display = 'block';
-      if (btnAudio) btnAudio.classList.add('active');
+      this.isPaused = false; this.setAudioButtonState('playing');
 
       this.setupAudioProgress(audioEl);
+      this.preloadNextAyah();
     } catch (e) {
       console.error('Audio play error:', e);
       if (audioInfo.fallback) {
@@ -804,11 +911,11 @@ class AtharApp {
           await audioEl.play();
           this.isPlaying = true;
           this.repeatCurrent = 0;
-          if (playerPanel) playerPanel.style.display = 'block';
           if (playIcon) playIcon.style.display = 'none';
           if (pauseIcon) pauseIcon.style.display = 'block';
-          if (btnAudio) btnAudio.classList.add('active');
+          this.isPaused = false; this.setAudioButtonState('playing');
           this.setupAudioProgress(audioEl);
+          this.preloadNextAyah();
           return;
         } catch (err2) {
           console.error('Fallback play error:', err2);
@@ -837,7 +944,8 @@ class AtharApp {
     if (playerPanel) playerPanel.style.display = 'none';
     if (playIcon) playIcon.style.display = 'block';
     if (pauseIcon) pauseIcon.style.display = 'none';
-    if (btnAudio) btnAudio.classList.remove('active');
+    this.isPaused = false;
+    this.setAudioButtonState('idle');
   }
 
   setupAudioProgress(audioEl) {
@@ -856,6 +964,7 @@ class AtharApp {
       if (audioEl.duration) {
         const pct = (audioEl.currentTime / audioEl.duration) * 100;
         if (fill) fill.style.width = `${pct}%`;
+        document.getElementById('btn-audio')?.style.setProperty('--audio-progress', `${pct}%`);
         if (curTimeEl) curTimeEl.textContent = formatSec(audioEl.currentTime);
         if (totalTimeEl) totalTimeEl.textContent = formatSec(audioEl.duration);
       }
@@ -887,7 +996,7 @@ class AtharApp {
         if (surah && currentAyah < maxAyahs) {
           const nextAyah = currentAyah + 1;
           showToast(`التلاوة المستمرة: الآية ${toArabicNumerals(nextAyah)} من سورة ${surah.name}`, 'info', 2000);
-          await this.loadSpecificAyah(surah.number, nextAyah, { autoPlay: true, keepPlaying: true });
+          await this.advanceToAyah(surah.number, nextAyah);
           return;
         } else if (surah && currentAyah >= maxAyahs) {
           showToast(`تمت بحمد الله تلاوة سورة ${surah.name} كاملة 🌸`, 'success', 3500);
@@ -993,66 +1102,148 @@ class AtharApp {
 
   // ─── QUICK LINKS SHORTCUTS SYSTEM ───────────────────────────────────────────
 
+  /**
+   * Resolve the links for the selected source:
+   *  - custom: user-managed list (chrome.storage)
+   *  - recent: currently open tabs, most recently used first
+   *  - top:    browser "most visited" sites
+   */
+  async getQuickLinksForSource(source) {
+    if (source === 'recent' && chrome?.tabs?.query) {
+      const tabs = await chrome.tabs.query({});
+      const ownPrefix = chrome.runtime.getURL('');
+      const seen = new Set();
+      return tabs
+        .filter((t) => t.url && /^https?:\/\//i.test(t.url) && !t.url.startsWith(ownPrefix))
+        .sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0))
+        .filter((t) => {
+          if (seen.has(t.url)) return false;
+          seen.add(t.url);
+          return true;
+        })
+        .slice(0, QUICK_LINKS_LIMIT)
+        .map((t) => ({
+          id: `tab-${t.id}`,
+          tabId: t.id,
+          windowId: t.windowId,
+          title: t.title || t.url,
+          url: t.url,
+          favIconUrl: t.favIconUrl || ''
+        }));
+    }
+
+    if (source === 'top' && chrome?.topSites?.get) {
+      const sites = await chrome.topSites.get();
+      return sites.slice(0, QUICK_LINKS_LIMIT).map((s, i) => ({
+        id: `top-${i}`,
+        title: s.title || s.url,
+        url: s.url
+      }));
+    }
+
+    const data = await chrome.storage.local.get(['athar_quick_links']);
+    return data.athar_quick_links || DEFAULT_QUICK_LINKS;
+  }
+
   async loadQuickLinks() {
     const container = document.getElementById('quick-links-container');
     if (!container) return;
 
+    const source = SettingsModule.getSetting('quickLinksSource') || 'custom';
     let links = [];
     try {
-      const data = await chrome.storage.local.get(['athar_quick_links']);
-      links = data.athar_quick_links || DEFAULT_QUICK_LINKS;
-    } catch {
-      links = DEFAULT_QUICK_LINKS;
+      links = await this.getQuickLinksForSource(source);
+    } catch (err) {
+      console.warn('Quick links unavailable, using defaults:', err);
+      links = source === 'custom' ? DEFAULT_QUICK_LINKS : [];
     }
 
-    container.innerHTML = '';
+    container.replaceChildren();
 
-    links.forEach((link) => {
-      const tile = document.createElement('a');
-      tile.className = 'quick-link-tile';
-      tile.href = link.url;
+    if (!links.length) {
+      const empty = document.createElement('span');
+      empty.className = 'quick-links-empty';
+      empty.textContent = source === 'recent' ? 'لا توجد تبويبات مفتوحة حالياً' : 'لا توجد روابط لعرضها';
+      container.appendChild(empty);
+    }
+
+    links.forEach((link) => container.appendChild(this.createQuickLinkTile(link, source)));
+
+    if (source === 'custom') {
+      const addBtn = document.createElement('button');
+      addBtn.className = 'btn-add-quick-link';
+      addBtn.id = 'btn-open-add-quick-link';
+      addBtn.title = 'إضافة رابط سريع جديد';
+      addBtn.textContent = '+';
+      addBtn.onclick = () => {
+        document.getElementById('quick-link-modal').style.display = 'flex';
+        document.getElementById('quick-link-title')?.focus();
+      };
+      container.appendChild(addBtn);
+    }
+  }
+
+  createQuickLinkTile(link, source) {
+    const tile = document.createElement('a');
+    tile.className = 'quick-link-tile';
+    tile.href = link.url;
+    tile.rel = 'noreferrer';
+    tile.title = link.url;
+
+    let domain = '';
+    try {
+      domain = new URL(link.url).hostname;
+    } catch {
+      domain = link.url;
+    }
+
+    const firstLetter = (link.title || domain).charAt(0).toUpperCase();
+    const fallback = document.createElement('span');
+    fallback.className = 'quick-link-icon-fallback';
+    fallback.textContent = firstLetter;
+    fallback.style.display = 'none';
+
+    const img = document.createElement('img');
+    img.className = 'quick-link-icon-img';
+    img.alt = '';
+    img.src = link.favIconUrl || `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32`;
+    // Inline onerror handlers are blocked by the extension CSP, so bind the listener here.
+    img.addEventListener('error', () => {
+      img.style.display = 'none';
+      fallback.style.display = 'inline-flex';
+    });
+
+    const title = document.createElement('span');
+    title.className = 'quick-link-title';
+    title.textContent = link.title;
+
+    tile.append(img, fallback, title);
+
+    if (source === 'recent' && link.tabId !== undefined) {
+      // Jump to the already-open tab instead of opening a duplicate
+      tile.addEventListener('click', (e) => {
+        e.preventDefault();
+        chrome.tabs.update(link.tabId, { active: true }).catch(() => window.open(link.url, '_blank'));
+        if (link.windowId !== undefined) chrome.windows.update(link.windowId, { focused: true }).catch(() => {});
+      });
+    } else {
       tile.target = '_blank';
-      tile.rel = 'noreferrer';
+    }
 
-      let domain = '';
-      try {
-        domain = new URL(link.url).hostname;
-      } catch {
-        domain = link.url;
-      }
-
-      const faviconUrl = `https://www.google.com/s2/favicons?domain=${domain}&sz=32`;
-      const firstLetter = (link.title || domain).charAt(0).toUpperCase();
-
-      tile.innerHTML = `
-        <img class="quick-link-icon-img" src="${faviconUrl}" alt="${link.title}" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
-        <span class="quick-link-icon-fallback" style="display:none;">${firstLetter}</span>
-        <span class="quick-link-title">${link.title}</span>
-        <button class="quick-link-delete" title="حذف الرابط">&times;</button>
-      `;
-
-      // Delete shortcut
-      const delBtn = tile.querySelector('.quick-link-delete');
+    if (source === 'custom') {
+      const delBtn = document.createElement('button');
+      delBtn.className = 'quick-link-delete';
+      delBtn.title = 'حذف الرابط';
+      delBtn.textContent = '×';
       delBtn.onclick = async (e) => {
         e.preventDefault();
         e.stopPropagation();
         await this.removeQuickLink(link.id || link.url);
       };
+      tile.appendChild(delBtn);
+    }
 
-      container.appendChild(tile);
-    });
-
-    // Add "+" button
-    const addBtn = document.createElement('button');
-    addBtn.className = 'btn-add-quick-link';
-    addBtn.id = 'btn-open-add-quick-link';
-    addBtn.title = 'إضافة رابط سريع جديد';
-    addBtn.innerHTML = '+';
-    addBtn.onclick = () => {
-      document.getElementById('quick-link-modal').style.display = 'flex';
-      document.getElementById('quick-link-title')?.focus();
-    };
-    container.appendChild(addBtn);
+    return tile;
   }
 
   async addQuickLink(title, url) {
@@ -1404,6 +1595,71 @@ class AtharApp {
     }
   }
 
+  // ─── SHARE THAWAB & SUPPORT MODAL CONTROLS ─────────────────────────────────
+
+  openShareThawabModal() {
+    const modal = document.getElementById('share-thawab-modal');
+    if (modal) modal.style.display = 'flex';
+  }
+
+  closeShareThawabModal() {
+    const modal = document.getElementById('share-thawab-modal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  openSupportModal() {
+    const modal = document.getElementById('support-modal');
+    if (modal) modal.style.display = 'flex';
+  }
+
+  closeSupportModal() {
+    const modal = document.getElementById('support-modal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  async setQuickLinksMode(mode) {
+    await SettingsModule.setSetting('quickLinksSource', mode);
+    const sel = document.getElementById('setting-quick-links-source');
+    if (sel) sel.value = mode;
+    const selMode = document.getElementById('setting-quick-links-mode');
+    if (selMode) selMode.value = mode;
+
+    document.querySelectorAll('.quick-mode-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
+    });
+
+    await this.loadQuickLinks();
+  }
+
+  checkSoonPrayerNotification(next, totalSec) {
+    if (!next || !SettingsModule.getSetting('prayerNotification')) return;
+    const todayKey = `${next.name}_${new Date().toDateString()}`;
+    if (this.lastNotifiedPrayer === todayKey) return;
+    this.lastNotifiedPrayer = todayKey;
+
+    const mins = Math.max(1, Math.ceil(totalSec / 60));
+    const msg = `اقترب موعد صلاة ${next.name} (${mins} دقيقة متبقية). استعد للوضوء والصلاة 🕌`;
+
+    try {
+      if (typeof chrome !== 'undefined' && chrome.notifications?.create) {
+        chrome.notifications.create({
+          type: 'basic',
+          iconUrl: 'icon.png',
+          title: `اقترب موعد صلاة ${next.name}`,
+          message: msg,
+          priority: 2
+        });
+      } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        new Notification(`اقترب موعد صلاة ${next.name}`, {
+          body: msg,
+          icon: 'icon.png'
+        });
+      }
+    } catch (err) {
+      console.warn('Could not trigger soon prayer notification:', err);
+    }
+  }
+
   // ─── MODALS & INPUT EVENT BINDINGS ──────────────────────────────────────────
 
   bindModalEvents() {
@@ -1505,6 +1761,460 @@ class AtharApp {
     whatsNewModal?.addEventListener('click', (e) => {
       if (e.target === whatsNewModal) closeWhatsNew();
     });
+  }
+
+  // ─── SURAH & AYAH PICKER / AUTOPLAY ─────────────────────────────────────────
+
+  updateAutoplayUI(enabled) {
+    const btn = document.getElementById('audio-autoplay-btn');
+    const badge = document.getElementById('autoplay-badge');
+    if (btn) btn.classList.toggle('active', !!enabled);
+    if (badge) badge.textContent = enabled ? 'إكمال' : 'آية';
+  }
+
+  async toggleAutoPlaySurah() {
+    this.autoPlaySurah = !this.autoPlaySurah;
+    this.updateAutoplayUI(this.autoPlaySurah);
+    await SettingsModule.setSetting('autoPlaySurah', this.autoPlaySurah);
+    showToast(this.autoPlaySurah ? 'سيتم إكمال السورة تلقائياً' : 'سيتم تشغيل الآية الحالية فقط', 'info', 2000);
+  }
+
+  /**
+   * Load and display a specific ayah, optionally starting its recitation.
+   */
+  async loadSpecificAyah(surahNumber, ayahNumber, { autoPlay = false, keepPlaying = false } = {}) {
+    try {
+      const verse = await QuranModule.fetchAyahBySurah(surahNumber, ayahNumber);
+      if (!verse) throw new Error('empty verse');
+
+      if (!keepPlaying) this.stopAudio();
+      this.currentVerse = verse;
+      this.renderVerse(verse);
+
+      if (autoPlay) await this.playAudioInternal();
+    } catch (err) {
+      console.error('loadSpecificAyah failed:', err);
+      showToast('تعذر تحميل الآية المطلوبة', 'error');
+      if (keepPlaying) this.stopAudio();
+    }
+  }
+
+  /**
+   * Gapless-feeling move to the next ayah during continuous recitation:
+   * start the audio first (it was preloaded), and fill in the text as soon as it is ready.
+   */
+  async advanceToAyah(surahNumber, ayahNumber) {
+    const meta = QuranModule.getSurah(surahNumber);
+    this.currentVerse = {
+      number: meta.startVerse + ayahNumber - 1,
+      numberInSurah: ayahNumber,
+      text: '',
+      surah: { number: meta.number, name: meta.nameArabic, englishName: meta.nameEnglish, numberOfAyahs: meta.totalVerses },
+      revelationPlace: meta.revelationPlace
+    };
+
+    const playing = this.playAudioInternal();
+
+    QuranModule.fetchAyahBySurah(surahNumber, ayahNumber).then((verse) => {
+      if (verse && this.currentVerse && this.currentVerse.number === verse.number) {
+        this.currentVerse = verse;
+        this.renderVerse(verse);
+      }
+    }).catch(() => {});
+
+    await playing;
+  }
+
+  /** Download the next ayah's audio in the background so it starts instantly. */
+  preloadNextAyah() {
+    if (!this.autoPlaySurah || !this.currentVerse?.surah) return;
+    const { surah, numberInSurah, number } = this.currentVerse;
+    if (numberInSurah >= surah.numberOfAyahs) return;
+
+    QuranModule.prefetchSurah?.(surah.number);
+    const reciterId = SettingsModule.getSetting('reciter') || 'ar.alafasy';
+    const info = QuranModule.getVerseAudioUrls(reciterId, surah.number, numberInSurah + 1, number + 1);
+    this._preloadAudio = new Audio();
+    this._preloadAudio.preload = 'auto';
+    this._preloadAudio.src = info.primary;
+  }
+
+  openSurahPicker() {
+    const modal = document.getElementById('surah-picker-modal');
+    if (!modal) return;
+
+    const search = document.getElementById('picker-search-input');
+    if (search) search.value = '';
+    this.pickerFilter = 'all';
+    document.querySelectorAll('.sp-chip').forEach((c) => c.classList.toggle('active', c.dataset.filter === 'all'));
+    this.filterSurahGrid();
+
+    this.setPickerSelection(this.currentVerse?.surah?.number || 1, this.currentVerse?.numberInSurah || 1, true);
+
+    modal.style.display = 'flex';
+    search?.focus();
+  }
+
+  closeSurahPicker() {
+    const modal = document.getElementById('surah-picker-modal');
+    if (modal) modal.style.display = 'none';
+  }
+
+  /**
+   * Select a surah/ayah in the picker. Rebuilds the ayah grid only when the surah changes.
+   */
+  setPickerSelection(surahNumber, ayahNumber = 1, scroll = false) {
+    const surah = QuranModule.getSurah(surahNumber);
+    const ayah = Math.min(Math.max(1, Number(ayahNumber) || 1), surah.totalVerses);
+    const surahChanged = this.pickerSurah !== surah.number;
+    this.pickerSurah = surah.number;
+    this.pickerAyah = ayah;
+
+    if (surahChanged || scroll) {
+      document.querySelectorAll('.sp-row').forEach((row) => {
+        const on = Number(row.dataset.surah) === surah.number;
+        row.classList.toggle('selected', on);
+        row.setAttribute('aria-selected', String(on));
+        if (on) row.scrollIntoView({ block: 'nearest' });
+      });
+
+      const nameEl = document.getElementById('sp-selected-name');
+      const metaEl = document.getElementById('sp-selected-meta');
+      if (nameEl) nameEl.textContent = `سورة ${surah.nameArabic}`;
+      if (metaEl) metaEl.textContent = `${surah.revelationPlace} • ${toArabicNumerals(surah.totalVerses)} آية • ${surah.nameEnglish}`;
+
+      const grid = document.getElementById('picker-ayah-grid');
+      if (grid) {
+        const frag = document.createDocumentFragment();
+        for (let i = 1; i <= surah.totalVerses; i++) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'sp-ayah';
+          b.dataset.ayah = String(i);
+          b.textContent = toArabicNumerals(i);
+          frag.appendChild(b);
+        }
+        grid.replaceChildren(frag);
+      }
+      const input = document.getElementById('picker-ayah-input');
+      if (input) input.max = String(surah.totalVerses);
+    }
+
+    const input = document.getElementById('picker-ayah-input');
+    if (input && Number(input.value) !== ayah) input.value = String(ayah);
+    document.querySelectorAll('.sp-ayah').forEach((b) => {
+      const on = Number(b.dataset.ayah) === ayah;
+      b.classList.toggle('selected', on);
+      if (on && scroll) b.scrollIntoView({ block: 'center' });
+    });
+  }
+
+  filterSurahGrid() {
+    const q = (document.getElementById('picker-search-input')?.value || '').trim().toLowerCase();
+    const type = this.pickerFilter || 'all';
+    let visible = 0;
+    document.querySelectorAll('.sp-row').forEach((row) => {
+      const match = (!q || row.dataset.search.includes(q)) && (type === 'all' || row.dataset.type === type);
+      row.style.display = match ? '' : 'none';
+      if (match) visible++;
+    });
+    const count = document.getElementById('surah-grid-count');
+    if (count) count.textContent = `${toArabicNumerals(visible)} سورة`;
+    const clear = document.getElementById('picker-search-clear');
+    if (clear) clear.style.display = q ? 'flex' : 'none';
+  }
+
+  initSurahPicker() {
+    const list = document.getElementById('surahs-grid-container');
+    if (!list) return;
+
+    const frag = document.createDocumentFragment();
+    QuranModule.getAllSurahs().forEach((s) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'sp-row';
+      row.setAttribute('role', 'option');
+      row.dataset.surah = String(s.number);
+      row.dataset.type = s.revelationPlace;
+      row.dataset.search = `${s.nameArabic} ${s.nameEnglish} ${s.number}`.toLowerCase();
+
+      const num = document.createElement('span');
+      num.className = 'sp-num';
+      num.textContent = toArabicNumerals(s.number);
+
+      const names = document.createElement('span');
+      names.className = 'sp-names';
+      const ar = document.createElement('span');
+      ar.className = 'sp-name-ar';
+      ar.textContent = s.nameArabic;
+      const en = document.createElement('span');
+      en.className = 'sp-name-en';
+      en.textContent = s.nameEnglish;
+      names.append(ar, en);
+
+      const meta = document.createElement('span');
+      meta.className = 'sp-meta';
+      const type = document.createElement('span');
+      type.className = `sp-type ${s.revelationPlace === 'مكية' ? 'makki' : 'madani'}`;
+      type.textContent = s.revelationPlace;
+      const verses = document.createElement('span');
+      verses.className = 'sp-verses';
+      verses.textContent = `${toArabicNumerals(s.totalVerses)} آية`;
+      meta.append(type, verses);
+
+      row.append(num, names, meta);
+      frag.appendChild(row);
+    });
+    list.replaceChildren(frag);
+
+    list.addEventListener('click', (e) => {
+      const row = e.target.closest('.sp-row');
+      if (row) this.setPickerSelection(Number(row.dataset.surah), 1);
+    });
+    list.addEventListener('dblclick', (e) => {
+      if (e.target.closest('.sp-row')) document.getElementById('btn-apply-surah-picker')?.click();
+    });
+
+    document.getElementById('picker-ayah-grid')?.addEventListener('click', (e) => {
+      const b = e.target.closest('.sp-ayah');
+      if (b) this.setPickerSelection(this.pickerSurah, Number(b.dataset.ayah));
+    });
+    document.getElementById('picker-ayah-grid')?.addEventListener('dblclick', (e) => {
+      if (e.target.closest('.sp-ayah')) document.getElementById('btn-apply-surah-picker')?.click();
+    });
+
+    const ayahInput = document.getElementById('picker-ayah-input');
+    ayahInput?.addEventListener('input', () => {
+      if (ayahInput.value !== '') this.setPickerSelection(this.pickerSurah, Number(ayahInput.value), true);
+    });
+    ayahInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('btn-apply-surah-picker')?.click();
+    });
+    document.getElementById('sp-ayah-prev')?.addEventListener('click', () => this.setPickerSelection(this.pickerSurah, this.pickerAyah - 1, true));
+    document.getElementById('sp-ayah-next')?.addEventListener('click', () => this.setPickerSelection(this.pickerSurah, this.pickerAyah + 1, true));
+
+    const search = document.getElementById('picker-search-input');
+    search?.addEventListener('input', () => this.filterSurahGrid());
+    search?.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const first = [...document.querySelectorAll('.sp-row')].find((r) => r.style.display !== 'none');
+      if (first) this.setPickerSelection(Number(first.dataset.surah), 1, true);
+    });
+    document.getElementById('picker-search-clear')?.addEventListener('click', () => {
+      if (search) search.value = '';
+      this.filterSurahGrid();
+      search?.focus();
+    });
+
+    document.getElementById('sp-filters')?.addEventListener('click', (e) => {
+      const chip = e.target.closest('.sp-chip');
+      if (!chip) return;
+      this.pickerFilter = chip.dataset.filter;
+      document.querySelectorAll('.sp-chip').forEach((c) => c.classList.toggle('active', c === chip));
+      this.filterSurahGrid();
+    });
+
+    const modal = document.getElementById('surah-picker-modal');
+    modal?.addEventListener('click', (e) => {
+      if (e.target === modal) this.closeSurahPicker();
+    });
+    document.getElementById('btn-close-surah-picker')?.addEventListener('click', () => this.closeSurahPicker());
+    document.getElementById('btn-cancel-surah-picker')?.addEventListener('click', () => this.closeSurahPicker());
+
+    document.getElementById('btn-apply-surah-picker')?.addEventListener('click', async () => {
+      const { pickerSurah, pickerAyah } = this;
+      this.closeSurahPicker();
+      await this.loadSpecificAyah(pickerSurah, pickerAyah);
+    });
+    document.getElementById('btn-play-selected-verse')?.addEventListener('click', async () => {
+      const { pickerSurah, pickerAyah } = this;
+      this.closeSurahPicker();
+      await this.loadSpecificAyah(pickerSurah, pickerAyah, { autoPlay: true });
+    });
+
+    this.pickerFilter = 'all';
+    this.setPickerSelection(1, 1);
+  }
+
+  // ─── LISTEN BUTTON: LISTEN → PAUSE → CONTINUE ───────────────────────────────
+
+  setAudioButtonState(state) {
+    const btn = document.getElementById('btn-audio');
+    const label = document.getElementById('btn-audio-label');
+    const icon = document.getElementById('btn-audio-icon');
+    if (!btn) return;
+
+    const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+    const PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+    const SPIN = '<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.55"/></svg>';
+    const states = {
+      idle: ['استماع', PLAY, 'تشغيل التلاوة'],
+      loading: ['جارٍ التحميل', SPIN, 'جارٍ تحميل التلاوة'],
+      playing: ['إيقاف مؤقت', PAUSE, 'إيقاف التلاوة مؤقتاً'],
+      paused: ['متابعة', PLAY, 'متابعة التلاوة']
+    };
+    const [text, svg, aria] = states[state] || states.idle;
+
+    if (label) label.textContent = text;
+    if (icon) icon.innerHTML = svg;
+    btn.setAttribute('aria-label', aria);
+    btn.title = aria;
+    btn.classList.toggle('audio-playing', state === 'playing');
+    btn.classList.toggle('audio-paused', state === 'paused');
+    btn.classList.toggle('audio-loading', state === 'loading');
+    btn.classList.toggle('active', state !== 'idle');
+    if (state === 'idle') btn.style.setProperty('--audio-progress', '0%');
+  }
+
+  // ─── SHARE THAWAB & SUPPORT FOOTER ──────────────────────────────────────────
+
+  initSupportFooter() {
+    const toggle = document.getElementById('btn-support-toggle');
+    const popover = document.getElementById('support-popover');
+    const shareBtn = document.getElementById('btn-share-thawab');
+
+    const bindLink = (id, url) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (url) {
+        el.href = url;
+      } else {
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          showToast('هذا الرابط لم يُضبط بعد (js/config.js)', 'info');
+        });
+      }
+    };
+
+    bindLink('link-bmc', SUPPORT_CONFIG.buyMeACoffee);
+    bindLink('link-paypal', SUPPORT_CONFIG.paypal);
+    bindLink('link-github', SUPPORT_CONFIG.github);
+    bindLink('link-linkedin', SUPPORT_CONFIG.linkedin);
+
+    const emailEl = document.getElementById('link-email');
+    if (emailEl && SUPPORT_CONFIG.email) {
+      emailEl.href = `mailto:${SUPPORT_CONFIG.email}`;
+      const t = document.getElementById('link-email-text');
+      if (t) t.textContent = SUPPORT_CONFIG.email;
+    }
+
+    [['link-github', SUPPORT_CONFIG.github], ['link-linkedin', SUPPORT_CONFIG.linkedin]].forEach(([id, url]) => {
+      const el = document.getElementById(id);
+      if (el && url) {
+        el.href = url;
+        el.hidden = false;
+      }
+    });
+
+    const siteEl = document.getElementById('link-website');
+    if (siteEl && SUPPORT_CONFIG.website) {
+      siteEl.href = SUPPORT_CONFIG.website;
+      siteEl.hidden = false;
+    }
+
+    const closePopover = () => {
+      if (!popover) return;
+      popover.hidden = true;
+      toggle?.setAttribute('aria-expanded', 'false');
+    };
+
+    toggle?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = popover.hidden;
+      popover.hidden = !willOpen;
+      toggle.setAttribute('aria-expanded', String(willOpen));
+    });
+    document.addEventListener('click', (e) => {
+      if (popover && !popover.hidden && !popover.contains(e.target)) closePopover();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePopover();
+    });
+
+    shareBtn?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const shareModal = document.getElementById('share-thawab-modal');
+      if (shareModal) {
+        this.openShareThawabModal();
+      } else {
+        const text = SUPPORT_CONFIG.shareUrl
+          ? `${SUPPORT_CONFIG.shareText}\n${SUPPORT_CONFIG.shareUrl}`
+          : SUPPORT_CONFIG.shareText;
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('تم نسخ رسالة المشاركة — انشرها لتنال الثواب 🤲', 'success'))
+          .catch(() => showToast('تعذر نسخ الرسالة', 'error'));
+      }
+    });
+
+    const supportBtn = document.getElementById('btn-support-toggle');
+    supportBtn?.addEventListener('click', (e) => {
+      const supportModal = document.getElementById('support-modal');
+      if (supportModal) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.openSupportModal();
+      }
+    });
+  }
+
+  // ─── THEME LIST & QUICK-LINKS SOURCE (SETTINGS) ─────────────────────────────
+
+  updateThemeListVisibility() {
+    const source = SettingsModule.getSetting('bgSource') || 'pixabay_nature';
+    const box = document.getElementById('bg-presets-container');
+    if (box) box.style.display = source.startsWith('pixabay_') ? 'none' : '';
+  }
+
+  bindThemeAndQuickLinkSettings() {
+    // Royal themes (list)
+    const options = document.querySelectorAll('.theme-option');
+    const saved = SettingsModule.getSetting('bgPreset') || 'royal_gold';
+    const mark = (key) => options.forEach((o) => {
+      const on = o.getAttribute('data-bg') === key;
+      o.classList.toggle('active', on);
+      o.setAttribute('aria-checked', String(on));
+    });
+    mark(saved);
+
+    options.forEach((opt) => {
+      opt.addEventListener('click', async () => {
+        const key = opt.getAttribute('data-bg');
+        mark(key);
+        await SettingsModule.setSetting('bgPreset', key);
+        await SettingsModule.setSetting('bgSource', 'gradient');
+        const sel = document.getElementById('setting-bg-source');
+        if (sel) sel.value = 'gradient';
+        this.updateThemeListVisibility();
+        await this.applyBackground();
+      });
+    });
+    this.updateThemeListVisibility();
+
+    // Quick links source
+    const srcSelect = document.getElementById('setting-quick-links-source');
+    if (srcSelect) {
+      srcSelect.value = SettingsModule.getSetting('quickLinksSource') || 'custom';
+      srcSelect.addEventListener('change', async (e) => {
+        await SettingsModule.setSetting('quickLinksSource', e.target.value);
+        await this.loadQuickLinks();
+      });
+    }
+
+    // Refresh "recent tabs" when the user returns to this tab
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && SettingsModule.getSetting('quickLinksSource') !== 'custom') this.loadQuickLinks();
+    });
+
+    // 15-minute prayer reminder
+    const soonToggle = document.getElementById('setting-prayer-soon-notification');
+    if (soonToggle) {
+      soonToggle.checked = SettingsModule.getSetting('prayerSoonNotification') !== false;
+      soonToggle.addEventListener('change', async (e) => {
+        await SettingsModule.setSetting('prayerSoonNotification', e.target.checked);
+        chrome.runtime?.sendMessage?.({ action: 'refreshPrayerAlarms' });
+        showToast(e.target.checked ? 'تم تفعيل التنبيه قبل الأذان بـ ١٥ دقيقة' : 'تم تعطيل التنبيه قبل الأذان', 'info');
+      });
+    }
   }
 
   // ─── GENERAL UI EVENT BINDINGS ──────────────────────────────────────────────
@@ -1619,6 +2329,7 @@ class AtharApp {
       bgSourceSelect.addEventListener('change', async (e) => {
         const val = e.target.value;
         await SettingsModule.setSetting('bgSource', val);
+        this.updateThemeListVisibility();
         await this.applyBackground();
         showToast('تم حفظ مصدر الخلفية', 'success');
       });
@@ -1667,6 +2378,16 @@ class AtharApp {
         await SettingsModule.setSetting('reciter', mappedId);
         QuranModule.setReciter(mappedId);
         showToast('تم تغيير القارئ بنجاح', 'success');
+      });
+    }
+
+    // Continue-surah toggle
+    const autoPlayToggle = document.getElementById('setting-auto-play-surah');
+    if (autoPlayToggle) {
+      autoPlayToggle.checked = SettingsModule.getSetting('autoPlaySurah') !== false;
+      autoPlayToggle.addEventListener('change', async (e) => {
+        this.autoPlaySurah = e.target.checked;
+        await SettingsModule.setSetting('autoPlaySurah', e.target.checked);
       });
     }
 
@@ -1821,28 +2542,7 @@ class AtharApp {
       });
     }
 
-    // Background Luxury Themes selector
-    const presets = document.querySelectorAll('.bg-preset');
-    const savedPreset = SettingsModule.getSetting('bgPreset') || 'royal_gold';
-    presets.forEach((preset) => {
-      const bgKey = preset.getAttribute('data-bg');
-      if (bgKey === savedPreset) {
-        preset.classList.add('active');
-      } else {
-        preset.classList.remove('active');
-      }
-
-      preset.addEventListener('click', async () => {
-        presets.forEach((p) => p.classList.remove('active'));
-        preset.classList.add('active');
-
-        const key = preset.getAttribute('data-bg');
-        await SettingsModule.setSetting('bgPreset', key);
-        await SettingsModule.setSetting('bgSource', 'gradient');
-        if (bgSourceSelect) bgSourceSelect.value = 'gradient';
-        await this.applyBackground();
-      });
-    });
+    this.bindThemeAndQuickLinkSettings();
 
     // Geolocation detection button
     const detectBtn = document.getElementById('btn-detect-location');

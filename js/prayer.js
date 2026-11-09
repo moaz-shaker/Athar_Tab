@@ -209,16 +209,21 @@ async function fetchPrayerTimes(location, method) {
     }
 
     // Build Hijri date object
+    const monthName = HIJRI_MONTHS_AR[parseInt(hijri.month.number, 10) - 1] || hijri.month.ar;
+    const weekdayName = hijri.weekday?.ar || '';
+    const formattedDate = `${weekdayName ? weekdayName + '، ' : ''}${toEasternNumerals(hijri.day)} ${monthName} ${toEasternNumerals(hijri.year)} هـ`;
+
     const hijriObj = {
       day: hijri.day,
       month: hijri.month.en,
-      monthAr: HIJRI_MONTHS_AR[parseInt(hijri.month.number, 10) - 1] || hijri.month.ar,
+      monthAr: monthName,
       monthNumber: parseInt(hijri.month.number, 10),
       year: hijri.year,
+      weekdayAr: weekdayName,
       dayAr: toEasternNumerals(hijri.day),
       yearAr: toEasternNumerals(hijri.year),
-      formatted: `${toEasternNumerals(hijri.day)} ${HIJRI_MONTHS_AR[parseInt(hijri.month.number, 10) - 1] || hijri.month.ar} ${toEasternNumerals(hijri.year)}`,
-      designation: hijri.designation.abbreviated,
+      formatted: formattedDate,
+      designation: hijri.designation?.abbreviated || 'AH',
     };
 
     return { times, hijri: hijriObj, rawTimings: timings };
@@ -377,24 +382,86 @@ function getCurrentPrayer() {
 }
 
 /**
+ * Local date key (YYYY-MM-DD) used to decide when the cached Hijri date expires.
+ */
+function localDateKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function formatHijri(h) {
+  const monthNum = parseInt(h.month.number, 10);
+  const monthName = HIJRI_MONTHS_AR[monthNum - 1] || h.month.ar;
+  const weekdayName = h.weekday?.ar || '';
+  return {
+    day: h.day,
+    monthAr: monthName,
+    monthNumber: monthNum,
+    year: h.year,
+    weekdayAr: weekdayName,
+    formatted: `${weekdayName ? weekdayName + '، ' : ''}${toEasternNumerals(h.day)} ${monthName} ${toEasternNumerals(h.year)} هـ`,
+  };
+}
+
+/**
+ * Fetch the live Hijri date from the Aladhan Islamic Calendar API
+ * (https://api.aladhan.com/v1/gToH/{DD-MM-YYYY}). Cached once per local day.
+ * Falls back to the cache, then to the offline Umm Al-Qura algorithm.
+ */
+async function fetchFreshHijriDate(force = false) {
+  const now = new Date();
+  const key = localDateKey(now);
+
+  try {
+    if (!force) {
+      const c = await storageLocalGet(['hijriSnapshot', 'hijriCacheDate']);
+      if (c.hijriSnapshot && c.hijriCacheDate === key) {
+        hijriDate = c.hijriSnapshot;
+        return hijriDate.formatted;
+      }
+    }
+
+    const d = String(now.getDate()).padStart(2, '0');
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const res = await fetch(`https://api.aladhan.com/v1/gToH/${d}-${m}-${now.getFullYear()}`, { signal: AbortSignal.timeout(5000) });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.code === 200 && data.data && data.data.hijri) {
+        hijriDate = formatHijri(data.data.hijri);
+        await storageLocalSet({ hijriSnapshot: hijriDate, hijriCacheDate: key });
+        return hijriDate.formatted;
+      }
+    }
+  } catch (e) {
+    console.warn('Athar TAB: live Hijri date unavailable, using fallback:', e.message);
+  }
+
+  // Never trust a stale in-memory value from a previous day
+  hijriDate = null;
+  return getHijriDate();
+}
+
+/**
  * Get the formatted Hijri date (always returns a clean display string).
  */
 function getHijriDate() {
   if (hijriDate) {
     if (typeof hijriDate === 'string') return hijriDate;
     if (hijriDate.formatted) return hijriDate.formatted;
-    return `${hijriDate.day || ''} ${hijriDate.monthAr || ''} ${hijriDate.year || ''}`.trim();
+    return `${hijriDate.weekdayAr ? hijriDate.weekdayAr + '، ' : ''}${hijriDate.day || ''} ${hijriDate.monthAr || ''} ${hijriDate.year || ''} هـ`.trim();
   }
 
-  // Native algorithmic offline fallback
+  // Native algorithmic offline fallback (Dynamic Umm Al-Qura)
   try {
-    return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
+    const now = new Date();
+    const weekday = new Intl.DateTimeFormat('ar-SA', { weekday: 'long' }).format(now);
+    const dateStr = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
       day: 'numeric',
       month: 'long',
       year: 'numeric'
-    }).format(new Date());
+    }).format(now);
+    return `${weekday}، ${dateStr}`;
   } catch {
-    return '١٥ جمادى الأولى ١٤٤٦ هـ';
+    return '';
   }
 }
 
@@ -576,7 +643,12 @@ async function loadPreferences() {
       'calculationMethod',
       'use24hFormat',
       'savedLocation',
+      'prayerMadhab',
     ]);
+
+    if (result.prayerMadhab !== undefined) {
+      currentSchool = (result.prayerMadhab === 'hanafi' || result.prayerMadhab === 1) ? 1 : 0;
+    }
 
     if (result.calculationMethod !== undefined) {
       const found = CALCULATION_METHODS.find((m) => m.id === result.calculationMethod);
@@ -649,6 +721,7 @@ const PrayerModule = {
   getNextPrayer,
   getCurrentPrayer,
   getHijriDate,
+  fetchFreshHijriDate,
   setCalculationMethod,
   setMadhab,
   getCalculationMethods,
@@ -670,6 +743,7 @@ export {
   getNextPrayer,
   getCurrentPrayer,
   getHijriDate,
+  fetchFreshHijriDate,
   setCalculationMethod,
   setMadhab,
   getCalculationMethods,

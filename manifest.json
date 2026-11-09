@@ -12,7 +12,9 @@
     "storage",
     "geolocation",
     "notifications",
-    "alarms"
+    "alarms",
+    "tabs",
+    "topSites"
   ],
   "host_permissions": [
     "https://api.alquran.cloud/*",

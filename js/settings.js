@@ -21,6 +21,8 @@ const DEFAULT_SETTINGS = {
   showPrayerBar: true,
   showBismillah: true,
   showQuickLinks: true,
+  quickLinksSource: "custom", // "custom" | "recent" (open tabs) | "top" (most visited)
+  prayerSoonNotification: true,
   autoVerse: true,
   bgSource: 'pixabay_nature', // 'pixabay_nature', 'pixabay_islamic', 'pixabay_all', 'gradient'
   bgType: 'gradient',
@@ -40,6 +42,9 @@ const THEMES = {
     gradient: 'linear-gradient(135deg, #080c14 0%, #0f172a 45%, #1e293b 100%)',
     accent: '#d4af37',
     accentRgb: '212, 175, 55',
+    accentLight: '#9a7412',
+    accentLightHover: '#7a5c0d',
+    lightGradient: 'linear-gradient(135deg, #fbf7ea 0%, #efe3bd 100%)',
     accentHover: '#e5c058',
     glow: 'rgba(212, 175, 55, 0.25)',
     bgCard: 'rgba(15, 23, 42, 0.72)'
@@ -49,6 +54,9 @@ const THEMES = {
     gradient: 'linear-gradient(135deg, #04140f 0%, #08281d 45%, #0d3829 100%)',
     accent: '#34d399',
     accentRgb: '52, 211, 153',
+    accentLight: '#047857',
+    accentLightHover: '#065f46',
+    lightGradient: 'linear-gradient(135deg, #ecfdf5 0%, #bfe8d4 100%)',
     accentHover: '#10b981',
     glow: 'rgba(52, 211, 153, 0.25)',
     bgCard: 'rgba(8, 40, 29, 0.72)'
@@ -58,6 +66,9 @@ const THEMES = {
     gradient: 'linear-gradient(135deg, #090817 0%, #171330 45%, #2a1b42 100%)',
     accent: '#c084fc',
     accentRgb: '192, 132, 252',
+    accentLight: '#7e22ce',
+    accentLightHover: '#6b21a8',
+    lightGradient: 'linear-gradient(135deg, #f5f0fc 0%, #d9c8f2 100%)',
     accentHover: '#a855f7',
     glow: 'rgba(192, 132, 252, 0.25)',
     bgCard: 'rgba(23, 19, 48, 0.72)'
@@ -67,6 +78,9 @@ const THEMES = {
     gradient: 'linear-gradient(135deg, #030d1c 0%, #081a38 45%, #0c2b5c 100%)',
     accent: '#38bdf8',
     accentRgb: '56, 189, 248',
+    accentLight: '#0369a1',
+    accentLightHover: '#075985',
+    lightGradient: 'linear-gradient(135deg, #eef7fd 0%, #c0dff3 100%)',
     accentHover: '#0284c7',
     glow: 'rgba(56, 189, 248, 0.25)',
     bgCard: 'rgba(8, 26, 56, 0.72)'
@@ -76,6 +90,9 @@ const THEMES = {
     gradient: 'linear-gradient(135deg, #14070e 0%, #240d1c 45%, #381329 100%)',
     accent: '#fb923c',
     accentRgb: '251, 146, 60',
+    accentLight: '#c2410c',
+    accentLightHover: '#9a3412',
+    lightGradient: 'linear-gradient(135deg, #fff5ec 0%, #f6d3b8 100%)',
     accentHover: '#ea580c',
     glow: 'rgba(251, 146, 60, 0.25)',
     bgCard: 'rgba(36, 13, 28, 0.72)'
@@ -85,6 +102,9 @@ const THEMES = {
     gradient: 'linear-gradient(135deg, #0d0e11 0%, #16181e 45%, #21252d 100%)',
     accent: '#f1f5f9',
     accentRgb: '241, 245, 249',
+    accentLight: '#334155',
+    accentLightHover: '#1e293b',
+    lightGradient: 'linear-gradient(135deg, #f4f5f7 0%, #d3d8df 100%)',
     accentHover: '#ffffff',
     glow: 'rgba(241, 245, 249, 0.2)',
     bgCard: 'rgba(22, 24, 30, 0.72)'
