@@ -3604,48 +3604,6 @@ body.has-bg-image .background-overlay {
   }
 }
 
-/* Quick Links Modes */
-.quick-links-modes {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-bottom: 12px;
-  padding: 4px;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  width: fit-content;
-  margin-inline: auto;
-}
-.quick-mode-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 14px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--color-text-secondary, #94a3b8);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  white-space: nowrap;
-}
-.quick-mode-btn:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
-}
-.quick-mode-btn.active {
-  color: #0f172a;
-  background: linear-gradient(135deg, #d4af37, #f3e5ab);
-  border-color: rgba(212, 175, 55, 0.8);
-  font-weight: 700;
-  box-shadow: 0 2px 10px rgba(212, 175, 55, 0.35);
-}
 
 /* Share Thawab Modal */
 .share-thawab-card,
@@ -3859,23 +3817,6 @@ body.has-bg-image .background-overlay {
 [data-theme-mode="light"] .top-bar-brand {
   background: rgba(255, 255, 255, 0.85);
   border-color: rgba(180, 138, 28, 0.4);
-}
-[data-theme-mode="light"] .quick-links-modes {
-  background: rgba(255, 255, 255, 0.7);
-  border-color: rgba(15, 23, 42, 0.12);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-}
-[data-theme-mode="light"] .quick-mode-btn {
-  color: #475569;
-}
-[data-theme-mode="light"] .quick-mode-btn:hover {
-  color: #0f172a;
-  background: rgba(15, 23, 42, 0.06);
-}
-[data-theme-mode="light"] .quick-mode-btn.active {
-  background: linear-gradient(135deg, #d4af37, #c69b26);
-  color: #0f172a;
-  border-color: rgba(180, 138, 28, 0.7);
 }
 [data-theme-mode="light"] .thawab-hadith-box {
   background: linear-gradient(135deg, rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05));

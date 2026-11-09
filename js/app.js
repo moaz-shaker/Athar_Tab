@@ -1620,14 +1620,7 @@ class AtharApp {
   async setQuickLinksMode(mode) {
     await SettingsModule.setSetting('quickLinksSource', mode);
     const sel = document.getElementById('setting-quick-links-source');
-    if (sel) sel.value = mode;
-    const selMode = document.getElementById('setting-quick-links-mode');
-    if (selMode) selMode.value = mode;
-
-    document.querySelectorAll('.quick-mode-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
-    });
-
+    if (sel && sel.value !== mode) sel.value = mode;
     await this.loadQuickLinks();
   }
 
