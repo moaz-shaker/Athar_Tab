@@ -67,36 +67,34 @@ function setupMidnightAlarm() {
  */
 async function schedulePrayerAlarms() {
   try {
-    const data = await chrome.storage.local.get(['cachedPrayerTimings', 'cachedTimingsDate']);
-    if (!data.cachedPrayerTimings) return;
+    const data = await chrome.storage.local.get(['cachedPrayerTimes', 'cachedPrayerTimings', 'prayerCacheDate', 'cachedTimingsDate']);
+    const timings = data.cachedPrayerTimes || data.cachedPrayerTimings;
+    if (!timings) return;
 
     const syncData = await chrome.storage.sync.get(['settings']);
     const settings = syncData.settings || {};
     if (settings.prayerNotification === false) {
-      // Clear prayer alarms if notifications disabled
       clearPrayerAlarms();
       return;
     }
 
-    const timings = data.cachedPrayerTimings;
     const now = new Date();
     const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-    const prayerNamesAr = {
-      Fajr: 'صلاة الفجر',
-      Dhuhr: 'صلاة الظهر',
-      Asr: 'صلاة العصر',
-      Maghrib: 'صلاة المغرب',
-      Isha: 'صلاة العشاء'
-    };
 
     for (const prayer of prayers) {
-      const timeStr = timings[prayer];
+      const prayerObj = timings[prayer];
+      if (!prayerObj) continue;
+
+      const timeStr = typeof prayerObj === 'string' ? prayerObj : (prayerObj.time || prayerObj.formatted);
       if (!timeStr) continue;
 
-      const [hours, minutes] = timeStr.split(':').map(Number);
+      const clean = timeStr.replace(/\s*\(.*\)/, '').trim();
+      const [hours, minutes] = clean.split(':').map(Number);
+      if (isNaN(hours) || isNaN(minutes)) continue;
+
       const prayerDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0);
 
-      if (prayerDate > now) {
+      if (prayerDate.getTime() > now.getTime()) {
         const alarmName = `${ALARM_PRAYER_PREFIX}${prayer}`;
         chrome.alarms.create(alarmName, {
           when: prayerDate.getTime()
