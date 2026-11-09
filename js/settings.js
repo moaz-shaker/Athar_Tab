@@ -20,6 +20,8 @@ const DEFAULT_SETTINGS = {
   showCountdown: true,
   showPrayerBar: true,
   showBismillah: true,
+  showWeather: true,
+  weatherUnit: 'c', // 'c' or 'f'
   showQuickLinks: true,
   quickLinksSource: "custom", // "custom" | "recent" (open tabs) | "top" (most visited)
   prayerSoonNotification: true,

@@ -20,6 +20,7 @@ import PrayerModule, { PRAYER_NAMES_AR, CALCULATION_METHODS } from './prayer.js'
 import QuranModule from './quran.js';
 import AzkarModule from './azkar.js';
 import PixabayModule from './pixabay.js';
+import WeatherModule from './weather.js';
 import { SUPPORT_CONFIG } from './config.js';
 
 const SOON_THRESHOLD_SEC = 15 * 60;
@@ -297,6 +298,7 @@ class AtharApp {
     // 7. Quick Links
     try {
       await this.loadQuickLinks();
+      this.initWeather();
     } catch (err) {
       console.error('Athar TAB: Quick links load error:', err);
     }
@@ -1567,6 +1569,10 @@ class AtharApp {
     const showQuickLinks = SettingsModule.getSetting('showQuickLinks') !== false;
     const quickSection = document.getElementById('quick-links-section');
     if (quickSection) quickSection.style.display = showQuickLinks ? 'flex' : 'none';
+
+    const showWeather = SettingsModule.getSetting('showWeather') !== false;
+    const weatherWidget = document.getElementById('weather-widget');
+    if (weatherWidget) weatherWidget.style.display = showWeather ? 'inline-flex' : 'none';
   }
 
   applyUILanguage(lang = 'ar') {
@@ -1592,6 +1598,80 @@ class AtharApp {
     const uiLangSelect = document.getElementById('setting-ui-lang');
     if (uiLangSelect && uiLangSelect.value !== lang) {
       uiLangSelect.value = lang;
+    }
+  }
+
+
+  // ─── WEATHER SYSTEM (WEATHERAPI) ──────────────────────────────────────────
+
+  async initWeather() {
+    const showWeather = SettingsModule.getSetting('showWeather') !== false;
+    const widget = document.getElementById('weather-widget');
+    if (widget) {
+      widget.style.display = showWeather ? 'inline-flex' : 'none';
+    }
+    if (!showWeather) return;
+
+    try {
+      const data = await WeatherModule.init();
+      if (data) {
+        this.renderWeather(data);
+      }
+    } catch (err) {
+      console.warn('Athar TAB: Weather init error:', err);
+    }
+  }
+
+  renderWeather(data) {
+    if (!data) return;
+    const widget = document.getElementById('weather-widget');
+    const tempEl = document.getElementById('weather-temp');
+    const cityEl = document.getElementById('weather-city');
+    const iconEl = document.getElementById('weather-icon');
+
+    const unit = SettingsModule.getSetting('weatherUnit') || 'c';
+    const tempVal = unit === 'f' ? data.tempF : data.tempC;
+    const tempSymbol = unit === 'f' ? '°F' : '°C';
+
+    if (tempEl) tempEl.textContent = `${tempVal}${tempSymbol}`;
+    if (cityEl) cityEl.textContent = `${data.cityName} • ${data.conditionText}`;
+
+    if (iconEl && data.conditionIcon) {
+      iconEl.src = data.conditionIcon;
+      iconEl.style.display = 'block';
+    }
+
+    // Detailed Popover Stats
+    const popCity = document.getElementById('weather-popover-city');
+    const popCond = document.getElementById('weather-popover-cond');
+    const popFeels = document.getElementById('weather-popover-feels');
+    const popHum = document.getElementById('weather-popover-humidity');
+    const popWind = document.getElementById('weather-popover-wind');
+
+    const feelsVal = unit === 'f' ? data.feelsLikeF : data.feelsLikeC;
+    if (popCity) popCity.textContent = `${data.cityName}, ${data.country}`;
+    if (popCond) popCond.textContent = data.conditionText;
+    if (popFeels) popFeels.textContent = `${feelsVal}${tempSymbol}`;
+    if (popHum) popHum.textContent = `${data.humidity}%`;
+    if (popWind) popWind.textContent = `${data.windKph} كم/س`;
+
+    if (widget && SettingsModule.getSetting('showWeather') !== false) {
+      widget.style.display = 'inline-flex';
+    }
+  }
+
+  async refreshWeather(force = true) {
+    try {
+      const iconEl = document.getElementById('weather-icon');
+      if (iconEl) iconEl.classList.add('weather-spinning');
+      const data = await WeatherModule.getWeather(force);
+      if (data) {
+        this.renderWeather(data);
+        showToast(`الطقس: ${data.cityName} (${data.tempC}°C - ${data.conditionText})`, 'success');
+      }
+      if (iconEl) iconEl.classList.remove('weather-spinning');
+    } catch (err) {
+      showToast('تعذر تحديث بيانات الطقس', 'error');
     }
   }
 
@@ -2213,6 +2293,29 @@ class AtharApp {
   // ─── GENERAL UI EVENT BINDINGS ──────────────────────────────────────────────
 
   bindEvents() {
+    // Weather widget interactions
+    const weatherWidget = document.getElementById('weather-widget');
+    const weatherPopover = document.getElementById('weather-popover');
+    if (weatherWidget) {
+      weatherWidget.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (weatherPopover) {
+          weatherPopover.hidden = !weatherPopover.hidden;
+        }
+      });
+      weatherWidget.addEventListener('contextmenu', async (e) => {
+        e.preventDefault();
+        await this.refreshWeather(true);
+      });
+    }
+    document.addEventListener('click', (e) => {
+      if (weatherWidget && weatherPopover && !weatherPopover.hidden) {
+        if (!weatherWidget.contains(e.target)) {
+          weatherPopover.hidden = true;
+        }
+      }
+    });
+
     // Theme Mode Toggle (Sun/Moon button)
     document.getElementById('btn-theme-mode')?.addEventListener('click', () => this.toggleThemeMode());
 
@@ -2516,6 +2619,30 @@ class AtharApp {
     }
 
     // Show Quick Links toggle
+        // Show Weather toggle
+    const toggleWeather = document.getElementById('setting-show-weather');
+    if (toggleWeather) {
+      toggleWeather.checked = SettingsModule.getSetting('showWeather') !== false;
+      toggleWeather.addEventListener('change', async (e) => {
+        await SettingsModule.setSetting('showWeather', e.target.checked);
+        const widget = document.getElementById('weather-widget');
+        if (widget) widget.style.display = e.target.checked ? 'inline-flex' : 'none';
+        if (e.target.checked) this.initWeather();
+      });
+    }
+
+    // Weather Unit select
+    const selectWeatherUnit = document.getElementById('setting-weather-unit');
+    if (selectWeatherUnit) {
+      selectWeatherUnit.value = SettingsModule.getSetting('weatherUnit') || 'c';
+      selectWeatherUnit.addEventListener('change', async (e) => {
+        await SettingsModule.setSetting('weatherUnit', e.target.value);
+        if (WeatherModule.currentData) {
+          this.renderWeather(WeatherModule.currentData);
+        }
+      });
+    }
+
     const toggleQuickLinks = document.getElementById('setting-show-quick-links');
     if (toggleQuickLinks) {
       toggleQuickLinks.checked = SettingsModule.getSetting('showQuickLinks') !== false;

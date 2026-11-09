@@ -27,7 +27,9 @@
     "https://pixabay.com/*",
     "https://*.pixabay.com/*",
     "https://everyayah.com/*",
-    "https://*.everyayah.com/*"
+    "https://*.everyayah.com/*",
+    "https://api.weatherapi.com/*",
+    "https://cdn.weatherapi.com/*"
   ],
   "background": {
     "service_worker": "js/background.js",

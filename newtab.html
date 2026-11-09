@@ -24,9 +24,42 @@
     <!-- ========== TOP BAR ========== -->
     <header class="top-bar">
       <div class="top-bar-content">
+        <div class="top-bar-brand" id="top-bar-brand" title="Athar TAB - أثر تاب">
+          <img src="icon.png" alt="Athar TAB" class="brand-logo-img">
+          <span class="brand-title">أثر تاب</span>
+        </div>
         <div class="date-hijri" id="hijri-date">
           <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
           <span id="hijri-date-text">١٥ جمادى الأولى ١٤٤٦</span>
+        </div>
+        <!-- Weather Widget (WeatherAPI) -->
+        <div class="weather-widget" id="weather-widget" title="حالة الطقس — اضغط للتفاصيل" role="button" tabindex="0">
+          <img class="weather-icon" id="weather-icon" alt="" src="" style="display:none;">
+          <div class="weather-info">
+            <span class="weather-temp" id="weather-temp">--°</span>
+            <span class="weather-city" id="weather-city">الطقس...</span>
+          </div>
+          <!-- Detailed Tooltip Popover -->
+          <div class="weather-popover" id="weather-popover" hidden>
+            <div class="weather-popover-header">
+              <span class="popover-city" id="weather-popover-city"></span>
+              <span class="popover-condition" id="weather-popover-cond"></span>
+            </div>
+            <div class="weather-popover-grid">
+              <div class="popover-stat">
+                <span class="stat-label">المحسوسة:</span>
+                <span class="stat-val" id="weather-popover-feels">--</span>
+              </div>
+              <div class="popover-stat">
+                <span class="stat-label">الرطوبة:</span>
+                <span class="stat-val" id="weather-popover-humidity">--</span>
+              </div>
+              <div class="popover-stat">
+                <span class="stat-label">الرياح:</span>
+                <span class="stat-val" id="weather-popover-wind">--</span>
+              </div>
+            </div>
+          </div>
         </div>
         <!-- Gregorian Date, Theme Mode, Refresh BG, What's New & Settings -->
         <div class="top-bar-left">
@@ -793,6 +826,22 @@
               <span class="switch-slider"></span>
             </label>
           </div>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label">إظهار حالة الطقس (Weather)</label>
+          <div class="switch-container">
+            <label class="switch">
+              <input type="checkbox" id="setting-show-weather" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label" for="setting-weather-unit">وحدة درجة الحرارة</label>
+          <select class="settings-select" id="setting-weather-unit">
+            <option value="c" selected>درجة مئوية (°C)</option>
+            <option value="f">فهرنهايت (°F)</option>
+          </select>
         </div>
         <div class="settings-item">
           <label class="settings-label">إظهار الروابط السريعة (Quick Links)</label>
