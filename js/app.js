@@ -1665,16 +1665,20 @@ class AtharApp {
     }
 
     // Quran Actions
+    this.setAudioButtonState(this.currentAudioState || 'idle');
+    const surahLabel = document.getElementById('btn-select-surah-label');
+    if (surahLabel) surahLabel.textContent = trans.surahs;
+
     const setBtnText = (id, text) => {
       const el = document.getElementById(id);
-      const span = el?.querySelector('span');
-      if (span) span.textContent = text;
-      else if (el && !el.querySelector('svg')) el.textContent = text;
+      if (!el) return;
+      const span = el.querySelector('span:not([class*="icon"]):not([class*="progress"]):not([class*="badge"])') || el.querySelector('span');
+      if (span && !span.classList.contains('audio-btn-icon') && !span.classList.contains('audio-btn-progress')) {
+        span.textContent = text;
+      } else if (!el.querySelector('svg')) {
+        el.textContent = text;
+      }
     };
-    setBtnText('audio-autoplay-btn', trans.autoplay);
-    setBtnText('audio-repeat-btn', trans.repeat);
-    setBtnText('btn-audio', trans.listen);
-    setBtnText('btn-select-surah', trans.surahs);
     setBtnText('btn-tafseer', trans.tafseer);
     setBtnText('btn-bookmark', trans.bookmark);
     setBtnText('btn-share', trans.share);
@@ -2362,6 +2366,7 @@ class AtharApp {
   // ─── LISTEN BUTTON: LISTEN → PAUSE → CONTINUE ───────────────────────────────
 
   setAudioButtonState(state) {
+    this.currentAudioState = state;
     const btn = document.getElementById('btn-audio');
     const label = document.getElementById('btn-audio-label');
     const icon = document.getElementById('btn-audio-icon');
@@ -2370,12 +2375,20 @@ class AtharApp {
     const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
     const PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
     const SPIN = '<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.55"/></svg>';
-    const states = {
+    const isEn = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'en';
+    const statesAr = {
       idle: ['استماع', PLAY, 'تشغيل التلاوة'],
       loading: ['جارٍ التحميل', SPIN, 'جارٍ تحميل التلاوة'],
       playing: ['إيقاف مؤقت', PAUSE, 'إيقاف التلاوة مؤقتاً'],
       paused: ['متابعة', PLAY, 'متابعة التلاوة']
     };
+    const statesEn = {
+      idle: ['Listen', PLAY, 'Play Recitation'],
+      loading: ['Loading...', SPIN, 'Loading Recitation'],
+      playing: ['Pause', PAUSE, 'Pause Recitation'],
+      paused: ['Resume', PLAY, 'Resume Recitation']
+    };
+    const states = isEn ? statesEn : statesAr;
     const [text, svg, aria] = states[state] || states.idle;
 
     if (label) label.textContent = text;
