@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Athar TAB - القرآن الكريم",
+  "short_name": "Athar TAB",
+  "version": "1.0.0",
+  "description": "Transform your new tab into a beautiful Islamic dashboard with Quran verses, prayer times, Azkar, and stunning backgrounds. - حوّل تبويبك الجديد إلى لوحة إسلامية جميلة",
+  "author": "Athar TAB",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "permissions": [
+    "storage",
+    "geolocation",
+    "notifications",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://api.alquran.cloud/*",
+    "https://api.aladhan.com/*",
+    "https://cdn.islamic.network/*",
+    "https://raw.githubusercontent.com/*"
+  ],
+  "background": {
+    "service_worker": "js/background.js",
+    "type": "module"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "Athar TAB"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' https://cdn.islamic.network https://verses.quran.com https://download.quranicaudio.com; connect-src 'self' https://api.alquran.cloud https://api.aladhan.com https://cdn.islamic.network https://raw.githubusercontent.com;"
+  }
+}

@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أثر تاب - Athar TAB</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loading-content">
+      <div class="loading-logo">أثر</div>
+      <div class="loading-spinner">
+        <div class="spinner-ring"></div>
+      </div>
+      <div class="loading-text">جارٍ التحميل...</div>
+    </div>
+  </div>
+
+  <!-- Background Layer -->
+  <div id="background-layer" class="background-layer">
+    <div class="background-overlay"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Main Container -->
+  <div class="main-container">
+
+    <!-- ========== TOP BAR ========== -->
+    <header class="top-bar">
+      <div class="top-bar-content">
+        <!-- Hijri Date (Right side in RTL) -->
+        <div class="date-hijri" id="hijri-date">
+          <svg class="icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <span id="hijri-date-text">١٤ جمادى الأولى ١٤٤٦</span>
+        </div>
+
+        <!-- Center brand -->
+        <div class="top-bar-brand">
+          <span class="brand-name">أثر تاب</span>
+        </div>
+
+        <!-- Gregorian Date (Left side in RTL) + Settings -->
+        <div class="top-bar-left">
+          <div class="date-gregorian" id="gregorian-date">
+            <span id="gregorian-date-text">Sunday, November 17, 2024</span>
+          </div>
+          <button class="btn-icon settings-trigger" id="btn-settings" aria-label="الإعدادات" title="الإعدادات">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========== CENTER CONTENT ========== -->
+    <main class="center-content">
+      <!-- Clock -->
+      <section class="clock-section">
+        <div class="clock-display" id="clock-display">
+          <span class="clock-hours" id="clock-hours">12</span>
+          <span class="clock-separator">:</span>
+          <span class="clock-minutes" id="clock-minutes">00</span>
+          <span class="clock-ampm" id="clock-ampm">PM</span>
+        </div>
+        <div class="clock-seconds" id="clock-seconds">00</div>
+      </section>
+
+      <!-- Next Prayer Countdown -->
+      <section class="prayer-countdown">
+        <div class="countdown-label">الصلاة القادمة</div>
+        <div class="countdown-prayer-name" id="next-prayer-name">المغرب</div>
+        <div class="countdown-timer" id="countdown-timer">
+          <div class="countdown-unit">
+            <span class="countdown-value" id="countdown-hours">02</span>
+            <span class="countdown-unit-label">ساعة</span>
+          </div>
+          <span class="countdown-sep">:</span>
+          <div class="countdown-unit">
+            <span class="countdown-value" id="countdown-minutes">34</span>
+            <span class="countdown-unit-label">دقيقة</span>
+          </div>
+          <span class="countdown-sep">:</span>
+          <div class="countdown-unit">
+            <span class="countdown-value" id="countdown-seconds">15</span>
+            <span class="countdown-unit-label">ثانية</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quran Verse Display -->
+      <section class="quran-section" id="quran-section">
+        <div class="quran-card">
+          <!-- Decorative top ornament -->
+          <div class="quran-ornament-top">
+            <svg viewBox="0 0 200 20" class="ornament-svg">
+              <path d="M0,10 Q25,0 50,10 Q75,20 100,10 Q125,0 150,10 Q175,20 200,10" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4"/>
+            </svg>
+          </div>
+
+          <!-- Bismillah -->
+          <div class="quran-bismillah" id="quran-bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+
+          <!-- Arabic Verse Text -->
+          <div class="quran-arabic" id="quran-arabic-text">
+            وَمَنْ يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ ۚ إِنَّ اللَّهَ بَالِغُ أَمْرِهِ ۚ قَدْ جَعَلَ اللَّهُ لِكُلِّ شَيْءٍ قَدْرًا
+          </div>
+
+          <!-- Translation -->
+          <div class="quran-translation" id="quran-translation-text">
+            And whoever fears Allah - He will make for him a way out. And will provide for him from where he does not expect. And whoever relies upon Allah - then He is sufficient for him.
+          </div>
+
+          <!-- Surah Reference -->
+          <div class="quran-reference" id="quran-reference">
+            <span class="surah-name">سورة الطلاق</span>
+            <span class="verse-separator">•</span>
+            <span class="verse-number">الآية ٢-٣</span>
+          </div>
+
+          <!-- Decorative bottom ornament -->
+          <div class="quran-ornament-bottom">
+            <svg viewBox="0 0 200 20" class="ornament-svg">
+              <path d="M0,10 Q25,20 50,10 Q75,0 100,10 Q125,20 150,10 Q175,0 200,10" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.4"/>
+            </svg>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="quran-actions">
+            <button class="btn-quran-action" id="btn-audio" aria-label="تشغيل الصوت" title="استماع">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <span>استماع</span>
+            </button>
+            <button class="btn-quran-action" id="btn-bookmark" aria-label="حفظ الآية" title="حفظ">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              <span>حفظ</span>
+            </button>
+            <button class="btn-quran-action" id="btn-share" aria-label="مشاركة الآية" title="مشاركة">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              <span>مشاركة</span>
+            </button>
+            <button class="btn-quran-action" id="btn-next-verse" aria-label="الآية التالية" title="آية أخرى">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <span>آية أخرى</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Audio Player (Hidden by default, shown when playing) -->
+        <div class="audio-player" id="audio-player" style="display:none;">
+          <div class="audio-player-inner">
+            <button class="audio-btn" id="audio-play-pause" aria-label="تشغيل/إيقاف">
+              <svg id="audio-icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="audio-icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+            <div class="audio-progress-container">
+              <div class="audio-progress-bar" id="audio-progress-bar">
+                <div class="audio-progress-fill" id="audio-progress-fill"></div>
+              </div>
+              <div class="audio-time">
+                <span id="audio-current-time">0:00</span>
+                <span id="audio-total-time">0:00</span>
+              </div>
+            </div>
+            <button class="audio-btn audio-close-btn" id="audio-close" aria-label="إغلاق المشغل">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ========== BOTTOM BAR ========== -->
+    <footer class="bottom-bar">
+      <!-- Prayer Times Row -->
+      <div class="prayer-times-row" id="prayer-times-row">
+        <div class="prayer-time-card" data-prayer="fajr">
+          <div class="prayer-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v1m0 16v1m-9-9h1m16 0h1m-2.636-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707"/><circle cx="12" cy="12" r="4"/></svg>
+          </div>
+          <div class="prayer-name">الفجر</div>
+          <div class="prayer-time" id="fajr-time">٤:٤٥</div>
+        </div>
+        <div class="prayer-time-card" data-prayer="dhuhr">
+          <div class="prayer-icon">
+            <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          </div>
+          <div class="prayer-name">الظهر</div>
+          <div class="prayer-time" id="dhuhr-time">١٢:١٥</div>
+        </div>
+        <div class="prayer-time-card" data-prayer="asr">
+          <div class="prayer-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2"/></svg>
+          </div>
+          <div class="prayer-name">العصر</div>
+          <div class="prayer-time" id="asr-time">٣:٣٠</div>
+        </div>
+        <div class="prayer-time-card active" data-prayer="maghrib">
+          <div class="prayer-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/><polyline points="16 5 12 9 8 5"/></svg>
+          </div>
+          <div class="prayer-name">المغرب</div>
+          <div class="prayer-time" id="maghrib-time">٥:٤٥</div>
+        </div>
+        <div class="prayer-time-card" data-prayer="isha">
+          <div class="prayer-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </div>
+          <div class="prayer-name">العشاء</div>
+          <div class="prayer-time" id="isha-time">٧:١٥</div>
+        </div>
+      </div>
+
+      <!-- Quick Access Buttons -->
+      <div class="quick-access">
+        <button class="btn-quick" id="btn-azkar" aria-label="الأذكار">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>أذكار</span>
+        </button>
+        <button class="btn-quick" id="btn-bookmarks" aria-label="المحفوظات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span>المحفوظات</span>
+        </button>
+        <button class="btn-quick" id="btn-settings-bottom" aria-label="الإعدادات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>الإعدادات</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========== OVERLAY (shared for all panels) ========== -->
+  <div class="panel-overlay" id="panel-overlay"></div>
+
+  <!-- ========== AZKAR SIDE PANEL ========== -->
+  <aside class="side-panel azkar-panel" id="azkar-panel">
+    <div class="panel-header">
+      <h2 class="panel-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        الأذكار
+      </h2>
+      <button class="btn-panel-close" id="azkar-close" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Azkar Category Tabs -->
+    <div class="azkar-tabs">
+      <button class="azkar-tab active" data-tab="morning">أذكار الصباح</button>
+      <button class="azkar-tab" data-tab="evening">أذكار المساء</button>
+      <button class="azkar-tab" data-tab="general">أدعية عامة</button>
+    </div>
+
+    <!-- Azkar Content -->
+    <div class="azkar-content" id="azkar-content">
+      <!-- Morning Azkar -->
+      <div class="azkar-list active" data-content="morning" id="azkar-morning">
+        <div class="azkar-item">
+          <div class="azkar-text">أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ</div>
+          <div class="azkar-meta">
+            <span class="azkar-source">حصن المسلم</span>
+            <div class="azkar-counter-container">
+              <span class="azkar-repeat">مرة واحدة</span>
+              <button class="azkar-counter-btn" data-count="1">
+                <span class="azkar-counter-num">1</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="azkar-item">
+          <div class="azkar-text">اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ</div>
+          <div class="azkar-meta">
+            <span class="azkar-source">الترمذي</span>
+            <div class="azkar-counter-container">
+              <span class="azkar-repeat">مرة واحدة</span>
+              <button class="azkar-counter-btn" data-count="1">
+                <span class="azkar-counter-num">1</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="azkar-item">
+          <div class="azkar-text">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</div>
+          <div class="azkar-meta">
+            <span class="azkar-source">مسلم</span>
+            <div class="azkar-counter-container">
+              <span class="azkar-repeat">١٠٠ مرة</span>
+              <button class="azkar-counter-btn" data-count="100">
+                <span class="azkar-counter-num">100</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="azkar-item">
+          <div class="azkar-text">لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ</div>
+          <div class="azkar-meta">
+            <span class="azkar-source">البخاري ومسلم</span>
+            <div class="azkar-counter-container">
+              <span class="azkar-repeat">١٠ مرات</span>
+              <button class="azkar-counter-btn" data-count="10">
+                <span class="azkar-counter-num">10</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="azkar-item">
+          <div class="azkar-text">أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ</div>
+          <div class="azkar-meta">
+            <span class="azkar-source">مسلم</span>
+            <div class="azkar-counter-container">
+              <span class="azkar-repeat">٣ مرات</span>
+              <button class="azkar-counter-btn" data-count="3">
+                <span class="azkar-counter-num">3</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="azkar-item">
+          <div class="azkar-text">بِسْمِ اللَّهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ</div>
+          <div class="azkar-meta">
+            <span class="azkar-source">أبو داود والترمذي</span>
+            <div class="azkar-counter-container">
+              <span class="azkar-repeat">٣ مرات</span>
+              <button class="azkar-counter-btn" data-count="3">
+                <span class="azkar-counter-num">3</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Evening Azkar -->
+      <div class="azkar-list" data-content="evening" id="azkar-evening">
+        <div class="azkar-item">
+          <div class="azkar-text">أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ</div>
+          <div class="azkar-meta">
+            <span class="azkar-source">حصن المسلم</span>
+            <div class="azkar-counter-container">
+              <span class="azkar-repeat">مرة واحدة</span>
+              <button class="azkar-counter-btn" data-count="1">
+                <span class="azkar-counter-num">1</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="azkar-item">
+          <div class="azkar-text">اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ</div>
+          <div class="azkar-meta">
+            <span class="azkar-source">الترمذي</span>
+            <div class="azkar-counter-container">
+              <span class="azkar-repeat">مرة واحدة</span>
+              <button class="azkar-counter-btn" data-count="1">
+                <span class="azkar-counter-num">1</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="azkar-item">
+          <div class="azkar-text">اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ</div>
+          <div class="azkar-meta">
+            <span class="azkar-source">أبو داود</span>
+            <div class="azkar-counter-container">
+              <span class="azkar-repeat">مرة واحدة</span>
+              <button class="azkar-counter-btn" data-count="1">
+                <span class="azkar-counter-num">1</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="azkar-item">
+          <div class="azkar-text">اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَاوَاتِ وَالأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لاَ إِلَهَ إِلاَّ أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ</div>
+          <div class="azkar-meta">
+            <span class="azkar-source">الترمذي وأبو داود</span>
+            <div class="azkar-counter-container">
+              <span class="azkar-repeat">مرة واحدة</span>
+              <button class="azkar-counter-btn" data-count="1">
+                <span class="azkar-counter-num">1</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="azkar-item">
+          <div class="azkar-text">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</div>
+          <div class="azkar-meta">
+            <span class="azkar-source">مسلم</span>
+            <div class="azkar-counter-container">
+              <span class="azkar-repeat">١٠٠ مرة</span>
+              <button class="azkar-counter-btn" data-count="100">
+                <span class="azkar-counter-num">100</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- General Duas -->
+      <div class="azkar-list" data-content="general" id="azkar-general">
+        <div class="azkar-item">
+          <div class="azkar-text">رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ</div>
+          <div class="azkar-meta">
+            <span class="azkar-source">سورة البقرة - ٢٠١</span>
+            <div class="azkar-counter-container">
+              <span class="azkar-repeat">مرة واحدة</span>
+              <button class="azkar-counter-btn" data-count="1">
+                <span class="azkar-counter-num">1</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="azkar-item">
+          <div class="azkar-text">اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ فِي الدُّنْيَا وَالآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي</div>
+          <div class="azkar-meta">
+            <span class="azkar-source">ابن ماجه</span>
+            <div class="azkar-counter-container">
+              <span class="azkar-repeat">مرة واحدة</span>
+              <button class="azkar-counter-btn" data-count="1">
+                <span class="azkar-counter-num">1</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="azkar-item">
+          <div class="azkar-text">رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي يَفْقَهُوا قَوْلِي</div>
+          <div class="azkar-meta">
+            <span class="azkar-source">سورة طه - ٢٥-٢٨</span>
+            <div class="azkar-counter-container">
+              <span class="azkar-repeat">مرة واحدة</span>
+              <button class="azkar-counter-btn" data-count="1">
+                <span class="azkar-counter-num">1</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="azkar-item">
+          <div class="azkar-text">اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَأَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ، وَأَعُوذُ بِكَ مِنَ الْجُبْنِ وَالْبُخْلِ، وَأَعُوذُ بِكَ مِنْ غَلَبَةِ الدَّيْنِ وَقَهْرِ الرِّجَالِ</div>
+          <div class="azkar-meta">
+            <span class="azkar-source">البخاري</span>
+            <div class="azkar-counter-container">
+              <span class="azkar-repeat">مرة واحدة</span>
+              <button class="azkar-counter-btn" data-count="1">
+                <span class="azkar-counter-num">1</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="azkar-item">
+          <div class="azkar-text">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ</div>
+          <div class="azkar-meta">
+            <span class="azkar-source">الصلاة على النبي ﷺ</span>
+            <div class="azkar-counter-container">
+              <span class="azkar-repeat">١٠ مرات</span>
+              <button class="azkar-counter-btn" data-count="10">
+                <span class="azkar-counter-num">10</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Azkar Progress -->
+    <div class="azkar-progress">
+      <div class="azkar-progress-text">
+        <span>التقدم</span>
+        <span id="azkar-progress-count">0 / 6</span>
+      </div>
+      <div class="azkar-progress-bar">
+        <div class="azkar-progress-fill" id="azkar-progress-fill" style="width: 0%"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========== SETTINGS SIDE PANEL ========== -->
+  <aside class="side-panel settings-panel" id="settings-panel">
+    <div class="panel-header">
+      <h2 class="panel-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        الإعدادات
+      </h2>
+      <button class="btn-panel-close" id="settings-close" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="settings-content">
+      <!-- Language -->
+      <div class="settings-group">
+        <h3 class="settings-group-title">اللغة</h3>
+        <div class="settings-item">
+          <label class="settings-label" for="setting-language">لغة الترجمة</label>
+          <select class="settings-select" id="setting-language">
+            <option value="ar" selected>العربية</option>
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="ur">اردو</option>
+            <option value="tr">Türkçe</option>
+            <option value="id">Bahasa Indonesia</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Reciter -->
+      <div class="settings-group">
+        <h3 class="settings-group-title">القارئ</h3>
+        <div class="settings-item">
+          <label class="settings-label" for="setting-reciter">اختر القارئ</label>
+          <select class="settings-select" id="setting-reciter">
+            <option value="mishari" selected>مشاري العفاسي</option>
+            <option value="sudais">عبدالرحمن السديس</option>
+            <option value="shuraim">سعود الشريم</option>
+            <option value="abdulbasit">عبدالباسط عبدالصمد</option>
+            <option value="husary">محمود خليل الحصري</option>
+            <option value="minshawi">محمد صديق المنشاوي</option>
+            <option value="ajamy">أحمد العجمي</option>
+            <option value="maher">ماهر المعيقلي</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Prayer Calculation Method -->
+      <div class="settings-group">
+        <h3 class="settings-group-title">حساب مواقيت الصلاة</h3>
+        <div class="settings-item">
+          <label class="settings-label" for="setting-calc-method">طريقة الحساب</label>
+          <select class="settings-select" id="setting-calc-method">
+            <option value="umm_al_qura" selected>أم القرى</option>
+            <option value="isna">الجمعية الإسلامية لأمريكا الشمالية</option>
+            <option value="mwl">رابطة العالم الإسلامي</option>
+            <option value="egyptian">الهيئة المصرية العامة</option>
+            <option value="karachi">جامعة العلوم الإسلامية - كراتشي</option>
+            <option value="tehran">معهد الجيوفيزياء - طهران</option>
+          </select>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label" for="setting-madhab">المذهب (العصر)</label>
+          <select class="settings-select" id="setting-madhab">
+            <option value="shafi" selected>الشافعي / المالكي / الحنبلي</option>
+            <option value="hanafi">الحنفي</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div class="settings-group">
+        <h3 class="settings-group-title">الموقع</h3>
+        <div class="settings-item">
+          <label class="settings-label">موقعك الحالي</label>
+          <div class="settings-location">
+            <span id="current-location">غير محدد</span>
+            <button class="btn-settings-action" id="btn-detect-location">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+              تحديد تلقائي
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Display -->
+      <div class="settings-group">
+        <h3 class="settings-group-title">العرض</h3>
+        <div class="settings-item">
+          <label class="settings-label">تنسيق الوقت</label>
+          <div class="settings-toggle-group">
+            <button class="settings-toggle active" data-format="12" id="toggle-12h">١٢ ساعة</button>
+            <button class="settings-toggle" data-format="24" id="toggle-24h">٢٤ ساعة</button>
+          </div>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label">إظهار الثواني</label>
+          <div class="switch-container">
+            <label class="switch">
+              <input type="checkbox" id="setting-show-seconds" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label">إظهار البسملة</label>
+          <div class="switch-container">
+            <label class="switch">
+              <input type="checkbox" id="setting-show-bismillah" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Background -->
+      <div class="settings-group">
+        <h3 class="settings-group-title">الخلفية</h3>
+        <div class="settings-item">
+          <label class="settings-label" for="setting-bg-type">نوع الخلفية</label>
+          <select class="settings-select" id="setting-bg-type">
+            <option value="gradient" selected>تدرج لوني</option>
+            <option value="solid">لون ثابت</option>
+            <option value="image">صورة</option>
+          </select>
+        </div>
+        <div class="bg-gradient-options" id="bg-gradient-options">
+          <div class="bg-preset-grid">
+            <button class="bg-preset active" data-bg="default" style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);"></button>
+            <button class="bg-preset" data-bg="night" style="background: linear-gradient(135deg, #0c0c1d 0%, #1a1a3e 50%, #2d1b69 100%);"></button>
+            <button class="bg-preset" data-bg="ocean" style="background: linear-gradient(135deg, #0a192f 0%, #112240 50%, #1d3461 100%);"></button>
+            <button class="bg-preset" data-bg="forest" style="background: linear-gradient(135deg, #1a2a1a 0%, #0d2818 50%, #1a3c2a 100%);"></button>
+            <button class="bg-preset" data-bg="sunset" style="background: linear-gradient(135deg, #2d1b2e 0%, #3d1c3e 50%, #4a1942 100%);"></button>
+            <button class="bg-preset" data-bg="warm" style="background: linear-gradient(135deg, #2c1810 0%, #3d2014 50%, #4a2c1a 100%);"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="settings-group">
+        <h3 class="settings-group-title">الإشعارات</h3>
+        <div class="settings-item">
+          <label class="settings-label">تنبيه وقت الصلاة</label>
+          <div class="switch-container">
+            <label class="switch">
+              <input type="checkbox" id="setting-prayer-notification" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label">تنبيه أذكار الصباح والمساء</label>
+          <div class="switch-container">
+            <label class="switch">
+              <input type="checkbox" id="setting-azkar-notification">
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- About -->
+      <div class="settings-group settings-about">
+        <div class="about-brand">أثر تاب</div>
+        <div class="about-version">الإصدار ١.٠.٠</div>
+        <div class="about-desc">صفحة تبويب جديدة إسلامية جميلة تعرض آيات القرآن الكريم ومواقيت الصلاة والأذكار</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========== BOOKMARKS SIDE PANEL ========== -->
+  <aside class="side-panel bookmarks-panel" id="bookmarks-panel">
+    <div class="panel-header">
+      <h2 class="panel-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        المحفوظات
+      </h2>
+      <button class="btn-panel-close" id="bookmarks-close" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="bookmarks-content" id="bookmarks-content">
+      <!-- Empty State -->
+      <div class="bookmarks-empty" id="bookmarks-empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="empty-icon"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <p class="empty-title">لا توجد آيات محفوظة</p>
+        <p class="empty-desc">اضغط على زر الحفظ في أي آية لإضافتها هنا</p>
+      </div>
+
+      <!-- Bookmarks List -->
+      <div class="bookmarks-list" id="bookmarks-list">
+        <!-- Bookmark items will be dynamically inserted here -->
+      </div>
+    </div>
+  </aside>
+
+  <!-- Audio element -->
+  <audio id="quran-audio" preload="none"></audio>
+
+  <!-- Scripts -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
