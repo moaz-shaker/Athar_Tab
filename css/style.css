@@ -2644,12 +2644,15 @@ input[type="checkbox"] {
   opacity: 1;
 }
 
-.has-bg-image .background-overlay {
-  background: radial-gradient(circle at center, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.72) 100%);
+.has-bg-image .background-overlay,
+body.has-bg-image .background-overlay {
+  background: radial-gradient(circle at center, rgba(0, 0, 0, 0.40) 0%, rgba(0, 0, 0, 0.75) 100%);
 }
 
+[data-theme-mode="light"] .has-bg-image .background-overlay,
+[data-theme-mode="light"] body.has-bg-image .background-overlay,
 [data-theme-mode="light"].has-bg-image .background-overlay {
-  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.82) 100%);
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.85) 100%);
 }
 
 /* =========================================
@@ -2768,3 +2771,252 @@ input[type="checkbox"] {
 }
 
 
+
+/* =========================================
+   28. SURAH & AYAH SELECTOR & AUTOPLAY
+   ========================================= */
+
+/* Clickable Surah Reference */
+.quran-reference {
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  padding: 4px 14px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  user-select: none;
+}
+
+.quran-reference:hover {
+  background: rgba(201, 162, 39, 0.15);
+  box-shadow: 0 0 16px rgba(201, 162, 39, 0.25);
+  transform: translateY(-1px);
+}
+
+.surah-picker-hint-icon {
+  opacity: 0.6;
+  transition: transform var(--transition-fast);
+  margin-right: 4px;
+}
+
+.quran-reference:hover .surah-picker-hint-icon {
+  opacity: 1;
+  transform: translateY(2px);
+}
+
+/* Auto-play Surah Button (إكمال السورة تلقائياً) */
+.audio-autoplay-btn {
+  position: relative;
+  transition: all var(--transition-fast);
+}
+
+.audio-autoplay-btn.active {
+  color: var(--color-accent) !important;
+  background: rgba(201, 162, 39, 0.2) !important;
+  border-color: var(--color-accent) !important;
+}
+
+.autoplay-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: var(--color-accent);
+  color: #0b0f19;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: var(--radius-full);
+  line-height: 1.2;
+}
+
+.audio-autoplay-btn:not(.active) .autoplay-badge {
+  opacity: 0.45;
+  background: var(--color-text-muted);
+  color: #fff;
+}
+
+/* Surah Picker Modal */
+.surah-picker-card {
+  max-width: 680px;
+  max-height: 88vh;
+}
+
+.surah-picker-controls-row {
+  display: grid;
+  grid-template-columns: 2.2fr 1fr;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-xs);
+}
+
+.picker-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.picker-search-box svg {
+  position: absolute;
+  right: 14px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.picker-search-box .modal-input {
+  padding-right: 42px;
+  padding-left: 36px;
+  width: 100%;
+}
+
+.picker-search-clear {
+  position: absolute;
+  left: 12px;
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: 1.25rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.picker-search-clear:hover {
+  color: var(--color-text-primary);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.surah-grid-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--spacing-sm);
+  padding: 0 4px;
+}
+
+.surah-grid-title {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+
+.surah-grid-count {
+  font-size: 0.75rem;
+  color: var(--color-accent);
+  background: rgba(201, 162, 39, 0.12);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+}
+
+.surahs-grid-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+  max-height: 270px;
+  overflow-y: auto;
+  padding: 4px;
+  scrollbar-width: thin;
+}
+
+.surah-grid-item {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-align: right;
+}
+
+.surah-grid-item:hover {
+  background: rgba(201, 162, 39, 0.12);
+  border-color: var(--color-accent);
+  transform: translateY(-1px);
+}
+
+.surah-grid-item.selected {
+  background: rgba(201, 162, 39, 0.22);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 12px rgba(201, 162, 39, 0.3);
+}
+
+.surah-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2px;
+}
+
+.surah-item-num {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+.surah-item-type {
+  font-size: 0.65rem;
+  color: var(--color-text-muted);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.surah-item-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.surah-item-verses {
+  font-size: 0.72rem;
+  color: var(--color-accent);
+  margin-top: 2px;
+}
+
+.surah-picker-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+}
+
+.btn-picker-play {
+  background: rgba(201, 162, 39, 0.2) !important;
+  color: var(--color-accent) !important;
+  border: 1px solid var(--color-accent) !important;
+}
+
+.btn-picker-play:hover {
+  background: var(--color-accent) !important;
+  color: #0b0f19 !important;
+}
+
+/* Light mode adjustments */
+[data-theme-mode="light"] .surah-grid-item {
+  background: rgba(0, 0, 0, 0.03);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme-mode="light"] .surah-grid-item:hover {
+  background: rgba(180, 130, 20, 0.12);
+  border-color: var(--color-accent);
+}
+
+[data-theme-mode="light"] .surah-grid-item.selected {
+  background: rgba(180, 130, 20, 0.22);
+  border-color: var(--color-accent);
+}
+
+[data-theme-mode="light"] .surah-item-type {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+@media (max-width: 640px) {
+  .surah-picker-controls-row {
+    grid-template-columns: 1fr;
+  }
+  .surahs-grid-container {
+    grid-template-columns: repeat(2, 1fr);
+    max-height: 200px;
+  }
+}

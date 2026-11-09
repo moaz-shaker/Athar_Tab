@@ -21,7 +21,7 @@ function Resize-ImageFile {
     Write-Output "Created: $DestPath"
 }
 
-$source = 'c:\Users\EXTRA\Desktop\Athar_Tab\icon.jpg'
+$source = 'c:\Users\EXTRA\Desktop\Athar_Tab\icon.png'
 $iconDir = 'c:\Users\EXTRA\Desktop\Athar_Tab\icons'
 if (-not (Test-Path $iconDir)) { New-Item -ItemType Directory -Path $iconDir -Force }
 

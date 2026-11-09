@@ -10,6 +10,7 @@ const DEFAULT_SETTINGS = {
   translation: 'eng-abdelhaleem',
   reciter: 'ar.alafasy',
   audioRepeat: '1',
+  autoPlaySurah: true,
   azanVoice: 'makkah',
   calcMethod: 4, // 4: Umm Al-Qura
   madhab: 'shafi',

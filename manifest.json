@@ -23,7 +23,9 @@
     "https://raw.githubusercontent.com/*",
     "https://qul.tarteel.ai/*",
     "https://pixabay.com/*",
-    "https://*.pixabay.com/*"
+    "https://*.pixabay.com/*",
+    "https://everyayah.com/*",
+    "https://*.everyayah.com/*"
   ],
   "background": {
     "service_worker": "js/background.js",
@@ -45,6 +47,6 @@
     "default_title": "Athar TAB"
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://pixabay.com https://*.pixabay.com https://cdn.pixabay.com; media-src 'self' https://cdn.islamic.network https://verses.quran.com https://download.quranicaudio.com https://cdn.aladhan.com; connect-src 'self' https://api.alquran.cloud https://api.aladhan.com https://cdn.aladhan.com https://cdn.islamic.network https://cdn.jsdelivr.net https://raw.githubusercontent.com https://qul.tarteel.ai https://pixabay.com https://*.pixabay.com;"
+    "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: data:;"
   }
 }

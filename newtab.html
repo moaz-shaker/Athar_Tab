@@ -40,7 +40,7 @@
             <svg class="icon-moon" id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
           <!-- Pixabay Refresh Background Button -->
-          <button class="btn-icon" id="btn-refresh-bg" aria-label="تغيير الخلفية" title="تغيير صورة الخلفية (Pixabay)">
+          <button class="btn-icon" id="btn-refresh-bg" aria-label="تغيير الخلفية" title="تغيير صورة الخلفية">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
           </button>
           <button class="btn-icon" id="btn-whats-new-top" aria-label="ما الجديد" title="ما الجديد (What's New)">
@@ -117,11 +117,12 @@
           </div>
 
           <!-- Surah Reference -->
-          <div class="quran-reference" id="quran-reference">
+          <div class="quran-reference" id="quran-reference" title="انقر لاختيار سورة وآية أخرى" role="button" tabindex="0">
             <span class="surah-badge-revelation" id="surah-revelation">مكية</span>
             <span class="surah-name" id="surah-name-display">سورة الطلاق</span>
             <span class="verse-separator">•</span>
             <span class="verse-number" id="verse-number-display">الآية ٢-٣</span>
+            <svg class="surah-picker-hint-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
 
           <!-- Decorative bottom ornament -->
@@ -136,6 +137,10 @@
             <button class="btn-quran-action" id="btn-audio" aria-label="تشغيل الصوت" title="استماع">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
               <span>استماع</span>
+            </button>
+            <button class="btn-quran-action" id="btn-select-surah" aria-label="اختيار سورة وآية" title="فهرس القرآن واختيار سورة وآية">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>اختيار سورة</span>
             </button>
             <button class="btn-quran-action" id="btn-tafseer" aria-label="تفسير الآية" title="التفسير">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
@@ -189,6 +194,12 @@
                 <div class="audio-progress-fill" id="audio-progress-fill"></div>
               </div>
             </div>
+            <!-- Auto-play Surah Toggle (إكمال السورة تلقائياً) -->
+            <button class="audio-btn audio-autoplay-btn active" id="audio-autoplay-btn" aria-label="إكمال السورة تلقائياً" title="إكمال السورة تلقائياً (تلاوة مستمرة)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+              <span class="autoplay-badge" id="autoplay-badge">إكمال</span>
+            </button>
+
             <!-- Memorization Audio Repetition Button -->
             <button class="audio-btn audio-repeat-btn" id="audio-repeat-btn" aria-label="تكرار الآية للحفظ" title="تكرار الآية (وضع الحفظ)">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
@@ -632,6 +643,15 @@
             <option value="infinite">تكرار لا نهائي (وضع التحفيظ)</option>
           </select>
         </div>
+        <div class="settings-item">
+          <label class="settings-label" for="setting-auto-play-surah">إكمال السورة تلقائياً (التلاوة المستمرة)</label>
+          <div class="switch-container">
+            <label class="switch">
+              <input type="checkbox" id="setting-auto-play-surah" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
       </div>
 
       <!-- Prayer Calculation Method (12 Methods) -->
@@ -774,9 +794,9 @@
         </div>
       </div>
 
-      <!-- Appearance & Backgrounds (Pixabay & Themes) -->
+      <!-- Appearance & Backgrounds (Themes) -->
       <div class="settings-group">
-        <h3 class="settings-group-title">المظهر والخلفيات (Pixabay & Themes)</h3>
+        <h3 class="settings-group-title">المظهر والخلفيات (Themes)</h3>
         <div class="settings-item">
           <label class="settings-label">نمط الإضاءة (Theme Mode)</label>
           <div class="settings-toggle-group">
@@ -787,9 +807,9 @@
         <div class="settings-item">
           <label class="settings-label" for="setting-bg-source">نوع ومصدر الخلفية</label>
           <select class="settings-select" id="setting-bg-source">
-            <option value="pixabay_nature" selected>صور طبيعة فائقة الدقة (Pixabay Nature)</option>
-            <option value="pixabay_islamic">معالم ومساجد إسلامية (Pixabay Islamic)</option>
-            <option value="pixabay_all">خليط طبيعة وإسلامي (Pixabay Mix)</option>
+            <option value="pixabay_nature" selected>صور طبيعة فائقة الدقة ( Nature)</option>
+            <option value="pixabay_islamic">معالم ومساجد إسلامية ( Islamic)</option>
+            <option value="pixabay_all">خليط طبيعة وإسلامي ( Nature & Islamic)</option> <option value="royal">الثيمات الملكية (Royal Mix)</option>
             <option value="gradient">التدرجات الملكية الفاخرة (Luxury Gradients)</option>
           </select>
         </div>
@@ -797,17 +817,17 @@
           <label class="settings-label">الثيمات الملكية (عند اختيار التدرجات)</label>
           <div class="bg-presets-grid">
             <button class="bg-preset active" data-bg="royal_gold" title="الذهب الملكي" style="background: linear-gradient(135deg, #080c14, #1e293b); border: 2px solid #d4af37;"></button>
-            <button class="bg-preset" data-bg="emerald_mosque" title="الزمرد النبوي" style="background: linear-gradient(135deg, #04140f, #0d3829); border: 2px solid #34d399;"></button>
+            <button class="bg-preset" data-bg="emerald_mosque" title="الزمرد " style="background: linear-gradient(135deg, #04140f, #0d3829); border: 2px solid #34d399;"></button>
             <button class="bg-preset" data-bg="fajr_sky" title="سماء الفجر" style="background: linear-gradient(135deg, #090817, #2a1b42); border: 2px solid #c084fc;"></button>
             <button class="bg-preset" data-bg="sapphire_mihrab" title="المحراب الأزرق" style="background: linear-gradient(135deg, #030d1c, #0c2b5c); border: 2px solid #38bdf8;"></button>
-            <button class="bg-preset" data-bg="andalusian_sunset" title="الغروب الأندلسي" style="background: linear-gradient(135deg, #14070e, #381329); border: 2px solid #fb923c;"></button>
+            <button class="bg-preset" data-bg="andalusian_sunset" title="الغروب " style="background: linear-gradient(135deg, #14070e, #381329); border: 2px solid #fb923c;"></button>
             <button class="bg-preset" data-bg="madinah_slate" title="الحجر المدني" style="background: linear-gradient(135deg, #0d0e11, #21252d); border: 2px solid #f1f5f9;"></button>
           </div>
         </div>
         <div class="settings-item">
           <button class="btn-settings-action" id="btn-refresh-bg-settings" style="width:100%; justify-content:center;">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-            تحديث صورة الخلفية الآن من Pixabay
+            تحديث صورة الخلفية الآن من
           </button>
         </div>
       </div>
@@ -848,9 +868,9 @@
 
       <!-- About & Open Source Credits -->
       <div class="settings-group settings-about">
-        <img src="logo.jpg" alt="Athar TAB" class="about-logo-img">
-        <div class="about-brand">Athar TAB - أثر تاب</div>
-        <div class="about-version">الإصدار ١.١.٠ (مُحدَّث ومُحسَّن)</div>
+        <img src="icon.png" alt="Athar TAB" class="athar-logo-img">
+        <div class="about-brand">Athar TAB</div>
+        <div class="about-version">الإصدار ١.١.٠ (مُحدَّث )</div>
         <div class="about-desc">
           لوحة تبويب إسلامية متميزة تُلهمك بآيات من الذكر الحكيم مع كل تبويب جديد، مع مواقيت دقيقة للصلاة وأذكار يومية وتلاوات عذبة.
         </div>
@@ -992,6 +1012,62 @@
         <button class="btn-save-modal-action" id="btn-save-quick-link">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
           حفظ الرابط
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SURAH & AYAH SELECTOR MODAL ========== -->
+  <div class="custom-modal-backdrop" id="surah-picker-modal" style="display:none;">
+    <div class="custom-modal-card surah-picker-card">
+      <div class="custom-modal-header">
+        <h3 class="custom-modal-title">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          فهرس القرآن الكريم - اختيار سورة وآية
+        </h3>
+        <button class="btn-modal-close" id="btn-close-surah-picker">&times;</button>
+      </div>
+      <div class="custom-modal-body">
+        <!-- Search Bar for quick filtering -->
+        <div class="modal-form-group">
+          <div class="picker-search-box">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="modal-input" id="picker-search-input" placeholder="ابحث باسم السورة (مثلاً: البقرة، الكهف، يس، الملك)...">
+            <button class="picker-search-clear" id="picker-search-clear" style="display:none;">&times;</button>
+          </div>
+        </div>
+
+        <!-- Quick Select Row -->
+        <div class="surah-picker-controls-row">
+          <div class="modal-form-group surah-picker-group-surah">
+            <label class="modal-label" for="picker-surah-select">اختر السورة (١ - ١١٤):</label>
+            <select class="modal-input modal-select" id="picker-surah-select"></select>
+          </div>
+          <div class="modal-form-group surah-picker-group-ayah">
+            <label class="modal-label" for="picker-ayah-select">اختر الآية:</label>
+            <select class="modal-input modal-select" id="picker-ayah-select"></select>
+          </div>
+        </div>
+
+        <!-- Interactive Surahs Grid -->
+        <div class="surah-grid-title-row">
+          <span class="surah-grid-title">أو تصفّح جميع سور القرآن الكريم:</span>
+          <span class="surah-grid-count" id="surah-grid-count">١١٤ سورة</span>
+        </div>
+        <div class="surahs-grid-container" id="surahs-grid-container"></div>
+      </div>
+      <div class="custom-modal-footer surah-picker-footer">
+        <button class="btn-modal-secondary" id="btn-cancel-surah-picker">إلغاء</button>
+        <button class="btn-modal-primary btn-picker-play" id="btn-play-selected-verse">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M8 5v14l11-7z"/></svg>
+          استماع مباشر
+        </button>
+        <button class="btn-modal-primary" id="btn-apply-surah-picker">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="20 6 9 17 4 12"/></svg>
+          عرض الآية
         </button>
       </div>
     </div>

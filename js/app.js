@@ -33,14 +33,14 @@ function toArabicNumerals(num) {
  * 8 Azan Audio Endpoints (Aladhan / Islamic Network CDN)
  */
 const AZAN_AUDIO_URLS = {
-  makkah: 'https://cdn.aladhan.com/audio/adhans/1.mp3',
-  madinah: 'https://cdn.aladhan.com/audio/adhans/2.mp3',
-  aqsa: 'https://cdn.aladhan.com/audio/adhans/3.mp3',
-  egypt: 'https://cdn.aladhan.com/audio/adhans/6.mp3',
-  alafasy: 'https://cdn.aladhan.com/audio/adhans/9.mp3',
-  abdulbasit: 'https://cdn.aladhan.com/audio/adhans/4.mp3',
-  turkey: 'https://cdn.aladhan.com/audio/adhans/8.mp3',
-  zahrani: 'https://cdn.aladhan.com/audio/adhans/11.mp3'
+  makkah: 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/master/' + encodeURIComponent('Ali_Ibn_Ahmad_Mala_1_-_Al_Haram_Al_Maki_(علي_بن_أحمد_ملا_-_الحرم_المكي).mp3'),
+  madinah: 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/master/' + encodeURIComponent('Adhan_Al_Haram_Al_Madani_-_Al_Madinah_1_(أذان_الحرم_المدني_-_المدينة_المنورة).mp3'),
+  aqsa: 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/master/' + encodeURIComponent('Adhan_Al_Aqsa_-_Jerusalem_(أذان_المسجد_الأقصى_-_القدس).mp3'),
+  egypt: 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/master/' + encodeURIComponent('Muhammad_Refaat_-_Cairo_(محمد_رفعت_-_القاهرة).mp3'),
+  alafasy: 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/master/' + encodeURIComponent('Mishary_Rashid_Alafasy_1_-_Kuwait_(مشاري_راشد_العفاسي_-_الكويت).mp3'),
+  abdulbasit: 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/master/' + encodeURIComponent('Abdulbasit_Abdusamad_1_-_Egypt_(عبد_الباسط_عبد_الصمد_-_مصر).mp3'),
+  turkey: 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/master/' + encodeURIComponent('Adhan_Turkey_1_(أذان_تركيا).mp3'),
+  zahrani: 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/master/' + encodeURIComponent('Mohamed_Siddiq_El-Minshawi_-_Egypt_1_(محمد_صديق_المنشاوي_-_مصر).mp3')
 };
 
 /**
@@ -219,6 +219,9 @@ class AtharApp {
     // Memorization Audio Repetition State
     this.repeatTarget = 1; // 1 (off), 3, 5, 10, or 'infinite'
     this.repeatCurrent = 0;
+
+    // Continuous Surah Recitation (Auto-play Surah)
+    this.autoPlaySurah = true;
   }
 
   async init() {
@@ -240,6 +243,13 @@ class AtharApp {
       // Read audio repeat setting
       const savedRepeat = SettingsModule.getSetting('audioRepeat') || '1';
       this.setRepeatTarget(savedRepeat, false);
+
+      // Read autoPlaySurah setting
+      this.autoPlaySurah = SettingsModule.getSetting('autoPlaySurah') !== false;
+      this.updateAutoplayUI(this.autoPlaySurah);
+
+      // Initialize Surah & Ayah Picker
+      this.initSurahPicker();
 
       // 2. Initialize Prayer Module
       const prayerData = await PrayerModule.initPrayer();
@@ -327,6 +337,7 @@ class AtharApp {
             container.style.backgroundImage = `url('${photo.url}')`;
             container.classList.add('loaded');
             document.body.classList.add('has-bg-image');
+            document.documentElement.classList.add('has-bg-image');
           }
         };
         img.src = photo.url;
@@ -340,6 +351,7 @@ class AtharApp {
       container.style.backgroundImage = 'none';
     }
     document.body.classList.remove('has-bg-image');
+    document.documentElement.classList.remove('has-bg-image');
 
     const bgPreset = SettingsModule.getSetting('bgPreset') || 'royal_gold';
     const theme = THEMES[bgPreset] || THEMES.royal_gold;
@@ -726,7 +738,10 @@ class AtharApp {
       this.stopAudio();
       return;
     }
+    await this.playAudioInternal();
+  }
 
+  async playAudioInternal() {
     if (!this.currentVerse) return;
 
     const audioEl = document.getElementById('quran-audio');
@@ -734,14 +749,39 @@ class AtharApp {
     const playIcon = document.getElementById('audio-icon-play');
     const pauseIcon = document.getElementById('audio-icon-pause');
     const btnAudio = document.getElementById('btn-audio');
+    const reciterNameEl = document.getElementById('audio-reciter-name');
 
     const reciterId = SettingsModule.getSetting('reciter') || 'ar.alafasy';
-    const reciters = QuranModule.getReciters();
-    const reciter = reciters.find((r) => r.id === reciterId || r.id.includes(reciterId)) || reciters[0];
+    const surahNum = this.currentVerse.surah?.number || 1;
+    const ayahNum = this.currentVerse.numberInSurah || 1;
+    const verseGlobalNum = this.currentVerse.number || 1;
 
-    const audioUrl = `${reciter.audioPrefix}${this.currentVerse.number}.mp3`;
+    const audioInfo = QuranModule.getVerseAudioUrls(reciterId, surahNum, ayahNum, verseGlobalNum);
 
-    audioEl.src = audioUrl;
+    if (reciterNameEl) {
+      reciterNameEl.textContent = audioInfo.reciterName;
+    }
+
+    if (!audioEl) return;
+
+    // Retry fallback on error
+    audioEl.onerror = () => {
+      if (audioInfo.fallback && audioEl.src !== audioInfo.fallback) {
+        console.warn('Athar TAB: Primary audio source failed, switching to fallback:', audioInfo.fallback);
+        audioEl.src = audioInfo.fallback;
+        audioEl.load();
+        audioEl.play().catch((err) => {
+          console.error('Athar TAB: Fallback recitation audio also failed:', err);
+          showToast('تعذر تشغيل التلاوة الصوتية للقارئ', 'error');
+          this.stopAudio();
+        });
+      } else {
+        showToast('تعذر تشغيل التلاوة الصوتية للقارئ', 'error');
+        this.stopAudio();
+      }
+    };
+
+    audioEl.src = audioInfo.primary;
     audioEl.load();
 
     try {
@@ -757,7 +797,25 @@ class AtharApp {
       this.setupAudioProgress(audioEl);
     } catch (e) {
       console.error('Audio play error:', e);
-      showToast('تعذر تشغيل التلاوة الصوتية', 'error');
+      if (audioInfo.fallback) {
+        try {
+          audioEl.src = audioInfo.fallback;
+          audioEl.load();
+          await audioEl.play();
+          this.isPlaying = true;
+          this.repeatCurrent = 0;
+          if (playerPanel) playerPanel.style.display = 'block';
+          if (playIcon) playIcon.style.display = 'none';
+          if (pauseIcon) pauseIcon.style.display = 'block';
+          if (btnAudio) btnAudio.classList.add('active');
+          this.setupAudioProgress(audioEl);
+          return;
+        } catch (err2) {
+          console.error('Fallback play error:', err2);
+        }
+      }
+      showToast('تعذر تشغيل التلاوة الصوتية للقارئ', 'error');
+      this.stopAudio();
     }
   }
 
@@ -803,7 +861,7 @@ class AtharApp {
       }
     };
 
-    audioEl.onended = () => {
+    audioEl.onended = async () => {
       if (this.repeatTarget === 'infinite') {
         audioEl.currentTime = 0;
         audioEl.play().catch(() => {});
@@ -818,6 +876,22 @@ class AtharApp {
         audioEl.play().catch(() => {});
         showToast(`تكرار التلاوة (${this.repeatCurrent + 1} من ${count})`, 'info', 1500);
         return;
+      }
+
+      // Check auto-play Surah (التلاوة المستمرة وإكمال السورة تلقائياً)
+      if (this.autoPlaySurah && this.currentVerse) {
+        const surah = this.currentVerse.surah;
+        const currentAyah = this.currentVerse.numberInSurah;
+        const maxAyahs = surah ? surah.numberOfAyahs : 1;
+
+        if (surah && currentAyah < maxAyahs) {
+          const nextAyah = currentAyah + 1;
+          showToast(`التلاوة المستمرة: الآية ${toArabicNumerals(nextAyah)} من سورة ${surah.name}`, 'info', 2000);
+          await this.loadSpecificAyah(surah.number, nextAyah, { autoPlay: true, keepPlaying: true });
+          return;
+        } else if (surah && currentAyah >= maxAyahs) {
+          showToast(`تمت بحمد الله تلاوة سورة ${surah.name} كاملة 🌸`, 'success', 3500);
+        }
       }
 
       this.stopAudio();
@@ -853,9 +927,6 @@ class AtharApp {
 
     if (!azanAudio) return;
 
-    azanAudio.src = voiceUrl;
-    azanAudio.load();
-
     this.isAzanPlaying = true;
     if (testBtn) {
       testBtn.classList.add('btn-test-playing');
@@ -866,6 +937,14 @@ class AtharApp {
     }
 
     showToast('جارٍ تشغيل صوت الأذان...', 'info');
+
+    azanAudio.onerror = () => {
+      console.warn('Athar TAB: Azan audio URL failed, playing backup harmonic chimes');
+      this.playSpiritualChimeSequence();
+    };
+
+    azanAudio.src = voiceUrl;
+    azanAudio.load();
 
     azanAudio.play().catch(() => {
       this.playSpiritualChimeSequence();
@@ -1452,6 +1531,9 @@ class AtharApp {
 
     // Quran Action buttons
     document.getElementById('btn-audio')?.addEventListener('click', () => this.toggleAudio());
+    document.getElementById('btn-select-surah')?.addEventListener('click', () => this.openSurahPicker());
+    document.getElementById('quran-reference')?.addEventListener('click', () => this.openSurahPicker());
+    document.getElementById('audio-autoplay-btn')?.addEventListener('click', () => this.toggleAutoPlaySurah());
     document.getElementById('audio-repeat-btn')?.addEventListener('click', () => this.cycleRepeatMode());
     document.getElementById('btn-tafseer')?.addEventListener('click', () => this.toggleTafseer());
     document.getElementById('btn-tafseer-close')?.addEventListener('click', () => {
@@ -1505,6 +1587,8 @@ class AtharApp {
         const customModal = document.getElementById('custom-zikr-modal');
         const whatsNew = document.getElementById('whats-new-modal');
         const quickModal = document.getElementById('quick-link-modal');
+        const surahModal = document.getElementById('surah-picker-modal');
+        if (surahModal) surahModal.style.display = 'none';
         if (customModal) customModal.style.display = 'none';
         if (whatsNew) whatsNew.style.display = 'none';
         if (quickModal) quickModal.style.display = 'none';
