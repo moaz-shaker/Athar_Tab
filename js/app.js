@@ -288,8 +288,31 @@ class AtharApp {
     this.autoPlaySurah = true;
   }
 
+  cacheDomElements() {
+    this.dom = {
+      clockH: document.getElementById('clock-hours'),
+      clockM: document.getElementById('clock-minutes'),
+      clockS: document.getElementById('clock-seconds'),
+      clockAmpm: document.getElementById('clock-ampm'),
+      gregorianDate: document.getElementById('gregorian-date'),
+      nextPrayerName: document.getElementById('next-prayer-name'),
+      cdH: document.getElementById('countdown-hours'),
+      cdM: document.getElementById('countdown-minutes'),
+      cdS: document.getElementById('countdown-seconds'),
+      cdSection: document.querySelector('.prayer-countdown'),
+      bgContainer: document.getElementById('background-image-container')
+    };
+  }
+
   async init() {
-    // 1. Bind listeners that do not depend on saved settings first, so buttons are never unresponsive
+    // 1. Immediately cache key DOM elements
+    this.cacheDomElements();
+
+    // 2. Start clock & dates IMMEDIATELY (0ms instant local paint)
+    this.startMasterTimer();
+    this.updateHijriDate(PrayerModule.getHijriDate());
+
+    // 3. Bind UI listeners with zero delay
     try {
       this.bindEvents();
       this.bindModalEvents();
@@ -299,10 +322,10 @@ class AtharApp {
       console.error('Athar TAB: Event binding error:', err);
     }
 
-    // 2. Settings & Localization
+    // 4. Load Settings & apply UI language & theme
     try {
       await SettingsModule.initSettings();
-      this.bindSettingsEvents(); // needs the saved values to pre-fill every control
+      this.bindSettingsEvents();
       this.themeMode = SettingsModule.getSetting('themeMode') || 'dark';
       this.applyThemeMode(this.themeMode);
       this.applyUILanguage(SettingsModule.getSetting('uiLanguage') || 'ar');
@@ -317,57 +340,28 @@ class AtharApp {
       console.error('Athar TAB: Settings init error:', err);
     }
 
-    // 3. Background System
-    try {
-      await this.applyBackground();
-    } catch (err) {
-      console.error('Athar TAB: Background init error:', err);
-    }
+    // 5. Parallel non-blocking hydration of heavy modules
+    Promise.allSettled([
+      this.applyBackground(),
+      this.loadQuranVerse(),
+      this.loadQuickLinks(),
+      this.initAzkarSection().then(() => this.renderCustomAzkar()),
+      this.loadBookmarks(),
+      this.initPrayerData(),
+      this.initWeather()
+    ]).catch((err) => console.error('Athar TAB: Parallel init error:', err));
+  }
 
-    // 4. Hijri Date & Prayer Module
+  async initPrayerData() {
     try {
-      this.updateHijriDate(PrayerModule.getHijriDate());
       this.refreshHijriDate();
-      // not awaited: geolocation/API latency must not delay the verse, azkar and quick links
-      PrayerModule.initPrayer().then((prayerData) => {
-        if (!prayerData) return;
+      const prayerData = await PrayerModule.initPrayer();
+      if (prayerData) {
         this.prayerTimings = prayerData.prayerTimes;
         this.updatePrayerTimesDisplay();
-      }).catch((err) => console.error('Athar TAB: Prayer init error:', err));
+      }
     } catch (err) {
       console.error('Athar TAB: Prayer init error:', err);
-    }
-
-    // 5. Quran Module
-    try {
-      await this.loadQuranVerse();
-    } catch (err) {
-      console.error('Athar TAB: Quran verse load error:', err);
-    }
-
-    // 6. Azkar Module
-    try {
-      this.initAzkarSection();
-      await this.renderCustomAzkar();
-    } catch (err) {
-      console.error('Athar TAB: Azkar init error:', err);
-    }
-
-    // 7. Quick Links
-    try {
-      await this.loadQuickLinks();
-      this.initWeather();
-    } catch (err) {
-      console.error('Athar TAB: Quick links load error:', err);
-    }
-
-    // 8. Timers & Bookmarks
-    try {
-      this.startClock();
-      this.startPrayerCountdown();
-      this.loadBookmarks();
-    } catch (err) {
-      console.error('Athar TAB: Timers init error:', err);
     }
   }
 
@@ -438,7 +432,7 @@ class AtharApp {
 
   async applyBackground(forceRefresh = false) {
     const bgSource = SettingsModule.getSetting('bgSource') || 'pixabay_nature';
-    const container = document.getElementById('background-image-container');
+    const container = this.dom?.bgContainer || document.getElementById('background-image-container');
     this.applyThemePalette();
 
     if (bgSource.startsWith('pixabay_')) {
@@ -449,8 +443,22 @@ class AtharApp {
       };
       const category = categoryMap[bgSource] || 'nature';
 
+      // 0ms instant display from cached URL
+      if (!forceRefresh) {
+        try {
+          const cachedUrl = localStorage.getItem(`athar_last_bg_${category}`);
+          if (cachedUrl && container && !container.classList.contains('loaded')) {
+            container.style.backgroundImage = `url('${cachedUrl}')`;
+            container.classList.add('loaded');
+            document.body.classList.add('has-bg-image');
+            document.documentElement.classList.add('has-bg-image');
+          }
+        } catch {}
+      }
+
       const photo = await PixabayModule.getRandomPixabayImage(category);
       if (photo && photo.url) {
+        try { localStorage.setItem(`athar_last_bg_${category}`, photo.url); } catch {}
         const img = new Image();
         img.onload = () => {
           if (container) {
@@ -472,7 +480,6 @@ class AtharApp {
     }
     document.body.classList.remove('has-bg-image');
     document.documentElement.classList.remove('has-bg-image');
-
   }
 
   async refreshPixabayBackground() {
@@ -491,48 +498,57 @@ class AtharApp {
 
   // ─── CLOCK & DATES (100% OFFLINE SAFE) ───────────────────────────────────────
 
-  startClock() {
-    const update = () => {
-      const now = new Date();
-      const timeFormat = SettingsModule.getSetting('timeFormat') || '12';
-      const showSeconds = SettingsModule.getSetting('showSeconds') !== false;
-      const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
-
-      let hours = now.getHours();
-      let ampm = '';
-
-      if (timeFormat === '12') {
-        ampm = lang === 'ar' ? (hours >= 12 ? 'م' : 'ص') : (hours >= 12 ? 'PM' : 'AM');
-        hours = hours % 12 || 12;
-      }
-
-      const hStr = String(hours).padStart(2, '0');
-      const mStr = String(now.getMinutes()).padStart(2, '0');
-      const sStr = String(now.getSeconds()).padStart(2, '0');
-
-      const elH = document.getElementById('clock-hours');
-      const elM = document.getElementById('clock-minutes');
-      const elS = document.getElementById('clock-seconds');
-      const elAmpm = document.getElementById('clock-ampm');
-
-      if (elH) elH.textContent = lang === 'ar' ? toArabicNumerals(hStr) : hStr;
-      if (elM) elM.textContent = lang === 'ar' ? toArabicNumerals(mStr) : mStr;
-      if (elAmpm) {
-        elAmpm.textContent = ampm;
-        elAmpm.style.display = timeFormat === '12' ? 'inline-block' : 'none';
-      }
-      if (elS) {
-        elS.textContent = lang === 'ar' ? toArabicNumerals(sStr) : sStr;
-        elS.style.display = showSeconds ? 'block' : 'none';
-      }
-
-      this.updateGregorianDate(now, lang);
-      this.checkDayRollover(now);
+  startMasterTimer() {
+    clearInterval(this._masterTimer);
+    const tick = () => {
+      this.tickClock();
+      this.tickCountdown();
     };
+    tick();
+    this._masterTimer = setInterval(tick, 1000);
+  }
 
-    update();
-    clearInterval(this._clockTimer);
-    this._clockTimer = setInterval(update, 1000);
+  startClock() {
+    this.startMasterTimer();
+  }
+
+  tickClock() {
+    const now = new Date();
+    const timeFormat = SettingsModule.getSetting('timeFormat') || '12';
+    const showSeconds = SettingsModule.getSetting('showSeconds') !== false;
+    const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
+
+    let hours = now.getHours();
+    let ampm = '';
+
+    if (timeFormat === '12') {
+      ampm = lang === 'ar' ? (hours >= 12 ? 'م' : 'ص') : (hours >= 12 ? 'PM' : 'AM');
+      hours = hours % 12 || 12;
+    }
+
+    const hStr = String(hours).padStart(2, '0');
+    const mStr = String(now.getMinutes()).padStart(2, '0');
+    const sStr = String(now.getSeconds()).padStart(2, '0');
+
+    const dom = this.dom || {};
+    const elH = dom.clockH || document.getElementById('clock-hours');
+    const elM = dom.clockM || document.getElementById('clock-minutes');
+    const elS = dom.clockS || document.getElementById('clock-seconds');
+    const elAmpm = dom.clockAmpm || document.getElementById('clock-ampm');
+
+    if (elH) elH.textContent = lang === 'ar' ? toArabicNumerals(hStr) : hStr;
+    if (elM) elM.textContent = lang === 'ar' ? toArabicNumerals(mStr) : mStr;
+    if (elAmpm) {
+      elAmpm.textContent = ampm;
+      elAmpm.style.display = timeFormat === '12' ? 'inline-block' : 'none';
+    }
+    if (elS) {
+      elS.textContent = lang === 'ar' ? toArabicNumerals(sStr) : sStr;
+      elS.style.display = showSeconds ? 'block' : 'none';
+    }
+
+    this.updateGregorianDate(now, lang);
+    this.checkDayRollover(now);
   }
 
   /** Re-sync Hijri date + prayer times when the (local) day changes while the tab stays open. */
@@ -608,48 +624,57 @@ class AtharApp {
   // ─── PRAYER TIMES & COUNTDOWN (NO NaN GUARANTEED) ───────────────────────────
 
   startPrayerCountdown() {
-    const updateCountdown = () => {
-      const next = PrayerModule.getNextPrayer();
-      if (!next) return;
+    this.startMasterTimer();
+  }
 
-      const nameEl = document.getElementById('next-prayer-name');
-      const hEl = document.getElementById('countdown-hours');
-      const mEl = document.getElementById('countdown-minutes');
-      const sEl = document.getElementById('countdown-seconds');
-      const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
+  tickCountdown() {
+    const next = PrayerModule.getNextPrayer();
+    if (!next) return;
 
-      if (nameEl) {
-        const trans = UI_TRANSLATIONS[lang] || UI_TRANSLATIONS.ar;
-        const prayerKey = next.name.toLowerCase();
-        nameEl.textContent = trans[prayerKey] || next.nameAr || next.name;
+    const dom = this.dom || {};
+    const nameEl = dom.nextPrayerName || document.getElementById('next-prayer-name');
+    const hEl = dom.cdH || document.getElementById('countdown-hours');
+    const mEl = dom.cdM || document.getElementById('countdown-minutes');
+    const sEl = dom.cdS || document.getElementById('countdown-seconds');
+    const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
+
+    if (nameEl) {
+      const trans = UI_TRANSLATIONS[lang] || UI_TRANSLATIONS.ar;
+      const prayerKey = next.name.toLowerCase();
+      nameEl.textContent = trans[prayerKey] || next.nameAr || next.name;
+    }
+
+    // Safe number extraction: never NaN
+    const totalSec = Math.max(0, Number(next.secondsRemaining ?? next.remainingSeconds) || 0);
+    const hours = Math.floor(totalSec / 3600);
+    const minutes = Math.floor((totalSec % 3600) / 60);
+    const seconds = totalSec % 60;
+
+    const hStr = String(hours).padStart(2, '0');
+    const mStr = String(minutes).padStart(2, '0');
+    const sStr = String(seconds).padStart(2, '0');
+
+    if (hEl) hEl.textContent = lang === 'ar' ? toArabicNumerals(hStr) : hStr;
+    if (mEl) mEl.textContent = lang === 'ar' ? toArabicNumerals(mStr) : mStr;
+    if (sEl) sEl.textContent = lang === 'ar' ? toArabicNumerals(sStr) : sStr;
+
+    const cdSection = dom.cdSection || document.querySelector('.prayer-countdown');
+    if (cdSection) {
+      const isSoon = totalSec > 0 && totalSec <= SOON_THRESHOLD_SEC;
+      cdSection.classList.toggle('soon', isSoon);
+      cdSection.classList.toggle('urgent', isSoon && totalSec <= URGENT_THRESHOLD_SEC);
+      if (hours === 0) {
+        cdSection.classList.add('zero-hours');
+      } else {
+        cdSection.classList.remove('zero-hours');
       }
+    }
 
-      // Safe number extraction: never NaN
-      const totalSec = Math.max(0, Number(next.secondsRemaining ?? next.remainingSeconds) || 0);
-      const hours = Math.floor(totalSec / 3600);
-      const minutes = Math.floor((totalSec % 3600) / 60);
-      const seconds = totalSec % 60;
+    if (totalSec > 0 && totalSec <= SOON_THRESHOLD_SEC && SettingsModule.getSetting('prayerSoonNotification') !== false) {
+      this.checkSoonPrayerNotification(next, totalSec);
+    }
 
-      const hStr = String(hours).padStart(2, '0');
-      const mStr = String(minutes).padStart(2, '0');
-      const sStr = String(seconds).padStart(2, '0');
-
-      if (hEl) hEl.textContent = lang === 'ar' ? toArabicNumerals(hStr) : hStr;
-      if (mEl) mEl.textContent = lang === 'ar' ? toArabicNumerals(mStr) : mStr;
-      if (sEl) sEl.textContent = lang === 'ar' ? toArabicNumerals(sStr) : sStr;
-
-      const cdSection = document.querySelector('.prayer-countdown');
-      if (cdSection) {
-        const isSoon = totalSec > 0 && totalSec <= SOON_THRESHOLD_SEC;
-        cdSection.classList.toggle('soon', isSoon);
-        cdSection.classList.toggle('urgent', isSoon && totalSec <= URGENT_THRESHOLD_SEC);
-      }
-
-      this.highlightCurrentPrayer(next.name);
-    };
-
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
+    this.highlightCurrentPrayer(next.name);
   }
 
   updatePrayerTimesDisplay() {

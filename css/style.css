@@ -1165,8 +1165,10 @@ input[type="checkbox"] {
   z-index: var(--z-panel);
   display: flex;
   flex-direction: column;
-  transition: right var(--transition-slow) cubic-bezier(0.16, 1, 0.3, 1);
+  transition: right var(--transition-slow) cubic-bezier(0.16, 1, 0.3, 1), left var(--transition-slow) cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
+  transform: translate3d(0, 0, 0);
+  will-change: right, left;
 }
 
 .side-panel.active {
@@ -2645,6 +2647,8 @@ input[type="checkbox"] {
   opacity: 0;
   z-index: 1;
   filter: blur(var(--bg-blur, 0px));
+  transform: translate3d(0, 0, 0);
+  will-change: opacity, filter;
 }
 
 .background-image-container.loaded {

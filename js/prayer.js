@@ -691,11 +691,31 @@ async function loadPreferences() {
 async function initPrayer() {
   await loadPreferences();
 
-  // Try cached data first for instant display
+  // Try cached data first for instant 0ms display
   const cached = await loadCachedPrayerData();
   if (cached) {
     prayerTimes = cached.times;
     hijriDate = cached.hijri;
+
+    // Refresh in background if location or alarms need updating, without blocking UI
+    (async () => {
+      try {
+        if (!userLocation) {
+          userLocation = await getUserLocation();
+          await storageLocalSet({ savedLocation: userLocation });
+        }
+        await setupAzanAlarms();
+      } catch (err) {
+        // silent background failure
+      }
+    })();
+
+    return {
+      prayerTimes: getPrayerTimes(),
+      hijriDate: getHijriDate(),
+      nextPrayer: getNextPrayer(),
+      currentPrayer: getCurrentPrayer(),
+    };
   }
 
   // Get user location (use saved if available)

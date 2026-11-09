@@ -53,6 +53,17 @@ class WeatherModule {
   }
 
   async getUserCoordinates() {
+    try {
+      if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+        const stored = await new Promise((r) => chrome.storage.local.get(['savedLocation'], (res) => r(res?.savedLocation)));
+        if (stored && stored.latitude && stored.longitude) {
+          return stored;
+        }
+      }
+    } catch (e) {
+      // ignore
+    }
+
     return new Promise((resolve) => {
       if (typeof navigator !== 'undefined' && navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
@@ -66,7 +77,7 @@ class WeatherModule {
             console.warn('Geolocation denied/unavailable for weather:', err.message);
             resolve({ latitude: 21.4225, longitude: 39.8262 });
           },
-          { timeout: 5000, maximumAge: 600000 }
+          { timeout: 3000, maximumAge: 600000 }
         );
       } else {
         resolve({ latitude: 21.4225, longitude: 39.8262 });
