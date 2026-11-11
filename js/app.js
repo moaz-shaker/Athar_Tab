@@ -936,7 +936,8 @@ class AtharApp {
       // 0ms instant display from cached URL
       if (!forceRefresh) {
         try {
-          const cachedUrl = localStorage.getItem(`athar_last_bg_${category}`);
+          localStorage.removeItem(`athar_last_bg_${category}`);
+          const cachedUrl = localStorage.getItem(`athar_last_bg_v2_${category}`);
           if (cachedUrl && container && !container.classList.contains('loaded')) {
             container.style.backgroundImage = `url('${cachedUrl}')`;
             container.classList.add('loaded');
@@ -948,7 +949,7 @@ class AtharApp {
 
       const photo = await PixabayModule.getRandomPixabayImage(category);
       if (photo && photo.url) {
-        try { localStorage.setItem(`athar_last_bg_${category}`, photo.url); } catch {}
+        try { localStorage.setItem(`athar_last_bg_v2_${category}`, photo.url); } catch {}
         const img = new Image();
         img.onload = () => {
           if (container) {
@@ -975,6 +976,7 @@ class AtharApp {
   async refreshPixabayBackground() {
     const refreshBtn = document.getElementById('btn-refresh-bg');
     if (refreshBtn) refreshBtn.classList.add('spinning');
+    const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
 
     try {
       const bgSource = SettingsModule.getSetting('bgSource') || 'gradient';
@@ -991,13 +993,15 @@ class AtharApp {
           o.classList.toggle('active', on);
           o.setAttribute('aria-checked', String(on));
         });
-        showToast(`تم تفعيل ثيم: ${THEMES[nextPreset]?.name || nextPreset} ✨`, 'success', 2000);
+        const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
+        const themeLabel = UI_TRANSLATIONS[lang]?.themeNames?.[nextPreset] || THEMES[nextPreset]?.name || nextPreset;
+        showToast(isAr ? `تم تفعيل ثيم: ${themeLabel} ✨` : `Theme enabled: ${themeLabel} ✨`, 'success', 2000);
       } else {
         await this.applyBackground(true);
-        showToast('تم تحديث صورة الخلفية ✨', 'success', 2000);
+        showToast(isAr ? 'تم تحديث صورة الخلفية ✨' : 'Background photo refreshed ✨', 'success', 2000);
       }
     } catch {
-      showToast('تعذر تحديث الخلفية حالياً', 'error');
+      showToast(isAr ? 'تعذر تحديث الخلفية حالياً' : 'Could not refresh background right now', 'error');
     } finally {
       if (refreshBtn) refreshBtn.classList.remove('spinning');
     }
