@@ -2928,8 +2928,6 @@ class AtharApp {
     if (surahPickerTitle) surahPickerTitle.textContent = trans.surahPickerTitle;
     const pickerSearch = document.getElementById('picker-search-input');
     if (pickerSearch) pickerSearch.placeholder = trans.surahPickerSearch;
-    const btnCancelSurah = document.getElementById('btn-cancel-surah-picker');
-    if (btnCancelSurah) btnCancelSurah.textContent = trans.btnCancel;
     setBtnText('btn-play-selected-verse', trans.btnListenDirect);
     setBtnText('btn-apply-surah-picker', trans.btnShowVerse);
     const pickerAutoplayLabel = document.getElementById('picker-autoplay-label');
@@ -3842,7 +3840,6 @@ class AtharApp {
       if (e.target === modal) this.closeSurahPicker();
     });
     document.getElementById('btn-close-surah-picker')?.addEventListener('click', () => this.closeSurahPicker());
-    document.getElementById('btn-cancel-surah-picker')?.addEventListener('click', () => this.closeSurahPicker());
 
     document.getElementById('btn-apply-surah-picker')?.addEventListener('click', async () => {
       const { pickerSurah, pickerAyah } = this;
