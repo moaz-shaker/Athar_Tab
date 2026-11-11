@@ -163,7 +163,59 @@ const UI_TRANSLATIONS = {
     customZikrRefPlaceholder: 'مثال: دعاء الرزق / التيسير',
     btnSaveDua: 'حفظ الذكر',
     whatsNewTitle: 'ما الجديد في أثر تاب',
-    btnClose: 'إغلاق'
+    btnClose: 'إغلاق',
+    testAzanTitle: 'استمع لنموذج الأذان',
+    locationDefault: 'مكة المكرمة (افتراضي)',
+    locationDetected: 'تم تحديد موقعك بدقة',
+    locationDetecting: 'جارٍ التحديد...',
+    locationUnsupported: 'تحديد الموقع الجغرافي غير مدعوم في هذا المتصفح',
+    noTranslationOption: 'بدون ترجمة (عربي فقط)',
+    langOptgroups: ['الإنجليزية (English)', 'اللغات الأوروبية', 'اللغات الآسيوية والإفريقية'],
+    repeatOptions: {
+      '1': 'مرة واحدة (بدون تكرار)',
+      '3': '٣ مرات',
+      '5': '٥ مرات',
+      '10': '١٠ مرات',
+      infinite: 'تكرار لا نهائي (وضع التحفيظ)'
+    },
+    calcMethodOptions: {
+      '4': 'جامعة أم القرى - مكة المكرمة',
+      '3': 'رابطة العالم الإسلامي',
+      '5': 'الهيئة المصرية العامة للمساحة',
+      '2': 'الجمعية الإسلامية لأمريكا الشمالية (ISNA)',
+      '1': 'جامعة العلوم الإسلامية - كراتشي',
+      '8': 'منطقة الخليج العربي',
+      '9': 'وزارة الأوقاف والشؤون الإسلامية - الكويت',
+      '10': 'وزارة الأوقاف والشؤون الإسلامية - قطر',
+      '11': 'مجلس أوغاما الإسلامي - سنغافورة',
+      '12': 'اتحاد المنظمات الإسلامية - فرنسا',
+      '13': 'رئاسة الشؤون الدينية (ديانت) - تركيا',
+      '14': 'الإدارة الروحية لمسلمي روسيا'
+    },
+    weatherUnitOptions: {
+      c: 'درجة مئوية (°C)',
+      f: 'فهرنهايت (°F)'
+    },
+    quickLinksSourceOptions: {
+      custom: 'روابطي المخصصة',
+      recent: 'آخر التبويبات المفتوحة (Recent Tabs)',
+      top: 'الأكثر زيارة (Most Visited)'
+    },
+    bgSourceOptions: {
+      gradient: 'التدرجات الملكية الفاخرة (Luxury Gradients)',
+      pixabay_nature: 'صور طبيعة فائقة الدقة (Nature)',
+      pixabay_islamic: 'معالم ومساجد إسلامية (Islamic)',
+      pixabay_all: 'خليط طبيعة وإسلامي (Nature & Islamic)'
+    },
+    themeListAria: 'الثيمات الملكية',
+    themeNames: {
+      royal_gold: 'ذهبي',
+      emerald_mosque: 'أخضر',
+      fajr_sky: 'بنفسجي',
+      sapphire_mihrab: 'أزرق',
+      andalusian_sunset: 'برتقالي',
+      madinah_slate: 'رمادي'
+    }
   },
   en: {
     dir: 'ltr',
@@ -277,7 +329,59 @@ const UI_TRANSLATIONS = {
     customZikrRefPlaceholder: 'e.g. Dua for Sustenance / Ease',
     btnSaveDua: 'Save Dua',
     whatsNewTitle: "What's New in Athar TAB",
-    btnClose: 'Close'
+    btnClose: 'Close',
+    testAzanTitle: 'Preview Azan Voice',
+    locationDefault: 'Makkah (Default)',
+    locationDetected: 'Location Detected Accurately',
+    locationDetecting: 'Detecting location...',
+    locationUnsupported: 'Geolocation is not supported in this browser',
+    noTranslationOption: 'No Translation (Arabic Only)',
+    langOptgroups: ['English Translations', 'European Languages', 'Asian & African Languages'],
+    repeatOptions: {
+      '1': 'Once (No Repeat)',
+      '3': '3 Times',
+      '5': '5 Times',
+      '10': '10 Times',
+      infinite: 'Infinite Repeat (Memorization Mode)'
+    },
+    calcMethodOptions: {
+      '4': 'Umm Al-Qura University, Makkah',
+      '3': 'Muslim World League',
+      '5': 'Egyptian General Authority of Survey',
+      '2': 'Islamic Society of North America (ISNA)',
+      '1': 'University of Islamic Sciences, Karachi',
+      '8': 'Gulf Region',
+      '9': 'Kuwait (Awqaf Ministry)',
+      '10': 'Qatar (Awqaf Ministry)',
+      '11': 'Majlis Ugama Islam Singapura, Singapore',
+      '12': 'Union Organization Islamic de France (UOIF)',
+      '13': 'Diyanet İşleri Başkanlığı, Turkey',
+      '14': 'Spiritual Administration of Muslims of Russia'
+    },
+    weatherUnitOptions: {
+      c: 'Celsius (°C)',
+      f: 'Fahrenheit (°F)'
+    },
+    quickLinksSourceOptions: {
+      custom: 'My Custom Links',
+      recent: 'Recent Open Tabs',
+      top: 'Most Visited Sites'
+    },
+    bgSourceOptions: {
+      gradient: 'Royal Luxury Gradients',
+      pixabay_nature: 'High-Res Nature Photos',
+      pixabay_islamic: 'Islamic Landmarks & Mosques',
+      pixabay_all: 'Nature & Islamic Mix'
+    },
+    themeListAria: 'Royal Themes',
+    themeNames: {
+      royal_gold: 'Royal Gold',
+      emerald_mosque: 'Emerald',
+      fajr_sky: 'Violet',
+      sapphire_mihrab: 'Sapphire',
+      andalusian_sunset: 'Sunset Orange',
+      madinah_slate: 'Slate Gray'
+    }
   },
   fr: {
     dir: 'ltr',
@@ -339,9 +443,9 @@ const UI_TRANSLATIONS = {
     labelUiLang: 'Langue de l’interface',
     labelTranslation: 'Traduction du Coran',
     labelThemeMode: 'Mode d’affichage',
-    labelBgSource: 'Source d’arrière-plan',
+    labelBgSource: 'Type et source d’arrière-plan',
     labelBgBlur: 'Flou d’arrière-plan',
-    labelBgPresets: 'Thèmes royaux',
+    labelBgPreset: 'Thèmes royaux (Dégradés)',
     labelReciter: 'Récitateur du Coran (45 Récitateurs)',
     labelAudioRepeat: 'Répétition audio',
     labelAutoPlaySurah: 'Lecture continue de la sourate',
@@ -392,7 +496,59 @@ const UI_TRANSLATIONS = {
     customZikrRefPlaceholder: 'Source ou occasion...',
     btnSaveDua: 'Enregistrer',
     whatsNewTitle: 'Nouveautés dans Athar TAB',
-    btnClose: 'Fermer'
+    btnClose: 'Fermer',
+    testAzanTitle: 'Écouter un aperçu de l’Adhan',
+    locationDefault: 'La Mecque (Par défaut)',
+    locationDetected: 'Position détectée avec précision',
+    locationDetecting: 'Détection en cours...',
+    locationUnsupported: 'La géolocalisation n’est pas prise en charge par ce navigateur',
+    noTranslationOption: 'Sans traduction (Arabe uniquement)',
+    langOptgroups: ['Traductions anglaises', 'Langues européennes', 'Langues asiatiques et africaines'],
+    repeatOptions: {
+      '1': 'Une fois (Sans répétition)',
+      '3': '3 fois',
+      '5': '5 fois',
+      '10': '10 fois',
+      infinite: 'Répétition infinie (Mémorisation)'
+    },
+    calcMethodOptions: {
+      '4': 'Université Umm Al-Qura, La Mecque',
+      '3': 'Ligue Islamique Mondiale',
+      '5': 'Autorité Générale Égyptienne d’Arpentage',
+      '2': 'Société Islamique d’Amérique du Nord (ISNA)',
+      '1': 'Université des Sciences Islamiques, Karachi',
+      '8': 'Région du Golfe',
+      '9': 'Koweït (Ministère des Awqaf)',
+      '10': 'Qatar (Ministère des Awqaf)',
+      '11': 'Majlis Ugama Islam Singapura, Singapour',
+      '12': 'Union des Organisations Islamiques de France (UOIF)',
+      '13': 'Diyanet İşleri Başkanlığı, Turquie',
+      '14': 'Administration Spirituelle des Musulmans de Russie'
+    },
+    weatherUnitOptions: {
+      c: 'Celsius (°C)',
+      f: 'Fahrenheit (°F)'
+    },
+    quickLinksSourceOptions: {
+      custom: 'Mes liens personnalisés',
+      recent: 'Onglets récemment ouverts',
+      top: 'Sites les plus visités'
+    },
+    bgSourceOptions: {
+      gradient: 'Dégradés Royaux de Luxe',
+      pixabay_nature: 'Photos de Nature HD',
+      pixabay_islamic: 'Monuments & Mosquées Islamiques',
+      pixabay_all: 'Mélange Nature & Islamique'
+    },
+    themeListAria: 'Thèmes royaux',
+    themeNames: {
+      royal_gold: 'Or Royal',
+      emerald_mosque: 'Émeraude',
+      fajr_sky: 'Violet',
+      sapphire_mihrab: 'Saphir',
+      andalusian_sunset: 'Orange',
+      madinah_slate: 'Gris Ardoise'
+    }
   },
   tr: {
     dir: 'ltr',
@@ -454,9 +610,9 @@ const UI_TRANSLATIONS = {
     labelUiLang: 'Arayüz Dili',
     labelTranslation: 'Kuran Meali',
     labelThemeMode: 'Tema Modu',
-    labelBgSource: 'Arka Plan Kaynağı',
+    labelBgSource: 'Arka Plan Türü ve Kaynağı',
     labelBgBlur: 'Arka Plan Bulanıklığı',
-    labelBgPresets: 'Kraliyet Temaları',
+    labelBgPreset: 'Kraliyet Temaları (Gradyanlar)',
     labelReciter: 'Kuran Karisi (45 Kari)',
     labelAudioRepeat: 'Ses Tekrarı',
     labelAutoPlaySurah: 'Sureyi Kesintisiz Tamamla',
@@ -507,7 +663,59 @@ const UI_TRANSLATIONS = {
     customZikrRefPlaceholder: 'Kaynak veya vesile...',
     btnSaveDua: 'Kaydet',
     whatsNewTitle: 'Athar TAB Yenilikleri',
-    btnClose: 'Kapat'
+    btnClose: 'Kapat',
+    testAzanTitle: 'Ezan Sesini Dinle',
+    locationDefault: 'Mekke (Varsayılan)',
+    locationDetected: 'Konum Hassas Şekilde Algılandı',
+    locationDetecting: 'Konum belirleniyor...',
+    locationUnsupported: 'Bu tarayıcıda coğrafi konum desteklenmiyor',
+    noTranslationOption: 'Çeviri Yok (Sadece Arapça)',
+    langOptgroups: ['İngilizce Mealler', 'Avrupa Dilleri', 'Asya ve Afrika Dilleri'],
+    repeatOptions: {
+      '1': 'Bir kez (Tekrarsız)',
+      '3': '3 Kez',
+      '5': '5 Kez',
+      '10': '10 Kez',
+      infinite: 'Sonsuz Tekrar (Ezber Modu)'
+    },
+    calcMethodOptions: {
+      '4': 'Ümmü’l-Kura Üniversitesi, Mekke',
+      '3': 'Dünya İslam Birliği (MWL)',
+      '5': 'Mısır Genel Kadastro Kurumu',
+      '2': 'Kuzey Amerika İslam Toplumu (ISNA)',
+      '1': 'İslam Bilimleri Üniversitesi, Karaçi',
+      '8': 'Körfez Bölgesi',
+      '9': 'Kuveyt Vakıflar Bakanlığı',
+      '10': 'Katar Vakıflar Bakanlığı',
+      '11': 'Singapur İslam Konseyi (MUIS)',
+      '12': 'Fransa İslam Örgütleri Birliği (UOIF)',
+      '13': 'Diyanet İşleri Başkanlığı, Türkiye',
+      '14': 'Rusya Müslümanları Ruhani İdaresi'
+    },
+    weatherUnitOptions: {
+      c: 'Santigrat (°C)',
+      f: 'Fahrenhayt (°F)'
+    },
+    quickLinksSourceOptions: {
+      custom: 'Özel Bağlantılarım',
+      recent: 'Son Açılan Sekmeler',
+      top: 'En Çok Ziyaret Edilenler'
+    },
+    bgSourceOptions: {
+      gradient: 'Kraliyet Lüks Gradyanlar',
+      pixabay_nature: 'Yüksek Çözünürlüklü Doğa',
+      pixabay_islamic: 'İslami Mekanlar ve Camiler',
+      pixabay_all: 'Doğa ve İslami Karışım'
+    },
+    themeListAria: 'Kraliyet Temaları',
+    themeNames: {
+      royal_gold: 'Kraliyet Altını',
+      emerald_mosque: 'Zümrüt',
+      fajr_sky: 'Mor',
+      sapphire_mihrab: 'Safir',
+      andalusian_sunset: 'Turuncu',
+      madinah_slate: 'Koyu Gri'
+    }
   }
 };
 
@@ -1304,6 +1512,7 @@ class AtharApp {
     const repeatBtn = document.getElementById('audio-repeat-btn');
     const badge = document.getElementById('repeat-badge');
     const select = document.getElementById('setting-audio-repeat');
+    const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
 
     if (select && select.value !== String(target)) {
       select.value = String(target);
@@ -1315,18 +1524,18 @@ class AtharApp {
         badge.style.display = 'block';
         badge.textContent = '∞';
       }
-      if (showNotification) showToast('وضع حفظ القرآن: تكرار دائم للآية', 'info');
+      if (showNotification) showToast(isAr ? 'وضع حفظ القرآن: تكرار دائم للآية' : 'Memorization Mode: Infinite Ayah repeat', 'info');
     } else if (this.repeatTarget > 1) {
       if (repeatBtn) repeatBtn.classList.add('active');
       if (badge) {
         badge.style.display = 'block';
         badge.textContent = `${this.repeatTarget}x`;
       }
-      if (showNotification) showToast(`وضع حفظ القرآن: تكرار ${this.repeatTarget} مرات`, 'info');
+      if (showNotification) showToast(isAr ? `وضع حفظ القرآن: تكرار ${this.repeatTarget} مرات` : `Memorization Mode: Repeat ${this.repeatTarget} times`, 'info');
     } else {
       if (repeatBtn) repeatBtn.classList.remove('active');
       if (badge) badge.style.display = 'none';
-      if (showNotification) showToast('إيقاف تكرار التلاوة', 'info');
+      if (showNotification) showToast(isAr ? 'إيقاف تكرار التلاوة' : 'Audio repeat disabled', 'info');
     }
 
     SettingsModule.setSetting('audioRepeat', String(target));
@@ -1672,7 +1881,7 @@ class AtharApp {
         testBtn.classList.remove('btn-test-playing');
         testBtn.innerHTML = `
           <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M8 5v14l11-7z"/></svg>
-          ${this.getAzanButtonText(false, lang)}
+          <span class="btn-label">${this.getAzanButtonText(false, lang)}</span>
         `;
       }
       showToast(isAr ? 'تم إيقاف الأذان' : 'Azan preview stopped', 'info');
@@ -1689,7 +1898,7 @@ class AtharApp {
       testBtn.classList.add('btn-test-playing');
       testBtn.innerHTML = `
         <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-        ${this.getAzanButtonText(true, lang)}
+        <span class="btn-label">${this.getAzanButtonText(true, lang)}</span>
       `;
     }
 
@@ -1714,7 +1923,7 @@ class AtharApp {
         testBtn.classList.remove('btn-test-playing');
         testBtn.innerHTML = `
           <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M8 5v14l11-7z"/></svg>
-          ${this.getAzanButtonText(false, curLang)}
+          <span class="btn-label">${this.getAzanButtonText(false, curLang)}</span>
         `;
       }
     };
@@ -2336,7 +2545,29 @@ class AtharApp {
     if (weatherWidget) weatherWidget.style.display = showWeather ? 'inline-flex' : 'none';
   }
 
-    applyUILanguage(lang = 'ar') {
+  updateLocationDisplay(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
+    const locEl = document.getElementById('current-location');
+    if (!locEl) return;
+
+    const trans = UI_TRANSLATIONS[lang] || UI_TRANSLATIONS.ar;
+    const savedLoc = SettingsModule.getSetting('locationName');
+
+    const isDefaultLoc = !savedLoc ||
+      savedLoc === 'default' ||
+      /مكة|makkah|mecque|mekke/i.test(savedLoc);
+    const isDetectedLoc = savedLoc === 'detected' ||
+      /تم التحديد|تم تحديد موقعك|location detected|position détectée|konum.*algılandı/i.test(savedLoc || '');
+
+    if (isDetectedLoc) {
+      locEl.textContent = trans.locationDetected;
+    } else if (isDefaultLoc) {
+      locEl.textContent = trans.locationDefault;
+    } else {
+      locEl.textContent = savedLoc;
+    }
+  }
+
+  applyUILanguage(lang = 'ar') {
     const trans = UI_TRANSLATIONS[lang] || UI_TRANSLATIONS.ar;
     const html = document.documentElement;
 
@@ -2371,13 +2602,23 @@ class AtharApp {
 
     const setBtnText = (id, text) => {
       const el = document.getElementById(id);
-      if (!el) return;
+      if (!el || text === undefined) return;
       const span = el.querySelector('span:not([class*="icon"]):not([class*="progress"]):not([class*="badge"])') || el.querySelector('span');
       if (span && !span.classList.contains('audio-btn-icon') && !span.classList.contains('audio-btn-progress')) {
         span.textContent = text;
-      } else if (!el.querySelector('svg')) {
-        el.textContent = text;
+        return;
       }
+      if (!el.querySelector('svg')) {
+        el.textContent = text;
+        return;
+      }
+      Array.from(el.childNodes).forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) node.remove();
+      });
+      const labelSpan = document.createElement('span');
+      labelSpan.className = 'btn-label';
+      labelSpan.textContent = text;
+      el.appendChild(labelSpan);
     };
     setBtnText('btn-tafseer', trans.tafseer);
     setBtnText('btn-bookmark', trans.bookmark);
@@ -2501,14 +2742,62 @@ class AtharApp {
     if (lblTf) lblTf.textContent = trans.labelTimeFormat || (lang === 'ar' ? 'تنسيق الوقت' : 'Time Display Format');
 
     const t12 = document.getElementById('toggle-12h');
-    if (t12) t12.textContent = lang === 'ar' ? '١٢ ساعة' : '12 Hours';
+    if (t12) t12.textContent = lang === 'ar' ? '١٢ ساعة' : (lang === 'fr' ? '12 heures' : (lang === 'tr' ? '12 Saat' : '12 Hours'));
     const t24 = document.getElementById('toggle-24h');
-    if (t24) t24.textContent = lang === 'ar' ? '٢٤ ساعة' : '24 Hours';
+    if (t24) t24.textContent = lang === 'ar' ? '٢٤ ساعة' : (lang === 'fr' ? '24 heures' : (lang === 'tr' ? '24 Saat' : '24 Hours'));
 
     const lblBp = document.getElementById('lbl-setting-bg-preset');
     if (lblBp) lblBp.textContent = trans.labelBgPreset || (lang === 'ar' ? 'الثيمات الملكية الفاخرة (Royal Themes)' : 'Royal Themes (Gradients)');
 
+    // Localize Royal Theme option names & radiogroup label
+    const themeListEl = document.getElementById('theme-list');
+    if (themeListEl) {
+      if (trans.themeListAria) themeListEl.setAttribute('aria-label', trans.themeListAria);
+      if (trans.themeNames) {
+        themeListEl.querySelectorAll('.theme-option[data-bg]').forEach((btn) => {
+          const key = btn.getAttribute('data-bg');
+          const nameEl = btn.querySelector('.theme-name');
+          if (nameEl && trans.themeNames[key]) {
+            nameEl.textContent = trans.themeNames[key];
+          }
+        });
+      }
+    }
+
+    // Localize static Settings <select> dropdowns & optgroups
+    const translateSelectOptions = (selectId, optionMap) => {
+      const sel = document.getElementById(selectId);
+      if (!sel || !optionMap) return;
+      Array.from(sel.options).forEach((opt) => {
+        if (optionMap[opt.value] !== undefined) {
+          opt.textContent = optionMap[opt.value];
+        }
+      });
+    };
+
+    const transSelectEl = document.getElementById('setting-language');
+    if (transSelectEl) {
+      const noTransOpt = transSelectEl.querySelector('option[value="ar"]');
+      if (noTransOpt && trans.noTranslationOption) {
+        noTransOpt.textContent = trans.noTranslationOption;
+      }
+      if (Array.isArray(trans.langOptgroups)) {
+        const groups = transSelectEl.querySelectorAll('optgroup');
+        trans.langOptgroups.forEach((groupLabel, idx) => {
+          if (groups[idx]) groups[idx].label = groupLabel;
+        });
+      }
+    }
+
+    translateSelectOptions('setting-audio-repeat', trans.repeatOptions);
+    translateSelectOptions('setting-calc-method', trans.calcMethodOptions);
+    translateSelectOptions('setting-weather-unit', trans.weatherUnitOptions);
+    translateSelectOptions('setting-quick-links-source', trans.quickLinksSourceOptions);
+    translateSelectOptions('setting-bg-source', trans.bgSourceOptions);
+
     // Test Azan Button
+    const testAzanBtn = document.getElementById('btn-test-azan');
+    if (testAzanBtn && trans.testAzanTitle) testAzanBtn.title = trans.testAzanTitle;
     setBtnText('btn-test-azan', this.getAzanButtonText(this.isAzanPlaying, lang));
 
     // Synchronize Reciter & Azan dropdown labels and reciter badge with active UI language
@@ -2592,8 +2881,9 @@ class AtharApp {
     // Refresh Background Button in Settings
     setBtnText('btn-refresh-bg-settings', trans.btnRefreshBgSettings);
 
-    // Detect Location Button
+    // Detect Location Button & Current Location label
     setBtnText('btn-detect-location', trans.btnDetectLocation);
+    this.updateLocationDisplay(lang);
 
     // About Section
     const aboutDesc = document.querySelector('.about-desc');
@@ -3796,7 +4086,13 @@ class AtharApp {
       soonToggle.addEventListener('change', async (e) => {
         await SettingsModule.setSetting('prayerSoonNotification', e.target.checked);
         chrome.runtime?.sendMessage?.({ action: 'refreshPrayerAlarms' });
-        showToast(e.target.checked ? 'تم تفعيل التنبيه قبل الأذان بـ ١٥ و ٥ دقائق' : 'تم تعطيل التنبيه قبل الأذان', 'info');
+        const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+        showToast(
+          e.target.checked
+            ? (isAr ? 'تم تفعيل التنبيه قبل الأذان بـ ١٥ و ٥ دقائق' : 'Pre-prayer reminders (15 & 5 min) enabled')
+            : (isAr ? 'تم تعطيل التنبيه قبل الأذان' : 'Pre-prayer reminders disabled'),
+          'info'
+        );
       });
     }
   }
@@ -4039,7 +4335,8 @@ class AtharApp {
         await SettingsModule.setSetting('bgSource', val);
         this.updateThemeListVisibility();
         await this.applyBackground();
-        showToast('تم حفظ مصدر الخلفية', 'success');
+        const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+        showToast(isAr ? 'تم حفظ مصدر الخلفية' : 'Background source updated', 'success');
       });
     }
 
@@ -4175,7 +4472,8 @@ class AtharApp {
         if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
           chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
         }
-        showToast('تم تحديث طريقة حساب المواقيت', 'success');
+        const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+        showToast(isAr ? 'تم تحديث طريقة حساب المواقيت' : 'Prayer calculation method updated', 'success');
       });
     }
 
@@ -4314,12 +4612,16 @@ class AtharApp {
     const locText = document.getElementById('current-location');
     if (detectBtn) {
       detectBtn.addEventListener('click', () => {
+        const curLang = SettingsModule.getSetting('uiLanguage') || 'ar';
+        const trans = UI_TRANSLATIONS[curLang] || UI_TRANSLATIONS.ar;
+        const isAr = curLang === 'ar';
+
         if (!navigator.geolocation) {
-          showToast('تحديد الموقع الجغرافي غير مدعوم في هذا المتصفح', 'error');
+          showToast(trans.locationUnsupported || 'Geolocation not supported', 'error');
           return;
         }
 
-        locText.textContent = 'جارٍ التحديد...';
+        if (locText) locText.textContent = trans.locationDetecting || '...';
 
         navigator.geolocation.getCurrentPosition(
           async (pos) => {
@@ -4327,7 +4629,7 @@ class AtharApp {
             await SettingsModule.updateSettings({
               latitude,
               longitude,
-              locationName: 'تم التحديد بنجاح'
+              locationName: 'detected'
             });
 
             if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
@@ -4335,7 +4637,7 @@ class AtharApp {
               await chrome.storage.local.remove(['cachedPrayerTimes', 'cachedPrayerTimings', 'prayerCacheDate']);
             }
 
-            locText.textContent = 'تم تحديد موقعك بدقة';
+            this.updateLocationDisplay(SettingsModule.getSetting('uiLanguage') || 'ar');
             const data = await PrayerModule.initPrayer();
             this.prayerTimings = data.prayerTimes;
             this.updatePrayerTimesDisplay();
@@ -4343,12 +4645,15 @@ class AtharApp {
             if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
               chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
             }
-            showToast('تم تحديث مواقيت الصلاة والطقس لموقعك بدقة', 'success');
+            const activeAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+            showToast(activeAr ? 'تم تحديث مواقيت الصلاة والطقس لموقعك بدقة' : 'Prayer times & weather updated for your location', 'success');
           },
           (err) => {
             console.error('Geo error:', err);
-            locText.textContent = 'مكة المكرمة (افتراضي)';
-            showToast('تعذر الوصول للموقع، تم استخدام موقع مكة المكرمة', 'info');
+            const activeLang = SettingsModule.getSetting('uiLanguage') || 'ar';
+            const activeTrans = UI_TRANSLATIONS[activeLang] || UI_TRANSLATIONS.ar;
+            if (locText) locText.textContent = activeTrans.locationDefault;
+            showToast(activeLang === 'ar' ? 'تعذر الوصول للموقع، تم استخدام موقع مكة المكرمة' : 'Location access failed; using Makkah (Default)', 'info');
           },
           { timeout: 10000, enableHighAccuracy: true }
         );
@@ -4364,7 +4669,13 @@ class AtharApp {
         if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
           chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
         }
-        showToast(e.target.checked ? 'تم تفعيل إشعارات الصلاة' : 'تم تعطيل إشعارات الصلاة', 'info');
+        const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+        showToast(
+          e.target.checked
+            ? (isAr ? 'تم تفعيل إشعارات الصلاة' : 'Prayer time notifications enabled')
+            : (isAr ? 'تم تعطيل إشعارات الصلاة' : 'Prayer time notifications disabled'),
+          'info'
+        );
       });
     }
 
@@ -4377,7 +4688,13 @@ class AtharApp {
         if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
           chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
         }
-        showToast(e.target.checked ? 'تم تفعيل تشغيل الأذان في المتصفح تلقائياً' : 'تم تعطيل صوت الأذان التلقائي', 'info');
+        const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+        showToast(
+          e.target.checked
+            ? (isAr ? 'تم تفعيل تشغيل الأذان في المتصفح تلقائياً' : 'Automatic browser Azan sound enabled')
+            : (isAr ? 'تم تعطيل صوت الأذان التلقائي' : 'Automatic browser Azan sound disabled'),
+          'info'
+        );
       });
     }
 
@@ -4390,7 +4707,13 @@ class AtharApp {
         if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
           chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
         }
-        showToast(e.target.checked ? 'تم تفعيل تنبيه أذكار الصباح والمساء' : 'تم تعطيل تنبيه الأذكار', 'info');
+        const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+        showToast(
+          e.target.checked
+            ? (isAr ? 'تم تفعيل تنبيه أذكار الصباح والمساء' : 'Morning & Evening Azkar reminders enabled')
+            : (isAr ? 'تم تعطيل تنبيه الأذكار' : 'Azkar reminders disabled'),
+          'info'
+        );
       });
     }
   }
