@@ -447,8 +447,9 @@ function getHijriDate(lang = 'ar') {
   if (lang !== 'ar') {
     try {
       const now = new Date();
-      const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(now);
-      const dateStr = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', {
+      const locale = lang === 'fr' ? 'fr-FR' : (lang === 'tr' ? 'tr-TR' : 'en-US');
+      const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(now);
+      const dateStr = new Intl.DateTimeFormat(`${locale}-u-ca-islamic-umalqura`, {
         day: 'numeric',
         month: 'long',
         year: 'numeric'
@@ -480,85 +481,22 @@ function getHijriDate(lang = 'ar') {
   }
 }
 
-// ─── Azan Alarms ─────────────────────────────────────────────────────────────
+// ─── Background Alarms Coordination ──────────────────────────────────────────
 
 /**
- * Set up chrome.alarms for each prayer time today.
- * Prayers that have already passed are skipped.
+ * Notify the background service worker to schedule or refresh prayer alarms.
+ * All alarm creation & background Azan audio are centralized in background.js.
  */
-async function setupAzanAlarms() {
-  if (!prayerTimes) return;
-
-  // Clear existing prayer alarms
+function notifyBackgroundAlarms() {
   try {
-    const existingAlarms = await chrome.alarms.getAll();
-    for (const alarm of existingAlarms) {
-      if (alarm.name.startsWith('prayer_')) {
-        await chrome.alarms.clear(alarm.name);
-      }
+    if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
+      chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' }).catch(() => {});
     }
-  } catch (error) {
-    console.error('Athar Tab – Failed to clear existing alarms:', error.message);
-  }
-
-  const now = Date.now();
-  // Exclude Sunrise from azan notifications
-  const azanPrayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-
-  for (const name of azanPrayers) {
-    const prayer = prayerTimes[name];
-    if (!prayer || !prayer.date) continue;
-
-    const prayerTime = prayer.date.getTime();
-    if (prayerTime <= now) continue; // Skip past prayers
-
-    try {
-      chrome.alarms.create(`prayer_${name}`, { when: prayerTime });
-    } catch (error) {
-      console.error(`Athar Tab – Failed to create alarm for ${name}:`, error.message);
-    }
-  }
-
-  // Set a midnight alarm to refresh prayer times
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  tomorrow.setHours(0, 1, 0, 0); // 00:01 AM
-
-  try {
-    chrome.alarms.create('prayer_midnight_refresh', { when: tomorrow.getTime() });
-  } catch (error) {
-    console.error('Athar Tab – Failed to create midnight refresh alarm:', error.message);
-  }
+  } catch (_) {}
 }
 
-/**
- * Handle alarm events – called from the background/service worker.
- */
-function handleAlarm(alarm) {
-  if (!alarm.name.startsWith('prayer_')) return;
-
-  if (alarm.name === 'prayer_midnight_refresh') {
-    // Re-initialize prayer times for the new day
-    initPrayer();
-    return;
-  }
-
-  const prayerName = alarm.name.replace('prayer_', '');
-  const arabicName = PRAYER_NAMES_AR[prayerName] || prayerName;
-
-  // Show notification
-  try {
-    chrome.notifications.create(`azan_${prayerName}`, {
-      type: 'basic',
-      iconUrl: '/images/icon128.png',
-      title: 'أثر - حان وقت الصلاة',
-      message: `حان الآن وقت صلاة ${arabicName}`,
-      priority: 2,
-      requireInteraction: true,
-    });
-  } catch (error) {
-    console.error('Athar Tab – Failed to show azan notification:', error.message);
-  }
+function handleAlarm() {
+  // Legacy stub: All alarm handling is centralized in background service worker
 }
 
 // ─── Settings ────────────────────────────────────────────────────────────────
@@ -587,7 +525,7 @@ async function setCalculationMethod(methodId) {
     prayerTimes = result.times;
     hijriDate = result.hijri;
     await cachePrayerData(result);
-    await setupAzanAlarms();
+    notifyBackgroundAlarms();
     return getPrayerTimes();
   }
 
@@ -611,7 +549,7 @@ async function setMadhab(madhab) {
     prayerTimes = result.times;
     hijriDate = result.hijri;
     await cachePrayerData(result);
-    await setupAzanAlarms();
+    notifyBackgroundAlarms();
     return getPrayerTimes();
   }
 
@@ -704,7 +642,7 @@ async function initPrayer() {
           userLocation = await getUserLocation();
           await storageLocalSet({ savedLocation: userLocation });
         }
-        await setupAzanAlarms();
+        notifyBackgroundAlarms();
       } catch (err) {
         // silent background failure
       }
@@ -734,7 +672,7 @@ async function initPrayer() {
     prayerTimes = result.times;
     hijriDate = result.hijri;
     await cachePrayerData(result);
-    await setupAzanAlarms();
+    notifyBackgroundAlarms();
   } else if (!cached) {
     // No API data and no cache – we have no prayer times
     console.warn('Athar Tab – Unable to load prayer times (offline and no cache).');

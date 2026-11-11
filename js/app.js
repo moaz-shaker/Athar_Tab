@@ -21,7 +21,8 @@ import QuranModule from './quran.js';
 import AzkarModule from './azkar.js';
 import PixabayModule from './pixabay.js';
 import WeatherModule from './weather.js';
-import { SUPPORT_CONFIG } from './config.js';
+import { SUPPORT_CONFIG, AZAN_AUDIO_URLS, AZAN_VOICES } from './config.js';
+import { GaplessQuranPlayer } from './gaplessPlayer.js';
 
 const SOON_THRESHOLD_SEC = 15 * 60;
 const URGENT_THRESHOLD_SEC = 5 * 60;
@@ -34,20 +35,6 @@ function toArabicNumerals(num) {
   if (num === null || num === undefined) return '';
   return String(num).replace(/[0-9]/g, (d) => ARABIC_DIGITS[d]);
 }
-
-/**
- * 8 Azan Audio Endpoints (Aladhan / Islamic Network CDN)
- */
-const AZAN_AUDIO_URLS = {
-  makkah: 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/master/' + encodeURIComponent('Ali_Ibn_Ahmad_Mala_1_-_Al_Haram_Al_Maki_(علي_بن_أحمد_ملا_-_الحرم_المكي).mp3'),
-  madinah: 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/master/' + encodeURIComponent('Adhan_Al_Haram_Al_Madani_-_Al_Madinah_1_(أذان_الحرم_المدني_-_المدينة_المنورة).mp3'),
-  aqsa: 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/master/' + encodeURIComponent('Adhan_Al_Aqsa_-_Jerusalem_(أذان_المسجد_الأقصى_-_القدس).mp3'),
-  egypt: 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/master/' + encodeURIComponent('Muhammad_Refaat_-_Cairo_(محمد_رفعت_-_القاهرة).mp3'),
-  alafasy: 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/master/' + encodeURIComponent('Mishary_Rashid_Alafasy_1_-_Kuwait_(مشاري_راشد_العفاسي_-_الكويت).mp3'),
-  abdulbasit: 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/master/' + encodeURIComponent('Abdulbasit_Abdusamad_1_-_Egypt_(عبد_الباسط_عبد_الصمد_-_مصر).mp3'),
-  turkey: 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/master/' + encodeURIComponent('Adhan_Turkey_1_(أذان_تركيا).mp3'),
-  zahrani: 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/master/' + encodeURIComponent('Mohamed_Siddiq_El-Minshawi_-_Egypt_1_(محمد_صديق_المنشاوي_-_مصر).mp3')
-};
 
 /**
  * Default Quick Links
@@ -82,8 +69,14 @@ const UI_TRANSLATIONS = {
     whatsNew: 'ما الجديد',
     settings: 'الإعدادات',
     weatherTooltipFeels: 'المحسوسة:',
-    weatherTooltipHum: 'الرطوبة:',
-    weatherTooltipWind: 'الرياح:',
+    weatherTooltipHum: 'الرطوبة',
+    weatherTooltipWind: 'الرياح',
+    weatherTooltipUv: 'مؤشر UV',
+    weatherTooltipVis: 'الرؤية',
+    weatherTooltipPressure: 'الضغط',
+    weatherTooltipPeriod: 'الفترة',
+    weatherLiveSource: 'طقس حي • WeatherAPI',
+    weatherAutoRefresh: 'تحديث تلقائي',
     listen: 'استماع',
     surahs: 'السور',
     autoplay: 'تلقائي',
@@ -108,11 +101,13 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'اضغط على زر الحفظ في أي آية لإضافتها هنا',
     settingsTitle: 'الإعدادات',
     groupLang: 'اللغات والترجمة',
-    groupGeneral: 'عام (General)',
+    groupAudio: 'القارئ والتلاوة (٤٥ قارئاً)',
+    groupPrayer: 'مواقيت الصلاة والأذان (١٢ طريقة)',
+    groupLocation: 'الموقع الجغرافي',
+    groupDisplay: 'تخصيص الواجهة والعرض',
     groupThemes: 'المظهر والخلفيات (Themes)',
-    groupAudio: 'الصوت والتلاوة',
-    groupPrayer: 'مواقيت الصلاة والأذان',
-    groupAbout: 'عن أثر تاب',
+    groupNotifications: 'الإشعارات والتنبيهات',
+    groupAbout: 'التحديثات والمصادر',
     labelUiLang: 'لغة الواجهة (UI Language)',
     labelTranslation: 'ترجمة معاني القرآن (+40 لغة)',
     labelThemeMode: 'نمط الإضاءة (Theme Mode)',
@@ -120,13 +115,14 @@ const UI_TRANSLATIONS = {
     labelBgBlur: 'تغبيش الخلفية (Background Blur)',
     labelBgPreset: 'الثيمات الملكية (عند اختيار التدرجات)',
     btnRefreshBgSettings: 'تغيير الخلفية الآن',
-    labelReciter: 'القارئ الصوتي (تلاوات عالية الجودة)',
-    labelAzanVoice: 'صوت الأذان للتنبيهات',
+    labelReciter: 'القارئ الصوتي (تلاوات عالية الجودة - ٤٥ قارئاً)',
+    labelAudioRepeat: 'تكرار التلاوة (لحفظ القرآن)',
+    labelAzanVoice: 'صوت الأذان للتنبيهات (٣٦ صوتاً)',
     labelCalcMethod: 'طريقة حساب مواقيت الصلاة',
     labelMadhab: 'المذهب الفقهي (حساب صلاة العصر)',
-    labelSoonAlert: 'تنبيه قبل الأذان بـ ١٥ دقيقة',
-    labelPrayerAlert: 'تنبيه وقت الأذان (إشعار)',
-    labelAzanSound: 'تشغيل صوت الأذان عند دخول الوقت',
+    labelSoonAlert: 'تنبيهات اقتراب الصلاة (قبل الأذان بـ ١٥ و ٥ دقائق)',
+    labelPrayerAlert: 'تنبيه وقت الأذان (إشعار عند دخول الوقت)',
+    labelAzanSound: 'تشغيل صوت الأذان في المتصفح تلقائياً عند دخول الوقت',
     labelTimeFormat: 'تنسيق عرض الوقت',
     labelShowClock: 'إظهار الساعة',
     labelShowSeconds: 'إظهار الثواني',
@@ -143,8 +139,11 @@ const UI_TRANSLATIONS = {
     darkMode: 'الوضع الليلي 🌙',
     lightMode: 'الوضع النهاري ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'الإصدار ١.٢.٠ (مُحدَّث)',
+    aboutVersion: 'الإصدار ١.٠.٠',
     aboutDesc: 'لوحة تبويب إسلامية متميزة تُلهمك بآيات من الذكر الحكيم مع كل تبويب جديد، مع مواقيت دقيقة للصلاة وأذكار يومية وتلاوات عذبة.',
+    shareVerseModalTitle: 'مشاركة الآية الكريمة',
+    btnCopyVerse: 'نسخ الآية الكريمة',
+    btnShareVerseSystem: 'مشاركة سريعة عبر النظام',
     shareModalTitle: 'انشر تؤجر — شارك الثواب',
     shareModalHadith: '«مَنْ دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ»',
     shareModalIntro: 'ساهم في نشر كتاب الله والأذكار اليومية ليكون لك أجر كل من قرأ آية أو سبّح بحمد ربه صدقةً جارية.',
@@ -157,6 +156,7 @@ const UI_TRANSLATIONS = {
     btnCancel: 'إلغاء',
     btnListenDirect: 'استماع مباشر',
     btnShowVerse: 'عرض الآية',
+    pickerAutoplay: 'تلاوة مستمرة',
     customZikrTitle: 'إضافة ذكر أو دعاء مخصص',
     customZikrTextPlaceholder: 'أدخل نص الذكر أو الدعاء الذي تود المداومة عليه...',
     customZikrCountPlaceholder: 'العدد',
@@ -182,9 +182,15 @@ const UI_TRANSLATIONS = {
     refreshBg: 'Change Background Photo',
     whatsNew: "What's New",
     settings: 'Settings',
-    weatherTooltipFeels: 'Feels Like:',
-    weatherTooltipHum: 'Humidity:',
-    weatherTooltipWind: 'Wind:',
+    weatherTooltipFeels: 'Feels like:',
+    weatherTooltipHum: 'Humidity',
+    weatherTooltipWind: 'Wind',
+    weatherTooltipUv: 'UV Index',
+    weatherTooltipVis: 'Visibility',
+    weatherTooltipPressure: 'Pressure',
+    weatherTooltipPeriod: 'Period',
+    weatherLiveSource: 'Live Weather • WeatherAPI',
+    weatherAutoRefresh: 'Auto Refresh',
     listen: 'Listen',
     surahs: 'Surahs',
     autoplay: 'Autoplay',
@@ -209,11 +215,13 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'Click the bookmark icon on any verse to save it here for quick access.',
     settingsTitle: 'Settings',
     groupLang: 'Languages & Translation',
-    groupGeneral: 'General Settings',
+    groupAudio: 'Reciter & Audio (45 Reciters)',
+    groupPrayer: 'Prayer Times & Azan (12 Methods)',
+    groupLocation: 'Geographic Location',
+    groupDisplay: 'Display & Interface Customization',
     groupThemes: 'Appearance & Themes',
-    groupAudio: 'Audio & Recitation',
-    groupPrayer: 'Prayer Times & Azan',
-    groupAbout: 'About Athar TAB',
+    groupNotifications: 'Notifications & Alerts',
+    groupAbout: 'Updates & Resources',
     labelUiLang: 'Interface Language (UI Language)',
     labelTranslation: 'Quran Translation (+40 Languages)',
     labelThemeMode: 'Theme Mode',
@@ -221,13 +229,14 @@ const UI_TRANSLATIONS = {
     labelBgBlur: 'Background Blur',
     labelBgPreset: 'Royal Themes (Gradients)',
     btnRefreshBgSettings: 'Change Background Now',
-    labelReciter: 'Quran Reciter (High-Quality Audio)',
-    labelAzanVoice: 'Azan Voice for Notifications',
+    labelReciter: 'Quran Reciter (45 High-Quality Reciters)',
+    labelAudioRepeat: 'Audio Recitation Repeat (Memorization)',
+    labelAzanVoice: 'Azan Voice for Notifications (36 Voices)',
     labelCalcMethod: 'Prayer Calculation Method',
     labelMadhab: 'Juristic School (Asr Calculation)',
-    labelSoonAlert: '15-Minute Pre-Azan Reminder',
+    labelSoonAlert: 'Pre-Prayer Alerts (15 & 5 mins before)',
     labelPrayerAlert: 'Prayer Time Notification',
-    labelAzanSound: 'Play Azan Audio at Prayer Time',
+    labelAzanSound: 'Play Azan Sound in Browser Automatically',
     labelTimeFormat: 'Time Display Format',
     labelShowClock: 'Show Clock',
     labelShowSeconds: 'Show Seconds',
@@ -244,8 +253,11 @@ const UI_TRANSLATIONS = {
     darkMode: 'Dark Mode 🌙',
     lightMode: 'Light Mode ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Version 1.2.0 (Updated)',
+    aboutVersion: 'Version 1.0.0',
     aboutDesc: 'A distinguished Islamic new tab dashboard inspiring you with Quranic verses on every tab, alongside accurate prayer times, daily azkar, and serene recitations.',
+    shareVerseModalTitle: 'Share Holy Verse',
+    btnCopyVerse: 'Copy Holy Verse',
+    btnShareVerseSystem: 'System Share',
     shareModalTitle: 'Share Thawab — Spread Goodness',
     shareModalHadith: '“Whoever guides someone to goodness will have a reward like one who did it.” [Sahih Muslim]',
     shareModalIntro: 'Help spread the Holy Quran and daily supplications to earn ongoing reward (Sadaqah Jariyah) for everyone who reads or remembers Allah.',
@@ -258,6 +270,7 @@ const UI_TRANSLATIONS = {
     btnCancel: 'Cancel',
     btnListenDirect: 'Listen Now',
     btnShowVerse: 'Display Verse',
+    pickerAutoplay: 'Continuous Recitation',
     customZikrTitle: 'Add Custom Dua / Zikr',
     customZikrTextPlaceholder: 'Enter the dua or supplication text you wish to maintain...',
     customZikrCountPlaceholder: 'Count',
@@ -265,17 +278,283 @@ const UI_TRANSLATIONS = {
     btnSaveDua: 'Save Dua',
     whatsNewTitle: "What's New in Athar TAB",
     btnClose: 'Close'
+  },
+  fr: {
+    dir: 'ltr',
+    appName: 'Athar TAB',
+    hijriSuffix: 'H',
+    fajr: 'Fajr',
+    sunrise: 'Chourouk',
+    dhuhr: 'Dhuhr',
+    asr: 'Asr',
+    maghrib: 'Maghrib',
+    isha: 'Isha',
+    hour: 'Heures',
+    min: 'Minutes',
+    sec: 'Secondes',
+    toggleTheme: 'Changer le thème',
+    refreshBg: 'Changer l’arrière-plan',
+    whatsNew: 'Nouveautés',
+    settings: 'Paramètres',
+    weatherTooltipFeels: 'Ressentie :',
+    weatherTooltipHum: 'Humidité',
+    weatherTooltipWind: 'Vent',
+    weatherTooltipUv: 'Indice UV',
+    weatherTooltipVis: 'Visibilité',
+    weatherTooltipPressure: 'Pression',
+    weatherTooltipPeriod: 'Période',
+    weatherLiveSource: 'Météo en direct',
+    weatherAutoRefresh: 'Actualisation auto',
+    listen: 'Écouter',
+    surahs: 'Sourates',
+    autoplay: 'Lecture continue',
+    repeat: 'Répéter',
+    tafseer: 'Tafsir',
+    bookmark: 'Favoris',
+    share: 'Partager',
+    tafseerTitle: 'Tafsir du verset',
+    shareThawab: 'Partager le bien',
+    support: 'Soutenir',
+    azkar: 'Invocations',
+    bookmarks: 'Favoris',
+    azkarTitle: 'Invocations & Adhkar',
+    morningTab: 'Matin',
+    eveningTab: 'Soir',
+    quranicTab: 'Coraniques',
+    customTab: 'Mes invocations',
+    addDuaBtn: 'Ajouter',
+    addFirstDua: '+ Ajouter une invocation',
+    bookmarksTitle: 'Versets enregistrés',
+    bookmarksEmptyTitle: 'Aucun verset enregistré',
+    bookmarksEmptyDesc: 'Cliquez sur l’icône de favori pour enregistrer un verset.',
+    settingsTitle: 'Paramètres',
+    groupLang: 'Langues & Traduction',
+    groupAudio: 'Récitateurs & Audio (45 Récitateurs)',
+    groupPrayer: 'Horaires de Prière & Adhan (12 Méthodes)',
+    groupLocation: 'Emplacement Géographique',
+    groupDisplay: 'Personnalisation de l’Affichage',
+    groupThemes: 'Apparence & Thèmes',
+    groupNotifications: 'Notifications & Alertes',
+    groupAbout: 'Mises à jour & Ressources',
+    labelUiLang: 'Langue de l’interface',
+    labelTranslation: 'Traduction du Coran',
+    labelThemeMode: 'Mode d’affichage',
+    labelBgSource: 'Source d’arrière-plan',
+    labelBgBlur: 'Flou d’arrière-plan',
+    labelBgPresets: 'Thèmes royaux',
+    labelReciter: 'Récitateur du Coran (45 Récitateurs)',
+    labelAudioRepeat: 'Répétition audio',
+    labelAutoPlaySurah: 'Lecture continue de la sourate',
+    labelCalcMethod: 'Méthode de calcul',
+    labelMadhab: 'Madhab pour Asr',
+    labelAzanVoice: 'Voix de l’Adhan (36 Voix)',
+    labelTimeFormat: 'Format de l’heure',
+    labelShowClock: 'Afficher l’horloge',
+    labelShowSeconds: 'Afficher les secondes',
+    labelShowCountdown: 'Afficher le compte à rebours',
+    labelShowPrayerBar: 'Afficher la barre des prières',
+    labelShowBismillah: 'Afficher la Basmala',
+    labelShowWeather: 'Afficher la météo',
+    labelWeatherUnit: 'Unité de température',
+    labelShowQuickLinks: 'Raccourcis rapides',
+    labelQuickLinksSource: 'Source des raccourcis',
+    labelAutoVerse: 'Nouveau verset à chaque onglet',
+    labelSoonAlert: 'Alertes avant la prière (15 & 5 min)',
+    labelPrayerAlert: 'Alerte à l’heure de la prière',
+    labelAzanSound: 'Adhan automatique dans le navigateur',
+    labelLocation: 'Position géographique',
+    btnDetectLocation: 'Détection automatique',
+    btnRefreshBgSettings: 'Changer l’arrière-plan maintenant',
+    darkMode: 'Mode sombre 🌙',
+    lightMode: 'Mode clair ☀️',
+    aboutBrand: 'Athar TAB',
+    aboutVersion: 'Version 1.0.0',
+    aboutDesc: 'Tableau de bord islamique avec versets du Coran, horaires de prière et Adhkar.',
+    shareVerseModalTitle: 'Partager le verset',
+    btnCopyVerse: 'Copier le verset',
+    btnShareVerseSystem: 'Partage système',
+    shareModalTitle: 'Partager le bien',
+    shareModalHadith: '« Quiconque guide vers un bien a la même récompense que celui qui l’a fait. »',
+    shareModalIntro: 'Partagez cette extension pour diffuser le Coran et les Adhkar.',
+    shareLinkLabel: 'Lien de l’extension :',
+    btnCopyLink: 'Copier le lien',
+    supportModalTitle: 'Soutenir Athar TAB',
+    supportModalDesc: 'Athar TAB est un projet gratuit et sans publicité, en aumône continue.',
+    surahPickerTitle: 'Choisir une sourate & un verset',
+    surahPickerSearch: 'Rechercher une sourate...',
+    btnCancel: 'Annuler',
+    btnListenDirect: 'Écouter',
+    btnShowVerse: 'Afficher',
+    pickerAutoplay: 'Lecture continue',
+    customZikrTitle: 'Ajouter une invocation',
+    customZikrTextPlaceholder: 'Texte de l’invocation...',
+    customZikrCountPlaceholder: 'Répétition',
+    customZikrRefPlaceholder: 'Source ou occasion...',
+    btnSaveDua: 'Enregistrer',
+    whatsNewTitle: 'Nouveautés dans Athar TAB',
+    btnClose: 'Fermer'
+  },
+  tr: {
+    dir: 'ltr',
+    appName: 'Athar TAB',
+    hijriSuffix: 'H',
+    fajr: 'İmsak',
+    sunrise: 'Güneş',
+    dhuhr: 'Öğle',
+    asr: 'İkindi',
+    maghrib: 'Akşam',
+    isha: 'Yatsı',
+    hour: 'Saat',
+    min: 'Dakika',
+    sec: 'Saniye',
+    toggleTheme: 'Temayı Değiştir',
+    refreshBg: 'Arka Planı Değiştir',
+    whatsNew: 'Yenilikler',
+    settings: 'Ayarlar',
+    weatherTooltipFeels: 'Hissedilen:',
+    weatherTooltipHum: 'Nem',
+    weatherTooltipWind: 'Rüzgar',
+    weatherTooltipUv: 'UV İndeksi',
+    weatherTooltipVis: 'Görüş',
+    weatherTooltipPressure: 'Basınç',
+    weatherTooltipPeriod: 'Dönem',
+    weatherLiveSource: 'Canlı Hava Durumu',
+    weatherAutoRefresh: 'Otomatik Yenileme',
+    listen: 'Dinle',
+    surahs: 'Sureler',
+    autoplay: 'Kesintisiz Okuma',
+    repeat: 'Tekrar',
+    tafseer: 'Tefsir',
+    bookmark: 'Kaydet',
+    share: 'Paylaş',
+    tafseerTitle: 'Ayet Tefsiri',
+    shareThawab: 'Sevabı Paylaş',
+    support: 'Destek Ol',
+    azkar: 'Zikirler',
+    bookmarks: 'Kaydedilenler',
+    azkarTitle: 'Zikirler ve Dualar',
+    morningTab: 'Sabah Zikirleri',
+    eveningTab: 'Akşam Zikirleri',
+    quranicTab: 'Kuran Duaları',
+    customTab: 'Özel Dualarım',
+    addDuaBtn: 'Ekle',
+    addFirstDua: '+ İlk Duanı Ekle',
+    bookmarksTitle: 'Kaydedilen Ayetler',
+    bookmarksEmptyTitle: 'Henüz kaydedilmiş ayet yok',
+    bookmarksEmptyDesc: 'Ayet kartındaki kaydet butonuna basarak ayetleri buraya ekleyebilirsiniz.',
+    settingsTitle: 'Ayarlar',
+    groupLang: 'Diller ve Çeviri',
+    groupAudio: 'Kari ve Ses (45 Kari)',
+    groupPrayer: 'Namaz Vakitleri & Ezan (12 Yöntem)',
+    groupLocation: 'Coğrafi Konum',
+    groupDisplay: 'Arayüz ve Görünüm Özelleştirme',
+    groupThemes: 'Görünüm ve Temalar',
+    groupNotifications: 'Bildirimler ve Uyarılar',
+    groupAbout: 'Güncellemeler ve Kaynaklar',
+    labelUiLang: 'Arayüz Dili',
+    labelTranslation: 'Kuran Meali',
+    labelThemeMode: 'Tema Modu',
+    labelBgSource: 'Arka Plan Kaynağı',
+    labelBgBlur: 'Arka Plan Bulanıklığı',
+    labelBgPresets: 'Kraliyet Temaları',
+    labelReciter: 'Kuran Karisi (45 Kari)',
+    labelAudioRepeat: 'Ses Tekrarı',
+    labelAutoPlaySurah: 'Sureyi Kesintisiz Tamamla',
+    labelCalcMethod: 'Hesaplama Yöntemi',
+    labelMadhab: 'İkindi Mezhebi',
+    labelAzanVoice: 'Ezan Sesi (36 Ses)',
+    labelTimeFormat: 'Saat Formatı',
+    labelShowClock: 'Saati Göster',
+    labelShowSeconds: 'Saniyeyi Göster',
+    labelShowCountdown: 'Geri Sayımı Göster',
+    labelShowPrayerBar: 'Vakit Çubuğunu Göster',
+    labelShowBismillah: 'Besmeleyi Göster',
+    labelShowWeather: 'Hava Durumunu Göster',
+    labelWeatherUnit: 'Sıcaklık Birimi',
+    labelShowQuickLinks: 'Hızlı Bağlantılar',
+    labelQuickLinksSource: 'Bağlantı Kaynağı',
+    labelAutoVerse: 'Her Yeni Sekmede Yeni Ayet',
+    labelSoonAlert: 'Yaklaşan Vakit Uyarısı (15 & 5 dk)',
+    labelPrayerAlert: 'Ezan Vakti Bildirimi',
+    labelAzanSound: 'Tarayıcıda Otomatik Ezan Oynatma',
+    labelLocation: 'Coğrafi Konum',
+    btnDetectLocation: 'Otomatik Konum Belirle',
+    btnRefreshBgSettings: 'Arka Planı Şimdi Yenile',
+    darkMode: 'Karanlık Mod 🌙',
+    lightMode: 'Aydınlık Mod ☀️',
+    aboutBrand: 'Athar TAB',
+    aboutVersion: 'Sürüm 1.0.0',
+    aboutDesc: 'Yeni sekmenizi Kuran ayetleri, namaz vakitleri ve zikirlerle aydınlatan İslami başlangıç sayfası.',
+    shareVerseModalTitle: 'Ayeti Paylaş',
+    btnCopyVerse: 'Ayeti Kopyala',
+    btnShareVerseSystem: 'Sistem Paylaşımı',
+    shareModalTitle: 'Sevabı Paylaş',
+    shareModalHadith: '«Kim bir hayra vesile olursa, onu yapan gibi ecir alır.»',
+    shareModalIntro: 'Kuran-ı Kerim ve zikirlerin yayılmasına vesile olun.',
+    shareLinkLabel: 'Eklenti Bağlantısı:',
+    btnCopyLink: 'Bağlantıyı Kopyala',
+    supportModalTitle: 'Athar TAB’ı Destekleyin',
+    supportModalDesc: 'Athar TAB tamamen ücretsiz ve reklamsız bir sadaka-i cariye projesidir.',
+    surahPickerTitle: 'Sure ve Ayet Seçin',
+    surahPickerSearch: 'Sure ara...',
+    btnCancel: 'İptal',
+    btnListenDirect: 'Dinle',
+    btnShowVerse: 'Göster',
+    pickerAutoplay: 'Kesintisiz Okuma',
+    customZikrTitle: 'Özel Zikir Ekle',
+    customZikrTextPlaceholder: 'Dua veya zikir metni...',
+    customZikrCountPlaceholder: 'Tekrar',
+    customZikrRefPlaceholder: 'Kaynak veya vesile...',
+    btnSaveDua: 'Kaydet',
+    whatsNewTitle: 'Athar TAB Yenilikleri',
+    btnClose: 'Kapat'
   }
 };
+
+/**
+ * Toast Notification System
+ */
+function showToast(message, type = 'info', duration = 3000) {
+  try {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+
+    const iconSvg = type === 'success'
+      ? '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>'
+      : type === 'error'
+      ? '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+      : '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+
+    toast.innerHTML = `${iconSvg}<span>${message}</span>`;
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      toast.classList.add('toast-out');
+      toast.addEventListener('animationend', () => toast.remove(), { once: true });
+      setTimeout(() => toast.remove(), 400);
+    }, duration);
+  } catch (err) {
+    console.warn('showToast error:', err);
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.showToast = showToast;
+}
 
 class AtharApp {
   constructor() {
     this.currentVerse = null;
     this.prayerTimings = null;
     this.isPlaying = false;
+    this.isPaused = false;
     this.isAzanPlaying = false;
     this.activePanel = null;
     this.audioCtx = null;
+    this.quranPlayer = null;
 
     // Theme Mode
     this.themeMode = 'dark'; // 'dark' or 'light'
@@ -330,6 +609,9 @@ class AtharApp {
       this.applyThemeMode(this.themeMode);
       this.applyUILanguage(SettingsModule.getSetting('uiLanguage') || 'ar');
       this.applyFeatureVisibilities();
+
+      const savedBlur = SettingsModule.getSetting('bgBlur') || 0;
+      document.documentElement.style.setProperty('--bg-blur', `${savedBlur}px`);
 
       this.autoPlaySurah = SettingsModule.getSetting('autoPlaySurah') !== false;
       this.updateAutoplayUI(this.autoPlaySurah);
@@ -401,7 +683,7 @@ class AtharApp {
     const root = document.documentElement;
     const bgLayer = document.getElementById('background-layer');
     const isLight = this.themeMode === 'light';
-    const bgSource = SettingsModule.getSetting('bgSource') || 'pixabay_nature';
+    const bgSource = SettingsModule.getSetting('bgSource') || 'gradient';
     const isGradient = !bgSource.startsWith('pixabay_');
     const theme = THEMES[SettingsModule.getSetting('bgPreset')] || THEMES.royal_gold;
 
@@ -431,7 +713,7 @@ class AtharApp {
   // ─── BACKGROUND SYSTEM (PIXABAY NATURE & ISLAMIC) ────────────────────────────
 
   async applyBackground(forceRefresh = false) {
-    const bgSource = SettingsModule.getSetting('bgSource') || 'pixabay_nature';
+    const bgSource = SettingsModule.getSetting('bgSource') || 'gradient';
     const container = this.dom?.bgContainer || document.getElementById('background-image-container');
     this.applyThemePalette();
 
@@ -487,8 +769,25 @@ class AtharApp {
     if (refreshBtn) refreshBtn.classList.add('spinning');
 
     try {
-      await this.applyBackground(true);
-      showToast('تم تحديث صورة الخلفية ✨', 'success', 2000);
+      const bgSource = SettingsModule.getSetting('bgSource') || 'gradient';
+      if (!bgSource.startsWith('pixabay_')) {
+        const presets = ['royal_gold', 'emerald_mosque', 'fajr_sky', 'sapphire_mihrab', 'andalusian_sunset', 'madinah_slate'];
+        const current = SettingsModule.getSetting('bgPreset') || 'royal_gold';
+        const nextIdx = (presets.indexOf(current) + 1) % presets.length;
+        const nextPreset = presets[nextIdx];
+        await SettingsModule.setSetting('bgPreset', nextPreset);
+        this.applyThemePalette();
+        const options = document.querySelectorAll('.theme-option');
+        options.forEach((o) => {
+          const on = o.getAttribute('data-bg') === nextPreset;
+          o.classList.toggle('active', on);
+          o.setAttribute('aria-checked', String(on));
+        });
+        showToast(`تم تفعيل ثيم: ${THEMES[nextPreset]?.name || nextPreset} ✨`, 'success', 2000);
+      } else {
+        await this.applyBackground(true);
+        showToast('تم تحديث صورة الخلفية ✨', 'success', 2000);
+      }
     } catch {
       showToast('تعذر تحديث الخلفية حالياً', 'error');
     } finally {
@@ -670,10 +969,6 @@ class AtharApp {
       }
     }
 
-    if (totalSec > 0 && totalSec <= SOON_THRESHOLD_SEC && SettingsModule.getSetting('prayerSoonNotification') !== false) {
-      this.checkSoonPrayerNotification(next, totalSec);
-    }
-
     this.highlightCurrentPrayer(next.name);
   }
 
@@ -732,8 +1027,40 @@ class AtharApp {
 
   async loadQuranVerse() {
     try {
-      const verse = await QuranModule.initQuran();
+      const uiLang = SettingsModule.getSetting('uiLanguage') || 'ar';
+      let translationKey = SettingsModule.getSetting('translation');
+      if (uiLang === 'en' && (!translationKey || translationKey === 'ar')) {
+        translationKey = 'eng-abdelhaleem';
+        await SettingsModule.setSetting('translation', translationKey);
+        await SettingsModule.setSetting('language', 'translated');
+      } else if (uiLang === 'ar') {
+        translationKey = 'ar';
+        await SettingsModule.setSetting('translation', 'ar');
+        await SettingsModule.setSetting('language', 'ar');
+      }
+      if (translationKey && translationKey !== 'ar') {
+        QuranModule.setTranslation(translationKey);
+      } else {
+        QuranModule.setTranslation(null);
+      }
+
+      const autoVerse = SettingsModule.getSetting('autoVerse') !== false;
+      const verse = await QuranModule.initQuran(autoVerse);
       if (verse) {
+        if (uiLang !== 'ar' && (!verse.translation || verse.translation === '')) {
+          try {
+            const transResult = await QuranModule.fetchAyahBySurah(
+              verse.surah.number,
+              verse.numberInSurah,
+              translationKey || 'eng-abdelhaleem'
+            );
+            if (transResult && transResult.translation) {
+              verse.translation = transResult.translation;
+            }
+          } catch (err) {
+            console.warn('Athar TAB: Could not fetch initial verse translation:', err);
+          }
+        }
         this.currentVerse = verse;
         this.renderVerse(verse);
       }
@@ -742,9 +1069,73 @@ class AtharApp {
     }
   }
 
+  /**
+   * Generates the authentic Medina Mushaf Ayah Rosette Marker HTML
+   * enclosing the Ayah number in Arabic-Indic numerals.
+   */
+  buildAyahMarkerHtml(ayahNum) {
+    const num = parseInt(ayahNum, 10) || 1;
+    const arabicNum = toArabicNumerals(num);
+    const digitsClass = num >= 100 ? ' digits-3' : '';
+    return `<span class="quran-ayah-marker${digitsClass}" aria-label="الآية ${arabicNum}" title="الآية ${arabicNum}">` +
+      `<svg class="ayah-rosette-svg" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">` +
+        `<circle cx="19" cy="19" r="11" class="ayah-rosette-disc"/>` +
+        `<circle cx="19" cy="19" r="13.5" stroke="currentColor" stroke-width="1" stroke-dasharray="2 1.5" opacity="0.75"/>` +
+        `<circle cx="19" cy="19" r="11.5" stroke="currentColor" stroke-width="1.3"/>` +
+        `<circle cx="19" cy="19" r="9.5" stroke="currentColor" stroke-width="0.8" opacity="0.85"/>` +
+        `<path d="M12 11.5 C12 6, 15.5 3, 19 1.5 C22.5 3, 26 6, 26 11.5 C24 8.5, 21.5 7, 19 7 C16.5 7, 14 8.5, 12 11.5 Z" fill="currentColor"/>` +
+        `<circle cx="19" cy="2" r="1" fill="currentColor"/>` +
+        `<path d="M12 26.5 C12 32, 15.5 35, 19 36.5 C22.5 35, 26 32, 26 26.5 C24 29.5, 21.5 31, 19 31 C16.5 31, 14 29.5, 12 26.5 Z" fill="currentColor"/>` +
+        `<circle cx="19" cy="36" r="1" fill="currentColor"/>` +
+        `<path d="M7.5 19 C6 17, 4.5 17.5, 3.5 19 C4.5 20.5, 6 21, 7.5 19 Z" fill="currentColor"/>` +
+        `<path d="M30.5 19 C32 17, 33.5 17.5, 34.5 19 C33.5 20.5, 32 21, 30.5 19 Z" fill="currentColor"/>` +
+      `</svg>` +
+      `<span class="ayah-marker-number">${arabicNum}</span>` +
+    `</span>`;
+  }
+
+  /**
+   * Formats Arabic verse text to authentic Quran book (Mushaf) style,
+   * cleanly attaching the Medina Ayah Rosette beside the Ayah number.
+   */
+  formatQuranArabicWithRosettes(text, ayahNum) {
+    if (!text) return '';
+    let formatted = String(text).trim();
+
+    // If text contains internal markers (e.g. ﴿١﴾, ﴿2﴾, ۝١, etc.), replace each with the rosette
+    const hasInternalMarkers = /[﴿(][٠-٩0-9]+[﴾)]|[۝\u06DD][\s\u200B]*[٠-٩0-9]*/.test(formatted);
+    if (hasInternalMarkers) {
+      formatted = formatted.replace(/(?:[۝\u06DD][\s\u200B]*([٠-٩0-9]+)|[﴿(]([٠-٩0-9]+)[﴾)])/g, (match, p1, p2) => {
+        const raw = p1 || p2;
+        const western = raw.replace(/[٠-٩]/g, (d) => ({ '٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9' })[d] || d);
+        const parsed = parseInt(western, 10) || raw;
+        return this.buildAyahMarkerHtml(parsed);
+      });
+      return `<span class="quran-verse-text">${formatted}</span>`;
+    }
+
+    // Standard single ayah: clean any accidental trailing markers and append the rosette
+    formatted = formatted.replace(/[\s\u200B]*[۝\u06DD][\s\u200B]*[٠-٩0-9]*/g, '');
+    formatted = formatted.replace(/[\s\u200B]*[﴿(][٠-٩0-9]+[﴾)][\s\u200B]*$/g, '').trim();
+
+    const markerHtml = this.buildAyahMarkerHtml(ayahNum);
+    return `<span class="quran-verse-text">${formatted}</span> ${markerHtml}`;
+  }
+
   renderVerse(verse) {
     if (!verse) return;
 
+    if (verse.surah) {
+      const meta = QuranModule.getSurah(verse.surah.number);
+      if (meta) {
+        verse.surah.numberOfAyahs = meta.totalVerses;
+        verse.surah.totalVerses = meta.totalVerses;
+        if (!verse.surah.name) verse.surah.name = meta.nameArabic;
+        if (!verse.surah.englishName) verse.surah.englishName = meta.nameEnglish;
+      }
+    }
+
+    const uiLang = SettingsModule.getSetting('uiLanguage') || 'ar';
     const arabicEl = document.getElementById('quran-arabic-text');
     const translationEl = document.getElementById('quran-translation-text');
     const surahNameEl = document.getElementById('surah-name-display');
@@ -757,16 +1148,21 @@ class AtharApp {
     if (drawer) drawer.style.display = 'none';
     if (btnTafseer) btnTafseer.classList.remove('active');
 
+    const ayahNum = verse.numberInSurah || verse.number || 1;
+
     if (arabicEl) {
-      arabicEl.textContent = verse.text || '';
+      arabicEl.innerHTML = this.formatQuranArabicWithRosettes(verse.text || '', ayahNum);
       arabicEl.classList.toggle('long-verse', (verse.text || '').length > 250);
     }
 
-    // Translation
-    const lang = SettingsModule.getSetting('language');
+    // Translation Display
+    const settingLang = SettingsModule.getSetting('language');
     if (translationEl) {
-      if (lang === 'ar' || !verse.translation) {
-        translationEl.style.display = 'none';
+      if (uiLang === 'ar' || settingLang === 'ar' || !verse.translation) {
+        translationEl.style.display = (uiLang !== 'ar' && verse.translation) ? 'block' : 'none';
+        if (uiLang !== 'ar' && verse.translation) {
+          translationEl.textContent = verse.translation;
+        }
       } else {
         translationEl.style.display = 'block';
         translationEl.textContent = verse.translation;
@@ -775,14 +1171,37 @@ class AtharApp {
 
     // Reference & Metadata
     if (surahNameEl) {
-      surahNameEl.textContent = verse.surah ? (verse.surah.name || verse.surah.englishName) : '';
+      if (uiLang === 'ar') {
+        surahNameEl.textContent = verse.surah ? (verse.surah.name || verse.surah.englishName) : '';
+      } else {
+        const eng = verse.surah?.englishName || verse.surah?.name || '';
+        const ar = verse.surah?.name || '';
+        surahNameEl.textContent = eng && ar && eng !== ar ? `${eng} (${ar})` : (eng || ar);
+      }
     }
     if (verseNumEl) {
-      const ayahNum = verse.numberInSurah || verse.number;
-      verseNumEl.textContent = `الآية ${toArabicNumerals(ayahNum)}`;
+      const aNum = verse.numberInSurah || verse.number || 1;
+      if (uiLang === 'ar') {
+        verseNumEl.textContent = `الآية ${toArabicNumerals(aNum)}`;
+      } else if (uiLang === 'fr') {
+        verseNumEl.textContent = `Verset ${aNum}`;
+      } else if (uiLang === 'tr') {
+        verseNumEl.textContent = `Ayet ${aNum}`;
+      } else {
+        verseNumEl.textContent = `Ayah ${aNum}`;
+      }
     }
     if (revelationEl) {
-      revelationEl.textContent = verse.revelationPlace || 'مكية';
+      const isMeccan = (verse.revelationPlace === 'مكية' || String(verse.revelationPlace).toLowerCase().includes('mecc') || String(verse.revelationPlace).toLowerCase().includes('makk'));
+      if (uiLang === 'ar') {
+        revelationEl.textContent = isMeccan ? 'مكية' : 'مدنية';
+      } else if (uiLang === 'fr') {
+        revelationEl.textContent = isMeccan ? 'Mecquoise' : 'Médinoise';
+      } else if (uiLang === 'tr') {
+        revelationEl.textContent = isMeccan ? 'Mekke' : 'Medine';
+      } else {
+        revelationEl.textContent = isMeccan ? 'Meccan' : 'Medinan';
+      }
     }
 
     // Bismillah display
@@ -793,9 +1212,24 @@ class AtharApp {
     }
 
     const surahBtnLabel = document.getElementById('btn-select-surah-label');
-    if (surahBtnLabel && verse.surah?.name) surahBtnLabel.textContent = `سورة ${verse.surah.name}`;
+    if (surahBtnLabel) {
+      if (uiLang === 'ar') {
+        surahBtnLabel.textContent = verse.surah?.name ? `سورة ${verse.surah.name}` : 'السور';
+      } else if (uiLang === 'fr') {
+        surahBtnLabel.textContent = verse.surah?.englishName ? `Sourate ${verse.surah.englishName}` : 'Sourates';
+      } else if (uiLang === 'tr') {
+        surahBtnLabel.textContent = verse.surah?.englishName ? `Sure ${verse.surah.englishName}` : 'Sureler';
+      } else {
+        surahBtnLabel.textContent = verse.surah?.englishName ? `Surah ${verse.surah.englishName}` : 'Surahs';
+      }
+    }
 
     this.updateBookmarkButtonState(verse);
+
+    // Pre-fetch & decode current + upcoming Ayahs in background when idle so Play & transitions start instantly
+    if (!this.isPlaying && !this.isPaused) {
+      this.preloadNextAyah();
+    }
   }
 
   async toggleTafseer() {
@@ -896,6 +1330,7 @@ class AtharApp {
     }
 
     SettingsModule.setSetting('audioRepeat', String(target));
+    this.quranPlayer?.rescheduleNext();
   }
 
   cycleRepeatMode() {
@@ -906,29 +1341,254 @@ class AtharApp {
     this.setRepeatTarget(next, true);
   }
 
-  async toggleAudio() {
-    const audioEl = document.getElementById('quran-audio');
+  /**
+   * Build the shared helper for computing localized Surah & Ayah header strings.
+   */
+  syncVerseHeaderLabels(surahNumber, ayahNumber) {
+    const sNum = parseInt(surahNumber, 10) || 1;
+    const aNum = parseInt(ayahNumber, 10) || 1;
+    const meta = QuranModule.getSurah(sNum);
+    const surahName = meta?.nameArabic || this.currentVerse?.surah?.name || '';
+    const engName = meta?.nameEnglish || this.currentVerse?.surah?.englishName || surahName;
+    const uiLang = SettingsModule.getSetting('uiLanguage') || 'ar';
 
-    // Playing -> pause (keep the position so the button can continue)
+    const verseNumEl = document.getElementById('verse-number-display');
+    if (verseNumEl) {
+      if (uiLang === 'ar') verseNumEl.textContent = `الآية ${toArabicNumerals(aNum)}`;
+      else if (uiLang === 'fr') verseNumEl.textContent = `Verset ${aNum}`;
+      else if (uiLang === 'tr') verseNumEl.textContent = `Ayet ${aNum}`;
+      else verseNumEl.textContent = `Ayah ${aNum}`;
+    }
+
+    const surahNameEl = document.getElementById('surah-name-display');
+    if (surahNameEl && surahName) {
+      if (uiLang === 'ar') {
+        surahNameEl.textContent = surahName;
+      } else {
+        surahNameEl.textContent = engName && surahName && engName !== surahName ? `${engName} (${surahName})` : engName;
+      }
+    }
+
+    const surahBtnLabel = document.getElementById('btn-select-surah-label');
+    if (surahBtnLabel && surahName) {
+      if (uiLang === 'ar') surahBtnLabel.textContent = `سورة ${surahName}`;
+      else if (uiLang === 'fr') surahBtnLabel.textContent = `Sourate ${engName}`;
+      else if (uiLang === 'tr') surahBtnLabel.textContent = `Sure ${engName}`;
+      else surahBtnLabel.textContent = `Surah ${engName}`;
+    }
+  }
+
+  /**
+   * Initialize (or return) the zero-gap Web Audio Quran player.
+   */
+  getQuranPlayer() {
+    if (this.quranPlayer) return this.quranPlayer;
+
+    const getUrls = (surahNum, ayahNum) => {
+      const reciterId = SettingsModule.getSetting('reciter') || 'ar.alafasy';
+      const uiLang = SettingsModule.getSetting('uiLanguage') || 'ar';
+      const meta = QuranModule.getSurah(surahNum);
+      const globalVerse = meta ? (meta.startVerse + ayahNum - 1) : 1;
+      return {
+        globalVerse,
+        ...QuranModule.getVerseAudioUrls(reciterId, surahNum, ayahNum, globalVerse, uiLang)
+      };
+    };
+
+    this.quranPlayer = new GaplessQuranPlayer({
+      primaryAudioEl: document.getElementById('quran-audio'),
+
+      getNextTrackMeta: (surahNum, ayahNum, repeatIndex) => {
+        if (this.repeatTarget === 'infinite') {
+          const info = getUrls(surahNum, ayahNum);
+          return {
+            surah: surahNum,
+            ayah: ayahNum,
+            globalVerse: info.globalVerse,
+            primaryUrl: info.primary,
+            fallbackUrl: info.fallback,
+            repeated: true,
+            repeatIndex: repeatIndex + 1
+          };
+        }
+
+        const repeatCount = parseInt(this.repeatTarget, 10) || 1;
+        if (repeatIndex + 1 < repeatCount) {
+          const info = getUrls(surahNum, ayahNum);
+          return {
+            surah: surahNum,
+            ayah: ayahNum,
+            globalVerse: info.globalVerse,
+            primaryUrl: info.primary,
+            fallbackUrl: info.fallback,
+            repeated: true,
+            repeatIndex: repeatIndex + 1
+          };
+        }
+
+        if (!this.autoPlaySurah) return null;
+
+        const meta = QuranModule.getSurah(surahNum);
+        const maxAyahs = meta
+          ? meta.totalVerses
+          : (parseInt(this.currentVerse?.surah?.numberOfAyahs || this.currentVerse?.surah?.totalVerses, 10) || 1);
+
+        if (ayahNum >= maxAyahs) return null;
+
+        const nextAyah = ayahNum + 1;
+        const info = getUrls(surahNum, nextAyah);
+        return {
+          surah: surahNum,
+          ayah: nextAyah,
+          globalVerse: info.globalVerse,
+          primaryUrl: info.primary,
+          fallbackUrl: info.fallback,
+          repeated: false,
+          repeatIndex: 0
+        };
+      },
+
+      getPrefetchList: (surahNum, ayahNum, count) => {
+        const meta = QuranModule.getSurah(surahNum);
+        const maxAyahs = meta ? meta.totalVerses : 1;
+        QuranModule.prefetchSurah?.(surahNum);
+
+        const urls = [];
+        for (let offset = 1; offset <= count; offset++) {
+          const targetAyah = ayahNum + offset;
+          if (targetAyah > maxAyahs) break;
+          const info = getUrls(surahNum, targetAyah);
+          urls.push({ primary: info.primary, fallback: info.fallback });
+        }
+        return urls;
+      },
+
+      onTrackStart: ({ surah, ayah, globalVerse, repeated, repeatIndex }) => {
+        if (repeated) {
+          this.repeatCurrent = repeatIndex;
+          const count = parseInt(this.repeatTarget, 10) || 1;
+          if (this.repeatTarget !== 'infinite' && count > 1) {
+            const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+            showToast(
+              isAr
+                ? `تكرار التلاوة (${toArabicNumerals(repeatIndex + 1)} من ${toArabicNumerals(count)})`
+                : `Repeating verse (${repeatIndex + 1} of ${count})`,
+              'info',
+              1500
+            );
+          }
+          return;
+        }
+
+        this.repeatCurrent = 0;
+        const meta = QuranModule.getSurah(surah);
+        const syncVerse = QuranModule.getLoadedAyahSync ? QuranModule.getLoadedAyahSync(surah, ayah) : null;
+
+        if (syncVerse) {
+          this.currentVerse = syncVerse;
+          this.renderVerse(syncVerse);
+        } else {
+          this.currentVerse = {
+            number: globalVerse,
+            numberInSurah: ayah,
+            text: this.currentVerse?.text || '',
+            translation: this.currentVerse?.translation || '',
+            tafseer: '',
+            surah: {
+              number: surah,
+              name: meta?.nameArabic || '',
+              englishName: meta?.nameEnglish || '',
+              numberOfAyahs: meta ? meta.totalVerses : 1,
+              totalVerses: meta ? meta.totalVerses : 1
+            },
+            revelationPlace: meta ? meta.revelationPlace : 'مكية'
+          };
+          this.syncVerseHeaderLabels(surah, ayah);
+
+          QuranModule.fetchAyahBySurah(surah, ayah)
+            .then((verse) => {
+              if (verse && this.currentVerse?.surah?.number === surah && this.currentVerse?.numberInSurah === ayah) {
+                this.currentVerse = verse;
+                this.renderVerse(verse);
+              }
+            })
+            .catch((err) => console.warn('Text fetch error during continuous playback:', err));
+        }
+
+        const reciterId = SettingsModule.getSetting('reciter') || 'ar.alafasy';
+        const uiLang = SettingsModule.getSetting('uiLanguage') || 'ar';
+        const reciterNameEl = document.getElementById('audio-reciter-name');
+        if (reciterNameEl && QuranModule.getReciterDisplayName) {
+          reciterNameEl.textContent = QuranModule.getReciterDisplayName(reciterId, uiLang);
+        }
+      },
+
+      onProgress: (curSec, totalSec) => {
+        const fill = document.getElementById('audio-progress-fill');
+        const curTimeEl = document.getElementById('audio-current-time');
+        const totalTimeEl = document.getElementById('audio-total-time');
+
+        const formatSec = (sec) => {
+          if (!sec || isNaN(sec)) return '0:00';
+          const m = Math.floor(sec / 60);
+          const s = Math.floor(sec % 60);
+          return `${m}:${String(s).padStart(2, '0')}`;
+        };
+
+        const pct = totalSec > 0 ? Math.min(100, Math.max(0, (curSec / totalSec) * 100)) : 0;
+        if (fill) fill.style.width = `${pct}%`;
+        document.getElementById('btn-audio')?.style.setProperty('--audio-progress', `${pct}%`);
+        if (curTimeEl) curTimeEl.textContent = formatSec(curSec);
+        if (totalTimeEl) totalTimeEl.textContent = formatSec(totalSec);
+      },
+
+      onStateChange: (state) => {
+        const playIcon = document.getElementById('audio-icon-play');
+        const pauseIcon = document.getElementById('audio-icon-pause');
+        this.isPlaying = state === 'playing';
+        this.isPaused = state === 'paused';
+        this.setAudioButtonState(state);
+
+        if (playIcon) playIcon.style.display = state === 'playing' ? 'none' : 'block';
+        if (pauseIcon) pauseIcon.style.display = state === 'playing' ? 'block' : 'none';
+      },
+
+      onSurahComplete: (surahNum) => {
+        const meta = QuranModule.getSurah(surahNum);
+        const surahName = meta?.nameArabic || this.currentVerse?.surah?.name || '';
+        const surahEn = meta?.nameEnglish || '';
+        const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+        showToast(
+          isAr
+            ? `تمت بحمد الله تلاوة سورة ${surahName} كاملة 🌸`
+            : `Completed recitation of Surah ${surahEn || surahName} 🌸`,
+          'success',
+          3500
+        );
+      },
+
+      onError: () => {
+        const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+        showToast(isAr ? 'تعذر تشغيل التلاوة الصوتية للقارئ' : 'Unable to play recitation audio', 'error');
+      }
+    });
+
+    return this.quranPlayer;
+  }
+
+  async toggleAudio() {
+    const player = this.getQuranPlayer();
+
+    // Playing -> pause at exact timestamp
     if (this.isPlaying) {
-      audioEl?.pause();
-      this.isPlaying = false;
-      this.isPaused = true;
-      this.setAudioButtonState('paused');
+      await player.pause();
       return;
     }
 
-    // Paused -> continue from the same spot
-    if (this.isPaused && audioEl?.src && !audioEl.ended) {
-      try {
-        await audioEl.play();
-        this.isPlaying = true;
-        this.isPaused = false;
-        this.setAudioButtonState('playing');
-        return;
-      } catch (e) {
-        console.warn('Resume failed, restarting ayah:', e);
-      }
+    // Paused -> continue from exact timestamp
+    if (this.isPaused) {
+      const resumed = await player.resume();
+      if (resumed) return;
     }
 
     this.isPaused = false;
@@ -938,169 +1598,69 @@ class AtharApp {
   async playAudioInternal() {
     if (!this.currentVerse) return;
 
-    const audioEl = document.getElementById('quran-audio');
-    const playerPanel = document.getElementById('audio-player');
-    const playIcon = document.getElementById('audio-icon-play');
-    const pauseIcon = document.getElementById('audio-icon-pause');
-    const btnAudio = document.getElementById('btn-audio');
-    const reciterNameEl = document.getElementById('audio-reciter-name');
-
     const reciterId = SettingsModule.getSetting('reciter') || 'ar.alafasy';
-    const surahNum = this.currentVerse.surah?.number || 1;
-    const ayahNum = this.currentVerse.numberInSurah || 1;
-    const verseGlobalNum = this.currentVerse.number || 1;
+    const uiLang = SettingsModule.getSetting('uiLanguage') || 'ar';
+    const surahNum = parseInt(this.currentVerse.surah?.number, 10) || 1;
+    const ayahNum = parseInt(this.currentVerse.numberInSurah || this.currentVerse.number, 10) || 1;
+    const meta = QuranModule.getSurah(surahNum);
+    const verseGlobalNum = this.currentVerse.number || (meta ? meta.startVerse + ayahNum - 1 : 1);
 
-    const audioInfo = QuranModule.getVerseAudioUrls(reciterId, surahNum, ayahNum, verseGlobalNum);
+    const audioInfo = QuranModule.getVerseAudioUrls(reciterId, surahNum, ayahNum, verseGlobalNum, uiLang);
+    const reciterNameEl = document.getElementById('audio-reciter-name');
+    if (reciterNameEl) reciterNameEl.textContent = audioInfo.reciterName;
 
-    if (reciterNameEl) {
-      reciterNameEl.textContent = audioInfo.reciterName;
-    }
-
-    if (!audioEl) return;
-    if (!this.isPlaying) this.setAudioButtonState('loading');
-
-    // Retry fallback on error
-    audioEl.onerror = () => {
-      if (audioInfo.fallback && audioEl.src !== audioInfo.fallback) {
-        console.warn('Athar TAB: Primary audio source failed, switching to fallback:', audioInfo.fallback);
-        audioEl.src = audioInfo.fallback;
-        audioEl.load();
-        audioEl.play().catch((err) => {
-          console.error('Athar TAB: Fallback recitation audio also failed:', err);
-          showToast('تعذر تشغيل التلاوة الصوتية للقارئ', 'error');
-          this.stopAudio();
-        });
-      } else {
-        showToast('تعذر تشغيل التلاوة الصوتية للقارئ', 'error');
-        this.stopAudio();
-      }
-    };
-
-    audioEl.src = audioInfo.primary;
-    audioEl.load();
-
-    try {
-      await audioEl.play();
-      this.isPlaying = true;
-      this.repeatCurrent = 0;
-
-      if (playIcon) playIcon.style.display = 'none';
-      if (pauseIcon) pauseIcon.style.display = 'block';
-      this.isPaused = false; this.setAudioButtonState('playing');
-
-      this.setupAudioProgress(audioEl);
-      this.preloadNextAyah();
-    } catch (e) {
-      console.error('Audio play error:', e);
-      if (audioInfo.fallback) {
-        try {
-          audioEl.src = audioInfo.fallback;
-          audioEl.load();
-          await audioEl.play();
-          this.isPlaying = true;
-          this.repeatCurrent = 0;
-          if (playIcon) playIcon.style.display = 'none';
-          if (pauseIcon) pauseIcon.style.display = 'block';
-          this.isPaused = false; this.setAudioButtonState('playing');
-          this.setupAudioProgress(audioEl);
-          this.preloadNextAyah();
-          return;
-        } catch (err2) {
-          console.error('Fallback play error:', err2);
-        }
-      }
-      showToast('تعذر تشغيل التلاوة الصوتية للقارئ', 'error');
-      this.stopAudio();
-    }
+    this.repeatCurrent = 0;
+    const player = this.getQuranPlayer();
+    await player.play({
+      surah: surahNum,
+      ayah: ayahNum,
+      globalVerse: verseGlobalNum,
+      primaryUrl: audioInfo.primary,
+      fallbackUrl: audioInfo.fallback,
+      repeatIndex: 0
+    });
   }
 
   stopAudio() {
-    const audioEl = document.getElementById('quran-audio');
     const playerPanel = document.getElementById('audio-player');
-    const playIcon = document.getElementById('audio-icon-play');
-    const pauseIcon = document.getElementById('audio-icon-pause');
-    const btnAudio = document.getElementById('btn-audio');
-
-    if (audioEl) {
-      audioEl.pause();
-      audioEl.currentTime = 0;
+    if (this.quranPlayer) {
+      this.quranPlayer.stop();
+    } else {
+      const audioEl = document.getElementById('quran-audio');
+      if (audioEl) {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+      }
+      this.isPlaying = false;
+      this.isPaused = false;
+      this.setAudioButtonState('idle');
     }
 
-    this.isPlaying = false;
     this.repeatCurrent = 0;
-
     if (playerPanel) playerPanel.style.display = 'none';
-    if (playIcon) playIcon.style.display = 'block';
-    if (pauseIcon) pauseIcon.style.display = 'none';
-    this.isPaused = false;
-    this.setAudioButtonState('idle');
   }
 
-  setupAudioProgress(audioEl) {
-    const fill = document.getElementById('audio-progress-fill');
-    const curTimeEl = document.getElementById('audio-current-time');
-    const totalTimeEl = document.getElementById('audio-total-time');
+  // ─── AZAN VOICES AUDIO PREVIEW ──────────────────────────────────────────────
 
-    const formatSec = (sec) => {
-      if (isNaN(sec)) return '0:00';
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${m}:${String(s).padStart(2, '0')}`;
-    };
-
-    audioEl.ontimeupdate = () => {
-      if (audioEl.duration) {
-        const pct = (audioEl.currentTime / audioEl.duration) * 100;
-        if (fill) fill.style.width = `${pct}%`;
-        document.getElementById('btn-audio')?.style.setProperty('--audio-progress', `${pct}%`);
-        if (curTimeEl) curTimeEl.textContent = formatSec(audioEl.currentTime);
-        if (totalTimeEl) totalTimeEl.textContent = formatSec(audioEl.duration);
-      }
-    };
-
-    audioEl.onended = async () => {
-      if (this.repeatTarget === 'infinite') {
-        audioEl.currentTime = 0;
-        audioEl.play().catch(() => {});
-        return;
-      }
-
-      const count = parseInt(this.repeatTarget, 10) || 1;
-      this.repeatCurrent++;
-
-      if (this.repeatCurrent < count) {
-        audioEl.currentTime = 0;
-        audioEl.play().catch(() => {});
-        showToast(`تكرار التلاوة (${this.repeatCurrent + 1} من ${count})`, 'info', 1500);
-        return;
-      }
-
-      // Check auto-play Surah (التلاوة المستمرة وإكمال السورة تلقائياً)
-      if (this.autoPlaySurah && this.currentVerse) {
-        const surah = this.currentVerse.surah;
-        const currentAyah = this.currentVerse.numberInSurah;
-        const maxAyahs = surah ? surah.numberOfAyahs : 1;
-
-        if (surah && currentAyah < maxAyahs) {
-          const nextAyah = currentAyah + 1;
-          showToast(`التلاوة المستمرة: الآية ${toArabicNumerals(nextAyah)} من سورة ${surah.name}`, 'info', 2000);
-          await this.advanceToAyah(surah.number, nextAyah);
-          return;
-        } else if (surah && currentAyah >= maxAyahs) {
-          showToast(`تمت بحمد الله تلاوة سورة ${surah.name} كاملة 🌸`, 'success', 3500);
-        }
-      }
-
-      this.stopAudio();
-    };
+  getAzanButtonText(playing, lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
+    if (playing) {
+      if (lang === 'fr') return 'Arrêter l’Adhan';
+      if (lang === 'tr') return 'Ezanı Durdur';
+      if (lang === 'en') return 'Stop Azan Voice';
+      return 'إيقاف صوت الأذان';
+    }
+    if (lang === 'fr') return 'Tester l’Adhan';
+    if (lang === 'tr') return 'Ezanı Test Et';
+    if (lang === 'en') return 'Test Azan Voice';
+    return 'تجربة صوت الأذان';
   }
-
-  // ─── 8 AZAN VOICES AUDIO PREVIEW ────────────────────────────────────────────
 
   toggleAzanPreview() {
     const azanAudio = document.getElementById('azan-audio');
     const testBtn = document.getElementById('btn-test-azan');
     const voiceSelect = document.getElementById('setting-azan-voice');
+    const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
+    const isAr = lang === 'ar';
 
     if (this.isAzanPlaying) {
       if (azanAudio) {
@@ -1112,10 +1672,10 @@ class AtharApp {
         testBtn.classList.remove('btn-test-playing');
         testBtn.innerHTML = `
           <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M8 5v14l11-7z"/></svg>
-          تجربة صوت الأذان
+          ${this.getAzanButtonText(false, lang)}
         `;
       }
-      showToast('تم إيقاف الأذان', 'info');
+      showToast(isAr ? 'تم إيقاف الأذان' : 'Azan preview stopped', 'info');
       return;
     }
 
@@ -1129,11 +1689,11 @@ class AtharApp {
       testBtn.classList.add('btn-test-playing');
       testBtn.innerHTML = `
         <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-        إيقاف صوت الأذان
+        ${this.getAzanButtonText(true, lang)}
       `;
     }
 
-    showToast('جارٍ تشغيل صوت الأذان...', 'info');
+    showToast(isAr ? 'جارٍ تشغيل صوت الأذان...' : 'Playing Azan preview...', 'info');
 
     azanAudio.onerror = () => {
       console.warn('Athar TAB: Azan audio URL failed, playing backup harmonic chimes');
@@ -1149,11 +1709,12 @@ class AtharApp {
 
     azanAudio.onended = () => {
       this.isAzanPlaying = false;
+      const curLang = SettingsModule.getSetting('uiLanguage') || 'ar';
       if (testBtn) {
         testBtn.classList.remove('btn-test-playing');
         testBtn.innerHTML = `
           <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M8 5v14l11-7z"/></svg>
-          تجربة صوت الأذان
+          ${this.getAzanButtonText(false, curLang)}
         `;
       }
     };
@@ -1416,7 +1977,7 @@ class AtharApp {
       const ayahNum = item.numberInSurah || item.number;
 
       card.innerHTML = `
-        <div class="bookmark-verse">${item.text}</div>
+        <div class="bookmark-verse">${this.formatQuranArabicWithRosettes(item.text, ayahNum)}</div>
         <div class="bookmark-meta">
           <span class="bookmark-reference">${surahName} • الآية ${toArabicNumerals(ayahNum)}</span>
           <div class="bookmark-actions">
@@ -1448,20 +2009,134 @@ class AtharApp {
     });
   }
 
-  shareVerse() {
-    if (!this.currentVerse) return;
+  getFormattedVerseShareText() {
+    const verseText = this.currentVerse?.text || document.getElementById('quran-text')?.textContent?.trim() || '';
+    const surahName = this.currentVerse?.surah?.name || '';
+    const ayahNum = this.currentVerse?.numberInSurah || this.currentVerse?.number || '';
+    const refText = document.getElementById('quran-reference')?.textContent?.trim() || '';
 
-    const surahName = this.currentVerse.surah ? (this.currentVerse.surah.name || '') : '';
-    const num = this.currentVerse.numberInSurah || this.currentVerse.number;
-    const text = `﴿ ${this.currentVerse.text} ﴾\n[${surahName}: ${num}]\n\n- أثر تاب | Athar TAB`;
-
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).then(() => {
-        showToast('تم نسخ الآية لمشاركتها', 'success');
-      }).catch(() => {
-        showToast('تعذر النسخ إلى الحافظة', 'error');
-      });
+    let citation = '';
+    if (surahName && ayahNum) {
+      citation = `[سورة ${surahName}: آية ${toArabicNumerals(ayahNum)}]`;
+    } else if (refText) {
+      citation = `[${refText}]`;
     }
+
+    return `﴿ ${verseText} ﴾\n${citation}\n\n- أثر تاب | Athar TAB`;
+  }
+
+  async copyTextToClipboard(text) {
+    if (!text) return false;
+    let copied = false;
+
+    // 1. Modern Clipboard API
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch (err) {
+        console.warn('navigator.clipboard.writeText failed, using fallback:', err);
+      }
+    }
+
+    // 2. Fallback using temporary textarea + execCommand
+    if (!copied) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        textarea.style.top = '-9999px';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        textarea.setSelectionRange(0, text.length);
+        copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch (err) {
+        console.error('execCommand copy fallback failed:', err);
+      }
+    }
+
+    return copied;
+  }
+
+  async shareVerse() {
+    const text = this.getFormattedVerseShareText();
+    if (!text) return;
+
+    // 1. Copy to clipboard immediately with failproof fallback
+    const copyOk = await this.copyTextToClipboard(text);
+
+    // 2. Instant visual feedback on the button
+    const shareBtn = document.getElementById('btn-share');
+    if (shareBtn) {
+      shareBtn.classList.add('copied');
+      const span = shareBtn.querySelector('span');
+      const origText = span ? span.textContent : '';
+      if (span) span.textContent = 'تم النسخ ✓';
+      setTimeout(() => {
+        shareBtn.classList.remove('copied');
+        if (span) span.textContent = origText;
+      }, 2000);
+    }
+
+    // 3. Open the Share Verse Modal with direct options (WhatsApp, Telegram, X, System)
+    this.openShareVerseModal(text);
+
+    // 4. Toast notification
+    if (copyOk) {
+      showToast('تم نسخ الآية الكريمة، ويمكنك مشاركتها مباشرة 🤲', 'success');
+    } else {
+      showToast('يمكنك مشاركة الآية الكريمة عبر الخيارات التالية ✨', 'info');
+    }
+  }
+
+  openShareVerseModal(text) {
+    const modal = document.getElementById('share-verse-modal');
+    if (!modal) return;
+
+    const verseText = this.currentVerse?.text || document.getElementById('quran-text')?.textContent?.trim() || '';
+    const surahName = this.currentVerse?.surah?.name || '';
+    const ayahNum = this.currentVerse?.numberInSurah || this.currentVerse?.number || '';
+    const refText = document.getElementById('quran-reference')?.textContent?.trim() || '';
+
+    const quoteEl = document.getElementById('share-verse-preview-text');
+    if (quoteEl) quoteEl.textContent = `﴿ ${verseText} ﴾`;
+
+    const citeEl = document.getElementById('share-verse-preview-cite');
+    if (citeEl) {
+      if (surahName && ayahNum) {
+        citeEl.textContent = `[سورة ${surahName}: آية ${toArabicNumerals(ayahNum)}]`;
+      } else if (refText) {
+        citeEl.textContent = `[${refText}]`;
+      }
+    }
+
+    const sharePayload = encodeURIComponent(text || this.getFormattedVerseShareText());
+
+    const waBtn = document.getElementById('share-verse-wa');
+    if (waBtn) waBtn.href = `https://api.whatsapp.com/send?text=${sharePayload}`;
+
+    const tgBtn = document.getElementById('share-verse-tg');
+    if (tgBtn) tgBtn.href = `https://t.me/share/url?url=&text=${sharePayload}`;
+
+    const xBtn = document.getElementById('share-verse-x');
+    if (xBtn) xBtn.href = `https://twitter.com/intent/tweet?text=${sharePayload}`;
+
+    const sysBtn = document.getElementById('btn-share-verse-system');
+    if (sysBtn) {
+      sysBtn.style.display = (navigator.share) ? 'flex' : 'none';
+    }
+
+    modal.style.display = 'flex';
+  }
+
+  closeShareVerseModal() {
+    const modal = document.getElementById('share-verse-modal');
+    if (modal) modal.style.display = 'none';
   }
 
   // ─── AZKAR MODULE, CUSTOM PRAYERS & TASBEEH BEADS ───────────────────────────
@@ -1762,13 +2437,18 @@ class AtharApp {
       settingsHeader.innerHTML = `${svg} ${trans.settingsTitle}`;
     }
 
-    const groupTitles = document.querySelectorAll('.settings-group-title');
-    if (groupTitles[0]) groupTitles[0].textContent = trans.groupLang;
-    if (groupTitles[1]) groupTitles[1].textContent = trans.groupGeneral;
-    if (groupTitles[2]) groupTitles[2].textContent = trans.groupThemes;
-    if (groupTitles[3]) groupTitles[3].textContent = trans.groupAudio;
-    if (groupTitles[4]) groupTitles[4].textContent = trans.groupPrayer;
-    if (groupTitles[5]) groupTitles[5].textContent = trans.groupAbout;
+    const setTitle = (id, text) => {
+      const el = document.getElementById(id);
+      if (el && text) el.textContent = text;
+    };
+    setTitle('title-group-lang', trans.groupLang);
+    setTitle('title-group-audio', trans.groupAudio);
+    setTitle('title-group-prayer', trans.groupPrayer);
+    setTitle('title-group-location', trans.groupLocation);
+    setTitle('title-group-display', trans.groupDisplay);
+    setTitle('title-group-themes', trans.groupThemes);
+    setTitle('title-group-notifications', trans.groupNotifications);
+    setTitle('title-group-about', trans.groupAbout);
 
     // Settings Labels
     const labelMap = {
@@ -1777,9 +2457,9 @@ class AtharApp {
       'setting-bg-source': trans.labelBgSource,
       'setting-bg-blur': trans.labelBgBlur,
       'setting-reciter': trans.labelReciter,
+      'setting-audio-repeat': trans.labelAudioRepeat,
       'setting-azan-voice': trans.labelAzanVoice,
       'setting-calc-method': trans.labelCalcMethod,
-      'setting-madhab': trans.labelMadhab,
       'setting-time-format': trans.labelTimeFormat,
       'setting-weather-unit': trans.labelWeatherUnit,
       'setting-quick-links-source': trans.labelQuickLinksSource
@@ -1801,13 +2481,107 @@ class AtharApp {
       { id: 'setting-auto-verse', text: trans.labelAutoVerse },
       { id: 'setting-prayer-soon-notification', text: trans.labelSoonAlert },
       { id: 'setting-prayer-notification', text: trans.labelPrayerAlert },
-      { id: 'setting-azan-sound', text: trans.labelAzanSound }
+      { id: 'setting-azan-sound-notification', text: trans.labelAzanSound },
+      { id: 'setting-azkar-notification', text: trans.labelAzkarNotification || (lang === 'ar' ? 'تنبيه أذكار الصباح والمساء' : 'Morning & Evening Azkar Alerts') },
+      { id: 'setting-auto-play-surah', text: trans.labelAutoPlaySurah || (lang === 'ar' ? 'إكمال السورة تلقائياً (التلاوة المستمرة)' : 'Continuous Recitation') }
     ];
     toggleMap.forEach(({ id, text }) => {
       const input = document.getElementById(id);
       const label = input?.closest('.settings-item')?.querySelector('.settings-label');
       if (label) label.textContent = text;
     });
+
+    const lblThemeMode = document.getElementById('lbl-setting-theme-mode');
+    if (lblThemeMode) lblThemeMode.textContent = trans.labelThemeMode;
+
+    const lblLoc = document.getElementById('lbl-setting-location');
+    if (lblLoc) lblLoc.textContent = trans.labelLocation || (lang === 'ar' ? 'موقعك الحالي' : 'Current Location');
+
+    const lblTf = document.getElementById('lbl-setting-time-format');
+    if (lblTf) lblTf.textContent = trans.labelTimeFormat || (lang === 'ar' ? 'تنسيق الوقت' : 'Time Display Format');
+
+    const t12 = document.getElementById('toggle-12h');
+    if (t12) t12.textContent = lang === 'ar' ? '١٢ ساعة' : '12 Hours';
+    const t24 = document.getElementById('toggle-24h');
+    if (t24) t24.textContent = lang === 'ar' ? '٢٤ ساعة' : '24 Hours';
+
+    const lblBp = document.getElementById('lbl-setting-bg-preset');
+    if (lblBp) lblBp.textContent = trans.labelBgPreset || (lang === 'ar' ? 'الثيمات الملكية الفاخرة (Royal Themes)' : 'Royal Themes (Gradients)');
+
+    // Test Azan Button
+    setBtnText('btn-test-azan', this.getAzanButtonText(this.isAzanPlaying, lang));
+
+    // Synchronize Reciter & Azan dropdown labels and reciter badge with active UI language
+    const reciterSelectEl = document.getElementById('setting-reciter');
+    if (reciterSelectEl && QuranModule.getReciters) {
+      const activeReciter = SettingsModule.getSetting('reciter') || reciterSelectEl.value || 'ar.alafasy';
+      const reciters = QuranModule.getReciters();
+      if (reciterSelectEl.options.length !== reciters.length) {
+        reciterSelectEl.innerHTML = '';
+        reciters.forEach((r) => {
+          const opt = document.createElement('option');
+          opt.value = r.id;
+          opt.textContent = lang === 'ar' ? r.name : (r.nameEn || r.name);
+          reciterSelectEl.appendChild(opt);
+        });
+      } else {
+        reciters.forEach((r, idx) => {
+          const opt = reciterSelectEl.options[idx];
+          if (opt && opt.value === r.id) {
+            opt.textContent = lang === 'ar' ? r.name : (r.nameEn || r.name);
+          }
+        });
+      }
+      reciterSelectEl.value = activeReciter;
+    }
+
+    const azanSelectEl = document.getElementById('setting-azan-voice');
+    if (azanSelectEl && Array.isArray(AZAN_VOICES)) {
+      const activeVoice = SettingsModule.getSetting('azanVoice') || azanSelectEl.value || 'makkah';
+      if (azanSelectEl.options.length !== AZAN_VOICES.length) {
+        azanSelectEl.innerHTML = '';
+        AZAN_VOICES.forEach((v) => {
+          const opt = document.createElement('option');
+          opt.value = v.id;
+          opt.textContent = lang === 'ar' ? v.name : (v.nameEn || v.name);
+          azanSelectEl.appendChild(opt);
+        });
+      } else {
+        AZAN_VOICES.forEach((v, idx) => {
+          const opt = azanSelectEl.options[idx];
+          if (opt && opt.value === v.id) {
+            opt.textContent = lang === 'ar' ? v.name : (v.nameEn || v.name);
+          }
+        });
+      }
+      azanSelectEl.value = activeVoice;
+    }
+
+    const reciterBadge = document.getElementById('audio-reciter-name');
+    if (reciterBadge && QuranModule.getReciterDisplayName) {
+      reciterBadge.textContent = QuranModule.getReciterDisplayName(
+        SettingsModule.getSetting('reciter') || 'ar.alafasy',
+        lang
+      );
+    }
+
+    // What's New Button in Settings
+    setBtnText('btn-whats-new', trans.whatsNewTitle || (lang === 'ar' ? 'ما الجديد في أثر تاب؟ (What\'s New)' : "What's New in Athar TAB"));
+
+    // Tafseer Badge
+    const tafseerBadge = document.querySelector('.tafseer-badge');
+    if (tafseerBadge) tafseerBadge.textContent = trans.tafseerTitle || (lang === 'ar' ? 'تفسير الآية وبيان معانيها' : 'Verse Tafseer & Explanation');
+
+    // Azkar Progress Label
+    const azkarProgLabel = document.querySelector('.azkar-progress-text span:first-child');
+    if (azkarProgLabel) azkarProgLabel.textContent = lang === 'ar' ? 'التقدم' : (lang === 'fr' ? 'Progression' : (lang === 'tr' ? 'İlerleme' : 'Progress'));
+
+    // Quran Reference Tooltip
+    const quranRef = document.getElementById('quran-reference');
+    if (quranRef) quranRef.title = lang === 'ar' ? 'انقر لاختيار سورة وآية أخرى' : 'Click to select Surah & Ayah';
+
+    const btnSelectSurah = document.getElementById('btn-select-surah');
+    if (btnSelectSurah) btnSelectSurah.title = lang === 'ar' ? 'فهرس القرآن واختيار سورة وآية' : 'Quran Index - Select Surah & Ayah';
 
     // Dark/Light Toggle Buttons
     const darkBtn = document.getElementById('toggle-dark-mode');
@@ -1828,6 +2602,15 @@ class AtharApp {
     if (aboutVersion) aboutVersion.textContent = trans.aboutVersion;
 
     // Modals
+    const shareVerseTitle = document.getElementById('share-verse-modal-title');
+    if (shareVerseTitle) shareVerseTitle.textContent = trans.shareVerseModalTitle;
+    const btnCopyVerseLabel = document.getElementById('btn-copy-verse-action-label');
+    if (btnCopyVerseLabel) btnCopyVerseLabel.textContent = trans.btnCopyVerse;
+    const btnShareVerseSystemLabel = document.getElementById('btn-share-verse-system-label');
+    if (btnShareVerseSystemLabel) btnShareVerseSystemLabel.textContent = trans.btnShareVerseSystem;
+    const btnCloseShareVerseFooter = document.getElementById('btn-close-share-verse-footer');
+    if (btnCloseShareVerseFooter) btnCloseShareVerseFooter.textContent = trans.btnClose;
+
     const shareModalTitle = document.querySelector('#share-thawab-modal .custom-modal-title span');
     if (shareModalTitle) shareModalTitle.textContent = trans.shareModalTitle;
     const shareHadith = document.querySelector('.thawab-hadith-box .thawab-hadith-text');
@@ -1855,19 +2638,41 @@ class AtharApp {
     if (btnCancelSurah) btnCancelSurah.textContent = trans.btnCancel;
     setBtnText('btn-play-selected-verse', trans.btnListenDirect);
     setBtnText('btn-apply-surah-picker', trans.btnShowVerse);
+    const pickerAutoplayLabel = document.getElementById('picker-autoplay-label');
+    if (pickerAutoplayLabel && trans.pickerAutoplay) pickerAutoplayLabel.textContent = trans.pickerAutoplay;
 
     // Weather popover labels
-    const statLabels = document.querySelectorAll('.weather-popover .stat-label');
-    if (statLabels.length >= 3) {
-      statLabels[0].textContent = trans.weatherTooltipFeels;
-      statLabels[1].textContent = trans.weatherTooltipHum;
-      statLabels[2].textContent = trans.weatherTooltipWind;
-    }
+    const feelsLabel = document.querySelector('.weather-hero-feels-lbl');
+    if (feelsLabel) feelsLabel.textContent = trans.weatherTooltipFeels;
+
+    const statHum = document.querySelector('.stat-label-hum');
+    if (statHum) statHum.textContent = trans.weatherTooltipHum;
+    const statWind = document.querySelector('.stat-label-wind');
+    if (statWind) statWind.textContent = trans.weatherTooltipWind;
+    const statUv = document.querySelector('.stat-label-uv');
+    if (statUv) statUv.textContent = trans.weatherTooltipUv;
+    const statVis = document.querySelector('.stat-label-vis');
+    if (statVis) statVis.textContent = trans.weatherTooltipVis;
+    const statPressure = document.querySelector('.stat-label-pressure');
+    if (statPressure) statPressure.textContent = trans.weatherTooltipPressure;
+    const statTime = document.querySelector('.stat-label-time');
+    if (statTime) statTime.textContent = trans.weatherTooltipPeriod;
+
+    const sourceText = document.querySelector('.weather-source-text');
+    if (sourceText) sourceText.textContent = trans.weatherLiveSource;
+    const refreshHint = document.querySelector('.weather-refresh-hint');
+    if (refreshHint) refreshHint.textContent = trans.weatherAutoRefresh;
 
     // Refresh dynamic data
     this.updateHijriDate(PrayerModule.getHijriDate(lang));
     this.updatePrayerTimesDisplay();
+    this.tickCountdown();
     this.renderWhatsNew(lang);
+
+    // Re-render current verse so that its name, ayah number, revelation place and translation update
+    if (this.currentVerse) {
+      this.renderVerse(this.currentVerse);
+    }
 
     const uiLangSelect = document.getElementById('setting-ui-lang');
     if (uiLangSelect && uiLangSelect.value !== lang) {
@@ -1898,36 +2703,86 @@ class AtharApp {
 
   renderWeather(data) {
     if (!data) return;
+    this.weatherData = data;
     const widget = document.getElementById('weather-widget');
     const tempEl = document.getElementById('weather-temp');
     const cityEl = document.getElementById('weather-city');
     const iconEl = document.getElementById('weather-icon');
 
     const unit = SettingsModule.getSetting('weatherUnit') || 'c';
-    const tempVal = unit === 'f' ? data.tempF : data.tempC;
+    const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+    const tempVal = unit === 'f'
+      ? (data.tempF !== undefined && data.tempF !== null ? data.tempF : '--')
+      : (data.tempC !== undefined && data.tempC !== null ? data.tempC : '--');
+    const feelsVal = unit === 'f'
+      ? (data.feelsLikeF !== undefined && data.feelsLikeF !== null ? data.feelsLikeF : tempVal)
+      : (data.feelsLikeC !== undefined && data.feelsLikeC !== null ? data.feelsLikeC : tempVal);
     const tempSymbol = unit === 'f' ? '°F' : '°C';
 
     if (tempEl) tempEl.textContent = `${tempVal}${tempSymbol}`;
-    if (cityEl) cityEl.textContent = `${data.cityName} • ${data.conditionText}`;
+    if (cityEl) cityEl.textContent = `${data.cityName || ''} • ${data.conditionText || ''}`;
 
     if (iconEl && data.conditionIcon) {
       iconEl.src = data.conditionIcon;
       iconEl.style.display = 'block';
     }
 
-    // Detailed Popover Stats
+    // Detailed Popover Stats & Hero Card
     const popCity = document.getElementById('weather-popover-city');
+    const popHeroIcon = document.getElementById('weather-popover-hero-icon');
+    const popHeroTemp = document.getElementById('weather-popover-temp');
     const popCond = document.getElementById('weather-popover-cond');
     const popFeels = document.getElementById('weather-popover-feels');
     const popHum = document.getElementById('weather-popover-humidity');
     const popWind = document.getElementById('weather-popover-wind');
+    const popUv = document.getElementById('weather-popover-uv');
+    const popVis = document.getElementById('weather-popover-vis');
+    const popPressure = document.getElementById('weather-popover-pressure');
+    const popTime = document.getElementById('weather-popover-time');
 
-    const feelsVal = unit === 'f' ? data.feelsLikeF : data.feelsLikeC;
-    if (popCity) popCity.textContent = `${data.cityName}, ${data.country}`;
-    if (popCond) popCond.textContent = data.conditionText;
+    if (popCity) {
+      const parts = [data.cityName, data.country].filter(Boolean);
+      popCity.textContent = parts.join('، ') || (isAr ? 'الطقس الحالي' : 'Current Weather');
+    }
+    if (popHeroIcon && data.conditionIcon) {
+      popHeroIcon.src = data.conditionIcon;
+      popHeroIcon.style.display = 'block';
+    }
+    if (popHeroTemp) popHeroTemp.textContent = `${tempVal}${tempSymbol}`;
+    if (popCond) popCond.textContent = data.conditionText || (isAr ? 'صافٍ' : 'Clear');
     if (popFeels) popFeels.textContent = `${feelsVal}${tempSymbol}`;
-    if (popHum) popHum.textContent = `${data.humidity}%`;
-    if (popWind) popWind.textContent = `${data.windKph} كم/س`;
+    if (popHum) popHum.textContent = `${data.humidity !== undefined && data.humidity !== null ? data.humidity : '--'}%`;
+    if (popWind) {
+      popWind.textContent = data.windKph !== undefined && data.windKph !== null
+        ? (isAr ? `${data.windKph} كم/س` : `${data.windKph} km/h`)
+        : '--';
+    }
+
+    if (popUv) {
+      const uv = Number(data.uv) || 0;
+      let uvLabel = `${uv}`;
+      if (uv <= 2) uvLabel += isAr ? ' (منخفض)' : ' (Low)';
+      else if (uv <= 5) uvLabel += isAr ? ' (معتدل)' : ' (Mod)';
+      else if (uv <= 7) uvLabel += isAr ? ' (مرتفع)' : ' (High)';
+      else uvLabel += isAr ? ' (شديد)' : ' (Very High)';
+      popUv.textContent = uvLabel;
+    }
+
+    if (popVis) {
+      popVis.textContent = data.visibilityKm !== undefined && data.visibilityKm !== null
+        ? (isAr ? `${data.visibilityKm} كم` : `${data.visibilityKm} km`)
+        : '--';
+    }
+    if (popPressure) {
+      popPressure.textContent = data.pressureMb !== undefined && data.pressureMb !== null
+        ? `${data.pressureMb} hPa`
+        : '--';
+    }
+    if (popTime) {
+      popTime.textContent = data.isDay
+        ? (isAr ? 'نهاراً ☀️' : 'Day ☀️')
+        : (isAr ? 'ليلاً 🌙' : 'Night 🌙');
+    }
 
     if (widget && SettingsModule.getSetting('showWeather') !== false) {
       widget.style.display = 'inline-flex';
@@ -1959,7 +2814,25 @@ class AtharApp {
 
   openShareThawabModal() {
     const modal = document.getElementById('share-thawab-modal');
-    if (modal) modal.style.display = 'flex';
+    if (!modal) return;
+
+    const shareUrl = SUPPORT_CONFIG.shareUrl || 'https://chromewebstore.google.com/detail/athar-tab';
+    const linkInput = document.getElementById('share-extension-link');
+    if (linkInput) linkInput.value = shareUrl;
+
+    const shareMsg = `${SUPPORT_CONFIG.shareText}\n${shareUrl}`;
+    const enc = encodeURIComponent(shareMsg);
+
+    const waBtn = document.getElementById('share-thawab-wa');
+    if (waBtn) waBtn.href = `https://api.whatsapp.com/send?text=${enc}`;
+
+    const tgBtn = document.getElementById('share-thawab-tg');
+    if (tgBtn) tgBtn.href = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(SUPPORT_CONFIG.shareText)}`;
+
+    const xBtn = document.getElementById('share-thawab-x');
+    if (xBtn) xBtn.href = `https://twitter.com/intent/tweet?text=${enc}`;
+
+    modal.style.display = 'flex';
   }
 
   closeShareThawabModal() {
@@ -1982,35 +2855,6 @@ class AtharApp {
     const sel = document.getElementById('setting-quick-links-source');
     if (sel && sel.value !== mode) sel.value = mode;
     await this.loadQuickLinks();
-  }
-
-  checkSoonPrayerNotification(next, totalSec) {
-    if (!next || !SettingsModule.getSetting('prayerNotification')) return;
-    const todayKey = `${next.name}_${new Date().toDateString()}`;
-    if (this.lastNotifiedPrayer === todayKey) return;
-    this.lastNotifiedPrayer = todayKey;
-
-    const mins = Math.max(1, Math.ceil(totalSec / 60));
-    const msg = `اقترب موعد صلاة ${next.name} (${mins} دقيقة متبقية). استعد للوضوء والصلاة 🕌`;
-
-    try {
-      if (typeof chrome !== 'undefined' && chrome.notifications?.create) {
-        chrome.notifications.create({
-          type: 'basic',
-          iconUrl: 'icon.png',
-          title: `اقترب موعد صلاة ${next.name}`,
-          message: msg,
-          priority: 2
-        });
-      } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        new Notification(`اقترب موعد صلاة ${next.name}`, {
-          body: msg,
-          icon: 'icon.png'
-        });
-      }
-    } catch (err) {
-      console.warn('Could not trigger soon prayer notification:', err);
-    }
   }
 
   // ─── MODALS & INPUT EVENT BINDINGS ──────────────────────────────────────────
@@ -2115,6 +2959,95 @@ class AtharApp {
     whatsNewModal?.addEventListener('click', (e) => {
       if (e.target === whatsNewModal) closeWhatsNew();
     });
+
+    // Share Verse Modal open/close & actions
+    const shareVerseModal = document.getElementById('share-verse-modal');
+    const closeShareVerseBtn = document.getElementById('btn-close-share-verse');
+    const closeShareVerseFooterBtn = document.getElementById('btn-close-share-verse-footer');
+    const copyVerseActionBtn = document.getElementById('btn-copy-verse-action');
+    const systemShareBtn = document.getElementById('btn-share-verse-system');
+
+    const closeShareVerse = () => {
+      if (shareVerseModal) shareVerseModal.style.display = 'none';
+    };
+
+    closeShareVerseBtn?.addEventListener('click', closeShareVerse);
+    closeShareVerseFooterBtn?.addEventListener('click', closeShareVerse);
+    shareVerseModal?.addEventListener('click', (e) => {
+      if (e.target === shareVerseModal) closeShareVerse();
+    });
+
+    copyVerseActionBtn?.addEventListener('click', async () => {
+      const text = this.getFormattedVerseShareText();
+      const success = await this.copyTextToClipboard(text);
+      if (success) {
+        copyVerseActionBtn.classList.add('copied');
+        const label = document.getElementById('btn-copy-verse-action-label');
+        const orig = label ? label.textContent : '';
+        if (label) label.textContent = 'تم النسخ بنجاح ✓';
+        showToast('تم نسخ الآية الكريمة بنجاح 🤲', 'success');
+        setTimeout(() => {
+          copyVerseActionBtn.classList.remove('copied');
+          if (label) label.textContent = orig;
+        }, 2000);
+      } else {
+        showToast('تعذر النسخ إلى الحافظة', 'error');
+      }
+    });
+
+    systemShareBtn?.addEventListener('click', async () => {
+      const text = this.getFormattedVerseShareText();
+      const surahName = this.currentVerse?.surah?.name || '';
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: surahName ? `سورة ${surahName} - أثر تاب` : 'أثر تاب - القرآن الكريم',
+            text
+          });
+          showToast('تمت المشاركة بنجاح ✨', 'success');
+        } catch (err) {
+          if (err.name !== 'AbortError') {
+            console.warn('navigator.share failed:', err);
+          }
+        }
+      }
+    });
+
+    // Share Thawab Modal open/close & copy link
+    const shareThawabModal = document.getElementById('share-thawab-modal');
+    const closeShareThawabBtn = document.getElementById('btn-close-share-thawab');
+    const closeShareThawabFooterBtn = document.getElementById('btn-close-share-thawab-footer');
+    const copyShareLinkBtn = document.getElementById('btn-copy-share-link');
+
+    const closeShareThawab = () => {
+      if (shareThawabModal) shareThawabModal.style.display = 'none';
+    };
+
+    closeShareThawabBtn?.addEventListener('click', closeShareThawab);
+    closeShareThawabFooterBtn?.addEventListener('click', closeShareThawab);
+    shareThawabModal?.addEventListener('click', (e) => {
+      if (e.target === shareThawabModal) closeShareThawab();
+    });
+
+    copyShareLinkBtn?.addEventListener('click', async () => {
+      const linkInput = document.getElementById('share-extension-link');
+      const shareUrl = linkInput ? linkInput.value : (SUPPORT_CONFIG.shareUrl || 'https://chromewebstore.google.com/detail/athar-tab');
+      const text = `${SUPPORT_CONFIG.shareText}\n${shareUrl}`;
+      const success = await this.copyTextToClipboard(text);
+      if (success) {
+        copyShareLinkBtn.classList.add('copied');
+        const origSpan = copyShareLinkBtn.querySelector('span');
+        const orig = origSpan ? origSpan.textContent : '';
+        if (origSpan) origSpan.textContent = 'تم النسخ ✓';
+        showToast('تم نسخ رسالة المشاركة — انشرها لتنال الثواب 🤲', 'success');
+        setTimeout(() => {
+          copyShareLinkBtn.classList.remove('copied');
+          if (origSpan) origSpan.textContent = orig;
+        }, 2000);
+      } else {
+        showToast('تعذر النسخ', 'error');
+      }
+    });
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -2125,7 +3058,7 @@ class AtharApp {
     const isEn = lang === 'en';
     const svgIcon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
     if (titleEl) {
-      titleEl.innerHTML = `${svgIcon} ${isEn ? "What's New in Athar TAB • Version 1.2.0" : "ما الجديد في أثر تاب • الإصدار ١.٢.٠"}`;
+      titleEl.innerHTML = `${svgIcon} ${isEn ? "What's New in Athar TAB • Version 1.0.0" : "ما الجديد في أثر تاب • الإصدار ١.٠.٠"}`;
     }
 
     const items = isEn ? [
@@ -2218,30 +3151,105 @@ class AtharApp {
   updateAutoplayUI(enabled) {
     const btn = document.getElementById('audio-autoplay-btn');
     const badge = document.getElementById('autoplay-badge');
-    if (btn) btn.classList.toggle('active', !!enabled);
+    const settingToggle = document.getElementById('setting-auto-play-surah');
+    const pickerToggle = document.getElementById('picker-auto-play-surah');
+    if (btn) {
+      btn.classList.toggle('active', !!enabled);
+      btn.setAttribute('aria-pressed', !!enabled);
+    }
     if (badge) badge.textContent = enabled ? 'إكمال' : 'آية';
+    if (settingToggle && settingToggle.checked !== !!enabled) {
+      settingToggle.checked = !!enabled;
+    }
+    if (pickerToggle && pickerToggle.checked !== !!enabled) {
+      pickerToggle.checked = !!enabled;
+    }
   }
 
   async toggleAutoPlaySurah() {
     this.autoPlaySurah = !this.autoPlaySurah;
     this.updateAutoplayUI(this.autoPlaySurah);
     await SettingsModule.setSetting('autoPlaySurah', this.autoPlaySurah);
-    showToast(this.autoPlaySurah ? 'سيتم إكمال السورة تلقائياً' : 'سيتم تشغيل الآية الحالية فقط', 'info', 2000);
+    this.quranPlayer?.rescheduleNext();
+    const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+    showToast(
+      this.autoPlaySurah
+        ? (isAr ? 'سيتم إكمال السورة تلقائياً (التلاوة المستمرة)' : 'Continuous recitation enabled')
+        : (isAr ? 'سيتم تشغيل الآية الحالية فقط' : 'Single verse recitation only'),
+      'info',
+      2000
+    );
   }
 
   /**
    * Load and display a specific ayah, optionally starting its recitation.
+   * If autoPlay is true, playback starts immediately within the user gesture loop.
    */
   async loadSpecificAyah(surahNumber, ayahNumber, { autoPlay = false, keepPlaying = false } = {}) {
     try {
-      const verse = await QuranModule.fetchAyahBySurah(surahNumber, ayahNumber);
-      if (!verse) throw new Error('empty verse');
+      const sNum = parseInt(surahNumber, 10) || 1;
+      const aNum = parseInt(ayahNumber, 10) || 1;
+      const meta = QuranModule.getSurah(sNum);
+      const globalVerse = meta ? (meta.startVerse + aNum - 1) : 1;
+      const surahName = meta ? meta.nameArabic : '';
 
-      if (!keepPlaying) this.stopAudio();
-      this.currentVerse = verse;
-      this.renderVerse(verse);
+      if (!keepPlaying && !autoPlay) {
+        this.stopAudio();
+      }
 
-      if (autoPlay) await this.playAudioInternal();
+      // 1. Check if verse text is available synchronously in memory (0ms immediate render)
+      const syncVerse = QuranModule.getLoadedAyahSync ? QuranModule.getLoadedAyahSync(sNum, aNum) : null;
+      if (syncVerse) {
+        this.currentVerse = syncVerse;
+        this.renderVerse(syncVerse);
+      } else {
+        // Optimistically set metadata so UI labels update right away
+        this.currentVerse = {
+          number: globalVerse,
+          numberInSurah: aNum,
+          text: this.currentVerse?.text || '',
+          translation: this.currentVerse?.translation || '',
+          tafseer: '',
+          surah: {
+            number: sNum,
+            name: surahName,
+            englishName: meta ? meta.nameEnglish : '',
+            numberOfAyahs: meta ? meta.totalVerses : 1,
+            totalVerses: meta ? meta.totalVerses : 1
+          },
+          revelationPlace: meta ? meta.revelationPlace : 'مكية'
+        };
+        this.syncVerseHeaderLabels(sNum, aNum);
+      }
+
+      // 2. Prepare audio endpoints & reciter display
+      const reciterId = SettingsModule.getSetting('reciter') || 'ar.alafasy';
+      const activeLang = SettingsModule.getSetting('uiLanguage') || 'ar';
+      const audioInfo = QuranModule.getVerseAudioUrls(reciterId, sNum, aNum, globalVerse, activeLang);
+      const reciterNameEl = document.getElementById('audio-reciter-name');
+      if (reciterNameEl) reciterNameEl.textContent = audioInfo.reciterName;
+
+      // 3. Handle playback if requested
+      if (autoPlay || keepPlaying) {
+        this.playAudioInternal().catch((e) => console.warn('playAudioInternal error:', e));
+      }
+
+      // 4. If not available synchronously, fetch text & translation asynchronously
+      if (!syncVerse) {
+        const verse = await QuranModule.fetchAyahBySurah(sNum, aNum);
+        if (verse && this.currentVerse && this.currentVerse.numberInSurah === aNum) {
+          this.currentVerse = verse;
+          this.renderVerse(verse);
+        }
+      }
+
+      // 5. Safely cache the verse
+      if (this.currentVerse && QuranModule.cacheVerse) {
+        QuranModule.cacheVerse(this.currentVerse).catch(() => {});
+      }
+
+      // 6. Pre-fetch & pre-decode current and upcoming ayahs
+      this.preloadNextAyah();
     } catch (err) {
       console.error('loadSpecificAyah failed:', err);
       showToast('تعذر تحميل الآية المطلوبة', 'error');
@@ -2250,43 +3258,32 @@ class AtharApp {
   }
 
   /**
-   * Gapless-feeling move to the next ayah during continuous recitation:
-   * start the audio first (it was preloaded), and fill in the text as soon as it is ready.
+   * Pre-fetch and decode the current and upcoming Ayahs into Web Audio buffers
+   * so starting playback or advancing to subsequent Ayahs happens with 0ms gap.
    */
-  async advanceToAyah(surahNumber, ayahNumber) {
-    const meta = QuranModule.getSurah(surahNumber);
-    this.currentVerse = {
-      number: meta.startVerse + ayahNumber - 1,
-      numberInSurah: ayahNumber,
-      text: '',
-      surah: { number: meta.number, name: meta.nameArabic, englishName: meta.nameEnglish, numberOfAyahs: meta.totalVerses },
-      revelationPlace: meta.revelationPlace
-    };
-
-    const playing = this.playAudioInternal();
-
-    QuranModule.fetchAyahBySurah(surahNumber, ayahNumber).then((verse) => {
-      if (verse && this.currentVerse && this.currentVerse.number === verse.number) {
-        this.currentVerse = verse;
-        this.renderVerse(verse);
-      }
-    }).catch(() => {});
-
-    await playing;
-  }
-
-  /** Download the next ayah's audio in the background so it starts instantly. */
   preloadNextAyah() {
-    if (!this.autoPlaySurah || !this.currentVerse?.surah) return;
-    const { surah, numberInSurah, number } = this.currentVerse;
-    if (numberInSurah >= surah.numberOfAyahs) return;
+    if (!this.currentVerse?.surah) return;
+    const surahNum = parseInt(this.currentVerse.surah.number, 10) || 1;
+    const ayahNum = parseInt(this.currentVerse.numberInSurah || this.currentVerse.number, 10) || 1;
+    const meta = QuranModule.getSurah(surahNum);
+    const total = meta ? meta.totalVerses : (this.currentVerse.surah.numberOfAyahs || this.currentVerse.surah.totalVerses || 1);
 
-    QuranModule.prefetchSurah?.(surah.number);
+    QuranModule.prefetchSurah?.(surahNum);
+
     const reciterId = SettingsModule.getSetting('reciter') || 'ar.alafasy';
-    const info = QuranModule.getVerseAudioUrls(reciterId, surah.number, numberInSurah + 1, number + 1);
-    this._preloadAudio = new Audio();
-    this._preloadAudio.preload = 'auto';
-    this._preloadAudio.src = info.primary;
+    const player = this.getQuranPlayer();
+    const lookaheadCount = this.autoPlaySurah ? 3 : 0;
+    const urls = [];
+
+    for (let offset = 0; offset <= lookaheadCount; offset++) {
+      const targetAyah = ayahNum + offset;
+      if (targetAyah > total) break;
+      const targetGlobal = meta ? (meta.startVerse + targetAyah - 1) : (this.currentVerse.number + offset);
+      const info = QuranModule.getVerseAudioUrls(reciterId, surahNum, targetAyah, targetGlobal);
+      urls.push({ primary: info.primary, fallback: info.fallback });
+    }
+
+    player.prefetchUrls(urls);
   }
 
   openSurahPicker() {
@@ -2359,24 +3356,82 @@ class AtharApp {
     });
   }
 
+  normalizeSurahQuery(str) {
+    if (!str) return '';
+    return String(str)
+      .toLowerCase()
+      .replace(/[\u064B-\u065F\u0670]/g, '') // remove harakat/tashkeel
+      .replace(/[أإآءﺀ]/g, 'ا') // unify hamzas on alef
+      .replace(/ة/g, 'ه') // unify ta marbouta
+      .replace(/ى/g, 'ي') // unify alef maqsoura
+      .replace(/[\u0660-\u0669]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)) // Arabic numerals to Latin
+      .replace(/[\s\-_'"`]+/g, ' ')
+      .trim();
+  }
+
   filterSurahGrid() {
-    const q = (document.getElementById('picker-search-input')?.value || '').trim().toLowerCase();
+    const rawQ = document.getElementById('picker-search-input')?.value || '';
+    const q = this.normalizeSurahQuery(rawQ);
+    const qWithoutAl = q.replace(/^ال/, '');
     const type = this.pickerFilter || 'all';
     let visible = 0;
     document.querySelectorAll('.sp-row').forEach((row) => {
-      const match = (!q || row.dataset.search.includes(q)) && (type === 'all' || row.dataset.type === type);
+      const s = row.dataset.search || '';
+      const match = (!q || s.includes(q) || (qWithoutAl && s.includes(qWithoutAl))) && (type === 'all' || row.dataset.type === type);
       row.style.display = match ? '' : 'none';
       if (match) visible++;
     });
     const count = document.getElementById('surah-grid-count');
     if (count) count.textContent = `${toArabicNumerals(visible)} سورة`;
     const clear = document.getElementById('picker-search-clear');
-    if (clear) clear.style.display = q ? 'flex' : 'none';
+    if (clear) clear.style.display = rawQ.trim() ? 'flex' : 'none';
   }
 
   initSurahPicker() {
     const list = document.getElementById('surahs-grid-container');
     if (!list) return;
+
+    const SURAH_ALIASES = {
+      1: ['الحمد', 'السبع المثاني', 'ام الكتاب', 'فاتحه', 'fatihah', 'fatiha'],
+      2: ['بقرة', 'baqara', 'baqarah'],
+      3: ['ال عمران', 'عمران', 'imran'],
+      4: ['نساء', 'nisa'],
+      5: ['مائدة', 'maida'],
+      6: ['الانعام', 'انعام', 'anam'],
+      7: ['الاعراف', 'اعراف', 'araf'],
+      8: ['الانفال', 'انفال', 'anfal'],
+      9: ['توبة', 'براءة', 'tawba', 'tawbah', 'baraa'],
+      12: ['يوسف', 'yusuf', 'joseph'],
+      14: ['ابراهيم', 'ibrahim', 'abraham'],
+      17: ['الاسراء', 'اسراء', 'بني اسرائيل', 'isra'],
+      18: ['كهف', 'kahf'],
+      19: ['مريم', 'maryam', 'mary'],
+      20: ['طه', 'طاه', 'taha'],
+      21: ['الانبياء', 'انبياء', 'anbiya'],
+      32: ['الم تنزيل', 'سجدة', 'sajda', 'sajdah'],
+      33: ['الاحزاب', 'احزاب', 'ahzab'],
+      36: ['يس', 'ياسين', 'yaseen', 'yasin'],
+      40: ['غافر', 'المؤمن', 'ghafir', 'mumin'],
+      41: ['فصلت', 'حم السجدة', 'fussilat'],
+      46: ['الاحقاف', 'احقاف', 'ahqaf'],
+      55: ['الرحمن', 'عروس القران', 'rahman'],
+      56: ['الواقعة', 'واقعه', 'waqiah', 'waqia'],
+      67: ['الملك', 'تبارك', 'المنجية', 'mulk', 'tabarak'],
+      76: ['الانسان', 'الدهر', 'insan', 'dahr'],
+      94: ['الشرح', 'الانشراح', 'الم نشرح', 'inshirah', 'sharh'],
+      97: ['القدر', 'انا انزلناه', 'qadr'],
+      103: ['العصر', 'والعصر', 'asr'],
+      105: ['الفيل', 'الم تر', 'fil'],
+      106: ['قريش', 'لايلاف قريش', 'quraysh'],
+      107: ['الماعون', 'ارايت الذي', 'maun'],
+      108: ['الكوثر', 'انا اعطيناك', 'kawthar'],
+      109: ['الكافرون', 'قل يا ايها الكافرون', 'kafirun'],
+      110: ['النصر', 'اذا جاء نصر الله', 'nasr'],
+      111: ['المسد', 'تبت', 'masad', 'tabbat'],
+      112: ['الاخلاص', 'اخلاص', 'قل هو الله احد', 'التوحيد', 'ikhlas'],
+      113: ['الفلق', 'فلق', 'قل اعوذ برب الفلق', 'المعوذتين', 'falaq'],
+      114: ['الناس', 'ناس', 'قل اعوذ برب الناس', 'المعوذتين', 'nas']
+    };
 
     const frag = document.createDocumentFragment();
     QuranModule.getAllSurahs().forEach((s) => {
@@ -2386,7 +3441,11 @@ class AtharApp {
       row.setAttribute('role', 'option');
       row.dataset.surah = String(s.number);
       row.dataset.type = s.revelationPlace;
-      row.dataset.search = `${s.nameArabic} ${s.nameEnglish} ${s.number}`.toLowerCase();
+
+      const normAr = this.normalizeSurahQuery(s.nameArabic);
+      const withoutAl = normAr.replace(/^ال/, '');
+      const aliasStr = (SURAH_ALIASES[s.number] || []).map(a => this.normalizeSurahQuery(a)).join(' ');
+      row.dataset.search = `${normAr} ${withoutAl} ${s.nameArabic.toLowerCase()} ${s.nameEnglish.toLowerCase()} ${s.number} ${toArabicNumerals(s.number)} ${aliasStr}`.toLowerCase();
 
       const num = document.createElement('span');
       num.className = 'sp-num';
@@ -2421,16 +3480,36 @@ class AtharApp {
       const row = e.target.closest('.sp-row');
       if (row) this.setPickerSelection(Number(row.dataset.surah), 1);
     });
-    list.addEventListener('dblclick', (e) => {
-      if (e.target.closest('.sp-row')) document.getElementById('btn-apply-surah-picker')?.click();
+    list.addEventListener('dblclick', async (e) => {
+      const row = e.target.closest('.sp-row');
+      if (row) {
+        const surahNum = Number(row.dataset.surah);
+        this.setPickerSelection(surahNum, 1);
+        const shouldPlay = this.isPlaying;
+        this.closeSurahPicker();
+        await this.loadSpecificAyah(surahNum, 1, { autoPlay: shouldPlay });
+      }
     });
 
-    document.getElementById('picker-ayah-grid')?.addEventListener('click', (e) => {
+    document.getElementById('picker-ayah-grid')?.addEventListener('click', async (e) => {
       const b = e.target.closest('.sp-ayah');
-      if (b) this.setPickerSelection(this.pickerSurah, Number(b.dataset.ayah));
+      if (b) {
+        const ayahNum = Number(b.dataset.ayah);
+        this.setPickerSelection(this.pickerSurah, ayahNum);
+        const shouldPlay = this.isPlaying;
+        this.closeSurahPicker();
+        await this.loadSpecificAyah(this.pickerSurah, ayahNum, { autoPlay: shouldPlay });
+      }
     });
-    document.getElementById('picker-ayah-grid')?.addEventListener('dblclick', (e) => {
-      if (e.target.closest('.sp-ayah')) document.getElementById('btn-apply-surah-picker')?.click();
+    document.getElementById('picker-ayah-grid')?.addEventListener('dblclick', async (e) => {
+      const b = e.target.closest('.sp-ayah');
+      if (b) {
+        const ayahNum = Number(b.dataset.ayah);
+        this.setPickerSelection(this.pickerSurah, ayahNum);
+        const shouldPlay = this.isPlaying;
+        this.closeSurahPicker();
+        await this.loadSpecificAyah(this.pickerSurah, ayahNum, { autoPlay: shouldPlay });
+      }
     });
 
     const ayahInput = document.getElementById('picker-ayah-input');
@@ -2473,14 +3552,34 @@ class AtharApp {
 
     document.getElementById('btn-apply-surah-picker')?.addEventListener('click', async () => {
       const { pickerSurah, pickerAyah } = this;
+      const shouldPlay = this.isPlaying;
       this.closeSurahPicker();
-      await this.loadSpecificAyah(pickerSurah, pickerAyah);
+      await this.loadSpecificAyah(pickerSurah, pickerAyah, { autoPlay: shouldPlay });
     });
     document.getElementById('btn-play-selected-verse')?.addEventListener('click', async () => {
       const { pickerSurah, pickerAyah } = this;
       this.closeSurahPicker();
       await this.loadSpecificAyah(pickerSurah, pickerAyah, { autoPlay: true });
     });
+
+    const pickerAutoPlay = document.getElementById('picker-auto-play-surah');
+    if (pickerAutoPlay) {
+      pickerAutoPlay.checked = this.autoPlaySurah;
+      pickerAutoPlay.addEventListener('change', async (e) => {
+        this.autoPlaySurah = e.target.checked;
+        await SettingsModule.setSetting('autoPlaySurah', e.target.checked);
+        this.updateAutoplayUI(this.autoPlaySurah);
+        this.quranPlayer?.rescheduleNext();
+        const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+        showToast(
+          this.autoPlaySurah
+            ? (isAr ? 'تم تفعيل التلاوة المستمرة وإكمال السورة تلقائياً' : 'Continuous recitation enabled')
+            : (isAr ? 'تم تعطيل التلاوة المستمرة (تشغيل آية واحدة فقط)' : 'Continuous recitation disabled'),
+          'info',
+          2000
+        );
+      });
+    }
 
     this.pickerFilter = 'all';
     this.setPickerSelection(1, 1);
@@ -2502,7 +3601,7 @@ class AtharApp {
     const statesAr = {
       idle: ['استماع', PLAY, 'تشغيل التلاوة'],
       loading: ['جارٍ التحميل', SPIN, 'جارٍ تحميل التلاوة'],
-      playing: ['إيقاف مؤقت', PAUSE, 'إيقاف التلاوة مؤقتاً'],
+      playing: ['إيقاف', PAUSE, 'إيقاف التلاوة مؤقتاً'],
       paused: ['متابعة', PLAY, 'متابعة التلاوة']
     };
     const statesEn = {
@@ -2599,9 +3698,10 @@ class AtharApp {
         const text = SUPPORT_CONFIG.shareUrl
           ? `${SUPPORT_CONFIG.shareText}\n${SUPPORT_CONFIG.shareUrl}`
           : SUPPORT_CONFIG.shareText;
-        navigator.clipboard.writeText(text)
-          .then(() => showToast('تم نسخ رسالة المشاركة — انشرها لتنال الثواب 🤲', 'success'))
-          .catch(() => showToast('تعذر نسخ الرسالة', 'error'));
+        this.copyTextToClipboard(text).then((ok) => {
+          if (ok) showToast('تم نسخ رسالة المشاركة — انشرها لتنال الثواب 🤲', 'success');
+          else showToast('تعذر نسخ الرسالة', 'error');
+        });
       }
     });
 
@@ -2619,9 +3719,18 @@ class AtharApp {
   // ─── THEME LIST & QUICK-LINKS SOURCE (SETTINGS) ─────────────────────────────
 
   updateThemeListVisibility() {
-    const source = SettingsModule.getSetting('bgSource') || 'pixabay_nature';
+    const source = SettingsModule.getSetting('bgSource') || 'gradient';
     const box = document.getElementById('bg-presets-container');
-    if (box) box.style.display = source.startsWith('pixabay_') ? 'none' : '';
+    const refreshBtnSettings = document.getElementById('btn-refresh-bg-settings')?.closest('.settings-item');
+    const blurSetting = document.getElementById('setting-bg-blur')?.closest('.settings-item');
+
+    // Royal themes list is always visible so the user can easily select Royal Gold or other themes
+    if (box) box.style.display = 'flex';
+
+    // Show photo refresh button & blur slider only when using Pixabay photo sources
+    const isPhoto = source.startsWith('pixabay_');
+    if (refreshBtnSettings) refreshBtnSettings.style.display = isPhoto ? 'flex' : 'none';
+    if (blurSetting) blurSetting.style.display = isPhoto ? 'flex' : 'none';
   }
 
   bindThemeAndQuickLinkSettings() {
@@ -2680,14 +3789,14 @@ class AtharApp {
       if (!document.hidden && SettingsModule.getSetting('quickLinksSource') !== 'custom') this.loadQuickLinks();
     });
 
-    // 15-minute prayer reminder
+    // 15 & 5-minute pre-prayer reminders
     const soonToggle = document.getElementById('setting-prayer-soon-notification');
     if (soonToggle) {
       soonToggle.checked = SettingsModule.getSetting('prayerSoonNotification') !== false;
       soonToggle.addEventListener('change', async (e) => {
         await SettingsModule.setSetting('prayerSoonNotification', e.target.checked);
         chrome.runtime?.sendMessage?.({ action: 'refreshPrayerAlarms' });
-        showToast(e.target.checked ? 'تم تفعيل التنبيه قبل الأذان بـ ١٥ دقيقة' : 'تم تعطيل التنبيه قبل الأذان', 'info');
+        showToast(e.target.checked ? 'تم تفعيل التنبيه قبل الأذان بـ ١٥ و ٥ دقائق' : 'تم تعطيل التنبيه قبل الأذان', 'info');
       });
     }
   }
@@ -2699,10 +3808,25 @@ class AtharApp {
     const weatherWidget = document.getElementById('weather-widget');
     const weatherPopover = document.getElementById('weather-popover');
     if (weatherWidget) {
-      weatherWidget.addEventListener('click', (e) => {
+      weatherWidget.addEventListener('click', async (e) => {
         e.stopPropagation();
         if (weatherPopover) {
-          weatherPopover.hidden = !weatherPopover.hidden;
+          const willOpen = weatherPopover.hidden;
+          weatherPopover.hidden = !willOpen;
+          weatherWidget.setAttribute('aria-expanded', String(willOpen));
+          if (willOpen) {
+            if (this.weatherData || WeatherModule.currentData) {
+              this.renderWeather(this.weatherData || WeatherModule.currentData);
+            } else {
+              await this.initWeather();
+            }
+          }
+        }
+      });
+      weatherWidget.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          weatherWidget.click();
         }
       });
       weatherWidget.addEventListener('contextmenu', async (e) => {
@@ -2710,10 +3834,37 @@ class AtharApp {
         await this.refreshWeather(true);
       });
     }
-    document.addEventListener('click', (e) => {
-      if (weatherWidget && weatherPopover && !weatherPopover.hidden) {
-        if (!weatherWidget.contains(e.target)) {
+
+    if (weatherPopover) {
+      weatherPopover.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+
+      const btnCloseWeather = document.getElementById('btn-close-weather-popover');
+      if (btnCloseWeather) {
+        btnCloseWeather.addEventListener('click', (e) => {
+          e.stopPropagation();
           weatherPopover.hidden = true;
+          if (weatherWidget) weatherWidget.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      const btnRefreshWeather = document.getElementById('btn-refresh-weather');
+      if (btnRefreshWeather) {
+        btnRefreshWeather.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          btnRefreshWeather.classList.add('weather-spinning');
+          await this.refreshWeather(true);
+          btnRefreshWeather.classList.remove('weather-spinning');
+        });
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      if (weatherPopover && !weatherPopover.hidden) {
+        if (weatherWidget && !weatherWidget.contains(e.target) && !weatherPopover.contains(e.target)) {
+          weatherPopover.hidden = true;
+          weatherWidget.setAttribute('aria-expanded', 'false');
         }
       }
     });
@@ -2754,32 +3905,17 @@ class AtharApp {
     document.getElementById('btn-next-verse')?.addEventListener('click', () => this.fetchNextVerse());
 
     // Audio Player buttons
-    document.getElementById('audio-play-pause')?.addEventListener('click', () => {
-      const audioEl = document.getElementById('quran-audio');
-      if (audioEl.paused) {
-        audioEl.play();
-        this.isPlaying = true;
-        document.getElementById('audio-icon-play').style.display = 'none';
-        document.getElementById('audio-icon-pause').style.display = 'block';
-      } else {
-        audioEl.pause();
-        this.isPlaying = false;
-        document.getElementById('audio-icon-play').style.display = 'block';
-        document.getElementById('audio-icon-pause').style.display = 'none';
-      }
-    });
+    document.getElementById('audio-play-pause')?.addEventListener('click', () => this.toggleAudio());
 
     document.getElementById('audio-close')?.addEventListener('click', () => this.stopAudio());
 
     // Progress bar seeking
     document.getElementById('audio-progress-bar')?.addEventListener('click', (e) => {
       const bar = e.currentTarget;
-      const audioEl = document.getElementById('quran-audio');
-      if (audioEl && audioEl.duration) {
-        const rect = bar.getBoundingClientRect();
-        const clickX = e.clientX - rect.left;
-        const pct = clickX / rect.width;
-        audioEl.currentTime = pct * audioEl.duration;
+      const rect = bar.getBoundingClientRect();
+      if (rect.width > 0) {
+        const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        this.quranPlayer?.seekToFraction(pct);
       }
     });
 
@@ -2796,7 +3932,11 @@ class AtharApp {
         const whatsNew = document.getElementById('whats-new-modal');
         const quickModal = document.getElementById('quick-link-modal');
         const surahModal = document.getElementById('surah-picker-modal');
+        const shareVerseModal = document.getElementById('share-verse-modal');
+        const shareThawabModal = document.getElementById('share-thawab-modal');
         if (surahModal) surahModal.style.display = 'none';
+        if (shareVerseModal) shareVerseModal.style.display = 'none';
+        if (shareThawabModal) shareThawabModal.style.display = 'none';
         if (customModal) customModal.style.display = 'none';
         if (whatsNew) whatsNew.style.display = 'none';
         if (quickModal) quickModal.style.display = 'none';
@@ -2812,6 +3952,76 @@ class AtharApp {
 
   // ─── SETTINGS UI BINDINGS ───────────────────────────────────────────────────
 
+  async handleUILanguageChange(lang) {
+    await SettingsModule.setSetting('uiLanguage', lang);
+
+    // Synchronize default verse translation with selected UI language
+    let targetTranslation = 'ar';
+    if (lang === 'en') {
+      targetTranslation = 'eng-abdelhaleem';
+    } else if (lang === 'fr') {
+      targetTranslation = 'fra-hamidullah';
+    } else if (lang === 'tr') {
+      targetTranslation = 'tur-diyanetisleri';
+    } else {
+      // Arabic: pure Arabic with no foreign translation
+      targetTranslation = 'ar';
+    }
+
+    if (targetTranslation === 'ar') {
+      await SettingsModule.setSetting('language', 'ar');
+      await SettingsModule.setSetting('translation', 'ar');
+      QuranModule.setTranslation(null);
+    } else {
+      await SettingsModule.setSetting('language', 'translated');
+      await SettingsModule.setSetting('translation', targetTranslation);
+      QuranModule.setTranslation(targetTranslation);
+    }
+
+    // Update the translation selector dropdown in Settings panel
+    const langSelect = document.getElementById('setting-language');
+    if (langSelect) {
+      langSelect.value = targetTranslation;
+    }
+
+    // Apply UI translations to all DOM elements
+    this.applyUILanguage(lang);
+    this.startClock();
+    this.updatePrayerTimesDisplay();
+    this.tickCountdown();
+    this.refreshWeather(true);
+
+    // Fetch and re-render current verse translation immediately
+    if (this.currentVerse && this.currentVerse.surah) {
+      if (targetTranslation === 'ar') {
+        this.currentVerse.translation = '';
+        this.renderVerse(this.currentVerse);
+      } else {
+        try {
+          const sNum = this.currentVerse.surah.number;
+          const aNum = this.currentVerse.numberInSurah;
+          const updatedVerse = await QuranModule.fetchAyahBySurah(sNum, aNum, targetTranslation);
+          if (updatedVerse) {
+            this.currentVerse = updatedVerse;
+          }
+          this.renderVerse(this.currentVerse);
+        } catch (err) {
+          console.warn('Could not fetch new verse translation:', err);
+          this.renderVerse(this.currentVerse);
+        }
+      }
+    }
+
+    const toastMsg = lang === 'ar' 
+      ? 'تم تغيير لغة الواجهة والترجمة إلى العربية' 
+      : (lang === 'fr' 
+        ? 'Langue et traduction mises à jour en Français' 
+        : (lang === 'tr' 
+          ? 'Arayüz ve çeviri Türkçe olarak güncellendi' 
+          : 'Interface language and verse translation updated to English'));
+    showToast(toastMsg, 'success');
+  }
+
   bindSettingsEvents() {
     // Theme Mode Toggle in Settings
     const toggleDarkBtn = document.getElementById('toggle-dark-mode');
@@ -2820,10 +4030,10 @@ class AtharApp {
     toggleDarkBtn?.addEventListener('click', () => this.applyThemeMode('dark'));
     toggleLightBtn?.addEventListener('click', () => this.applyThemeMode('light'));
 
-    // Background Source Selector (Pixabay Nature / Islamic / Luxury Gradients)
+    // Background Source Selector (Luxury Royal Gradients / Pixabay Nature / Islamic)
     const bgSourceSelect = document.getElementById('setting-bg-source');
     if (bgSourceSelect) {
-      bgSourceSelect.value = SettingsModule.getSetting('bgSource') || 'pixabay_nature';
+      bgSourceSelect.value = SettingsModule.getSetting('bgSource') || 'gradient';
       bgSourceSelect.addEventListener('change', async (e) => {
         const val = e.target.value;
         await SettingsModule.setSetting('bgSource', val);
@@ -2839,12 +4049,7 @@ class AtharApp {
       uiLangSelect.value = SettingsModule.getSetting('uiLanguage') || 'ar';
       uiLangSelect.addEventListener('change', async (e) => {
         const lang = e.target.value;
-        await SettingsModule.setSetting('uiLanguage', lang);
-        this.applyUILanguage(lang);
-        this.startClock();
-        this.updatePrayerTimesDisplay();
-        this.refreshWeather(true);
-        showToast(lang === 'ar' ? 'تم تغيير لغة الواجهة' : 'Interface language updated', 'success');
+        await this.handleUILanguageChange(lang);
       });
     }
 
@@ -2858,35 +4063,81 @@ class AtharApp {
         if (edition === 'ar') {
           await SettingsModule.setSetting('language', 'ar');
           QuranModule.setTranslation(null);
+          if (this.currentVerse) {
+            this.currentVerse.translation = '';
+            this.renderVerse(this.currentVerse);
+          }
         } else {
           await SettingsModule.setSetting('language', 'translated');
           QuranModule.setTranslation(edition);
+          if (this.currentVerse && this.currentVerse.surah) {
+            try {
+              const updated = await QuranModule.fetchAyahBySurah(
+                this.currentVerse.surah.number,
+                this.currentVerse.numberInSurah,
+                edition
+              );
+              if (updated && updated.translation) {
+                this.currentVerse.translation = updated.translation;
+              }
+              this.renderVerse(this.currentVerse);
+            } catch (err) {
+              console.warn('Could not fetch updated translation:', err);
+              this.renderVerse(this.currentVerse);
+            }
+          }
         }
-        await this.loadQuranVerse();
-        showToast('تم حفظ ترجمة القرآن المختارة', 'success');
+        showToast(SettingsModule.getSetting('uiLanguage') === 'ar' ? 'تم حفظ ترجمة القرآن المختارة' : 'Quran translation updated', 'success');
       });
     }
 
-    // Reciter Selector (18 Famous Reciters)
+    // Reciter Selector (45 Verified Arabic Reciters)
     const reciterSelect = document.getElementById('setting-reciter');
     if (reciterSelect) {
       const reciterId = SettingsModule.getSetting('reciter') || 'ar.alafasy';
       reciterSelect.value = reciterId;
       reciterSelect.addEventListener('change', async (e) => {
         const mappedId = e.target.value;
+        const activeLang = SettingsModule.getSetting('uiLanguage') || 'ar';
         await SettingsModule.setSetting('reciter', mappedId);
         QuranModule.setReciter(mappedId);
-        showToast('تم تغيير القارئ بنجاح', 'success');
+
+        // Update reciter display name in the player
+        const surahNum = this.currentVerse?.surah?.number || 1;
+        const ayahNum = this.currentVerse?.numberInSurah || 1;
+        const verseGlobalNum = this.currentVerse?.number || 1;
+        const audioInfo = QuranModule.getVerseAudioUrls(mappedId, surahNum, ayahNum, verseGlobalNum, activeLang);
+        const reciterNameEl = document.getElementById('audio-reciter-name');
+        if (reciterNameEl) reciterNameEl.textContent = audioInfo.reciterName;
+
+        // If audio is actively playing, immediately restart playback with the new reciter's voice
+        if (this.isPlaying) {
+          await this.playAudioInternal();
+        } else {
+          if (this.isPaused) this.stopAudio();
+          this.preloadNextAyah();
+        }
+        showToast(activeLang === 'ar' ? 'تم تغيير القارئ بنجاح' : 'Reciter updated successfully', 'success');
       });
     }
 
-    // Continue-surah toggle
+    // Continue-surah toggle (إكمال السورة تلقائياً)
     const autoPlayToggle = document.getElementById('setting-auto-play-surah');
     if (autoPlayToggle) {
       autoPlayToggle.checked = SettingsModule.getSetting('autoPlaySurah') !== false;
       autoPlayToggle.addEventListener('change', async (e) => {
         this.autoPlaySurah = e.target.checked;
         await SettingsModule.setSetting('autoPlaySurah', e.target.checked);
+        this.updateAutoplayUI(this.autoPlaySurah);
+        this.quranPlayer?.rescheduleNext();
+        const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+        showToast(
+          this.autoPlaySurah
+            ? (isAr ? 'تم تفعيل إكمال السورة تلقائياً (التلاوة المستمرة)' : 'Continuous recitation enabled')
+            : (isAr ? 'تم تعطيل إكمال السورة تلقائياً' : 'Continuous recitation disabled'),
+          'info',
+          2000
+        );
       });
     }
 
@@ -2899,13 +4150,14 @@ class AtharApp {
       });
     }
 
-    // Azan Voice Selector
+    // Azan Voice Selector (36 Verified Voices)
     const azanVoiceSelect = document.getElementById('setting-azan-voice');
     if (azanVoiceSelect) {
       azanVoiceSelect.value = SettingsModule.getSetting('azanVoice') || 'makkah';
       azanVoiceSelect.addEventListener('change', async (e) => {
+        const activeLang = SettingsModule.getSetting('uiLanguage') || 'ar';
         await SettingsModule.setSetting('azanVoice', e.target.value);
-        showToast('تم اختيار صوت الأذان', 'success');
+        showToast(activeLang === 'ar' ? 'تم اختيار صوت الأذان' : 'Azan voice updated', 'success');
       });
     }
 
@@ -2920,22 +4172,10 @@ class AtharApp {
         const data = await PrayerModule.initPrayer();
         this.prayerTimings = data.prayerTimes;
         this.updatePrayerTimesDisplay();
+        if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
+          chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
+        }
         showToast('تم تحديث طريقة حساب المواقيت', 'success');
-      });
-    }
-
-    // Asr Madhab (Shafi/Hanbali/Maliki vs Hanafi)
-    const madhabSelect = document.getElementById('setting-madhab');
-    if (madhabSelect) {
-      madhabSelect.value = SettingsModule.getSetting('madhab') || 'shafi';
-      madhabSelect.addEventListener('change', async (e) => {
-        const madhab = e.target.value;
-        await SettingsModule.setSetting('madhab', madhab);
-        PrayerModule.setMadhab(madhab);
-        const data = await PrayerModule.initPrayer();
-        this.prayerTimings = data.prayerTimes;
-        this.updatePrayerTimesDisplay();
-        showToast('تم تحديث مذهب صلاة العصر', 'success');
       });
     }
 
@@ -2956,6 +4196,7 @@ class AtharApp {
       btn12.classList.add('active');
       btn24.classList.remove('active');
       await SettingsModule.setSetting('timeFormat', '12');
+      this.tickClock();
       this.updatePrayerTimesDisplay();
     });
 
@@ -2963,6 +4204,7 @@ class AtharApp {
       btn24.classList.add('active');
       btn12.classList.remove('active');
       await SettingsModule.setSetting('timeFormat', '24');
+      this.tickClock();
       this.updatePrayerTimesDisplay();
     });
 
@@ -3088,11 +4330,20 @@ class AtharApp {
               locationName: 'تم التحديد بنجاح'
             });
 
+            if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+              await chrome.storage.local.set({ savedLocation: { latitude, longitude } });
+              await chrome.storage.local.remove(['cachedPrayerTimes', 'cachedPrayerTimings', 'prayerCacheDate']);
+            }
+
             locText.textContent = 'تم تحديد موقعك بدقة';
             const data = await PrayerModule.initPrayer();
             this.prayerTimings = data.prayerTimes;
             this.updatePrayerTimesDisplay();
-            showToast('تم تحديث مواقيت الصلاة لموقعك', 'success');
+            this.refreshWeather(true);
+            if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
+              chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
+            }
+            showToast('تم تحديث مواقيت الصلاة والطقس لموقعك بدقة', 'success');
           },
           (err) => {
             console.error('Geo error:', err);
@@ -3114,6 +4365,32 @@ class AtharApp {
           chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
         }
         showToast(e.target.checked ? 'تم تفعيل إشعارات الصلاة' : 'تم تعطيل إشعارات الصلاة', 'info');
+      });
+    }
+
+    // Automatic Azan Sound playback toggle
+    const toggleAzanSound = document.getElementById('setting-azan-sound-notification');
+    if (toggleAzanSound) {
+      toggleAzanSound.checked = SettingsModule.getSetting('azanSoundNotification') !== false;
+      toggleAzanSound.addEventListener('change', async (e) => {
+        await SettingsModule.setSetting('azanSoundNotification', e.target.checked);
+        if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
+          chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
+        }
+        showToast(e.target.checked ? 'تم تفعيل تشغيل الأذان في المتصفح تلقائياً' : 'تم تعطيل صوت الأذان التلقائي', 'info');
+      });
+    }
+
+    // Azkar Morning & Evening Notification toggle
+    const toggleAzkarNotif = document.getElementById('setting-azkar-notification');
+    if (toggleAzkarNotif) {
+      toggleAzkarNotif.checked = SettingsModule.getSetting('azkarNotification') === true;
+      toggleAzkarNotif.addEventListener('change', async (e) => {
+        await SettingsModule.setSetting('azkarNotification', e.target.checked);
+        if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
+          chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
+        }
+        showToast(e.target.checked ? 'تم تفعيل تنبيه أذكار الصباح والمساء' : 'تم تعطيل تنبيه الأذكار', 'info');
       });
     }
   }

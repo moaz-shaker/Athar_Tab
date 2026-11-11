@@ -26,7 +26,7 @@ const DEFAULT_SETTINGS = {
   quickLinksSource: "custom", // "custom" | "recent" (open tabs) | "top" (most visited)
   prayerSoonNotification: true,
   autoVerse: true,
-  bgSource: 'pixabay_nature', // 'pixabay_nature', 'pixabay_islamic', 'pixabay_all', 'gradient'
+  bgSource: 'gradient', // default to luxury royal themes ('royal_gold')
   bgBlur: 0, // 0 to 25 px blur
   bgType: 'gradient',
   bgPreset: 'royal_gold',

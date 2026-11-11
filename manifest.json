@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Athar TAB - القرآن الكريم",
-  "short_name": "Athar TAB",
-  "version": "1.2.0",
-  "description": "Transform your new tab into a beautiful Islamic dashboard with Quran verses, prayer times, Azkar, and stunning backgrounds. - حوّل تبويبك الجديد إلى لوحة إسلامية جميلة",
-  "author": "Athar TAB",
+  "name": "Athar Tab - القرآن الكريم",
+  "short_name": "Athar Tab",
+  "version": "1.0.0",
+  "description": "Islamic new tab with Quran, prayer times & Azkar.",
+  "author": "Moaz Shaker",
   "chrome_url_overrides": {
     "newtab": "newtab.html"
   },
@@ -14,7 +14,9 @@
     "notifications",
     "alarms",
     "tabs",
-    "topSites"
+    "topSites",
+    "offscreen",
+    "clipboardWrite"
   ],
   "host_permissions": [
     "https://api.alquran.cloud/*",
@@ -48,7 +50,7 @@
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
     },
-    "default_title": "Athar TAB"
+    "default_title": "Athar Tab"
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: data:;"

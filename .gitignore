@@ -1,0 +1,10 @@
+# Local agent / tooling state
+.claude/
+
+# Distribution packages & external archives
+*.zip
+*.rar
+
+# OS metadata
+.DS_Store
+Thumbs.db

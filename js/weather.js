@@ -124,6 +124,9 @@ class WeatherModule {
       isDay: cur.is_day === 1,
       humidity: cur.humidity || 0,
       windKph: Math.round(cur.wind_kph || 0),
+      uv: typeof cur.uv !== 'undefined' ? cur.uv : 0,
+      pressureMb: Math.round(cur.pressure_mb || 0),
+      visibilityKm: Math.round(cur.vis_km || 0),
       timestamp: Date.now()
     };
   }
