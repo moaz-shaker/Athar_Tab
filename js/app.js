@@ -21,7 +21,7 @@ import QuranModule from './quran.js';
 import AzkarModule from './azkar.js';
 import PixabayModule from './pixabay.js';
 import WeatherModule from './weather.js';
-import { AZAN_AUDIO_URLS, AZAN_VOICES } from './config.js';
+import { SUPPORT_CONFIG, AZAN_AUDIO_URLS, AZAN_VOICES } from './config.js';
 import { GaplessQuranPlayer } from './gaplessPlayer.js';
 import { buildExtraLocales, intlLocale, defaultTranslationFor } from './i18n_extra.js';
 
@@ -2651,7 +2651,8 @@ class AtharApp {
     const tafseerTitle = document.getElementById('tafseer-title');
     if (tafseerTitle) tafseerTitle.textContent = trans.tafseerTitle;
 
-    // Footer Right
+    // Footer Left & Right
+    setBtnText('btn-share-thawab', trans.shareThawab);
     setBtnText('btn-azkar', trans.azkar);
     setBtnText('btn-bookmarks', trans.bookmarks);
 
@@ -2923,6 +2924,16 @@ class AtharApp {
     const btnCloseShareVerseFooter = document.getElementById('btn-close-share-verse-footer');
     if (btnCloseShareVerseFooter) btnCloseShareVerseFooter.textContent = trans.btnClose;
 
+    const shareModalTitle = document.querySelector('#share-thawab-modal .custom-modal-title span');
+    if (shareModalTitle) shareModalTitle.textContent = trans.shareModalTitle;
+    const shareHadith = document.querySelector('.thawab-hadith-box .thawab-hadith-text');
+    if (shareHadith) shareHadith.textContent = trans.shareModalHadith;
+    const shareIntro = document.querySelector('.share-modal-intro');
+    if (shareIntro) shareIntro.textContent = trans.shareModalIntro;
+    const shareLabel = document.querySelector('.share-label');
+    if (shareLabel) shareLabel.textContent = trans.shareLinkLabel;
+    setBtnText('btn-copy-share-link', trans.btnCopyLink);
+
     const surahPickerTitle = document.querySelector('#surah-picker-modal .custom-modal-title span');
     if (surahPickerTitle) surahPickerTitle.textContent = trans.surahPickerTitle;
     const pickerSearch = document.getElementById('picker-search-input');
@@ -3101,6 +3112,34 @@ class AtharApp {
     }
   }
 
+  openShareThawabModal() {
+    const modal = document.getElementById('share-thawab-modal');
+    if (!modal) return;
+
+    const shareUrl = SUPPORT_CONFIG.shareUrl || 'https://github.com/moaz-shaker/Athar_Tab';
+    const linkInput = document.getElementById('share-extension-link');
+    if (linkInput) linkInput.value = shareUrl;
+
+    const shareMsg = `${SUPPORT_CONFIG.shareText}\n${shareUrl}`;
+    const enc = encodeURIComponent(shareMsg);
+
+    const waBtn = document.getElementById('share-thawab-wa');
+    if (waBtn) waBtn.href = `https://api.whatsapp.com/send?text=${enc}`;
+
+    const tgBtn = document.getElementById('share-thawab-tg');
+    if (tgBtn) tgBtn.href = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(SUPPORT_CONFIG.shareText)}`;
+
+    const xBtn = document.getElementById('share-thawab-x');
+    if (xBtn) xBtn.href = `https://twitter.com/intent/tweet?text=${enc}`;
+
+    modal.style.display = 'flex';
+  }
+
+  closeShareThawabModal() {
+    const modal = document.getElementById('share-thawab-modal');
+    if (modal) modal.style.display = 'none';
+  }
+
   async setQuickLinksMode(mode) {
     await SettingsModule.setSetting('quickLinksSource', mode);
     const sel = document.getElementById('setting-quick-links-source');
@@ -3264,6 +3303,42 @@ class AtharApp {
       }
     });
 
+
+    // Share Thawab Modal open/close & copy link
+    const shareThawabModal = document.getElementById('share-thawab-modal');
+    const closeShareThawabBtn = document.getElementById('btn-close-share-thawab');
+    const closeShareThawabFooterBtn = document.getElementById('btn-close-share-thawab-footer');
+    const copyShareLinkBtn = document.getElementById('btn-copy-share-link');
+
+    const closeShareThawab = () => {
+      if (shareThawabModal) shareThawabModal.style.display = 'none';
+    };
+
+    closeShareThawabBtn?.addEventListener('click', closeShareThawab);
+    closeShareThawabFooterBtn?.addEventListener('click', closeShareThawab);
+    shareThawabModal?.addEventListener('click', (e) => {
+      if (e.target === shareThawabModal) closeShareThawab();
+    });
+
+    copyShareLinkBtn?.addEventListener('click', async () => {
+      const linkInput = document.getElementById('share-extension-link');
+      const shareUrl = linkInput ? linkInput.value : (SUPPORT_CONFIG.shareUrl || 'https://github.com/moaz-shaker/Athar_Tab');
+      const text = `${SUPPORT_CONFIG.shareText}\n${shareUrl}`;
+      const success = await this.copyTextToClipboard(text);
+      if (success) {
+        copyShareLinkBtn.classList.add('copied');
+        const origSpan = copyShareLinkBtn.querySelector('span');
+        const orig = origSpan ? origSpan.textContent : '';
+        if (origSpan) origSpan.textContent = 'تم النسخ ✓';
+        showToast('تم نسخ رسالة المشاركة — انشرها لتنال الثواب 🤲', 'success');
+        setTimeout(() => {
+          copyShareLinkBtn.classList.remove('copied');
+          if (origSpan) origSpan.textContent = orig;
+        }, 2000);
+      } else {
+        showToast('تعذر النسخ', 'error');
+      }
+    });
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -4020,6 +4095,7 @@ class AtharApp {
     document.getElementById('btn-bookmarks')?.addEventListener('click', () => this.openPanel('bookmarks-panel'));
     document.getElementById('btn-settings')?.addEventListener('click', () => this.openPanel('settings-panel'));
     document.getElementById('btn-settings-bottom')?.addEventListener('click', () => this.openPanel('settings-panel'));
+    document.getElementById('btn-share-thawab')?.addEventListener('click', () => this.openShareThawabModal());
 
     // Panel close buttons
     document.getElementById('azkar-close')?.addEventListener('click', () => this.closeAllPanels());
