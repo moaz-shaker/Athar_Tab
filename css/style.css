@@ -5143,3 +5143,124 @@ body.has-bg-image .background-overlay {
   .quran-card.is-playing .quran-arabic,
   .verse-state-chip .eq i { animation: none; }
 }
+
+
+/* =========================================
+   31. WEATHER CARD (gradient, forecast strip)
+   ========================================= */
+.weather-popover.wx-card {
+  width: 340px;
+  padding: 22px 20px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  text-align: center;
+  background: linear-gradient(160deg, #4f56d8 0%, #7b8cf0 55%, #a9c0f8 100%);
+  box-shadow: 0 24px 56px -12px rgba(18, 24, 90, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+  transition: background 0.4s ease;
+}
+.weather-popover.wx-card.wx-clear { background: linear-gradient(160deg, #1f7ae0 0%, #3fa7f0 55%, #8fd3fa 100%); }
+.weather-popover.wx-card.wx-rain  { background: linear-gradient(160deg, #3b4a6b 0%, #5b6f94 55%, #8fa3c4 100%); }
+.weather-popover.wx-card.wx-storm { background: linear-gradient(160deg, #2a2f4a 0%, #4a4570 55%, #7a6fa0 100%); }
+.weather-popover.wx-card.wx-night { background: linear-gradient(160deg, #111a3d 0%, #26356e 55%, #4a5fa8 100%); }
+
+/* force readable white text in both theme modes */
+.weather-popover.wx-card,
+[data-theme-mode="light"] .weather-popover.wx-card {
+  background-color: transparent;
+  color: #fff;
+}
+[data-theme-mode="light"] .weather-popover.wx-card.wx-day   { background: linear-gradient(160deg, #4f56d8 0%, #7b8cf0 55%, #a9c0f8 100%); }
+[data-theme-mode="light"] .weather-popover.wx-card.wx-clear { background: linear-gradient(160deg, #1f7ae0 0%, #3fa7f0 55%, #8fd3fa 100%); }
+[data-theme-mode="light"] .weather-popover.wx-card.wx-rain  { background: linear-gradient(160deg, #3b4a6b 0%, #5b6f94 55%, #8fa3c4 100%); }
+[data-theme-mode="light"] .weather-popover.wx-card.wx-storm { background: linear-gradient(160deg, #2a2f4a 0%, #4a4570 55%, #7a6fa0 100%); }
+[data-theme-mode="light"] .weather-popover.wx-card.wx-night { background: linear-gradient(160deg, #111a3d 0%, #26356e 55%, #4a5fa8 100%); }
+
+/* header: centered city, close button in the corner */
+.wx-card .weather-popover-header {
+  position: relative;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+}
+.wx-card .weather-location-wrap { justify-content: center; }
+.wx-card .popover-city,
+[data-theme-mode="light"] .wx-card .popover-city { color: #fff; font-size: 1.15rem; font-weight: 600; letter-spacing: 0.01em; }
+.wx-card .weather-loc-pin,
+[data-theme-mode="light"] .wx-card .weather-loc-pin { color: #fff; }
+.wx-card .weather-header-actions { position: absolute; inset-inline-end: -6px; top: -8px; }
+.wx-card .weather-action-btn,
+[data-theme-mode="light"] .wx-card .weather-action-btn { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.12); border-color: transparent; }
+.wx-card .weather-action-btn:hover { background: rgba(255,255,255,0.24); color: #fff; }
+
+.wx-date { margin-top: 4px; font-size: 0.95rem; color: rgba(255, 255, 255, 0.78); font-variant-numeric: tabular-nums; }
+
+.wx-hero { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 14px 0 6px; direction: ltr; }
+.wx-hero-icon { width: 84px; height: 84px; color: #fff; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.18)); display: inline-flex; }
+.wx-hero-icon svg { width: 100%; height: 100%; }
+.wx-hero-temp { font-size: 4.6rem; font-weight: 300; line-height: 1; letter-spacing: -0.02em; color: #fff; font-variant-numeric: tabular-nums; }
+
+.wx-range { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 10px; font-size: 1.05rem; color: rgba(255, 255, 255, 0.92); direction: ltr; }
+.wx-card .weather-hero-feels-lbl,
+[data-theme-mode="light"] .wx-card .weather-hero-feels-lbl { color: rgba(255, 255, 255, 0.92); }
+.wx-card .weather-hero-feels-val,
+[data-theme-mode="light"] .wx-card .weather-hero-feels-val { color: #fff; font-weight: 400; }
+.wx-condition,
+[data-theme-mode="light"] .wx-card .wx-condition { margin-top: 4px; font-size: 1.15rem; font-weight: 700; color: #fff; }
+
+.wx-today-label { margin: 18px 0 8px; text-align: start; font-size: 0.85rem; color: rgba(255, 255, 255, 0.85); }
+
+.wx-forecast {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 12px 6px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.wx-slot { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.wx-slot-time { font-size: 0.78rem; color: rgba(255, 255, 255, 0.88); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wx-slot-icon { width: 26px; height: 26px; color: #fff; display: inline-flex; }
+.wx-slot-icon svg { width: 100%; height: 100%; }
+.wx-slot-temp { font-size: 0.95rem; color: #fff; font-variant-numeric: tabular-nums; }
+.wx-card.wx-no-forecast .wx-today-label,
+.wx-card.wx-no-forecast .wx-forecast { display: none; }
+
+/* collapsible extra stats */
+.wx-more { margin-top: 12px; text-align: start; }
+.wx-more summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 8px 4px;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  transition: background 0.2s ease;
+}
+.wx-more summary::-webkit-details-marker { display: none; }
+.wx-more summary::after { content: '▾'; font-size: 0.8em; transition: transform 0.2s ease; }
+.wx-more[open] summary::after { transform: rotate(180deg); }
+.wx-more summary:hover { background: rgba(255, 255, 255, 0.12); }
+.wx-more summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.wx-card .weather-popover-grid { margin-top: 8px; }
+.wx-card .popover-stat-card,
+[data-theme-mode="light"] .wx-card .popover-stat-card { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.18); }
+.wx-card .popover-stat-card:hover,
+[data-theme-mode="light"] .wx-card .popover-stat-card:hover { background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.3); }
+.wx-card .stat-label, [data-theme-mode="light"] .wx-card .stat-label { color: rgba(255, 255, 255, 0.78); }
+.wx-card .stat-val, [data-theme-mode="light"] .wx-card .stat-val { color: #fff; }
+.wx-card .stat-card-icon { color: #fff; background: rgba(255, 255, 255, 0.16); }
+
+@media (max-width: 400px) {
+  .weather-popover.wx-card { width: calc(100vw - 32px); }
+  .wx-hero-temp { font-size: 3.8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .weather-popover.wx-card { transition: none; }
+}

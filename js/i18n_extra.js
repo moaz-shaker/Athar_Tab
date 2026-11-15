@@ -14,6 +14,7 @@ export const EXTRA_LOCALE_META = {
 
 const OVERRIDES = {
   ur: {
+    weatherToday: 'آج', weatherMore: 'مزید تفصیلات', weatherFeels: 'محسوس',
     labelAzkarNotification: 'اذکار کی اطلاعات (صبح و شام)', labelAutoPlaySurah: 'سورت خودکار مکمل کریں',
     appName: 'اثر ٹیب', hijriSuffix: 'ھ',
     fajr: 'فجر', sunrise: 'طلوعِ آفتاب', dhuhr: 'ظہر', asr: 'عصر', maghrib: 'مغرب', isha: 'عشاء',
@@ -43,6 +44,7 @@ const OVERRIDES = {
     testAzanTitle: 'اذان کی آواز سنیں'
   },
   id: {
+    weatherToday: 'Hari ini', weatherMore: 'Detail lainnya', weatherFeels: 'Terasa',
     labelAzkarNotification: 'Pengingat Dzikir Pagi & Petang', labelAutoPlaySurah: 'Tilawah Berkelanjutan',
     appName: 'Athar TAB', hijriSuffix: 'H',
     fajr: 'Subuh', sunrise: 'Terbit', dhuhr: 'Zuhur', asr: 'Asar', maghrib: 'Magrib', isha: 'Isya',
@@ -72,6 +74,7 @@ const OVERRIDES = {
     testAzanTitle: 'Dengarkan Suara Adzan'
   },
   es: {
+    weatherToday: 'Hoy', weatherMore: 'Más detalles', weatherFeels: 'Sensación',
     labelAzkarNotification: 'Alertas de Azkar de mañana y tarde', labelAutoPlaySurah: 'Recitación continua',
     appName: 'Athar TAB', hijriSuffix: 'H',
     fajr: 'Fayr', sunrise: 'Amanecer', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Magrib', isha: 'Isha',
@@ -101,6 +104,7 @@ const OVERRIDES = {
     testAzanTitle: 'Probar voz del Azan'
   },
   de: {
+    weatherToday: 'Heute', weatherMore: 'Mehr Details', weatherFeels: 'Gefühlt',
     labelAzkarNotification: 'Erinnerungen an Morgen- & Abend-Adhkar', labelAutoPlaySurah: 'Fortlaufende Rezitation',
     appName: 'Athar TAB', hijriSuffix: 'n. d. H.',
     fajr: 'Fadschr', sunrise: 'Sonnenaufgang', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Ischa',
@@ -130,6 +134,7 @@ const OVERRIDES = {
     testAzanTitle: 'Adhan-Stimme testen'
   },
   ru: {
+    weatherToday: 'Сегодня', weatherMore: 'Подробнее', weatherFeels: 'Ощущается',
     labelAzkarNotification: 'Напоминания об утренних и вечерних азкарах', labelAutoPlaySurah: 'Непрерывное чтение',
     appName: 'Athar TAB', hijriSuffix: 'г. х.',
     fajr: 'Фаджр', sunrise: 'Восход', dhuhr: 'Зухр', asr: 'Аср', maghrib: 'Магриб', isha: 'Иша',

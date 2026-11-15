@@ -304,7 +304,7 @@
         </div>
 
         <!-- Professional Floating Weather Details Widget -->
-        <div class="weather-popover" id="weather-popover" hidden>
+        <div class="weather-popover wx-card wx-day" id="weather-popover" hidden>
           <!-- Popover Header -->
           <div class="weather-popover-header">
             <div class="weather-location-wrap">
@@ -318,23 +318,29 @@
             </div>
           </div>
 
-          <!-- Hero Main Weather Display -->
-          <div class="weather-hero-card">
-            <div class="weather-hero-left">
-              <img class="weather-hero-icon" id="weather-popover-hero-icon" alt="" src="" style="display:none;">
-            </div>
-            <div class="weather-hero-right">
-              <div class="weather-hero-temp-row">
-                <span class="weather-hero-temp" id="weather-popover-temp">--°</span>
-              </div>
-              <div class="weather-hero-condition" id="weather-popover-cond">--</div>
-              <div class="weather-hero-feels">
-                <span class="weather-hero-feels-lbl">المحسوسة:</span>
-                <span class="weather-hero-feels-val" id="weather-popover-feels">--</span>
-              </div>
-            </div>
+          <!-- Date / time of the city -->
+          <div class="wx-date" id="weather-popover-date"></div>
+
+          <!-- Hero: icon + big temperature -->
+          <div class="wx-hero">
+            <span class="wx-hero-icon" id="weather-popover-hero-icon" aria-hidden="true"></span>
+            <span class="wx-hero-temp" id="weather-popover-temp">--°</span>
           </div>
 
+          <!-- Range, feels like, condition -->
+          <div class="wx-range">
+            <span id="weather-popover-range">--/--</span>
+            <span class="wx-feels"><span class="weather-hero-feels-lbl">Feels like</span> <span class="weather-hero-feels-val" id="weather-popover-feels">--</span></span>
+          </div>
+          <div class="wx-condition" id="weather-popover-cond">--</div>
+
+          <!-- Today forecast (4 slots, 3h apart) -->
+          <div class="wx-today-label" id="weather-today-label">Today</div>
+          <div class="wx-forecast" id="weather-forecast" role="list"></div>
+
+          <!-- More details -->
+          <details class="wx-more">
+            <summary id="weather-more-label">More details</summary>
           <!-- 6-Metric Professional Grid -->
           <div class="weather-popover-grid">
             <!-- Humidity -->
@@ -403,6 +409,7 @@
               </div>
             </div>
           </div>
+          </details>
         </div>
       </div>
     </footer>

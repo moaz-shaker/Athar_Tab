@@ -75,6 +75,9 @@ const UI_TRANSLATIONS = {
     whatsNew: 'ما الجديد',
     settings: 'الإعدادات',
     weatherTooltipFeels: 'المحسوسة:',
+    weatherToday: 'اليوم',
+    weatherMore: 'مزيد من التفاصيل',
+    weatherFeels: 'المحسوسة',
     weatherTooltipHum: 'الرطوبة',
     weatherTooltipWind: 'الرياح',
     weatherTooltipUv: 'مؤشر UV',
@@ -146,7 +149,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'الوضع الليلي 🌙',
     lightMode: 'الوضع النهاري ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'الإصدار ١.١.٠',
+    aboutVersion: 'الإصدار ١.١.١',
     aboutDesc: 'لوحة تبويب إسلامية متميزة تُلهمك بآيات من الذكر الحكيم مع كل تبويب جديد، مع مواقيت دقيقة للصلاة وأذكار يومية وتلاوات عذبة.',
     shareVerseModalTitle: 'مشاركة الآية الكريمة',
     btnCopyVerse: 'نسخ الآية الكريمة',
@@ -242,6 +245,9 @@ const UI_TRANSLATIONS = {
     whatsNew: "What's New",
     settings: 'Settings',
     weatherTooltipFeels: 'Feels like:',
+    weatherToday: 'Today',
+    weatherMore: 'More details',
+    weatherFeels: 'Feels like',
     weatherTooltipHum: 'Humidity',
     weatherTooltipWind: 'Wind',
     weatherTooltipUv: 'UV Index',
@@ -314,7 +320,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'Dark Mode 🌙',
     lightMode: 'Light Mode ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Version 1.1.0',
+    aboutVersion: 'Version 1.1.1',
     aboutDesc: 'A distinguished Islamic new tab dashboard inspiring you with Quranic verses on every tab, alongside accurate prayer times, daily azkar, and serene recitations.',
     shareVerseModalTitle: 'Share Holy Verse',
     btnCopyVerse: 'Copy Holy Verse',
@@ -410,6 +416,9 @@ const UI_TRANSLATIONS = {
     whatsNew: 'Nouveautés',
     settings: 'Paramètres',
     weatherTooltipFeels: 'Ressentie :',
+    weatherToday: 'Aujourd’hui',
+    weatherMore: 'Plus de détails',
+    weatherFeels: 'Ressentie',
     weatherTooltipHum: 'Humidité',
     weatherTooltipWind: 'Vent',
     weatherTooltipUv: 'Indice UV',
@@ -482,7 +491,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'Mode sombre 🌙',
     lightMode: 'Mode clair ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Version 1.1.0',
+    aboutVersion: 'Version 1.1.1',
     aboutDesc: 'Tableau de bord islamique avec versets du Coran, horaires de prière et Adhkar.',
     shareVerseModalTitle: 'Partager le verset',
     btnCopyVerse: 'Copier le verset',
@@ -578,6 +587,9 @@ const UI_TRANSLATIONS = {
     whatsNew: 'Yenilikler',
     settings: 'Ayarlar',
     weatherTooltipFeels: 'Hissedilen:',
+    weatherToday: 'Bugün',
+    weatherMore: 'Daha fazla ayrıntı',
+    weatherFeels: 'Hissedilen',
     weatherTooltipHum: 'Nem',
     weatherTooltipWind: 'Rüzgar',
     weatherTooltipUv: 'UV İndeksi',
@@ -650,7 +662,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'Karanlık Mod 🌙',
     lightMode: 'Aydınlık Mod ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Sürüm 1.1.0',
+    aboutVersion: 'Sürüm 1.1.1',
     aboutDesc: 'Yeni sekmenizi Kuran ayetleri, namaz vakitleri ve zikirlerle aydınlatan İslami başlangıç sayfası.',
     shareVerseModalTitle: 'Ayeti Paylaş',
     btnCopyVerse: 'Ayeti Kopyala',
@@ -2946,7 +2958,11 @@ class AtharApp {
 
     // Weather popover labels
     const feelsLabel = document.querySelector('.weather-hero-feels-lbl');
-    if (feelsLabel) feelsLabel.textContent = trans.weatherTooltipFeels;
+    if (feelsLabel) feelsLabel.textContent = trans.weatherFeels || String(trans.weatherTooltipFeels || '').replace(/\s*:\s*$/, '');
+    const todayLabel = document.getElementById('weather-today-label');
+    if (todayLabel) todayLabel.textContent = trans.weatherToday || 'Today';
+    const moreLabel = document.getElementById('weather-more-label');
+    if (moreLabel) moreLabel.textContent = trans.weatherMore || 'More details';
 
     const statHum = document.querySelector('.stat-label-hum');
     if (statHum) statHum.textContent = trans.weatherTooltipHum;
@@ -3047,13 +3063,67 @@ class AtharApp {
       const parts = [data.cityName, data.country].filter(Boolean);
       popCity.textContent = parts.join('، ') || (isAr ? 'الطقس الحالي' : 'Current Weather');
     }
-    if (popHeroIcon && data.conditionIcon) {
-      popHeroIcon.src = data.conditionIcon;
-      popHeroIcon.style.display = 'block';
+    if (popHeroIcon) popHeroIcon.innerHTML = WeatherModule.iconSvg(data.conditionCode, data.isDay);
+    if (popHeroTemp) popHeroTemp.textContent = `${tempVal}°`;
+
+    // Condition-aware gradient card
+    const popover = document.getElementById('weather-popover');
+    if (popover) {
+      popover.classList.remove('wx-day', 'wx-night', 'wx-rain', 'wx-clear', 'wx-storm');
+      popover.classList.add(WeatherModule.themeClass(data.conditionCode, data.isDay));
     }
-    if (popHeroTemp) popHeroTemp.textContent = `${tempVal}${tempSymbol}`;
+
+    // City date/time and today's range
+    const uiLang = SettingsModule.getSetting('uiLanguage') || 'ar';
+    const timeFmt = SettingsModule.getSetting('timeFormat') || '12';
+    const wxLocale = uiLang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : intlLocale(uiLang);
+    const parseLocal = (s) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(s || '');
+      return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null;
+    };
+    const popDate = document.getElementById('weather-popover-date');
+    const nowLocal = parseLocal(data.localtime);
+    if (popDate) {
+      if (nowLocal) {
+        const d = nowLocal.toLocaleDateString(wxLocale, { weekday: 'short', day: 'numeric', month: 'long' });
+        const tm = nowLocal.toLocaleTimeString(wxLocale, { hour: 'numeric', minute: '2-digit', hour12: timeFmt === '12' });
+        popDate.textContent = `${d} ${tm}`;
+      } else {
+        popDate.textContent = '';
+      }
+    }
+    const popRange = document.getElementById('weather-popover-range');
+    if (popRange) {
+      const hi = unit === 'f' ? data.maxF : data.maxC;
+      const lo = unit === 'f' ? data.minF : data.minC;
+      popRange.textContent = (hi !== undefined && lo !== undefined) ? `${hi}°/${lo}°` : '';
+    }
+
+    // Today forecast strip
+    const fcEl = document.getElementById('weather-forecast');
+    if (fcEl) {
+      fcEl.textContent = '';
+      (data.forecast || []).forEach((slot) => {
+        const when = parseLocal(slot.time);
+        const item = document.createElement('div');
+        item.className = 'wx-slot';
+        item.setAttribute('role', 'listitem');
+        const tEl = document.createElement('span');
+        tEl.className = 'wx-slot-time';
+        tEl.textContent = when ? when.toLocaleTimeString(wxLocale, { hour: 'numeric', minute: '2-digit', hour12: timeFmt === '12' }) : '';
+        const iEl = document.createElement('span');
+        iEl.className = 'wx-slot-icon';
+        iEl.innerHTML = WeatherModule.iconSvg(slot.code, slot.isDay);
+        const vEl = document.createElement('span');
+        vEl.className = 'wx-slot-temp';
+        vEl.textContent = `${unit === 'f' ? slot.tempF : slot.tempC}°`;
+        item.append(tEl, iEl, vEl);
+        fcEl.appendChild(item);
+      });
+      fcEl.closest('.wx-card')?.classList.toggle('wx-no-forecast', !(data.forecast || []).length);
+    }
     if (popCond) popCond.textContent = data.conditionText || (isAr ? 'صافٍ' : 'Clear');
-    if (popFeels) popFeels.textContent = `${feelsVal}${tempSymbol}`;
+    if (popFeels) popFeels.textContent = `${feelsVal}°`;
     if (popHum) popHum.textContent = `${data.humidity !== undefined && data.humidity !== null ? data.humidity : '--'}%`;
     if (popWind) {
       popWind.textContent = data.windKph !== undefined && data.windKph !== null
@@ -3350,7 +3420,7 @@ class AtharApp {
     const isEn = lang === 'en';
     const svgIcon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
     if (titleEl) {
-      titleEl.innerHTML = `${svgIcon} ${isEn ? "What's New in Athar TAB • Version 1.1.0" : "ما الجديد في أثر تاب • الإصدار ١.١.٠"}`;
+      titleEl.innerHTML = `${svgIcon} ${isEn ? "What's New in Athar TAB • Version 1.1.1" : "ما الجديد في أثر تاب • الإصدار ١.١.١"}`;
     }
 
     const items = isEn ? [
