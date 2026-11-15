@@ -899,7 +899,7 @@ class AtharApp {
     const root = document.documentElement;
     const bgLayer = document.getElementById('background-layer');
     const isLight = this.themeMode === 'light';
-    const bgSource = SettingsModule.getSetting('bgSource') || 'gradient';
+    const bgSource = SettingsModule.getSetting('bgSource') || 'pixabay_all';
     const isGradient = !bgSource.startsWith('pixabay_');
     const theme = THEMES[SettingsModule.getSetting('bgPreset')] || THEMES.royal_gold;
 
@@ -929,7 +929,7 @@ class AtharApp {
   // ─── BACKGROUND SYSTEM (PIXABAY NATURE & ISLAMIC) ────────────────────────────
 
   async applyBackground(forceRefresh = false) {
-    const bgSource = SettingsModule.getSetting('bgSource') || 'gradient';
+    const bgSource = SettingsModule.getSetting('bgSource') || 'pixabay_all';
     const container = this.dom?.bgContainer || document.getElementById('background-image-container');
     this.applyThemePalette();
 
@@ -987,7 +987,7 @@ class AtharApp {
     const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
 
     try {
-      const bgSource = SettingsModule.getSetting('bgSource') || 'gradient';
+      const bgSource = SettingsModule.getSetting('bgSource') || 'pixabay_all';
       if (!bgSource.startsWith('pixabay_')) {
         const presets = ['royal_gold', 'emerald_mosque', 'fajr_sky', 'sapphire_mihrab', 'andalusian_sunset', 'madinah_slate'];
         const current = SettingsModule.getSetting('bgPreset') || 'royal_gold';
@@ -3847,7 +3847,7 @@ class AtharApp {
   // ─── THEME LIST & QUICK-LINKS SOURCE (SETTINGS) ─────────────────────────────
 
   updateThemeListVisibility() {
-    const source = SettingsModule.getSetting('bgSource') || 'gradient';
+    const source = SettingsModule.getSetting('bgSource') || 'pixabay_all';
     const box = document.getElementById('bg-presets-container');
     const refreshBtnSettings = document.getElementById('btn-refresh-bg-settings')?.closest('.settings-item');
     const blurSetting = document.getElementById('setting-bg-blur')?.closest('.settings-item');
@@ -4167,7 +4167,7 @@ class AtharApp {
     // Background Source Selector (Luxury Royal Gradients / Pixabay Nature / Islamic)
     const bgSourceSelect = document.getElementById('setting-bg-source');
     if (bgSourceSelect) {
-      bgSourceSelect.value = SettingsModule.getSetting('bgSource') || 'gradient';
+      bgSourceSelect.value = SettingsModule.getSetting('bgSource') || 'pixabay_all';
       bgSourceSelect.addEventListener('change', async (e) => {
         const val = e.target.value;
         await SettingsModule.setSetting('bgSource', val);

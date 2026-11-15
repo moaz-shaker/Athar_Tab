@@ -57,6 +57,18 @@ async function closeOffscreenDocument() {
   } catch (_) {}
 }
 
+const PRAYER_NOTIF_TEXT = {
+  ar: { title: 'حيّ على الصلاة 🕌', body: (p) => 'حان الآن موعد ' + p, stop: 'إيقاف صوت الأذان ⏹️', names: { Fajr: 'صلاة الفجر', Dhuhr: 'صلاة الظهر', Asr: 'صلاة العصر', Maghrib: 'صلاة المغرب', Isha: 'صلاة العشاء' } },
+  en: { title: 'Time for Prayer 🕌', body: (p) => 'It is now time for ' + p, stop: 'Stop Azan ⏹️', names: { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' } },
+  fr: { title: 'Heure de la prière 🕌', body: (p) => 'Il est l’heure de ' + p, stop: 'Arrêter l’Adhan ⏹️', names: { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' } },
+  tr: { title: 'Namaz Vakti 🕌', body: (p) => p + ' vakti girdi', stop: 'Ezanı Durdur ⏹️', names: { Fajr: 'Sabah', Dhuhr: 'Öğle', Asr: 'İkindi', Maghrib: 'Akşam', Isha: 'Yatsı' } },
+  ur: { title: 'نماز کا وقت 🕌', body: (p) => p + ' کا وقت ہو گیا', stop: 'اذان بند کریں ⏹️', names: { Fajr: 'فجر', Dhuhr: 'ظہر', Asr: 'عصر', Maghrib: 'مغرب', Isha: 'عشاء' } },
+  id: { title: 'Waktu Shalat 🕌', body: (p) => 'Sekarang waktu ' + p, stop: 'Hentikan Adzan ⏹️', names: { Fajr: 'Subuh', Dhuhr: 'Zuhur', Asr: 'Asar', Maghrib: 'Magrib', Isha: 'Isya' } },
+  es: { title: 'Hora de la oración 🕌', body: (p) => 'Es hora de ' + p, stop: 'Detener el Azan ⏹️', names: { Fajr: 'Fayr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Magrib', Isha: 'Isha' } },
+  de: { title: 'Gebetszeit 🕌', body: (p) => 'Es ist Zeit für ' + p, stop: 'Adhan stoppen ⏹️', names: { Fajr: 'Fadschr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Ischa' } },
+  ru: { title: 'Время намаза 🕌', body: (p) => 'Наступило время: ' + p, stop: 'Остановить азан ⏹️', names: { Fajr: 'Фаджр', Dhuhr: 'Зухр', Asr: 'Аср', Maghrib: 'Магриб', Isha: 'Иша' } }
+};
+
 async function playAzanInBackground(voice) {
   try {
     const voiceKey = voice || 'makkah';
@@ -65,10 +77,14 @@ async function playAzanInBackground(voice) {
 
     const ready = await setupOffscreenDocument();
     if (ready) {
-      chrome.runtime.sendMessage({
-        action: 'playAzanAudio',
-        url: voiceUrl
-      }).catch((err) => console.warn('Could not send playAzanAudio message:', err));
+      // The offscreen page may still be booting; retry until its listener answers.
+      for (let i = 0; i < 6; i++) {
+        try {
+          const res = await chrome.runtime.sendMessage({ action: 'playAzanAudio', url: voiceUrl });
+          if (res) break;
+        } catch (_) { /* listener not ready yet */ }
+        await new Promise((r) => setTimeout(r, 400));
+      }
     }
   } catch (err) {
     console.error('Athar TAB: playAzanInBackground failed:', err);
@@ -99,8 +115,9 @@ chrome.runtime.onInstalled.addListener((details) => {
         timeFormat: '12',
         showSeconds: true,
         showBismillah: true,
-        bgType: 'gradient',
-        bgPreset: 'default',
+        bgType: 'image',
+        bgSource: 'pixabay_all',
+        bgPreset: 'royal_gold',
         prayerNotification: true,
         prayerSoonNotification: true,
         azanSoundNotification: true,
@@ -345,26 +362,20 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   // Exact Prayer Time notification (0 minutes)
   if (alarm.name.startsWith(ALARM_PRAYER_PREFIX)) {
     const prayer = alarm.name.replace(ALARM_PRAYER_PREFIX, '');
-    const prayerNamesAr = {
-      Fajr: 'صلاة الفجر',
-      Dhuhr: 'صلاة الظهر',
-      Asr: 'صلاة العصر',
-      Maghrib: 'صلاة المغرب',
-      Isha: 'صلاة العشاء'
-    };
-    const prayerNameAr = prayerNamesAr[prayer] || prayer;
-
     const syncData = await chrome.storage.sync.get(['settings']);
     const settings = syncData.settings || {};
+    const T = PRAYER_NOTIF_TEXT[settings.uiLanguage] || PRAYER_NOTIF_TEXT.ar;
+    const prayerName = T.names[prayer] || prayer;
+    const azanOn = settings.azanSoundNotification !== false;
 
-    // 1. Show Desktop Notification
-    if (settings.prayerNotification !== false) {
+    // 1. Show Desktop Notification (also whenever Azan audio plays, so it can always be stopped)
+    if (settings.prayerNotification !== false || azanOn) {
       chrome.notifications.create(`prayer_${prayer}_${Date.now()}`, {
         type: 'basic',
         iconUrl: 'icons/icon128.png',
-        title: 'حيّ على الصلاة 🕌',
-        message: `حان الآن موعد ${prayerNameAr}`,
-        buttons: [{ title: 'إيقاف صوت الأذان ⏹️' }],
+        title: T.title,
+        message: T.body(prayerName),
+        buttons: azanOn ? [{ title: T.stop }] : [],
         priority: 2,
         requireInteraction: true
       });
@@ -386,18 +397,21 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
  * Handle notification clicks & dismissals to stop background Azan
  */
 chrome.notifications.onButtonClicked?.addListener((notificationId) => {
+  if (!notificationId.startsWith('prayer_')) { chrome.notifications.clear(notificationId); return; }
   stopAzanInBackground();
   closeOffscreenDocument();
   chrome.notifications.clear(notificationId);
 });
 
 chrome.notifications.onClicked?.addListener((notificationId) => {
+  if (!notificationId.startsWith('prayer_')) { chrome.notifications.clear(notificationId); return; }
   stopAzanInBackground();
   closeOffscreenDocument();
   chrome.notifications.clear(notificationId);
 });
 
-chrome.notifications.onClosed?.addListener(() => {
+chrome.notifications.onClosed?.addListener((notificationId, byUser) => {
+  if (!notificationId?.startsWith('prayer_') || !byUser) return;
   stopAzanInBackground();
   closeOffscreenDocument();
 });
