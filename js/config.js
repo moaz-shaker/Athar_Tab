@@ -23,7 +23,7 @@ export const SUPPORT_CONFIG = {
 const ADHAN_CDN_BASE = 'https://raw.githubusercontent.com/Kiwifu/adhan-mp3/master/';
 
 /**
- * 36 Verified Azan Voices (Aladhan / GitHub CDN - All MP3s live-checked)
+ * 46 Verified Azan Voices (Aladhan / GitHub CDN - All MP3s live-checked)
  */
 export const AZAN_VOICES = [
   {
@@ -241,6 +241,66 @@ export const AZAN_VOICES = [
     name: 'أذان إسطنبول (تركيا)',
     nameEn: 'Istanbul, Turkey Azan',
     url: ADHAN_CDN_BASE + encodeURIComponent('Adhan_Turkey_1_(أذان_تركيا).mp3')
+  },
+  {
+    id: 'aladhan_1',
+    name: 'مكتبة الأذان - الصوت رقم 1',
+    nameEn: 'Aladhan Library — Voice #1',
+    url: 'https://cdn.aladhan.com/audio/adhans/a1.mp3'
+  },
+  {
+    id: 'aladhan_2',
+    name: 'مكتبة الأذان - الصوت رقم 2',
+    nameEn: 'Aladhan Library — Voice #2',
+    url: 'https://cdn.aladhan.com/audio/adhans/a2.mp3'
+  },
+  {
+    id: 'aladhan_3',
+    name: 'مكتبة الأذان - الصوت رقم 3',
+    nameEn: 'Aladhan Library — Voice #3',
+    url: 'https://cdn.aladhan.com/audio/adhans/a3.mp3'
+  },
+  {
+    id: 'aladhan_4',
+    name: 'مكتبة الأذان - الصوت رقم 4',
+    nameEn: 'Aladhan Library — Voice #4',
+    url: 'https://cdn.aladhan.com/audio/adhans/a4.mp3'
+  },
+  {
+    id: 'aladhan_5',
+    name: 'مكتبة الأذان - الصوت رقم 5',
+    nameEn: 'Aladhan Library — Voice #5',
+    url: 'https://cdn.aladhan.com/audio/adhans/a5.mp3'
+  },
+  {
+    id: 'aladhan_6',
+    name: 'مكتبة الأذان - الصوت رقم 6',
+    nameEn: 'Aladhan Library — Voice #6',
+    url: 'https://cdn.aladhan.com/audio/adhans/a6.mp3'
+  },
+  {
+    id: 'aladhan_7',
+    name: 'مكتبة الأذان - الصوت رقم 7',
+    nameEn: 'Aladhan Library — Voice #7',
+    url: 'https://cdn.aladhan.com/audio/adhans/a7.mp3'
+  },
+  {
+    id: 'aladhan_8',
+    name: 'مكتبة الأذان - الصوت رقم 8',
+    nameEn: 'Aladhan Library — Voice #8',
+    url: 'https://cdn.aladhan.com/audio/adhans/a8.mp3'
+  },
+  {
+    id: 'aladhan_9',
+    name: 'مكتبة الأذان - الصوت رقم 9',
+    nameEn: 'Aladhan Library — Voice #9',
+    url: 'https://cdn.aladhan.com/audio/adhans/a9.mp3'
+  },
+  {
+    id: 'aladhan_10',
+    name: 'مكتبة الأذان - الصوت رقم 10',
+    nameEn: 'Aladhan Library — Voice #10',
+    url: 'https://cdn.aladhan.com/audio/adhans/a10.mp3'
   }
 ];
 

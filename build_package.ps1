@@ -14,14 +14,25 @@ foreach ($item in $itemsToCopy) {
     }
 }
 
-$zipPath = Join-Path $scriptDir 'Athar_TAB_v1.0.0.zip'
-$rarPath = Join-Path $scriptDir 'Athar_TAB_v1.0.0.rar'
+$version = (Get-Content (Join-Path $scriptDir 'manifest.json') -Raw | ConvertFrom-Json).version
+$zipPath = Join-Path $scriptDir "Athar_TAB_v$version.zip"
+$rarPath = Join-Path $scriptDir "Athar_TAB_v$version.rar"
 
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 if (Test-Path $rarPath) { Remove-Item $rarPath -Force }
 
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-[System.IO.Compression.ZipFile]::CreateFromDirectory($buildDir, $zipPath, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+$zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
+try {
+    $baseLen = $buildDir.TrimEnd('\', '/').Length + 1
+    Get-ChildItem -Path $buildDir -Recurse -File | Sort-Object FullName | ForEach-Object {
+        $entryName = $_.FullName.Substring($baseLen) -replace '\\', '/'
+        [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $entryName, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+    }
+} finally {
+    $zip.Dispose()
+}
 
 $rarExe = 'C:\Program Files\WinRAR\Rar.exe'
 if (Test-Path $rarExe) {

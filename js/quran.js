@@ -27,7 +27,7 @@ const TARTEEL_QUL_BASE = 'https://qul.tarteel.ai/api/v1';
 // Al-Quran Cloud API base (backup)
 const ALQURAN_CLOUD_BASE = 'https://api.alquran.cloud/v1';
 
-// 45 Renowned Arabic Quran Reciters (Verified across EveryAyah CDN)
+// 47 Renowned Arabic Quran Reciters (Verified across EveryAyah CDN)
 export const RECITERS = [
   {
     id: 'ar.alafasy',
@@ -343,6 +343,20 @@ export const RECITERS = [
     nameEn: 'Abdul Basit (Warsh)',
     everyAyahFolder: 'warsh/warsh_Abdul_Basit_128kbps',
     islamicNetworkId: 'ar.warsh.abdulbasit'
+  },
+  {
+    id: 'ar.mustafaismail',
+    name: 'مصطفى إسماعيل',
+    nameEn: 'Mustafa Ismail',
+    everyAyahFolder: 'Mustafa_Ismail_48kbps',
+    islamicNetworkId: 'ar.mustafaismail'
+  },
+  {
+    id: 'ar.karimmansoori',
+    name: 'كريم منصوري',
+    nameEn: 'Karim Mansoori',
+    everyAyahFolder: 'Karim_Mansoori_40kbps',
+    islamicNetworkId: 'ar.karimmansoori'
   }
 ];
 
@@ -441,7 +455,7 @@ export function getVerseAudioUrls(reciterId, surahNumber, ayahInSurah, globalVer
   const s = String(surahNumber).padStart(3, '0');
   const a = String(ayahInSurah).padStart(3, '0');
 
-  // Primary: EveryAyah CDN (Fast, ultra-reliable, supports all 45 reciters)
+  // Primary: EveryAyah CDN (Fast, ultra-reliable, supports all 47 reciters)
   const primaryUrl = `https://everyayah.com/data/${reciter.everyAyahFolder}/${s}${a}.mp3`;
 
   // Fallback: Islamic Network for Alafasy, or Alafasy EveryAyah for others
@@ -495,8 +509,9 @@ function fetchChapter(edition, surahNumber, timeoutMs = 4000) {
 
 /**
  * Returns a loaded Ayah synchronously if the chapter was already cached in memory,
- * allowing instantaneous (0ms) render during continuous recitation.
- */
+ * otherwise returns null. This is useful for quickly displaying the last verse
+ * read by the user.
+ **/
 export function getLoadedAyahSync(surahNumber, ayahInSurah, translationKey = currentTranslationKey) {
   const sNum = parseInt(surahNumber, 10) || 1;
   const aNum = parseInt(ayahInSurah, 10) || 1;

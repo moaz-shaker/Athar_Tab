@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Athar Tab - القرآن الكريم",
   "short_name": "Athar Tab",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Islamic new tab with Quran, prayer times & Azkar.",
   "author": "Moaz Shaker",
   "chrome_url_overrides": {

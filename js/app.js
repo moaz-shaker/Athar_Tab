@@ -21,8 +21,9 @@ import QuranModule from './quran.js';
 import AzkarModule from './azkar.js';
 import PixabayModule from './pixabay.js';
 import WeatherModule from './weather.js';
-import { SUPPORT_CONFIG, AZAN_AUDIO_URLS, AZAN_VOICES } from './config.js';
+import { AZAN_AUDIO_URLS, AZAN_VOICES } from './config.js';
 import { GaplessQuranPlayer } from './gaplessPlayer.js';
+import { buildExtraLocales, intlLocale, defaultTranslationFor } from './i18n_extra.js';
 
 const SOON_THRESHOLD_SEC = 15 * 60;
 const URGENT_THRESHOLD_SEC = 5 * 60;
@@ -101,7 +102,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'اضغط على زر الحفظ في أي آية لإضافتها هنا',
     settingsTitle: 'الإعدادات',
     groupLang: 'اللغات والترجمة',
-    groupAudio: 'القارئ والتلاوة (٤٥ قارئاً)',
+    groupAudio: 'القارئ والتلاوة (٤٧ قارئاً)',
     groupPrayer: 'مواقيت الصلاة والأذان (١٢ طريقة)',
     groupLocation: 'الموقع الجغرافي',
     groupDisplay: 'تخصيص الواجهة والعرض',
@@ -115,9 +116,9 @@ const UI_TRANSLATIONS = {
     labelBgBlur: 'تغبيش الخلفية (Background Blur)',
     labelBgPreset: 'الثيمات الملكية (عند اختيار التدرجات)',
     btnRefreshBgSettings: 'تغيير الخلفية الآن',
-    labelReciter: 'القارئ الصوتي (تلاوات عالية الجودة - ٤٥ قارئاً)',
+    labelReciter: 'القارئ الصوتي (تلاوات عالية الجودة - ٤٧ قارئاً)',
     labelAudioRepeat: 'تكرار التلاوة (لحفظ القرآن)',
-    labelAzanVoice: 'صوت الأذان للتنبيهات (٣٦ صوتاً)',
+    labelAzanVoice: 'صوت الأذان للتنبيهات (٤٦ صوتاً)',
     labelCalcMethod: 'طريقة حساب مواقيت الصلاة',
     labelMadhab: 'المذهب الفقهي (حساب صلاة العصر)',
     labelSoonAlert: 'تنبيهات اقتراب الصلاة (قبل الأذان بـ ١٥ و ٥ دقائق)',
@@ -134,12 +135,13 @@ const UI_TRANSLATIONS = {
     labelShowQuickLinks: 'إظهار الروابط السريعة (Quick Links)',
     labelQuickLinksSource: 'مصدر الروابط السريعة',
     labelAutoVerse: 'آية جديدة تلقائياً مع كل تبويب',
+    labelAzkarNotification: 'تنبيه أذكار الصباح والمساء',
     labelLocation: 'موقعي الجغرافي',
     btnDetectLocation: 'تحديد موقعي التلقائي',
     darkMode: 'الوضع الليلي 🌙',
     lightMode: 'الوضع النهاري ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'الإصدار ١.٠.٠',
+    aboutVersion: 'الإصدار ١.١.٠',
     aboutDesc: 'لوحة تبويب إسلامية متميزة تُلهمك بآيات من الذكر الحكيم مع كل تبويب جديد، مع مواقيت دقيقة للصلاة وأذكار يومية وتلاوات عذبة.',
     shareVerseModalTitle: 'مشاركة الآية الكريمة',
     btnCopyVerse: 'نسخ الآية الكريمة',
@@ -267,7 +269,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'Click the bookmark icon on any verse to save it here for quick access.',
     settingsTitle: 'Settings',
     groupLang: 'Languages & Translation',
-    groupAudio: 'Reciter & Audio (45 Reciters)',
+    groupAudio: 'Reciter & Audio (47 Reciters)',
     groupPrayer: 'Prayer Times & Azan (12 Methods)',
     groupLocation: 'Geographic Location',
     groupDisplay: 'Display & Interface Customization',
@@ -281,9 +283,9 @@ const UI_TRANSLATIONS = {
     labelBgBlur: 'Background Blur',
     labelBgPreset: 'Royal Themes (Gradients)',
     btnRefreshBgSettings: 'Change Background Now',
-    labelReciter: 'Quran Reciter (45 High-Quality Reciters)',
+    labelReciter: 'Quran Reciter (47 High-Quality Reciters)',
     labelAudioRepeat: 'Audio Recitation Repeat (Memorization)',
-    labelAzanVoice: 'Azan Voice for Notifications (36 Voices)',
+    labelAzanVoice: 'Azan Voice for Notifications (46 Voices)',
     labelCalcMethod: 'Prayer Calculation Method',
     labelMadhab: 'Juristic School (Asr Calculation)',
     labelSoonAlert: 'Pre-Prayer Alerts (15 & 5 mins before)',
@@ -300,12 +302,14 @@ const UI_TRANSLATIONS = {
     labelShowQuickLinks: 'Show Quick Links',
     labelQuickLinksSource: 'Quick Links Source',
     labelAutoVerse: 'New Verse on Every New Tab',
+    labelAzkarNotification: 'Morning & Evening Azkar Alerts',
+    labelAutoPlaySurah: 'Continuous Recitation',
     labelLocation: 'My Geographical Location',
     btnDetectLocation: 'Auto-Detect Location',
     darkMode: 'Dark Mode 🌙',
     lightMode: 'Light Mode ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Version 1.0.0',
+    aboutVersion: 'Version 1.1.0',
     aboutDesc: 'A distinguished Islamic new tab dashboard inspiring you with Quranic verses on every tab, alongside accurate prayer times, daily azkar, and serene recitations.',
     shareVerseModalTitle: 'Share Holy Verse',
     btnCopyVerse: 'Copy Holy Verse',
@@ -433,7 +437,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'Cliquez sur l’icône de favori pour enregistrer un verset.',
     settingsTitle: 'Paramètres',
     groupLang: 'Langues & Traduction',
-    groupAudio: 'Récitateurs & Audio (45 Récitateurs)',
+    groupAudio: 'Récitateurs & Audio (47 Récitateurs)',
     groupPrayer: 'Horaires de Prière & Adhan (12 Méthodes)',
     groupLocation: 'Emplacement Géographique',
     groupDisplay: 'Personnalisation de l’Affichage',
@@ -446,12 +450,12 @@ const UI_TRANSLATIONS = {
     labelBgSource: 'Type et source d’arrière-plan',
     labelBgBlur: 'Flou d’arrière-plan',
     labelBgPreset: 'Thèmes royaux (Dégradés)',
-    labelReciter: 'Récitateur du Coran (45 Récitateurs)',
+    labelReciter: 'Récitateur du Coran (47 Récitateurs)',
     labelAudioRepeat: 'Répétition audio',
     labelAutoPlaySurah: 'Lecture continue de la sourate',
     labelCalcMethod: 'Méthode de calcul',
     labelMadhab: 'Madhab pour Asr',
-    labelAzanVoice: 'Voix de l’Adhan (36 Voix)',
+    labelAzanVoice: 'Voix de l’Adhan (46 Voix)',
     labelTimeFormat: 'Format de l’heure',
     labelShowClock: 'Afficher l’horloge',
     labelShowSeconds: 'Afficher les secondes',
@@ -463,6 +467,7 @@ const UI_TRANSLATIONS = {
     labelShowQuickLinks: 'Raccourcis rapides',
     labelQuickLinksSource: 'Source des raccourcis',
     labelAutoVerse: 'Nouveau verset à chaque onglet',
+    labelAzkarNotification: 'Alertes des Azkar du matin et du soir',
     labelSoonAlert: 'Alertes avant la prière (15 & 5 min)',
     labelPrayerAlert: 'Alerte à l’heure de la prière',
     labelAzanSound: 'Adhan automatique dans le navigateur',
@@ -472,7 +477,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'Mode sombre 🌙',
     lightMode: 'Mode clair ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Version 1.0.0',
+    aboutVersion: 'Version 1.1.0',
     aboutDesc: 'Tableau de bord islamique avec versets du Coran, horaires de prière et Adhkar.',
     shareVerseModalTitle: 'Partager le verset',
     btnCopyVerse: 'Copier le verset',
@@ -600,7 +605,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'Ayet kartındaki kaydet butonuna basarak ayetleri buraya ekleyebilirsiniz.',
     settingsTitle: 'Ayarlar',
     groupLang: 'Diller ve Çeviri',
-    groupAudio: 'Kari ve Ses (45 Kari)',
+    groupAudio: 'Kari ve Ses (47 Kari)',
     groupPrayer: 'Namaz Vakitleri & Ezan (12 Yöntem)',
     groupLocation: 'Coğrafi Konum',
     groupDisplay: 'Arayüz ve Görünüm Özelleştirme',
@@ -613,12 +618,12 @@ const UI_TRANSLATIONS = {
     labelBgSource: 'Arka Plan Türü ve Kaynağı',
     labelBgBlur: 'Arka Plan Bulanıklığı',
     labelBgPreset: 'Kraliyet Temaları (Gradyanlar)',
-    labelReciter: 'Kuran Karisi (45 Kari)',
+    labelReciter: 'Kuran Karisi (47 Kari)',
     labelAudioRepeat: 'Ses Tekrarı',
     labelAutoPlaySurah: 'Sureyi Kesintisiz Tamamla',
     labelCalcMethod: 'Hesaplama Yöntemi',
     labelMadhab: 'İkindi Mezhebi',
-    labelAzanVoice: 'Ezan Sesi (36 Ses)',
+    labelAzanVoice: 'Ezan Sesi (46 Ses)',
     labelTimeFormat: 'Saat Formatı',
     labelShowClock: 'Saati Göster',
     labelShowSeconds: 'Saniyeyi Göster',
@@ -630,6 +635,7 @@ const UI_TRANSLATIONS = {
     labelShowQuickLinks: 'Hızlı Bağlantılar',
     labelQuickLinksSource: 'Bağlantı Kaynağı',
     labelAutoVerse: 'Her Yeni Sekmede Yeni Ayet',
+    labelAzkarNotification: 'Sabah ve Akşam Zikir Bildirimleri',
     labelSoonAlert: 'Yaklaşan Vakit Uyarısı (15 & 5 dk)',
     labelPrayerAlert: 'Ezan Vakti Bildirimi',
     labelAzanSound: 'Tarayıcıda Otomatik Ezan Oynatma',
@@ -639,7 +645,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'Karanlık Mod 🌙',
     lightMode: 'Aydınlık Mod ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Sürüm 1.0.0',
+    aboutVersion: 'Sürüm 1.1.0',
     aboutDesc: 'Yeni sekmenizi Kuran ayetleri, namaz vakitleri ve zikirlerle aydınlatan İslami başlangıç sayfası.',
     shareVerseModalTitle: 'Ayeti Paylaş',
     btnCopyVerse: 'Ayeti Kopyala',
@@ -718,6 +724,9 @@ const UI_TRANSLATIONS = {
     }
   }
 };
+
+// Extra UI languages (Urdu, Indonesian, Spanish, German, Russian) fall back to English for untranslated keys
+Object.assign(UI_TRANSLATIONS, buildExtraLocales(UI_TRANSLATIONS.en));
 
 /**
  * Toast Notification System
@@ -803,7 +812,6 @@ class AtharApp {
     try {
       this.bindEvents();
       this.bindModalEvents();
-      this.initSupportFooter();
       this.initSurahPicker();
     } catch (err) {
       console.error('Athar TAB: Event binding error:', err);
@@ -1103,7 +1111,7 @@ class AtharApp {
       const year = toArabicNumerals(date.getFullYear());
       el.textContent = `${dayName}، ${day} ${month} ${year}`;
     } else {
-      const locale = lang === 'fr' ? 'fr-FR' : lang === 'tr' ? 'tr-TR' : 'en-US';
+      const locale = intlLocale(lang);
       const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
       el.textContent = date.toLocaleDateString(locale, options);
     }
@@ -2587,9 +2595,17 @@ class AtharApp {
     const btnRefreshBg = document.getElementById('btn-refresh-bg');
     if (btnRefreshBg) btnRefreshBg.title = trans.refreshBg;
     const btnWhatsNewTop = document.getElementById('btn-whats-new-top');
-    if (btnWhatsNewTop) btnWhatsNewTop.title = trans.whatsNew;
+    if (btnWhatsNewTop) {
+      btnWhatsNewTop.title = trans.whatsNew;
+      btnWhatsNewTop.setAttribute('aria-label', trans.whatsNew);
+    }
     const btnSettings = document.getElementById('btn-settings');
     if (btnSettings) btnSettings.title = trans.settings;
+    const btnSettingsBottom = document.getElementById('btn-settings-bottom');
+    if (btnSettingsBottom) {
+      btnSettingsBottom.title = trans.settings;
+      btnSettingsBottom.setAttribute('aria-label', trans.settings);
+    }
 
     // Countdown Units
     const unitLabels = document.querySelectorAll('.countdown-unit-label');
@@ -2630,12 +2646,9 @@ class AtharApp {
     const tafseerTitle = document.getElementById('tafseer-title');
     if (tafseerTitle) tafseerTitle.textContent = trans.tafseerTitle;
 
-    // Footer Left & Right
-    setBtnText('btn-share-thawab', trans.shareThawab);
-    setBtnText('btn-support-toggle', trans.support);
+    // Footer Right
     setBtnText('btn-azkar', trans.azkar);
     setBtnText('btn-bookmarks', trans.bookmarks);
-    setBtnText('btn-settings-bottom', trans.settings);
 
     // Prayer Cards Names
     document.querySelectorAll('.prayer-time-card').forEach((card) => {
@@ -2905,25 +2918,6 @@ class AtharApp {
     const btnCloseShareVerseFooter = document.getElementById('btn-close-share-verse-footer');
     if (btnCloseShareVerseFooter) btnCloseShareVerseFooter.textContent = trans.btnClose;
 
-    const shareModalTitle = document.querySelector('#share-thawab-modal .custom-modal-title span');
-    if (shareModalTitle) shareModalTitle.textContent = trans.shareModalTitle;
-    const shareHadith = document.querySelector('.thawab-hadith-box .thawab-hadith-text');
-    if (shareHadith) shareHadith.textContent = trans.shareModalHadith;
-    const shareIntro = document.querySelector('.share-modal-intro');
-    if (shareIntro) shareIntro.textContent = trans.shareModalIntro;
-    const shareLabel = document.querySelector('.share-label');
-    if (shareLabel) shareLabel.textContent = trans.shareLinkLabel;
-    setBtnText('btn-copy-share-link', trans.btnCopyLink);
-    const btnCloseShareFooter = document.getElementById('btn-close-share-thawab-footer');
-    if (btnCloseShareFooter) btnCloseShareFooter.textContent = trans.btnClose;
-
-    const supportModalTitle = document.querySelector('#support-modal .custom-modal-title span');
-    if (supportModalTitle) supportModalTitle.textContent = trans.supportModalTitle;
-    const supportDesc = document.querySelector('.support-modal-desc');
-    if (supportDesc) supportDesc.textContent = trans.supportModalDesc;
-    const btnCloseSupportFooter = document.getElementById('btn-close-support-footer');
-    if (btnCloseSupportFooter) btnCloseSupportFooter.textContent = trans.btnClose;
-
     const surahPickerTitle = document.querySelector('#surah-picker-modal .custom-modal-title span');
     if (surahPickerTitle) surahPickerTitle.textContent = trans.surahPickerTitle;
     const pickerSearch = document.getElementById('picker-search-input');
@@ -3102,46 +3096,6 @@ class AtharApp {
     }
   }
 
-  // ─── SHARE THAWAB & SUPPORT MODAL CONTROLS ─────────────────────────────────
-
-  openShareThawabModal() {
-    const modal = document.getElementById('share-thawab-modal');
-    if (!modal) return;
-
-    const shareUrl = SUPPORT_CONFIG.shareUrl || 'https://chromewebstore.google.com/detail/athar-tab';
-    const linkInput = document.getElementById('share-extension-link');
-    if (linkInput) linkInput.value = shareUrl;
-
-    const shareMsg = `${SUPPORT_CONFIG.shareText}\n${shareUrl}`;
-    const enc = encodeURIComponent(shareMsg);
-
-    const waBtn = document.getElementById('share-thawab-wa');
-    if (waBtn) waBtn.href = `https://api.whatsapp.com/send?text=${enc}`;
-
-    const tgBtn = document.getElementById('share-thawab-tg');
-    if (tgBtn) tgBtn.href = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(SUPPORT_CONFIG.shareText)}`;
-
-    const xBtn = document.getElementById('share-thawab-x');
-    if (xBtn) xBtn.href = `https://twitter.com/intent/tweet?text=${enc}`;
-
-    modal.style.display = 'flex';
-  }
-
-  closeShareThawabModal() {
-    const modal = document.getElementById('share-thawab-modal');
-    if (modal) modal.style.display = 'none';
-  }
-
-  openSupportModal() {
-    const modal = document.getElementById('support-modal');
-    if (modal) modal.style.display = 'flex';
-  }
-
-  closeSupportModal() {
-    const modal = document.getElementById('support-modal');
-    if (modal) modal.style.display = 'none';
-  }
-
   async setQuickLinksMode(mode) {
     await SettingsModule.setSetting('quickLinksSource', mode);
     const sel = document.getElementById('setting-quick-links-source');
@@ -3305,41 +3259,6 @@ class AtharApp {
       }
     });
 
-    // Share Thawab Modal open/close & copy link
-    const shareThawabModal = document.getElementById('share-thawab-modal');
-    const closeShareThawabBtn = document.getElementById('btn-close-share-thawab');
-    const closeShareThawabFooterBtn = document.getElementById('btn-close-share-thawab-footer');
-    const copyShareLinkBtn = document.getElementById('btn-copy-share-link');
-
-    const closeShareThawab = () => {
-      if (shareThawabModal) shareThawabModal.style.display = 'none';
-    };
-
-    closeShareThawabBtn?.addEventListener('click', closeShareThawab);
-    closeShareThawabFooterBtn?.addEventListener('click', closeShareThawab);
-    shareThawabModal?.addEventListener('click', (e) => {
-      if (e.target === shareThawabModal) closeShareThawab();
-    });
-
-    copyShareLinkBtn?.addEventListener('click', async () => {
-      const linkInput = document.getElementById('share-extension-link');
-      const shareUrl = linkInput ? linkInput.value : (SUPPORT_CONFIG.shareUrl || 'https://chromewebstore.google.com/detail/athar-tab');
-      const text = `${SUPPORT_CONFIG.shareText}\n${shareUrl}`;
-      const success = await this.copyTextToClipboard(text);
-      if (success) {
-        copyShareLinkBtn.classList.add('copied');
-        const origSpan = copyShareLinkBtn.querySelector('span');
-        const orig = origSpan ? origSpan.textContent : '';
-        if (origSpan) origSpan.textContent = 'تم النسخ ✓';
-        showToast('تم نسخ رسالة المشاركة — انشرها لتنال الثواب 🤲', 'success');
-        setTimeout(() => {
-          copyShareLinkBtn.classList.remove('copied');
-          if (origSpan) origSpan.textContent = orig;
-        }, 2000);
-      } else {
-        showToast('تعذر النسخ', 'error');
-      }
-    });
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -3350,10 +3269,15 @@ class AtharApp {
     const isEn = lang === 'en';
     const svgIcon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
     if (titleEl) {
-      titleEl.innerHTML = `${svgIcon} ${isEn ? "What's New in Athar TAB • Version 1.0.0" : "ما الجديد في أثر تاب • الإصدار ١.٠.٠"}`;
+      titleEl.innerHTML = `${svgIcon} ${isEn ? "What's New in Athar TAB • Version 1.1.0" : "ما الجديد في أثر تاب • الإصدار ١.١.٠"}`;
     }
 
     const items = isEn ? [
+      {
+        icon: '🌍',
+        title: 'New: 5 More Interface Languages, 47 Reciters & 46 Azan Voices',
+        desc: 'Urdu, Indonesian, Spanish, German and Russian join Arabic, English, French and Turkish. Two new reciters and ten new azan voices were added.'
+      },
       {
         icon: '🌤️',
         title: 'Live Weather Widget (WeatherAPI)',
@@ -3390,6 +3314,11 @@ class AtharApp {
         desc: 'One-click modal to share the extension across WhatsApp, Telegram, and X, with direct support options via Buy Me a Coffee and PayPal.'
       }
     ] : [
+      {
+        icon: '🌍',
+        title: 'جديد: ٥ لغات إضافية، ٤٧ قارئاً و٤٦ صوت أذان',
+        desc: 'انضمت الأردية والإندونيسية والإسبانية والألمانية والروسية إلى العربية والإنجليزية والفرنسية والتركية، مع إضافة قارئين جديدين وعشرة أصوات أذان جديدة.'
+      },
       {
         icon: '🌤️',
         title: 'تكامل حالة الطقس المباشرة (WeatherAPI)',
@@ -3915,98 +3844,6 @@ class AtharApp {
     if (state === 'idle') btn.style.setProperty('--audio-progress', '0%');
   }
 
-  // ─── SHARE THAWAB & SUPPORT FOOTER ──────────────────────────────────────────
-
-  initSupportFooter() {
-    const toggle = document.getElementById('btn-support-toggle');
-    const popover = document.getElementById('support-popover');
-    const shareBtn = document.getElementById('btn-share-thawab');
-
-    const bindLink = (id, url) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      if (url) {
-        el.href = url;
-      } else {
-        el.addEventListener('click', (e) => {
-          e.preventDefault();
-          showToast('هذا الرابط لم يُضبط بعد (js/config.js)', 'info');
-        });
-      }
-    };
-
-    bindLink('link-bmc', SUPPORT_CONFIG.buyMeACoffee);
-    bindLink('link-paypal', SUPPORT_CONFIG.paypal);
-    bindLink('link-github', SUPPORT_CONFIG.github);
-    bindLink('link-linkedin', SUPPORT_CONFIG.linkedin);
-
-    const emailEl = document.getElementById('link-email');
-    if (emailEl && SUPPORT_CONFIG.email) {
-      emailEl.href = `mailto:${SUPPORT_CONFIG.email}`;
-      const t = document.getElementById('link-email-text');
-      if (t) t.textContent = SUPPORT_CONFIG.email;
-    }
-
-    [['link-github', SUPPORT_CONFIG.github], ['link-linkedin', SUPPORT_CONFIG.linkedin]].forEach(([id, url]) => {
-      const el = document.getElementById(id);
-      if (el && url) {
-        el.href = url;
-        el.hidden = false;
-      }
-    });
-
-    const siteEl = document.getElementById('link-website');
-    if (siteEl && SUPPORT_CONFIG.website) {
-      siteEl.href = SUPPORT_CONFIG.website;
-      siteEl.hidden = false;
-    }
-
-    const closePopover = () => {
-      if (!popover) return;
-      popover.hidden = true;
-      toggle?.setAttribute('aria-expanded', 'false');
-    };
-
-    toggle?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const willOpen = popover.hidden;
-      popover.hidden = !willOpen;
-      toggle.setAttribute('aria-expanded', String(willOpen));
-    });
-    document.addEventListener('click', (e) => {
-      if (popover && !popover.hidden && !popover.contains(e.target)) closePopover();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closePopover();
-    });
-
-    shareBtn?.addEventListener('click', (e) => {
-      e.preventDefault();
-      const shareModal = document.getElementById('share-thawab-modal');
-      if (shareModal) {
-        this.openShareThawabModal();
-      } else {
-        const text = SUPPORT_CONFIG.shareUrl
-          ? `${SUPPORT_CONFIG.shareText}\n${SUPPORT_CONFIG.shareUrl}`
-          : SUPPORT_CONFIG.shareText;
-        this.copyTextToClipboard(text).then((ok) => {
-          if (ok) showToast('تم نسخ رسالة المشاركة — انشرها لتنال الثواب 🤲', 'success');
-          else showToast('تعذر نسخ الرسالة', 'error');
-        });
-      }
-    });
-
-    const supportBtn = document.getElementById('btn-support-toggle');
-    supportBtn?.addEventListener('click', (e) => {
-      const supportModal = document.getElementById('support-modal');
-      if (supportModal) {
-        e.preventDefault();
-        e.stopPropagation();
-        this.openSupportModal();
-      }
-    });
-  }
-
   // ─── THEME LIST & QUICK-LINKS SOURCE (SETTINGS) ─────────────────────────────
 
   updateThemeListVisibility() {
@@ -4230,10 +4067,8 @@ class AtharApp {
         const quickModal = document.getElementById('quick-link-modal');
         const surahModal = document.getElementById('surah-picker-modal');
         const shareVerseModal = document.getElementById('share-verse-modal');
-        const shareThawabModal = document.getElementById('share-thawab-modal');
         if (surahModal) surahModal.style.display = 'none';
         if (shareVerseModal) shareVerseModal.style.display = 'none';
-        if (shareThawabModal) shareThawabModal.style.display = 'none';
         if (customModal) customModal.style.display = 'none';
         if (whatsNew) whatsNew.style.display = 'none';
         if (quickModal) quickModal.style.display = 'none';
@@ -4260,6 +4095,8 @@ class AtharApp {
       targetTranslation = 'fra-hamidullah';
     } else if (lang === 'tr') {
       targetTranslation = 'tur-diyanetisleri';
+    } else if (defaultTranslationFor(lang)) {
+      targetTranslation = defaultTranslationFor(lang);
     } else {
       // Arabic: pure Arabic with no foreign translation
       targetTranslation = 'ar';

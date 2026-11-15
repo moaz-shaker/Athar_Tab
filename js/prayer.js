@@ -4,6 +4,8 @@
  * Hijri date formatting, and azan notification alarms.
  */
 
+import { intlLocale } from './i18n_extra.js';
+
 // ─── Constants ───────────────────────────────────────────────────────────────
 
 const ALADHAN_API = 'https://api.aladhan.com/v1/timings';
@@ -447,7 +449,7 @@ function getHijriDate(lang = 'ar') {
   if (lang !== 'ar') {
     try {
       const now = new Date();
-      const locale = lang === 'fr' ? 'fr-FR' : (lang === 'tr' ? 'tr-TR' : 'en-US');
+      const locale = intlLocale(lang);
       const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(now);
       const dateStr = new Intl.DateTimeFormat(`${locale}-u-ca-islamic-umalqura`, {
         day: 'numeric',
