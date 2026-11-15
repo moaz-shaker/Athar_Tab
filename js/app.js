@@ -150,7 +150,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'الوضع الليلي 🌙',
     lightMode: 'الوضع النهاري ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'الإصدار ١.١.٤',
+    aboutVersion: 'الإصدار ١.١.٥',
     aboutDesc: 'لوحة تبويب إسلامية متميزة تُلهمك بآيات من الذكر الحكيم مع كل تبويب جديد، مع مواقيت دقيقة للصلاة وأذكار يومية وتلاوات عذبة.',
     shareVerseModalTitle: 'مشاركة الآية الكريمة',
     btnCopyVerse: 'نسخ الآية الكريمة',
@@ -321,7 +321,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'Dark Mode 🌙',
     lightMode: 'Light Mode ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Version 1.1.4',
+    aboutVersion: 'Version 1.1.5',
     aboutDesc: 'A distinguished Islamic new tab dashboard inspiring you with Quranic verses on every tab, alongside accurate prayer times, daily azkar, and serene recitations.',
     shareVerseModalTitle: 'Share Holy Verse',
     btnCopyVerse: 'Copy Holy Verse',
@@ -492,7 +492,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'Mode sombre 🌙',
     lightMode: 'Mode clair ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Version 1.1.4',
+    aboutVersion: 'Version 1.1.5',
     aboutDesc: 'Tableau de bord islamique avec versets du Coran, horaires de prière et Adhkar.',
     shareVerseModalTitle: 'Partager le verset',
     btnCopyVerse: 'Copier le verset',
@@ -663,7 +663,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'Karanlık Mod 🌙',
     lightMode: 'Aydınlık Mod ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Sürüm 1.1.4',
+    aboutVersion: 'Sürüm 1.1.5',
     aboutDesc: 'Yeni sekmenizi Kuran ayetleri, namaz vakitleri ve zikirlerle aydınlatan İslami başlangıç sayfası.',
     shareVerseModalTitle: 'Ayeti Paylaş',
     btnCopyVerse: 'Ayeti Kopyala',
@@ -2751,7 +2751,11 @@ class AtharApp {
     if (tafseerTitle) tafseerTitle.textContent = trans.tafseerTitle;
 
     // Footer Left & Right
-    setBtnText('btn-support-toggle', trans.support);
+    const supportBtn = document.getElementById('btn-support-toggle');
+    if (supportBtn && trans.support) {
+      supportBtn.title = trans.support;
+      supportBtn.setAttribute('aria-label', trans.support);
+    }
     setBtnText('btn-share-thawab', trans.shareThawab);
     setBtnText('btn-azkar', trans.azkar);
     setBtnText('btn-bookmarks', trans.bookmarks);
@@ -3012,7 +3016,10 @@ class AtharApp {
     const aboutDesc = document.querySelector('.about-desc');
     if (aboutDesc) aboutDesc.textContent = trans.aboutDesc;
     const aboutVersion = document.querySelector('.about-version');
-    if (aboutVersion) aboutVersion.textContent = trans.aboutVersion;
+    if (aboutVersion) {
+      const v = this.getAppVersion();
+      aboutVersion.textContent = String(trans.aboutVersion || '').replace(/[d٠-٩]+(?:[.٫][d٠-٩]+)*s*$/, '') + (lang === 'ar' ? toArabicNumerals(v) : v);
+    }
 
     // Modals
     const shareVerseTitle = document.getElementById('share-verse-modal-title');
@@ -3274,7 +3281,7 @@ class AtharApp {
     const modal = document.getElementById('share-thawab-modal');
     if (!modal) return;
 
-    const shareUrl = SUPPORT_CONFIG.shareUrl || 'https://chromewebstore.google.com/detail/odjmepdgmofkhlehcmempjaiipoaknkh';
+    const shareUrl = SUPPORT_CONFIG.shareUrl || 'https://chromewebstore.google.com/detail/odjmepdgmofkhlehcmempjaiipoaknkh?utm_source=item-share-cb';
     const linkInput = document.getElementById('share-extension-link');
     if (linkInput) linkInput.value = shareUrl;
 
@@ -3573,7 +3580,7 @@ class AtharApp {
 
     copyShareLinkBtn?.addEventListener('click', async () => {
       const linkInput = document.getElementById('share-extension-link');
-      const shareUrl = linkInput ? linkInput.value : (SUPPORT_CONFIG.shareUrl || 'https://chromewebstore.google.com/detail/odjmepdgmofkhlehcmempjaiipoaknkh');
+      const shareUrl = linkInput ? linkInput.value : (SUPPORT_CONFIG.shareUrl || 'https://chromewebstore.google.com/detail/odjmepdgmofkhlehcmempjaiipoaknkh?utm_source=item-share-cb');
       const text = `${SUPPORT_CONFIG.shareText}\n${shareUrl}`;
       const success = await this.copyTextToClipboard(text);
       if (success) {
@@ -3592,98 +3599,114 @@ class AtharApp {
     });
   }
 
+  /** Version straight from the manifest so UI text can never go stale. */
+  getAppVersion() {
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.5'; }
+  }
+
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
     const titleEl = document.getElementById('whats-new-modal-title');
     const bodyEl = document.getElementById('whats-new-body');
     if (!bodyEl) return;
 
-    const isEn = lang === 'en';
+    const isEn = lang !== 'ar';
     const svgIcon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
     if (titleEl) {
-      titleEl.innerHTML = `${svgIcon} ${isEn ? "What's New in Athar TAB • Version 1.1.4" : "ما الجديد في أثر تاب • الإصدار ١.١.٤"}`;
+      const appVer = this.getAppVersion();
+      titleEl.innerHTML = `${svgIcon} ${isEn ? `What's New in Athar TAB • Version ${appVer}` : `ما الجديد في أثر تاب • الإصدار ${toArabicNumerals(appVer)}`}`;
     }
 
     const items = isEn ? [
       {
+        icon: '📖',
+        title: 'Word-by-word recitation highlight',
+        desc: 'While a verse is recited, the current word glows in gold and words already recited keep a soft tint, so you can follow along. It stays in sync through pause, seek and repeat.'
+      },
+      {
+        icon: '🎙️',
+        title: '88 reciters, including Haitham Al-Dokhain',
+        desc: '41 new reciters (streamed per surah) join the original 47. Pick any of them in Settings and the verses advance automatically with the recitation.'
+      },
+      {
         icon: '🌍',
-        title: 'New: 5 More Interface Languages, 47 Reciters & 46 Azan Voices',
-        desc: 'Urdu, Indonesian, Spanish, German and Russian join Arabic, English, French and Turkish. Two new reciters and ten new azan voices were added.'
+        title: '9 interface languages',
+        desc: 'Arabic, English, French, Turkish, plus new Urdu, Indonesian, Spanish, German and Russian, each with its matching Quran translation.'
       },
       {
         icon: '🌤️',
-        title: 'Live Weather Widget (WeatherAPI)',
-        desc: 'Advanced real-time widget in the top bar displaying temperature, conditions, wind speed, and humidity, with °C/°F toggling and an elegant stats popover.'
+        title: 'Redesigned weather card',
+        desc: 'A clear gradient card with city, local time, high/low, feels-like and a four-slot forecast for the day, with crisp icons that follow the weather.'
+      },
+      {
+        icon: '🔔',
+        title: 'Reliable Azan notification',
+        desc: 'Every prayer shows one notification with a Stop Azan button, in your language. Duplicate and stale notifications after updates are gone.'
       },
       {
         icon: '🖼️',
-        title: 'Ultra HD 4K Pixabay Backgrounds & Blur Slider',
-        desc: 'Curated 4K nature and Islamic landmarks via Pixabay, complete with a custom background blur slider and frosted glass side panels.'
+        title: 'Nature & Islamic backgrounds by default',
+        desc: 'New installs start with a mix of nature and Islamic landmark photos. Change it any time from Settings.'
       },
       {
-        icon: '🔁',
-        title: 'Continuous Recitation & Surah Picker',
-        desc: 'Continuous verse-by-verse autoplay of complete surahs, accompanied by a comprehensive index to browse, search, and jump to any surah or ayah.'
-      },
-      {
-        icon: '🔗',
-        title: 'Smart Quick Links',
-        desc: 'Seamlessly switch between your open browser tabs, most visited websites, or custom shortcuts with total isolation and modern tile design.'
-      },
-      {
-        icon: '⏰',
-        title: '15-Minute Prayer Reminder & Live Hijri Date',
-        desc: 'Pre-prayer reminders to get ready for wudu, pulsing golden countdown alerts when prayer time nears, and live Hijri date synced with Aladhan API.'
-      },
-      {
-        icon: '🌐',
-        title: 'Complete English Localization & Polished Light Mode',
-        desc: 'End-to-end English translation for every single header, tab, card, and setting, alongside enhanced high-contrast daylight styling.'
+        icon: '🔊',
+        title: '46 azan voices',
+        desc: 'Ten new voices were added; preview any of them from Settings.'
       },
       {
         icon: '🤲',
-        title: 'Share Thawab & Support Developer',
-        desc: 'One-click modal to share the extension across WhatsApp, Telegram, and X, with direct support options via Buy Me a Coffee and PayPal.'
+        title: 'Share Thawab & Support',
+        desc: 'Share the extension link on WhatsApp, Telegram or X, or support the developer from the icon in the footer.'
+      },
+      {
+        icon: '🛠️',
+        title: 'Fixes & polish',
+        desc: 'Play now waits for the verse instead of doing nothing on a slow start, ayah text no longer lags behind the recitation, and larger extension icons.'
       }
     ] : [
       {
+        icon: '📖',
+        title: 'تظليل الكلمة أثناء التلاوة',
+        desc: 'أثناء تلاوة الآية تتوهّج الكلمة الحالية بالذهبي وتحتفظ الكلمات التي تمّت تلاوتها بلون خفيف لتتابع بسهولة، مع بقاء التزامن عند الإيقاف والتقديم والتكرار.'
+      },
+      {
+        icon: '🎙️',
+        title: '٨٨ قارئاً منهم هيثم الدخين',
+        desc: 'انضم ٤١ قارئاً جديداً (بنظام التلاوة الكاملة للسورة) إلى القرّاء الـ ٤٧ الأصليين. اخترهم من الإعدادات وتتنقّل الآيات تلقائياً مع التلاوة.'
+      },
+      {
         icon: '🌍',
-        title: 'جديد: ٥ لغات إضافية، ٨٨ قارئاً و٤٦ صوت أذان',
-        desc: 'انضمت الأردية والإندونيسية والإسبانية والألمانية والروسية إلى العربية والإنجليزية والفرنسية والتركية، مع إضافة قارئين جديدين وعشرة أصوات أذان جديدة.'
+        title: '٩ لغات للواجهة',
+        desc: 'العربية والإنجليزية والفرنسية والتركية، وانضمت الأردية والإندونيسية والإسبانية والألمانية والروسية، مع ترجمة معاني القرآن المناسبة لكل لغة.'
       },
       {
         icon: '🌤️',
-        title: 'تكامل حالة الطقس المباشرة (WeatherAPI)',
-        desc: 'ويدجت حي متطور في الشريط العلوي يعرض درجة الحرارة وحالة الطقس وسرعة الرياح والرطوبة، مع دعم التبديل بين المئوية والفهرنهايت وبطاقة تفصيلية أنيقة.'
+        title: 'بطاقة طقس بتصميم جديد',
+        desc: 'بطاقة متدرجة اللون تعرض المدينة والوقت المحلي والعظمى/الصغرى والمحسوسة وتوقعات اليوم في أربع فترات، بأيقونات واضحة تتغير مع حالة الطقس.'
+      },
+      {
+        icon: '🔔',
+        title: 'إشعار أذان موثوق',
+        desc: 'إشعار واحد لكل صلاة مع زر إيقاف الأذان وبلغتك. اختفت الإشعارات المكررة والقديمة التي كانت تظهر بعد التحديث.'
       },
       {
         icon: '🖼️',
-        title: 'خلفيات فائقة الدقة 4K من Pixabay وشريط تغبيش متطور',
-        desc: 'مئات الخلفيات الطبيعية والمعالم والمساجد الإسلامية المتجددة، مع شريط تحكم كامل بدرجة تغبيش الخلفية (Background Blur) وتصميم زجاجي مصنفر فخم للوحات.'
+        title: 'خلفيات الطبيعة والمعالم الإسلامية افتراضياً',
+        desc: 'تبدأ التثبيتات الجديدة بمزيج من صور الطبيعة والمعالم الإسلامية، ويمكنك تغييرها في أي وقت من الإعدادات.'
       },
       {
-        icon: '🔁',
-        title: 'التلاوة المستمرة واختيار السور والآيات (Surah Picker)',
-        desc: 'خاصية إكمال السورة تلقائياً آية تلو آية، مع نافذة متكاملة للبحث في فهرس سور القرآن واختيار أي سورة وآية مباشرة للتشغيل أو العرض.'
-      },
-      {
-        icon: '🔗',
-        title: 'الروابط السريعة الذكية (Quick Links)',
-        desc: 'إمكانية الاختيار بين عرض آخر التبويبات المفتوحة في المتصفح، المواقع الأكثر زيارة، أو قائمة روابطك الشخصية المخصصة مع عزل تام وتصميم عصري.'
-      },
-      {
-        icon: '⏰',
-        title: 'تنبيهات استباقية للصلاة وتنسيق العد التنازلي',
-        desc: 'تنبيه تلقائي قبل دخول وقت الصلاة بـ ١٥ دقيقة للاستعداد للوضوء، مع تمييز العد التنازلي بلون ذهبي نابض، وتاريخ هجري حي متصل بـ Aladhan API.'
-      },
-      {
-        icon: '🌐',
-        title: 'تعريب وترجمة كاملة للغة الإنجليزية والوضع النهاري',
-        desc: 'دعم كامل وثنائي الاتجاه للغة الإنجليزية في جميع اللوحات والإعدادات والتنبيهات، مع تحسينات شاملة لتباين وأناقة الوضع النهاري (Light Mode).'
+        icon: '🔊',
+        title: '٤٦ صوت أذان',
+        desc: 'أُضيفت عشرة أصوات جديدة، ويمكنك سماع أي منها من الإعدادات.'
       },
       {
         icon: '🤲',
-        title: 'مشاركة الثواب ودعم المطور',
-        desc: 'نافذة سريعة لمشاركة أجر التبويب عبر واتساب، تيليجرام، وتويتر، مع خيارات لدعم استمرار وتطوير المشروع عبر PayPal و Buy Me a Coffee.'
+        title: 'مشاركة الثواب ودعم المطوّر',
+        desc: 'شارك رابط الإضافة عبر واتساب أو تيليجرام أو إكس، أو ادعم المطوّر من الأيقونة في أسفل الصفحة.'
+      },
+      {
+        icon: '🛠️',
+        title: 'إصلاحات وتحسينات',
+        desc: 'زر الاستماع ينتظر تحميل الآية بدلاً من عدم الاستجابة عند بطء التحميل، ولا يتأخر نص الآية عن التلاوة، مع أيقونات أكبر للإضافة.'
       }
     ];
 
