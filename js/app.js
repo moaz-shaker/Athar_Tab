@@ -150,7 +150,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'الوضع الليلي 🌙',
     lightMode: 'الوضع النهاري ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'الإصدار ١.١.٢',
+    aboutVersion: 'الإصدار ١.١.٣',
     aboutDesc: 'لوحة تبويب إسلامية متميزة تُلهمك بآيات من الذكر الحكيم مع كل تبويب جديد، مع مواقيت دقيقة للصلاة وأذكار يومية وتلاوات عذبة.',
     shareVerseModalTitle: 'مشاركة الآية الكريمة',
     btnCopyVerse: 'نسخ الآية الكريمة',
@@ -321,7 +321,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'Dark Mode 🌙',
     lightMode: 'Light Mode ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Version 1.1.2',
+    aboutVersion: 'Version 1.1.3',
     aboutDesc: 'A distinguished Islamic new tab dashboard inspiring you with Quranic verses on every tab, alongside accurate prayer times, daily azkar, and serene recitations.',
     shareVerseModalTitle: 'Share Holy Verse',
     btnCopyVerse: 'Copy Holy Verse',
@@ -492,7 +492,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'Mode sombre 🌙',
     lightMode: 'Mode clair ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Version 1.1.2',
+    aboutVersion: 'Version 1.1.3',
     aboutDesc: 'Tableau de bord islamique avec versets du Coran, horaires de prière et Adhkar.',
     shareVerseModalTitle: 'Partager le verset',
     btnCopyVerse: 'Copier le verset',
@@ -663,7 +663,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'Karanlık Mod 🌙',
     lightMode: 'Aydınlık Mod ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Sürüm 1.1.2',
+    aboutVersion: 'Sürüm 1.1.3',
     aboutDesc: 'Yeni sekmenizi Kuran ayetleri, namaz vakitleri ve zikirlerle aydınlatan İslami başlangıç sayfası.',
     shareVerseModalTitle: 'Ayeti Paylaş',
     btnCopyVerse: 'Ayeti Kopyala',
@@ -1357,7 +1357,51 @@ class AtharApp {
     formatted = formatted.replace(/[\s\u200B]*[﴿(][٠-٩0-9]+[﴾)][\s\u200B]*$/g, '').trim();
 
     const markerHtml = this.buildAyahMarkerHtml(ayahNum);
-    return `<span class="quran-verse-text">${formatted}</span> ${markerHtml}`;
+    return `<span class="quran-verse-text">${this.wrapQuranWords(formatted)}</span> ${markerHtml}`;
+  }
+
+  /** Wraps each Arabic word in a span so it can be highlighted while the ayah is recited. */
+  wrapQuranWords(escapedText) {
+    const hasLetter = (s) => /[\u0621-\u064A\u0671-\u06D3]/.test(s);
+    const words = [];
+    String(escapedText).split(/\s+/).filter(Boolean).forEach((tok) => {
+      // stop/pause signs and other mark-only tokens belong to the previous word
+      if (!hasLetter(tok) && words.length) words[words.length - 1] += ' ' + tok;
+      else words.push(tok);
+    });
+    return words.map((w, i) => `<span class="qw" data-w="${i}">${w}</span>`).join(' ');
+  }
+
+  /** Measures word weights (base letters) used to estimate when each word is recited. */
+  indexQuranWords(container) {
+    this.quranWordEls = container ? Array.from(container.querySelectorAll('.qw')) : [];
+    const diacritics = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF\u200B-\u200F\u0640\s]/g;
+    const weights = this.quranWordEls.map((el) => Math.max(1, el.textContent.replace(diacritics, '').length) + 0.8);
+    if (weights.length) weights[weights.length - 1] += 1.5; // the last word is usually held longer
+    const total = weights.reduce((s, w) => s + w, 0) || 1;
+    let acc = 0;
+    this.quranWordBounds = weights.map((w) => { acc += w; return acc / total; }); // cumulative 0..1
+    this.quranActiveWord = -1;
+  }
+
+  /** Moves the highlight to the word being recited at progress cur/total (seconds). */
+  highlightQuranWord(curSec, totalSec) {
+    const els = this.quranWordEls;
+    if (!els || !els.length || !(totalSec > 0)) return;
+    const f = Math.max(0, Math.min(0.9999, curSec / totalSec));
+    let idx = this.quranWordBounds.findIndex((b) => f < b);
+    if (idx < 0) idx = els.length - 1;
+    if (idx === this.quranActiveWord) return;
+    this.quranActiveWord = idx;
+    els.forEach((el, i) => {
+      el.classList.toggle('is-active', i === idx);
+      el.classList.toggle('is-read', i < idx);
+    });
+  }
+
+  clearQuranWordHighlight() {
+    this.quranActiveWord = -1;
+    (this.quranWordEls || []).forEach((el) => el.classList.remove('is-active', 'is-read'));
   }
 
   renderVerse(verse) {
@@ -1390,6 +1434,7 @@ class AtharApp {
 
     if (arabicEl) {
       arabicEl.innerHTML = this.formatQuranArabicWithRosettes(verse.text || '', ayahNum);
+      this.indexQuranWords(arabicEl);
       arabicEl.classList.toggle('long-verse', (verse.text || '').length > 250);
     }
 
@@ -1776,6 +1821,7 @@ class AtharApp {
         if (fill) fill.style.width = `${pct}%`;
         document.getElementById('btn-audio')?.style.setProperty('--audio-progress', `${pct}%`);
         document.querySelector('.quran-card')?.style.setProperty('--audio-progress', `${pct}%`);
+        if (totalSec > 0 && this.currentAudioState !== 'idle') this.highlightQuranWord(curSec, totalSec);
         if (curTimeEl) curTimeEl.textContent = formatSec(curSec);
         if (totalTimeEl) totalTimeEl.textContent = formatSec(totalSec);
       },
@@ -3445,7 +3491,7 @@ class AtharApp {
     const isEn = lang === 'en';
     const svgIcon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
     if (titleEl) {
-      titleEl.innerHTML = `${svgIcon} ${isEn ? "What's New in Athar TAB • Version 1.1.2" : "ما الجديد في أثر تاب • الإصدار ١.١.٢"}`;
+      titleEl.innerHTML = `${svgIcon} ${isEn ? "What's New in Athar TAB • Version 1.1.3" : "ما الجديد في أثر تاب • الإصدار ١.١.٣"}`;
     }
 
     const items = isEn ? [
@@ -4025,7 +4071,10 @@ class AtharApp {
       card.classList.toggle('is-playing', state === 'playing');
       card.classList.toggle('is-paused', state === 'paused');
       card.classList.toggle('is-loading', state === 'loading');
-      if (state === 'idle') card.style.setProperty('--audio-progress', '0%');
+      if (state === 'idle') {
+        card.style.setProperty('--audio-progress', '0%');
+        this.clearQuranWordHighlight();
+      }
     }
     const toggle = document.getElementById('verse-play-toggle');
     if (toggle) {
