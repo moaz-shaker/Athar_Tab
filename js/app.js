@@ -150,7 +150,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'الوضع الليلي 🌙',
     lightMode: 'الوضع النهاري ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'الإصدار ١.١.٣',
+    aboutVersion: 'الإصدار ١.١.٤',
     aboutDesc: 'لوحة تبويب إسلامية متميزة تُلهمك بآيات من الذكر الحكيم مع كل تبويب جديد، مع مواقيت دقيقة للصلاة وأذكار يومية وتلاوات عذبة.',
     shareVerseModalTitle: 'مشاركة الآية الكريمة',
     btnCopyVerse: 'نسخ الآية الكريمة',
@@ -321,7 +321,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'Dark Mode 🌙',
     lightMode: 'Light Mode ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Version 1.1.3',
+    aboutVersion: 'Version 1.1.4',
     aboutDesc: 'A distinguished Islamic new tab dashboard inspiring you with Quranic verses on every tab, alongside accurate prayer times, daily azkar, and serene recitations.',
     shareVerseModalTitle: 'Share Holy Verse',
     btnCopyVerse: 'Copy Holy Verse',
@@ -492,7 +492,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'Mode sombre 🌙',
     lightMode: 'Mode clair ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Version 1.1.3',
+    aboutVersion: 'Version 1.1.4',
     aboutDesc: 'Tableau de bord islamique avec versets du Coran, horaires de prière et Adhkar.',
     shareVerseModalTitle: 'Partager le verset',
     btnCopyVerse: 'Copier le verset',
@@ -663,7 +663,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'Karanlık Mod 🌙',
     lightMode: 'Aydınlık Mod ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Sürüm 1.1.3',
+    aboutVersion: 'Sürüm 1.1.4',
     aboutDesc: 'Yeni sekmenizi Kuran ayetleri, namaz vakitleri ve zikirlerle aydınlatan İslami başlangıç sayfası.',
     shareVerseModalTitle: 'Ayeti Paylaş',
     btnCopyVerse: 'Ayeti Kopyala',
@@ -830,6 +830,7 @@ class AtharApp {
     try {
       this.bindEvents();
       this.bindModalEvents();
+      this.initSupportFooter();
       this.initSurahPicker();
     } catch (err) {
       console.error('Athar TAB: Event binding error:', err);
@@ -859,7 +860,7 @@ class AtharApp {
     // 5. Parallel non-blocking hydration of heavy modules
     Promise.allSettled([
       this.applyBackground(),
-      this.loadQuranVerse(),
+      (this.verseReady = this.loadQuranVerse()),
       this.loadQuickLinks(),
       this.initAzkarSection().then(() => this.renderCustomAzkar()),
       this.loadBookmarks(),
@@ -1906,7 +1907,18 @@ class AtharApp {
   }
 
   async playAudioInternal() {
-    if (!this.currentVerse) return;
+    // The verse may still be loading right after the tab opens (slow network): wait for it
+    // instead of silently ignoring the click.
+    if (!this.currentVerse && this.verseReady) {
+      this.setAudioButtonState('loading');
+      await Promise.race([this.verseReady, new Promise((r) => setTimeout(r, 12000))]);
+    }
+    if (!this.currentVerse) {
+      this.setAudioButtonState('idle');
+      const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+      showToast(isAr ? 'الآية قيد التحميل، حاول مرة أخرى بعد لحظات' : 'The verse is still loading, please try again in a moment', 'info');
+      return;
+    }
 
     const reciterId = SettingsModule.getSetting('reciter') || 'ar.alafasy';
     const uiLang = SettingsModule.getSetting('uiLanguage') || 'ar';
@@ -1920,6 +1932,9 @@ class AtharApp {
     if (reciterNameEl) reciterNameEl.textContent = audioInfo.reciterName;
 
     this.repeatCurrent = 0;
+    // Load the whole surah's text up front so ayah text is ready the instant playback advances
+    // (the per-surah stream player does not trigger this prefetch on its own).
+    QuranModule.prefetchSurah?.(surahNum);
     const player = this.getQuranPlayer();
     await player.play({
       surah: surahNum,
@@ -2736,6 +2751,7 @@ class AtharApp {
     if (tafseerTitle) tafseerTitle.textContent = trans.tafseerTitle;
 
     // Footer Left & Right
+    setBtnText('btn-support-toggle', trans.support);
     setBtnText('btn-share-thawab', trans.shareThawab);
     setBtnText('btn-azkar', trans.azkar);
     setBtnText('btn-bookmarks', trans.bookmarks);
@@ -3282,6 +3298,99 @@ class AtharApp {
     if (modal) modal.style.display = 'none';
   }
 
+  initSupportFooter() {
+    const toggle = document.getElementById('btn-support-toggle');
+    const popover = document.getElementById('support-popover');
+    const shareBtn = document.getElementById('btn-share-thawab');
+
+    const bindLink = (id, url) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (url) {
+        el.href = url;
+      } else {
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          showToast('هذا الرابط لم يُضبط بعد (js/config.js)', 'info');
+        });
+      }
+    };
+
+    bindLink('link-bmc', SUPPORT_CONFIG.buyMeACoffee);
+    bindLink('link-paypal', SUPPORT_CONFIG.paypal);
+    bindLink('link-github', SUPPORT_CONFIG.github);
+    bindLink('link-linkedin', SUPPORT_CONFIG.linkedin);
+
+    const emailEl = document.getElementById('link-email');
+    if (emailEl && SUPPORT_CONFIG.email) {
+      emailEl.href = `mailto:${SUPPORT_CONFIG.email}`;
+      const t = document.getElementById('link-email-text');
+      if (t) t.textContent = SUPPORT_CONFIG.email;
+    }
+
+    [['link-github', SUPPORT_CONFIG.github], ['link-linkedin', SUPPORT_CONFIG.linkedin]].forEach(([id, url]) => {
+      const el = document.getElementById(id);
+      if (el && url) {
+        el.href = url;
+        el.hidden = false;
+      }
+    });
+
+    const siteEl = document.getElementById('link-website');
+    if (siteEl && SUPPORT_CONFIG.website) {
+      siteEl.href = SUPPORT_CONFIG.website;
+      siteEl.hidden = false;
+    }
+
+    const closePopover = () => {
+      if (!popover) return;
+      popover.hidden = true;
+      toggle?.setAttribute('aria-expanded', 'false');
+    };
+
+    toggle?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = popover.hidden;
+      popover.hidden = !willOpen;
+      toggle.setAttribute('aria-expanded', String(willOpen));
+    });
+    document.addEventListener('click', (e) => {
+      if (popover && !popover.hidden && !popover.contains(e.target)) closePopover();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePopover();
+    });
+
+    shareBtn?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const shareModal = document.getElementById('share-thawab-modal');
+      if (shareModal) {
+        this.openShareThawabModal();
+      } else {
+        const text = SUPPORT_CONFIG.shareUrl
+          ? `${SUPPORT_CONFIG.shareText}\n${SUPPORT_CONFIG.shareUrl}`
+          : SUPPORT_CONFIG.shareText;
+        this.copyTextToClipboard(text).then((ok) => {
+          if (ok) showToast('تم نسخ رسالة المشاركة — انشرها لتنال الثواب 🤲', 'success');
+          else showToast('تعذر نسخ الرسالة', 'error');
+        });
+      }
+    });
+
+    const supportBtn = document.getElementById('btn-support-toggle');
+    supportBtn?.addEventListener('click', (e) => {
+      const supportModal = document.getElementById('support-modal');
+      if (supportModal) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.openSupportModal();
+      }
+    });
+  }
+
+  // ─── THEME LIST & QUICK-LINKS SOURCE (SETTINGS) ─────────────────────────────
+
+
   async setQuickLinksMode(mode) {
     await SettingsModule.setSetting('quickLinksSource', mode);
     const sel = document.getElementById('setting-quick-links-source');
@@ -3491,7 +3600,7 @@ class AtharApp {
     const isEn = lang === 'en';
     const svgIcon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
     if (titleEl) {
-      titleEl.innerHTML = `${svgIcon} ${isEn ? "What's New in Athar TAB • Version 1.1.3" : "ما الجديد في أثر تاب • الإصدار ١.١.٣"}`;
+      titleEl.innerHTML = `${svgIcon} ${isEn ? "What's New in Athar TAB • Version 1.1.4" : "ما الجديد في أثر تاب • الإصدار ١.١.٤"}`;
     }
 
     const items = isEn ? [

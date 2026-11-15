@@ -5303,3 +5303,36 @@ body.has-bg-image .background-overlay {
 @media (prefers-reduced-motion: reduce) {
   .qw { transition: none; }
 }
+
+
+/* =========================================
+   34. CLEAN AYAH HIGHLIGHT (no boxes)
+   Only the word being recited is emphasised; the verse has no frame or filled block.
+   ========================================= */
+.quran-arabic::before { display: none !important; }
+
+.quran-card.is-playing .quran-arabic,
+.quran-card.is-paused .quran-arabic,
+.quran-card.is-loading .quran-arabic {
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+
+/* words already recited: gentle accent tint */
+.quran-card.is-playing .qw.is-read,
+.quran-card.is-paused .qw.is-read {
+  color: color-mix(in srgb, var(--color-accent) 50%, var(--color-text-primary));
+}
+
+/* word being recited: accent colour + glow, no background block */
+.quran-card.is-playing .qw.is-active,
+.quran-card.is-paused .qw.is-active,
+[data-theme-mode="light"] .quran-card.is-playing .qw.is-active,
+[data-theme-mode="light"] .quran-card.is-paused .qw.is-active {
+  background: none;
+  box-shadow: none;
+  color: var(--color-accent);
+  text-shadow: 0 0 16px var(--theme-glow), 0 0 3px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+.quran-card.is-paused .qw.is-active { opacity: 0.85; }

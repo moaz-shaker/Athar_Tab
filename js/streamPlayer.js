@@ -8,7 +8,7 @@
 const TIMING_API = 'https://www.mp3quran.net/api/v3/ayat_timing';
 const TIMING_CACHE_PREFIX = 'athar_timing_';
 const TICK_MS = 120;
-const LOAD_TIMEOUT_MS = 20000;
+const LOAD_TIMEOUT_MS = 30000;
 
 export class SurahStreamPlayer {
   constructor(options = {}) {
@@ -21,7 +21,7 @@ export class SurahStreamPlayer {
     this.onError = options.onError || (() => {});
 
     this.audio = new Audio();
-    this.audio.preload = 'auto';
+    this.audio.preload = 'metadata'; // surah files can be 80MB+: stream on demand
     this.loadedUrl = null;
     this.session = 0;
     this.cur = null;
@@ -67,9 +67,19 @@ export class SurahStreamPlayer {
       }
     } catch (_) { /* storage unavailable */ }
 
-    const res = await fetch(`${TIMING_API}?surah=${surah}&read=${read}`);
-    if (!res.ok) throw new Error(`Timing API HTTP ${res.status}`);
-    const raw = await res.json();
+    // Retry once: a transient network hiccup must not break playback
+    let raw;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(`${TIMING_API}?surah=${surah}&read=${read}`);
+        if (!res.ok) throw new Error(`Timing API HTTP ${res.status}`);
+        raw = await res.json();
+        break;
+      } catch (err) {
+        if (attempt === 1) throw err;
+        await new Promise((r) => setTimeout(r, 1200));
+      }
+    }
     const timings = (Array.isArray(raw) ? raw : [])
       .filter((x) => Number(x.ayah) >= 1)
       .map((x) => ({ ayah: Number(x.ayah), start: Number(x.start_time), end: Number(x.end_time) }))
@@ -260,7 +270,16 @@ export class SurahStreamPlayer {
     this.onProgress(pct * (end - start) / 1000, (end - start) / 1000);
   }
 
+  /** Warm ayah timings for the surah(s) about to be played (urls are the per-surah mp3 links). */
+  prefetchUrls(list = []) {
+    const cfg = this.getStreamConfig();
+    if (!cfg) return;
+    const surahs = new Set(list
+      .map((u) => parseInt(String((u && u.primary) || '').match(/(\d{3})\.mp3/)?.[1], 10))
+      .filter(Boolean));
+    surahs.forEach((s) => this.loadTimings(s, cfg.read).catch(() => {}));
+  }
+
   // Not needed for a continuous file, kept for interface compatibility
-  prefetchUrls() {}
   rescheduleNext() {}
 }
