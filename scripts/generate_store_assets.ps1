@@ -1,6 +1,6 @@
 Add-Type -AssemblyName System.Drawing
 
-$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$scriptDir = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location $scriptDir
 
 $assetsDir = Join-Path $scriptDir 'store_assets'

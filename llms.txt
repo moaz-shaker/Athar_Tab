@@ -1,0 +1,9 @@
+# Athar Tab
+
+> Free, open-source Chrome (Manifest V3) extension that replaces the new tab page with an Islamic dashboard: daily Quran verse with audio (47 reciters), prayer times (12 methods), Azan notifications (46 voices), Azkar counter, weather and quick links. 9 UI languages (ar, en, fr, tr, ur, id, es, de, ru). No ads, no tracking.
+
+## Docs
+- [README](README.md): features, install, project structure, FAQ
+- [Privacy policy](PRIVACY_POLICY.md): data handling (local storage only)
+- [Security](SECURITY.md): threat model and disclosure
+- [Store listing copy](docs/STORE_LISTING.md): titles, descriptions, keywords

@@ -3,7 +3,7 @@
   "name": "Athar Tab - القرآن الكريم",
   "short_name": "Athar Tab",
   "version": "1.1.0",
-  "description": "Islamic new tab with Quran, prayer times & Azkar.",
+  "description": "Islamic new tab: daily Quran verse, 47 reciters, accurate prayer times, Azan, Azkar & 9 languages. Free, no ads.",
   "author": "Moaz Shaker",
   "chrome_url_overrides": {
     "newtab": "newtab.html"
@@ -53,6 +53,6 @@
     "default_title": "Athar Tab"
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: data:;"
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https://api.alquran.cloud https://api.aladhan.com https://cdn.aladhan.com https://cdn.islamic.network https://cdn.jsdelivr.net https://raw.githubusercontent.com https://qul.tarteel.ai https://pixabay.com https://*.pixabay.com https://everyayah.com https://*.everyayah.com https://api.weatherapi.com;"
   }
 }

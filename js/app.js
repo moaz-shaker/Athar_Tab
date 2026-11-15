@@ -32,6 +32,11 @@ const QUICK_LINKS_LIMIT = 8;
 // Eastern Arabic numerals mapping
 const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 
+/** Escape untrusted text before it is placed into innerHTML. */
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
 function toArabicNumerals(num) {
   if (num === null || num === undefined) return '';
   return String(num).replace(/[0-9]/g, (d) => ARABIC_DIGITS[d]);
@@ -1320,7 +1325,7 @@ class AtharApp {
    */
   formatQuranArabicWithRosettes(text, ayahNum) {
     if (!text) return '';
-    let formatted = String(text).trim();
+    let formatted = escapeHtml(String(text).trim());
 
     // If text contains internal markers (e.g. ﴿١﴾, ﴿2﴾, ۝١, etc.), replace each with the rosette
     const hasInternalMarkers = /[﴿(][٠-٩0-9]+[﴾)]|[۝\u06DD][\s\u200B]*[٠-٩0-9]*/.test(formatted);
@@ -2200,7 +2205,7 @@ class AtharApp {
       card.innerHTML = `
         <div class="bookmark-verse">${this.formatQuranArabicWithRosettes(item.text, ayahNum)}</div>
         <div class="bookmark-meta">
-          <span class="bookmark-reference">${surahName} • الآية ${toArabicNumerals(ayahNum)}</span>
+          <span class="bookmark-reference">${escapeHtml(surahName)} • الآية ${toArabicNumerals(ayahNum)}</span>
           <div class="bookmark-actions">
             <button class="btn-bookmark-action btn-copy-bkmk" title="نسخ">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -2458,10 +2463,10 @@ class AtharApp {
       const card = document.createElement('div');
       card.className = 'custom-zikr-card';
       card.innerHTML = `
-        <div class="custom-zikr-text">${item.text}</div>
+        <div class="custom-zikr-text">${escapeHtml(item.text)}</div>
         <div class="custom-zikr-meta">
-          <button class="azkar-counter-btn" data-count="${item.count || 1}">
-            <span class="azkar-counter-num">${item.count || 1}</span>
+          <button class="azkar-counter-btn" data-count="${Number(item.count) || 1}">
+            <span class="azkar-counter-num">${Number(item.count) || 1}</span>
           </button>
           <div class="custom-zikr-actions">
             <span class="azkar-repeat">${toArabicNumerals(item.count || 1)} مرات</span>

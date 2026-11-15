@@ -1,9 +1,9 @@
 # أثر تاب - Athar TAB 🌙
 > **لوحة تبويب إسلامية متميزة للمتصفح | Premium Islamic New Tab Chrome Extension**
 
-![Athar TAB](logo.jpg)
+![Athar TAB](branding/logo.jpg)
 
-**أثر تاب (Athar TAB)** هو امتداد إسلامي فاخر يثري متصفحك بكل ما تحتاجه من روحانية وإلهام مع كل تبويب جديد تفتحه. يجمع بين دقة النصوص العثمانية، وجمال الزخارف الإسلامية الهندسية، ومواقيت الصلاة الدقيقة، والأذكار التفاعلية، والأدعية المخصصة، والتلاوات الخاشعة لأكثر من 18 قارئاً.
+**أثر تاب (Athar TAB)** هو امتداد إسلامي فاخر يثري متصفحك بكل ما تحتاجه من روحانية وإلهام مع كل تبويب جديد تفتحه. يجمع بين دقة النصوص العثمانية، وجمال الزخارف الإسلامية الهندسية، ومواقيت الصلاة الدقيقة، والأذكار التفاعلية، والأدعية المخصصة، والتلاوات الخاشعة لـ 47 قارئاً.
 
 ---
 
@@ -12,7 +12,7 @@
 ### 1. 📖 القرآن الكريم والتلاوات وحفظ القرآن (Quran & Memorization)
 - **آية جديدة ملهمة مع كل تبويب:** عرض آيات من الذكر الحكيم بالرسم العثماني الأصيل مع ترجمة المعاني والتفسير الميسر.
 - **ترجمات بأكثر من 40 لغة عالمية:** دعم كامل لترجمات معاني القرآن (الإنجليزية، الفرنسية، الأردية، التركية، الإندونيسية، الإسبانية، الألمانية، وغيرها) عبر مكتبة `fawazahmed0/quran-api` وموسوعة القرآن الكريم.
-- **تلاوات خاشعة لأكثر من 15 قارئاً معتمداً:** استمع إلى كبار القراء (مشاري العفاسي، عبدالرحمن السديس، سعود الشريم، عبدالباسط عبدالصمد، محمد صديق المنشاوي، محمود خليل الحصري، ماهر المعيقلي، وغيرهم) عبر مكتبة ترتيل QUL و Islamic Network.
+- **تلاوات خاشعة لـ 47 قارئاً معتمداً:** استمع إلى كبار القراء (مشاري العفاسي، عبدالرحمن السديس، سعود الشريم، عبدالباسط عبدالصمد، محمد صديق المنشاوي، محمود خليل الحصري، ماهر المعيقلي، وغيرهم) عبر مكتبة ترتيل QUL و Islamic Network.
 - **خاصية تكرار التلاوة لحفظ القرآن (Memorization Mode):** تكرار الآية (1، 3، 5، 10 مرات، أو تكرار لانهائي) لمساعدة القارئ في تثبيت وحفظ آيات القرآن الكريم.
 - **تفسير السراج والميسر ومعاني الكلمات:** درج تفسير مدمج وسلس يعرض شرح الآيات وغريب كلماتها بضغطة زر.
 - **المحفوظات والمشاركة:** حفظ الآيات المفضلة ومشاركتها مع تخريج السورة ورقم الآية.
@@ -73,8 +73,10 @@
 Athar_Tab/
 ├── manifest.json         # ملف تعريف الامتداد (Manifest V3)
 ├── newtab.html           # الصفحة الرئيسية للتبويب الجديد
-├── logo.jpg              # الشعار الرسمي لأثر تاب
-├── icon.jpg              # الأيقونة الرسمية
+├── offscreen.html        # صفحة تشغيل الأذان في الخلفية (Offscreen Document)
+├── branding/             # الشعارات والمصادر الأصلية للهوية البصرية (لا تُشحن في الحزمة)
+├── store_assets/         # لقطات وصور صفحة المتجر
+├── scripts/              # أدوات البناء: build_package.ps1 · resize_icons.ps1 · generate_store_assets.ps1
 ├── css/
 │   └── style.css         # الأنماط الزجاجية والزخارف الهندسية والمودالات والتجاوب
 ├── fonts/                # الخطوط المحلية المدمجة للعمل بدون اتصال (Offline Fonts)
@@ -85,7 +87,7 @@ Athar_Tab/
 │   ├── readexpro-semibold.ttf
 │   └── readexpro-bold.ttf
 ├── js/
-│   ├── app.js            # المشغل الرئيسي، إدارة اللغات الأربع، المودالات، وحفظ القرآن
+│   ├── app.js            # المشغل الرئيسي، إدارة اللغات التسع، المودالات، وحفظ القرآن
 │   ├── quran.js          # وحدة نصوص وترجمات القرآن والتفاسير والمكتبة الصوتية
 │   ├── prayer.js         # وحدة حساب مواقيت الصلاة، المذاهب، والتاريخ الهجري
 │   ├── azkar.js          # قاعدة بيانات الأذكار والمسبحة والأدعية المخصصة
@@ -118,3 +120,24 @@ Athar_Tab/
 - **geolocation:** يُستخدم اختيارياً فقط لحساب مواقيت الصلاة بدقة لموقعك الجغرافي.
 - **notifications & alarms:** لتنبيهك بدخول وقت الصلاة بالأذان والإشعار المكتبي.
 - **لا يتم جمع أو مشاركة أي بيانات شخصية أو سجلات تصفح إطلاقاً.**
+
+---
+
+## ❓ أسئلة شائعة (FAQ)
+
+**ما هو أثر تاب؟**
+أثر تاب إضافة مجانية لمتصفح كروم تحوّل صفحة التبويب الجديد إلى آية قرآنية يومية مع مواقيت الصلاة والأذكار، دون إعلانات.
+
+**What is Athar Tab?**
+Athar Tab is a free, ad-free Chrome (Manifest V3) extension that turns the new tab page into an Islamic dashboard: a daily Quran verse with audio from 47 reciters, accurate prayer times, Azan notifications (46 voices), Azkar with a counter, weather and quick links.
+
+**Which languages are supported?**
+The interface is available in Arabic (RTL), English, French, Turkish, Urdu (RTL), Indonesian, Spanish, German and Russian. Quran translations cover 40+ languages.
+
+**Does it collect my data?**
+No account, no analytics, no tracking. Settings stay in your browser storage; location is used only to compute prayer times. See [PRIVACY_POLICY.md](PRIVACY_POLICY.md) and [SECURITY.md](SECURITY.md).
+
+**How are prayer times calculated?**
+Via the Aladhan API with 12 calculation methods and Shafi/Hanafi Asr options, with an offline fallback.
+
+**Keywords:** Quran new tab, prayer times Chrome extension, Azan notification, Azkar, Islamic extension, Muslim productivity, أذان, مواقيت الصلاة, القرآن الكريم, أذكار.

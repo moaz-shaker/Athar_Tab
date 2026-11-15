@@ -1,12 +1,12 @@
 $ErrorActionPreference = 'Stop'
 
-$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$scriptDir = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location $scriptDir
 
 $buildDir = Join-Path $env:TEMP ('athar_tab_' + [System.Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $buildDir -Force | Out-Null
 
-$itemsToCopy = @('manifest.json', 'newtab.html', 'offscreen.html', 'icon.png', 'css', 'data', 'fonts', 'icons', 'images', 'js')
+$itemsToCopy = @('manifest.json', 'newtab.html', 'offscreen.html', 'css', 'data', 'fonts', 'icons', 'images', 'js')
 foreach ($item in $itemsToCopy) {
     $src = Join-Path $scriptDir $item
     if (Test-Path $src) {

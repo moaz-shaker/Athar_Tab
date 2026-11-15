@@ -8,3 +8,8 @@
 # OS metadata
 .DS_Store
 Thumbs.db
+
+# Secrets & local noise
+.env*
+*.log
+node_modules/

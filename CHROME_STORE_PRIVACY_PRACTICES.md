@@ -1,6 +1,6 @@
 # 🛡️ Chrome Web Store Privacy Practices & Justifications Guide
 ## دليل جاهز للنسخ واللصق: تبريرات الخصوصية والصلاحيات لمتجر جوجل كروم
-### Extension: Athar Tab - القرآن الكريم (v1.0.0)
+### Extension: Athar Tab - القرآن الكريم (v1.1.0)
 
 > **هام للمطور:** انسخ النصوص الإنجليزية الموجودة داخل الصناديق وضعها مباشرة في الحقول المقابلة لها في تبويب **Privacy practices** في لوحة تحكم مطوري جوجل كروم (Chrome Web Store Developer Dashboard). جميع النصوص مكتوبة بصيغة احترافية ومطابقة لسياسات جوجل (Developer Program Policies) وتحت حد الـ 1,000 حرف.
 
