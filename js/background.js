@@ -98,10 +98,67 @@ function stopAzanInBackground() {
 }
 
 /**
+ * De-duplication helpers: every notification type fires at most once per day per prayer,
+ * even if alarms are recreated, fire late (browser restart / extension update) or run twice.
+ */
+const NOTIF_LOG_KEY = 'athar_notif_log';
+const STALE_ALARM_MS = 2 * 60 * 1000;
+const inflightNotifKeys = new Set();
+
+function isStaleAlarm(alarm) {
+  return Boolean(alarm.scheduledTime) && Date.now() - alarm.scheduledTime > STALE_ALARM_MS;
+}
+
+async function claimNotification(key) {
+  if (inflightNotifKeys.has(key)) return false;
+  inflightNotifKeys.add(key);
+  try {
+    const res = await chrome.storage.local.get([NOTIF_LOG_KEY]);
+    const log = res[NOTIF_LOG_KEY] || {};
+    if (log[key]) return false;
+    const now = Date.now();
+    const pruned = Object.fromEntries(Object.entries(log).filter(([, ts]) => now - ts < 36 * 3600 * 1000));
+    pruned[key] = now;
+    await chrome.storage.local.set({ [NOTIF_LOG_KEY]: pruned });
+    return true;
+  } finally {
+    setTimeout(() => inflightNotifKeys.delete(key), 5000);
+  }
+}
+
+async function clearAllNotifications() {
+  try {
+    const all = await new Promise((resolve) => chrome.notifications.getAll((n) => resolve(n || {})));
+    await Promise.all(Object.keys(all).map((id) => new Promise((r) => chrome.notifications.clear(id, () => r()))));
+  } catch (_) { /* ignore */ }
+}
+
+/** Coalesce concurrent schedule requests (install + startup + every new tab) into one run. */
+let scheduleRunning = false;
+let schedulePending = false;
+async function scheduleOnce() {
+  if (scheduleRunning) { schedulePending = true; return; }
+  scheduleRunning = true;
+  try {
+    do {
+      schedulePending = false;
+      await schedulePrayerAlarmsImpl();
+    } while (schedulePending);
+  } finally {
+    scheduleRunning = false;
+  }
+}
+
+/**
  * Extension installation / update handler
  */
 chrome.runtime.onInstalled.addListener((details) => {
   console.log('Athar TAB installed/updated:', details.reason);
+  if (details.reason === 'update') {
+    // Drop anything left over from the previous version so users never see stacked dialogs
+    clearAllNotifications();
+    stopAzanInBackground();
+  }
 
   // Set default settings if not yet present
   chrome.storage.sync.get(['settings'], (res) => {
@@ -131,12 +188,12 @@ chrome.runtime.onInstalled.addListener((details) => {
   // Create recurring alarms
   setupMidnightAlarm();
   chrome.alarms.create(ALARM_CHECK_PRAYERS, { periodInMinutes: 30 });
-  schedulePrayerAlarms();
+  scheduleOnce();
 });
 
 chrome.runtime.onStartup.addListener(() => {
   chrome.alarms.create(ALARM_CHECK_PRAYERS, { periodInMinutes: 30 });
-  schedulePrayerAlarms();
+  scheduleOnce();
 });
 
 /**
@@ -191,7 +248,7 @@ async function ensureTodaysTimings(data) {
  * - Exactly at prayer time (0 minutes)
  * NEVER every minute, and only when the user has enabled notifications.
  */
-async function schedulePrayerAlarms() {
+async function schedulePrayerAlarmsImpl() {
   try {
     const data = await chrome.storage.local.get(['cachedPrayerTimes', 'cachedPrayerTimings', 'prayerCacheDate', 'savedLocation', 'calculationMethod', 'prayerMadhab']);
     const timings = (await ensureTodaysTimings(data)) || data.cachedPrayerTimings;
@@ -296,7 +353,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 
   // Periodic check (every 30 mins)
   if (alarm.name === ALARM_CHECK_PRAYERS) {
-    schedulePrayerAlarms();
+    scheduleOnce();
     return;
   }
 
@@ -305,9 +362,13 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     return;
   }
 
+  // Everything below shows UI: ignore alarms that fired late (e.g. right after an update or browser start)
+  if (isStaleAlarm(alarm)) return;
+
   // Morning Azkar Alarm
   if (alarm.name === 'athar_azkar_morning') {
-    chrome.notifications.create(`azkar_m_${Date.now()}`, {
+    if (!(await claimNotification(`azkar_m_${todayKey()}`))) return;
+    chrome.notifications.create(`azkar_m_${todayKey()}`, {
       type: 'basic',
       iconUrl: 'icons/icon128.png',
       title: 'أذكار الصباح المباركة 🌅',
@@ -319,7 +380,8 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 
   // Evening Azkar Alarm
   if (alarm.name === 'athar_azkar_evening') {
-    chrome.notifications.create(`azkar_e_${Date.now()}`, {
+    if (!(await claimNotification(`azkar_e_${todayKey()}`))) return;
+    chrome.notifications.create(`azkar_e_${todayKey()}`, {
       type: 'basic',
       iconUrl: 'icons/icon128.png',
       title: 'أذكار المساء المباركة 🌇',
@@ -334,7 +396,8 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     const prayer = alarm.name.replace(ALARM_SOON_15M_PREFIX, '');
     const namesAr = { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
     const prayerNameAr = namesAr[prayer] || prayer;
-    chrome.notifications.create(`soon_15m_${prayer}_${Date.now()}`, {
+    if (!(await claimNotification(`soon_15m_${prayer}_${todayKey()}`))) return;
+    chrome.notifications.create(`soon_15m_${prayer}_${todayKey()}`, {
       type: 'basic',
       iconUrl: 'icons/icon128.png',
       title: 'اقترب موعد الصلاة (١٥ دقيقة)',
@@ -349,7 +412,8 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     const prayer = alarm.name.replace(ALARM_SOON_5M_PREFIX, '');
     const namesAr = { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
     const prayerNameAr = namesAr[prayer] || prayer;
-    chrome.notifications.create(`soon_5m_${prayer}_${Date.now()}`, {
+    if (!(await claimNotification(`soon_5m_${prayer}_${todayKey()}`))) return;
+    chrome.notifications.create(`soon_5m_${prayer}_${todayKey()}`, {
       type: 'basic',
       iconUrl: 'icons/icon128.png',
       title: 'اقترب موعد الصلاة (٥ دقائق)',
@@ -362,6 +426,8 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   // Exact Prayer Time notification (0 minutes)
   if (alarm.name.startsWith(ALARM_PRAYER_PREFIX)) {
     const prayer = alarm.name.replace(ALARM_PRAYER_PREFIX, '');
+    // One notification + one azan per prayer per day, no matter how many times the alarm re-fires
+    if (!(await claimNotification(`prayer_${prayer}_${todayKey()}`))) return;
     const syncData = await chrome.storage.sync.get(['settings']);
     const settings = syncData.settings || {};
     const T = PRAYER_NOTIF_TEXT[settings.uiLanguage] || PRAYER_NOTIF_TEXT.ar;
@@ -370,7 +436,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 
     // 1. Show Desktop Notification (also whenever Azan audio plays, so it can always be stopped)
     if (settings.prayerNotification !== false || azanOn) {
-      chrome.notifications.create(`prayer_${prayer}_${Date.now()}`, {
+      chrome.notifications.create(`prayer_${prayer}_${todayKey()}`, {
         type: 'basic',
         iconUrl: 'icons/icon128.png',
         title: T.title,
@@ -421,7 +487,7 @@ chrome.notifications.onClosed?.addListener((notificationId, byUser) => {
  */
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === 'refreshPrayerAlarms') {
-    schedulePrayerAlarms().then(() => sendResponse({ success: true }));
+    scheduleOnce().then(() => sendResponse({ success: true }));
     return true; // async response
   }
 

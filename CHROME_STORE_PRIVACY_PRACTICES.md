@@ -96,7 +96,7 @@ Used only when the user explicitly clicks the 'Copy Verse' or 'Copy Link' button
 
 ```text
 Required to fetch essential public content and Islamic resources directly from vetted public APIs and CDNs:
-1. api.alquran.cloud, cdn.islamic.network, everyayah.com: Quranic verses, translations, and audio recitations.
+1. api.alquran.cloud, cdn.islamic.network, everyayah.com, www.mp3quran.net, cdn.mp3quran.net: Quranic verses, translations, audio recitations and ayah timings.
 2. api.aladhan.com, cdn.aladhan.com: Astronomical prayer calculation times, Hijri calendar, and Azan audio.
 3. qul.tarteel.ai: Tafseer and linguistic word explanations.
 4. api.weatherapi.com, cdn.weatherapi.com: Real-time weather data for the user's city.

@@ -15,6 +15,8 @@ import {
 
 // ─── Constants & API Endpoints ───────────────────────────────────────────────
 
+import { STREAM_RECITERS } from './streamReciters.js';
+
 const TOTAL_VERSES = 6236;
 
 // fawazahmed0/quran-api CDN base
@@ -27,7 +29,7 @@ const TARTEEL_QUL_BASE = 'https://qul.tarteel.ai/api/v1';
 // Al-Quran Cloud API base (backup)
 const ALQURAN_CLOUD_BASE = 'https://api.alquran.cloud/v1';
 
-// 47 Renowned Arabic Quran Reciters (Verified across EveryAyah CDN)
+// 88 reciters in total: 47 per-ayah (EveryAyah) + streamed reciters below. 47 Renowned Arabic Quran Reciters (Verified across EveryAyah CDN)
 export const RECITERS = [
   {
     id: 'ar.alafasy',
@@ -360,6 +362,15 @@ export const RECITERS = [
   }
 ];
 
+// Streamed reciters (one mp3 per surah + ayah timings, played by SurahStreamPlayer)
+RECITERS.push(...STREAM_RECITERS);
+
+/** Returns { read, server } when the reciter is streamed per-surah, otherwise null. */
+export function getStreamConfig(reciterId) {
+  const r = RECITERS.find((x) => x.id === reciterId);
+  return r && r.stream ? r.stream : null;
+}
+
 // Translations mapping (fawazahmed0/quran-api edition keys)
 export const TRANSLATIONS = {
   'eng-abdelhaleem': { name: 'English (Abdel Haleem)', lang: 'en', fallbackCloud: 'en.sahih' },
@@ -455,7 +466,19 @@ export function getVerseAudioUrls(reciterId, surahNumber, ayahInSurah, globalVer
   const s = String(surahNumber).padStart(3, '0');
   const a = String(ayahInSurah).padStart(3, '0');
 
-  // Primary: EveryAyah CDN (Fast, ultra-reliable, supports all 47 reciters)
+  // Streamed reciters: the "primary" is the whole-surah file (played by SurahStreamPlayer)
+  if (reciter.stream) {
+    return {
+      primary: `${reciter.stream.server}${s}.mp3`,
+      fallback: null,
+      reciterName: lang === 'ar' ? reciter.name : (reciter.nameEn || reciter.name),
+      reciterNameAr: reciter.name,
+      reciterNameEn: reciter.nameEn || reciter.name,
+      reciterId: reciter.id
+    };
+  }
+
+  // Primary: EveryAyah CDN (Fast, ultra-reliable, supports the 47 per-ayah reciters)
   const primaryUrl = `https://everyayah.com/data/${reciter.everyAyahFolder}/${s}${a}.mp3`;
 
   // Fallback: Islamic Network for Alafasy, or Alafasy EveryAyah for others
@@ -835,6 +858,7 @@ const QuranModule = {
   setReciter,
   setTranslation,
   getReciters,
+  getStreamConfig,
   getTranslations,
   RECITERS,
   TRANSLATIONS

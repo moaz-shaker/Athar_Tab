@@ -1,13 +1,13 @@
 # Chrome Web Store listing copy
 
 **Title (≤75):** Athar Tab - القرآن الكريم | Quran & Prayer Times New Tab
-**Summary (≤132):** Islamic new tab: daily Quran verse, 47 reciters, accurate prayer times, Azan, Azkar & 9 languages. Free, no ads.
+**Summary (≤132):** Islamic new tab: daily Quran verse, 88 reciters, accurate prayer times, Azan, Azkar & 9 languages. Free, no ads.
 **Category:** Lifestyle / Productivity
 
 ## Description (EN)
 Athar Tab turns every new tab into a moment of remembrance.
 - A fresh Quran verse each tab, with translation in 40+ languages and tafseer
-- Audio recitation by 47 reciters, continuous surah playback and memorization repeat mode
+- Audio recitation by 88 reciters, continuous surah playback and memorization repeat mode
 - Prayer times with 12 calculation methods, Hijri date, countdown and pre-prayer reminders
 - Azan notification with 46 voices and a one-click stop button
 - Morning/evening Azkar with a tasbih counter and your own custom duas
@@ -16,7 +16,7 @@ Athar Tab turns every new tab into a moment of remembrance.
 - Free, no ads, no tracking
 
 ## الوصف (AR)
-أثر تاب يحوّل كل تبويب جديد إلى لحظة ذكر: آية قرآنية مع الترجمة والتفسير، تلاوة بصوت 47 قارئاً، مواقيت الصلاة بـ 12 طريقة حساب، أذان بـ 46 صوتاً مع زر إيقاف، أذكار الصباح والمساء بمسبحة تفاعلية، وثيمات ملكية وخلفيات طبيعة وإسلامية. مجاني وبلا إعلانات أو تتبع.
+أثر تاب يحوّل كل تبويب جديد إلى لحظة ذكر: آية قرآنية مع الترجمة والتفسير، تلاوة بصوت 88 قارئاً، مواقيت الصلاة بـ 12 طريقة حساب، أذان بـ 46 صوتاً مع زر إيقاف، أذكار الصباح والمساء بمسبحة تفاعلية، وثيمات ملكية وخلفيات طبيعة وإسلامية. مجاني وبلا إعلانات أو تتبع.
 
 ## Keywords
 quran, new tab, prayer times, azan, adhan, azkar, dua, islamic, muslim, tasbih, القرآن, أذان, مواقيت الصلاة, أذكار

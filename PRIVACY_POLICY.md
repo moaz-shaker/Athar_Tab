@@ -40,7 +40,7 @@ Athar Tab does **not** collect, sell, or transmit any personally identifiable in
 
 Athar Tab communicates with vetted, public APIs solely to deliver Quranic content, prayer calculations, and visual media:
 - **Aladhan API & Islamic Network**: For prayer calculation schedules, Hijri dates, and audio streams.
-- **Al-Quran Cloud & EveryAyah**: For Quranic text, translations, and audio recitations.
+- **Al-Quran Cloud, EveryAyah & MP3Quran**: For Quranic text, translations, audio recitations and ayah timings.
 - **Tarteel / QUL**: For verse commentary (Tafseer) and word meanings.
 - **WeatherAPI**: For local temperature and weather status.
 - **Pixabay**: For high-definition Islamic architecture and nature backgrounds.

@@ -23,6 +23,7 @@ import PixabayModule from './pixabay.js';
 import WeatherModule from './weather.js';
 import { SUPPORT_CONFIG, AZAN_AUDIO_URLS, AZAN_VOICES } from './config.js';
 import { GaplessQuranPlayer } from './gaplessPlayer.js';
+import { SurahStreamPlayer } from './streamPlayer.js';
 import { buildExtraLocales, intlLocale, defaultTranslationFor } from './i18n_extra.js';
 
 const SOON_THRESHOLD_SEC = 15 * 60;
@@ -110,7 +111,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'اضغط على زر الحفظ في أي آية لإضافتها هنا',
     settingsTitle: 'الإعدادات',
     groupLang: 'اللغات والترجمة',
-    groupAudio: 'القارئ والتلاوة (٤٧ قارئاً)',
+    groupAudio: 'القارئ والتلاوة (٨٨ قارئاً)',
     groupPrayer: 'مواقيت الصلاة والأذان (١٢ طريقة)',
     groupLocation: 'الموقع الجغرافي',
     groupDisplay: 'تخصيص الواجهة والعرض',
@@ -124,7 +125,7 @@ const UI_TRANSLATIONS = {
     labelBgBlur: 'تغبيش الخلفية (Background Blur)',
     labelBgPreset: 'الثيمات الملكية (عند اختيار التدرجات)',
     btnRefreshBgSettings: 'تغيير الخلفية الآن',
-    labelReciter: 'القارئ الصوتي (تلاوات عالية الجودة - ٤٧ قارئاً)',
+    labelReciter: 'القارئ الصوتي (تلاوات عالية الجودة - ٨٨ قارئاً)',
     labelAudioRepeat: 'تكرار التلاوة (لحفظ القرآن)',
     labelAzanVoice: 'صوت الأذان للتنبيهات (٤٦ صوتاً)',
     labelCalcMethod: 'طريقة حساب مواقيت الصلاة',
@@ -149,7 +150,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'الوضع الليلي 🌙',
     lightMode: 'الوضع النهاري ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'الإصدار ١.١.١',
+    aboutVersion: 'الإصدار ١.١.٢',
     aboutDesc: 'لوحة تبويب إسلامية متميزة تُلهمك بآيات من الذكر الحكيم مع كل تبويب جديد، مع مواقيت دقيقة للصلاة وأذكار يومية وتلاوات عذبة.',
     shareVerseModalTitle: 'مشاركة الآية الكريمة',
     btnCopyVerse: 'نسخ الآية الكريمة',
@@ -280,7 +281,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'Click the bookmark icon on any verse to save it here for quick access.',
     settingsTitle: 'Settings',
     groupLang: 'Languages & Translation',
-    groupAudio: 'Reciter & Audio (47 Reciters)',
+    groupAudio: 'Reciter & Audio (88 Reciters)',
     groupPrayer: 'Prayer Times & Azan (12 Methods)',
     groupLocation: 'Geographic Location',
     groupDisplay: 'Display & Interface Customization',
@@ -294,7 +295,7 @@ const UI_TRANSLATIONS = {
     labelBgBlur: 'Background Blur',
     labelBgPreset: 'Royal Themes (Gradients)',
     btnRefreshBgSettings: 'Change Background Now',
-    labelReciter: 'Quran Reciter (47 High-Quality Reciters)',
+    labelReciter: 'Quran Reciter (88 High-Quality Reciters)',
     labelAudioRepeat: 'Audio Recitation Repeat (Memorization)',
     labelAzanVoice: 'Azan Voice for Notifications (46 Voices)',
     labelCalcMethod: 'Prayer Calculation Method',
@@ -320,7 +321,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'Dark Mode 🌙',
     lightMode: 'Light Mode ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Version 1.1.1',
+    aboutVersion: 'Version 1.1.2',
     aboutDesc: 'A distinguished Islamic new tab dashboard inspiring you with Quranic verses on every tab, alongside accurate prayer times, daily azkar, and serene recitations.',
     shareVerseModalTitle: 'Share Holy Verse',
     btnCopyVerse: 'Copy Holy Verse',
@@ -451,7 +452,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'Cliquez sur l’icône de favori pour enregistrer un verset.',
     settingsTitle: 'Paramètres',
     groupLang: 'Langues & Traduction',
-    groupAudio: 'Récitateurs & Audio (47 Récitateurs)',
+    groupAudio: 'Récitateurs & Audio (88 Récitateurs)',
     groupPrayer: 'Horaires de Prière & Adhan (12 Méthodes)',
     groupLocation: 'Emplacement Géographique',
     groupDisplay: 'Personnalisation de l’Affichage',
@@ -464,7 +465,7 @@ const UI_TRANSLATIONS = {
     labelBgSource: 'Type et source d’arrière-plan',
     labelBgBlur: 'Flou d’arrière-plan',
     labelBgPreset: 'Thèmes royaux (Dégradés)',
-    labelReciter: 'Récitateur du Coran (47 Récitateurs)',
+    labelReciter: 'Récitateur du Coran (88 Récitateurs)',
     labelAudioRepeat: 'Répétition audio',
     labelAutoPlaySurah: 'Lecture continue de la sourate',
     labelCalcMethod: 'Méthode de calcul',
@@ -491,7 +492,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'Mode sombre 🌙',
     lightMode: 'Mode clair ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Version 1.1.1',
+    aboutVersion: 'Version 1.1.2',
     aboutDesc: 'Tableau de bord islamique avec versets du Coran, horaires de prière et Adhkar.',
     shareVerseModalTitle: 'Partager le verset',
     btnCopyVerse: 'Copier le verset',
@@ -622,7 +623,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'Ayet kartındaki kaydet butonuna basarak ayetleri buraya ekleyebilirsiniz.',
     settingsTitle: 'Ayarlar',
     groupLang: 'Diller ve Çeviri',
-    groupAudio: 'Kari ve Ses (47 Kari)',
+    groupAudio: 'Kari ve Ses (88 Kari)',
     groupPrayer: 'Namaz Vakitleri & Ezan (12 Yöntem)',
     groupLocation: 'Coğrafi Konum',
     groupDisplay: 'Arayüz ve Görünüm Özelleştirme',
@@ -635,7 +636,7 @@ const UI_TRANSLATIONS = {
     labelBgSource: 'Arka Plan Türü ve Kaynağı',
     labelBgBlur: 'Arka Plan Bulanıklığı',
     labelBgPreset: 'Kraliyet Temaları (Gradyanlar)',
-    labelReciter: 'Kuran Karisi (47 Kari)',
+    labelReciter: 'Kuran Karisi (88 Kari)',
     labelAudioRepeat: 'Ses Tekrarı',
     labelAutoPlaySurah: 'Sureyi Kesintisiz Tamamla',
     labelCalcMethod: 'Hesaplama Yöntemi',
@@ -662,7 +663,7 @@ const UI_TRANSLATIONS = {
     darkMode: 'Karanlık Mod 🌙',
     lightMode: 'Aydınlık Mod ☀️',
     aboutBrand: 'Athar TAB',
-    aboutVersion: 'Sürüm 1.1.1',
+    aboutVersion: 'Sürüm 1.1.2',
     aboutDesc: 'Yeni sekmenizi Kuran ayetleri, namaz vakitleri ve zikirlerle aydınlatan İslami başlangıç sayfası.',
     shareVerseModalTitle: 'Ayeti Paylaş',
     btnCopyVerse: 'Ayeti Kopyala',
@@ -1619,9 +1620,7 @@ class AtharApp {
   /**
    * Initialize (or return) the zero-gap Web Audio Quran player.
    */
-  getQuranPlayer() {
-    if (this.quranPlayer) return this.quranPlayer;
-
+  buildPlayerOptions() {
     const getUrls = (surahNum, ayahNum) => {
       const reciterId = SettingsModule.getSetting('reciter') || 'ar.alafasy';
       const uiLang = SettingsModule.getSetting('uiLanguage') || 'ar';
@@ -1633,7 +1632,7 @@ class AtharApp {
       };
     };
 
-    this.quranPlayer = new GaplessQuranPlayer({
+    return {
       primaryAudioEl: document.getElementById('quran-audio'),
 
       getNextTrackMeta: (surahNum, ayahNum, repeatIndex) => {
@@ -1810,8 +1809,34 @@ class AtharApp {
         const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
         showToast(isAr ? 'تعذر تشغيل التلاوة الصوتية للقارئ' : 'Unable to play recitation audio', 'error');
       }
-    });
+    };
+  }
 
+  /** Picks the per-ayah gapless player or the surah stream player depending on the reciter. */
+  getQuranPlayer() {
+    const reciterId = SettingsModule.getSetting('reciter') || 'ar.alafasy';
+    const streamed = Boolean(QuranModule.getStreamConfig?.(reciterId));
+    if (!this.playerOptions) this.playerOptions = this.buildPlayerOptions();
+
+    // Switching engine: stop whichever player is not going to be used
+    const other = streamed ? this.gaplessPlayer : this.streamPlayer;
+    if (other && this.quranPlayer === other) {
+      other.stop();
+      this.quranPlayer = null;
+    }
+
+    if (streamed) {
+      if (!this.streamPlayer) {
+        this.streamPlayer = new SurahStreamPlayer({
+          ...this.playerOptions,
+          getStreamConfig: () => QuranModule.getStreamConfig(SettingsModule.getSetting('reciter') || 'ar.alafasy')
+        });
+      }
+      this.quranPlayer = this.streamPlayer;
+    } else {
+      if (!this.gaplessPlayer) this.gaplessPlayer = new GaplessQuranPlayer(this.playerOptions);
+      this.quranPlayer = this.gaplessPlayer;
+    }
     return this.quranPlayer;
   }
 
@@ -3187,7 +3212,7 @@ class AtharApp {
     const modal = document.getElementById('share-thawab-modal');
     if (!modal) return;
 
-    const shareUrl = SUPPORT_CONFIG.shareUrl || 'https://github.com/moaz-shaker/Athar_Tab';
+    const shareUrl = SUPPORT_CONFIG.shareUrl || 'https://chromewebstore.google.com/detail/odjmepdgmofkhlehcmempjaiipoaknkh';
     const linkInput = document.getElementById('share-extension-link');
     if (linkInput) linkInput.value = shareUrl;
 
@@ -3393,7 +3418,7 @@ class AtharApp {
 
     copyShareLinkBtn?.addEventListener('click', async () => {
       const linkInput = document.getElementById('share-extension-link');
-      const shareUrl = linkInput ? linkInput.value : (SUPPORT_CONFIG.shareUrl || 'https://github.com/moaz-shaker/Athar_Tab');
+      const shareUrl = linkInput ? linkInput.value : (SUPPORT_CONFIG.shareUrl || 'https://chromewebstore.google.com/detail/odjmepdgmofkhlehcmempjaiipoaknkh');
       const text = `${SUPPORT_CONFIG.shareText}\n${shareUrl}`;
       const success = await this.copyTextToClipboard(text);
       if (success) {
@@ -3420,7 +3445,7 @@ class AtharApp {
     const isEn = lang === 'en';
     const svgIcon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
     if (titleEl) {
-      titleEl.innerHTML = `${svgIcon} ${isEn ? "What's New in Athar TAB • Version 1.1.1" : "ما الجديد في أثر تاب • الإصدار ١.١.١"}`;
+      titleEl.innerHTML = `${svgIcon} ${isEn ? "What's New in Athar TAB • Version 1.1.2" : "ما الجديد في أثر تاب • الإصدار ١.١.٢"}`;
     }
 
     const items = isEn ? [
@@ -3467,7 +3492,7 @@ class AtharApp {
     ] : [
       {
         icon: '🌍',
-        title: 'جديد: ٥ لغات إضافية، ٤٧ قارئاً و٤٦ صوت أذان',
+        title: 'جديد: ٥ لغات إضافية، ٨٨ قارئاً و٤٦ صوت أذان',
         desc: 'انضمت الأردية والإندونيسية والإسبانية والألمانية والروسية إلى العربية والإنجليزية والفرنسية والتركية، مع إضافة قارئين جديدين وعشرة أصوات أذان جديدة.'
       },
       {

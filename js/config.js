@@ -16,7 +16,7 @@ export const SUPPORT_CONFIG = {
   website: '',
   // Link people receive when they press "Share Thawab"
   // (put your Chrome Web Store URL here once published)
-  shareUrl: '',
+  shareUrl: 'https://chromewebstore.google.com/detail/odjmepdgmofkhlehcmempjaiipoaknkh',
   shareText: 'أثر تاب — إضافة تحوّل تبويبك الجديد إلى آية ومواقيت صلاة وأذكار. شارك الثواب وانشرها ✨'
 };
 

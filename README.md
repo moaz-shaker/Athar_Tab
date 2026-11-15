@@ -3,7 +3,7 @@
 
 ![Athar TAB](branding/logo.jpg)
 
-**أثر تاب (Athar TAB)** هو امتداد إسلامي فاخر يثري متصفحك بكل ما تحتاجه من روحانية وإلهام مع كل تبويب جديد تفتحه. يجمع بين دقة النصوص العثمانية، وجمال الزخارف الإسلامية الهندسية، ومواقيت الصلاة الدقيقة، والأذكار التفاعلية، والأدعية المخصصة، والتلاوات الخاشعة لـ 47 قارئاً.
+**أثر تاب (Athar TAB)** هو امتداد إسلامي فاخر يثري متصفحك بكل ما تحتاجه من روحانية وإلهام مع كل تبويب جديد تفتحه. يجمع بين دقة النصوص العثمانية، وجمال الزخارف الإسلامية الهندسية، ومواقيت الصلاة الدقيقة، والأذكار التفاعلية، والأدعية المخصصة، والتلاوات الخاشعة لـ 88 قارئاً.
 
 ---
 
@@ -12,7 +12,7 @@
 ### 1. 📖 القرآن الكريم والتلاوات وحفظ القرآن (Quran & Memorization)
 - **آية جديدة ملهمة مع كل تبويب:** عرض آيات من الذكر الحكيم بالرسم العثماني الأصيل مع ترجمة المعاني والتفسير الميسر.
 - **ترجمات بأكثر من 40 لغة عالمية:** دعم كامل لترجمات معاني القرآن (الإنجليزية، الفرنسية، الأردية، التركية، الإندونيسية، الإسبانية، الألمانية، وغيرها) عبر مكتبة `fawazahmed0/quran-api` وموسوعة القرآن الكريم.
-- **تلاوات خاشعة لـ 47 قارئاً معتمداً:** استمع إلى كبار القراء (مشاري العفاسي، عبدالرحمن السديس، سعود الشريم، عبدالباسط عبدالصمد، محمد صديق المنشاوي، محمود خليل الحصري، ماهر المعيقلي، وغيرهم) عبر مكتبة ترتيل QUL و Islamic Network.
+- **تلاوات خاشعة لـ 88 قارئاً معتمداً:** استمع إلى كبار القراء (مشاري العفاسي، عبدالرحمن السديس، سعود الشريم، عبدالباسط عبدالصمد، محمد صديق المنشاوي، محمود خليل الحصري، ماهر المعيقلي، وغيرهم) عبر مكتبة ترتيل QUL و Islamic Network.
 - **خاصية تكرار التلاوة لحفظ القرآن (Memorization Mode):** تكرار الآية (1، 3، 5، 10 مرات، أو تكرار لانهائي) لمساعدة القارئ في تثبيت وحفظ آيات القرآن الكريم.
 - **تفسير السراج والميسر ومعاني الكلمات:** درج تفسير مدمج وسلس يعرض شرح الآيات وغريب كلماتها بضغطة زر.
 - **المحفوظات والمشاركة:** حفظ الآيات المفضلة ومشاركتها مع تخريج السورة ورقم الآية.
@@ -129,7 +129,7 @@ Athar_Tab/
 أثر تاب إضافة مجانية لمتصفح كروم تحوّل صفحة التبويب الجديد إلى آية قرآنية يومية مع مواقيت الصلاة والأذكار، دون إعلانات.
 
 **What is Athar Tab?**
-Athar Tab is a free, ad-free Chrome (Manifest V3) extension that turns the new tab page into an Islamic dashboard: a daily Quran verse with audio from 47 reciters, accurate prayer times, Azan notifications (46 voices), Azkar with a counter, weather and quick links.
+Athar Tab is a free, ad-free Chrome (Manifest V3) extension that turns the new tab page into an Islamic dashboard: a daily Quran verse with audio from 88 reciters, accurate prayer times, Azan notifications (46 voices), Azkar with a counter, weather and quick links.
 
 **Which languages are supported?**
 The interface is available in Arabic (RTL), English, French, Turkish, Urdu (RTL), Indonesian, Spanish, German and Russian. Quran translations cover 40+ languages.
