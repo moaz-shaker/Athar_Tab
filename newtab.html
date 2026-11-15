@@ -103,6 +103,9 @@
           <!-- Bismillah -->
           <div class="quran-bismillah" id="quran-bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
 
+          <!-- Inline pause / resume control shown while the ayah is playing -->
+          <button type="button" class="verse-play-toggle" id="verse-play-toggle" aria-label="إيقاف التلاوة مؤقتاً" title="إيقاف / متابعة"></button>
+
           <!-- Arabic Verse Text (with Ayah Rosette Marker) -->
           <div class="quran-arabic" id="quran-arabic-text">
             <span class="quran-verse-text">وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ ۚ إِنَّ اللَّهَ بَالِغُ أَمْرِهِ ۚ قَدْ جَعَلَ اللَّهُ لِكُلِّ شَيْءٍ قَدْرًا</span>
@@ -125,6 +128,8 @@
               <span class="ayah-marker-number">٢</span>
             </span>
           </div>
+
+          <div class="verse-state-chip" id="verse-state-chip" aria-live="polite"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="verse-state-text"></span></div>
 
           <!-- Translation -->
           <div class="quran-translation" id="quran-translation-text">

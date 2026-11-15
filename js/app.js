@@ -1764,6 +1764,7 @@ class AtharApp {
         const pct = totalSec > 0 ? Math.min(100, Math.max(0, (curSec / totalSec) * 100)) : 0;
         if (fill) fill.style.width = `${pct}%`;
         document.getElementById('btn-audio')?.style.setProperty('--audio-progress', `${pct}%`);
+        document.querySelector('.quran-card')?.style.setProperty('--audio-progress', `${pct}%`);
         if (curTimeEl) curTimeEl.textContent = formatSec(curSec);
         if (totalTimeEl) totalTimeEl.textContent = formatSec(totalSec);
       },
@@ -3922,6 +3923,37 @@ class AtharApp {
     btn.classList.toggle('audio-loading', state === 'loading');
     btn.classList.toggle('active', state !== 'idle');
     if (state === 'idle') btn.style.setProperty('--audio-progress', '0%');
+
+    // Ayah highlight: the verse card mirrors the playback state
+    const card = document.querySelector('.quran-card');
+    if (card) {
+      card.classList.toggle('is-playing', state === 'playing');
+      card.classList.toggle('is-paused', state === 'paused');
+      card.classList.toggle('is-loading', state === 'loading');
+      if (state === 'idle') card.style.setProperty('--audio-progress', '0%');
+    }
+    const toggle = document.getElementById('verse-play-toggle');
+    if (toggle) {
+      toggle.innerHTML = state === 'playing' ? PAUSE : (state === 'loading' ? SPIN : PLAY);
+      toggle.setAttribute('aria-label', aria);
+      toggle.title = aria;
+    }
+    const chipText = document.getElementById('verse-state-text');
+    if (chipText) {
+      const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
+      const chipLabels = {
+        ar: { playing: 'يُتلى الآن', paused: 'متوقف مؤقتاً' },
+        en: { playing: 'Now reciting', paused: 'Paused' },
+        fr: { playing: 'Récitation en cours', paused: 'En pause' },
+        tr: { playing: 'Şimdi okunuyor', paused: 'Duraklatıldı' },
+        ur: { playing: 'تلاوت جاری ہے', paused: 'وقفہ' },
+        id: { playing: 'Sedang dibacakan', paused: 'Dijeda' },
+        es: { playing: 'Recitando ahora', paused: 'En pausa' },
+        de: { playing: 'Wird rezitiert', paused: 'Pausiert' },
+        ru: { playing: 'Сейчас читается', paused: 'Пауза' }
+      };
+      chipText.textContent = (chipLabels[lang] || chipLabels.en)[state] || '';
+    }
   }
 
   // ─── THEME LIST & QUICK-LINKS SOURCE (SETTINGS) ─────────────────────────────
@@ -4105,6 +4137,11 @@ class AtharApp {
 
     // Quran Action buttons
     document.getElementById('btn-audio')?.addEventListener('click', () => this.toggleAudio());
+    document.getElementById('verse-play-toggle')?.addEventListener('click', () => this.toggleAudio());
+    document.getElementById('quran-arabic-text')?.addEventListener('click', () => {
+      const s = this.currentAudioState;
+      if (s === 'playing' || s === 'paused') this.toggleAudio();
+    });
     document.getElementById('btn-select-surah')?.addEventListener('click', () => this.openSurahPicker());
     document.getElementById('quran-reference')?.addEventListener('click', () => this.openSurahPicker());
     document.getElementById('audio-autoplay-btn')?.addEventListener('click', () => this.toggleAutoPlaySurah());
