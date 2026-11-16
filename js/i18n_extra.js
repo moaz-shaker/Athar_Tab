@@ -4,6 +4,8 @@
  * transparently falls back to English (see buildExtraLocales).
  */
 
+import { EXTRA_FULL_LOCALES, RUNTIME_LOCALES } from './i18n_full.js';
+
 export const EXTRA_LOCALE_META = {
   ur: { dir: 'rtl', intl: 'ur-PK', translation: 'urd-jalandhry' },
   id: { dir: 'ltr', intl: 'id-ID', translation: 'ind-indonesianminis' },
@@ -172,7 +174,7 @@ const OVERRIDES = {
 export function buildExtraLocales(baseEn) {
   const out = {};
   for (const [code, meta] of Object.entries(EXTRA_LOCALE_META)) {
-    out[code] = { ...baseEn, ...OVERRIDES[code], dir: meta.dir };
+    out[code] = { ...baseEn, ...OVERRIDES[code], ...(EXTRA_FULL_LOCALES[code] || {}), ...(RUNTIME_LOCALES[code] || {}), dir: meta.dir };
   }
   return out;
 }

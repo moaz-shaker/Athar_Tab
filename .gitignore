@@ -13,3 +13,6 @@ Thumbs.db
 .env*
 *.log
 node_modules/
+
+# API keys (see js/apiConfig.js)
+js/secrets.local.js

@@ -9,5 +9,8 @@ Open a private security advisory on GitHub (Security tab) or email the maintaine
 - No accounts, analytics or tracking. Settings live in `chrome.storage`; location is only used to compute prayer times.
 - External links use `rel="noopener noreferrer"`.
 
-## Known limitation: public API keys
-Pixabay and WeatherAPI keys are embedded in the client (an extension cannot keep secrets). They are free-tier, read-only keys. If they are abused, rotate them in `js/pixabay.js` / `js/weather.js` and publish an update. Never commit paid or write-capable keys.
+## API keys
+- No API key is stored in tracked source. `js/apiConfig.js` reads optional keys from the git-ignored `js/secrets.local.js` (template: `js/secrets.example.js`).
+- The extension declares **no `host_permissions`**: every endpoint it calls is CORS-enabled, so installing it does not prompt for access to any site.
+- A packaged extension can never fully hide a key it ships. For real protection route keyed calls through your own proxy (`proxy/cloudflare-worker.js`, see `proxy/README.md`) and ship the package without keys.
+- Keys committed in releases up to v1.1.5 remain in git history: rotate the Pixabay and WeatherAPI keys.

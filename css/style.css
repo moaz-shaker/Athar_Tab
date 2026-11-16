@@ -5336,3 +5336,19 @@ body.has-bg-image .background-overlay {
   text-shadow: 0 0 16px var(--theme-glow), 0 0 3px color-mix(in srgb, var(--color-accent) 55%, transparent);
 }
 .quran-card.is-paused .qw.is-active { opacity: 0.85; }
+
+/* Tafseer source selector */
+.tafseer-title-wrapper { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tafseer-source-select {
+  background: rgba(255,255,255,0.06);
+  color: inherit;
+  border: 1px solid rgba(212,175,55,0.35);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  max-width: 220px;
+}
+.tafseer-source-select option { color: #111; background: #fff; }
+.tafseer-body.is-loading { opacity: 0.7; font-style: italic; }

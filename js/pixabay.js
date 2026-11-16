@@ -4,7 +4,8 @@
  * Strictly excludes images tagged with women, people, portraits, crowds, swimwear, alcohol, or violence.
  */
 
-const PIXABAY_API_KEY = '20331259-bccba219f50bfa7995b18549a';
+import { getApiConfig } from './apiConfig.js';
+
 const PIXABAY_BASE_URL = 'https://pixabay.com/api/';
 const POOL_CACHE_VERSION = 'v2';
 
@@ -132,7 +133,11 @@ export async function fetchPixabayPool(category = 'nature', forceFresh = false) 
 
     for (const entry of candidatesToTry) {
       const catParam = entry.apiCategory ? `&category=${encodeURIComponent(entry.apiCategory)}` : '';
-      const url = `${PIXABAY_BASE_URL}?key=${PIXABAY_API_KEY}&q=${entry.q}${catParam}&image_type=photo&orientation=horizontal&safesearch=true&per_page=35&min_width=1920&min_height=1080`;
+      const cfg = await getApiConfig();
+      if (!cfg.proxyBase && !cfg.pixabayKey) break; // no key configured: gradient fallback
+      const base = cfg.proxyBase ? cfg.proxyBase + '/pixabay' : PIXABAY_BASE_URL;
+      const keyParam = cfg.proxyBase ? '' : 'key=' + cfg.pixabayKey + '&';
+      const url = `${base}?${keyParam}q=${entry.q}${catParam}&image_type=photo&orientation=horizontal&safesearch=true&per_page=35&min_width=1920&min_height=1080`;
 
       const res = await fetch(url);
       if (!res.ok) continue;

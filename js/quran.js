@@ -632,7 +632,7 @@ export async function fetchAyahBySurah(surahNumber, ayahInSurah, translationKey 
       numberInSurah: ayah,
       text: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
       translation: 'In the name of Allah, the Entirely Merciful, the Especially Merciful.',
-      tafseer: 'تفسير الآية الكريمة',
+      tafseer: '',
       surah: {
         number: surah.number,
         name: surah.nameArabic,
@@ -675,11 +675,71 @@ export async function fetchVerse(verseNumber, translationKey = currentTranslatio
 }
 
 /**
- * Fetch on-demand Tafseer for a specific chapter and verse
+ * Available tafseer sources. "cloud" sources come from Al-Quran Cloud (one
+ * small request per ayah); "fawaz" sources come from the static CDN dataset.
  */
-export async function getTafseer(chapterNumber, verseInChapter) {
-  const data = await fetchChapter('ara-sirajtafseer', chapterNumber, 8000);
-  return data?.chapter?.[verseInChapter - 1]?.text || null;
+export const TAFSEER_SOURCES = [
+  { id: 'muyassar', cloud: 'ar.muyassar', ar: 'التفسير الميسر', en: 'Al-Tafsir Al-Muyassar' },
+  { id: 'jalalayn', cloud: 'ar.jalalayn', ar: 'تفسير الجلالين', en: 'Tafsir Al-Jalalayn' },
+  { id: 'siraj', fawaz: 'ara-sirajtafseer', ar: 'التفسير (معاني الكلمات)', en: 'Tafsir with word meanings' },
+  { id: 'waseet', cloud: 'ar.waseet', ar: 'التفسير الوسيط', en: 'Al-Tafsir Al-Waseet' },
+  { id: 'qurtubi', cloud: 'ar.qurtubi', ar: 'تفسير القرطبي', en: 'Tafsir Al-Qurtubi' },
+  { id: 'baghawi', cloud: 'ar.baghawi', ar: 'تفسير البغوي', en: 'Tafsir Al-Baghawi' }
+];
+export const DEFAULT_TAFSEER_SOURCE = 'muyassar';
+
+const tafseerCache = new Map();
+
+async function fetchJsonRetry(url, timeoutMs = 9000, attempts = 2) {
+  let lastErr;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+      if (r.ok) return await r.json();
+      lastErr = new Error('HTTP ' + r.status);
+    } catch (e) {
+      lastErr = e;
+    }
+    await new Promise((res) => setTimeout(res, 600));
+  }
+  throw lastErr;
+}
+
+/**
+ * Fetch on-demand Tafseer for a specific chapter and verse.
+ * Returns the tafseer text, or null when every source failed.
+ */
+export async function getTafseer(chapterNumber, verseInChapter, sourceId = DEFAULT_TAFSEER_SOURCE) {
+  const src = TAFSEER_SOURCES.find((t) => t.id === sourceId) || TAFSEER_SOURCES[0];
+  const cacheKey = src.id + '/' + chapterNumber + ':' + verseInChapter;
+  if (tafseerCache.has(cacheKey)) return tafseerCache.get(cacheKey);
+
+  let text = null;
+  try {
+    if (src.fawaz) {
+      const data = await fetchChapter(src.fawaz, chapterNumber, 12000);
+      text = data?.chapter?.[verseInChapter - 1]?.text || null;
+    } else {
+      const global = surahAyahToGlobalVerse(chapterNumber, verseInChapter);
+      const json = await fetchJsonRetry(ALQURAN_CLOUD_BASE + '/ayah/' + global + '/' + src.cloud);
+      text = json?.data?.text || null;
+    }
+  } catch (e) {
+    console.warn('Athar TAB: tafseer fetch failed:', e.message);
+  }
+
+  // Cross-source fallback so the drawer is never empty while online.
+  if (!text && src.id !== 'siraj') {
+    try {
+      const data = await fetchChapter('ara-sirajtafseer', chapterNumber, 12000);
+      text = data?.chapter?.[verseInChapter - 1]?.text || null;
+    } catch {}
+  }
+  if (text) {
+    text = String(text).trim();
+    tafseerCache.set(cacheKey, text);
+  }
+  return text;
 }
 
 // ─── Verse Caching & Preferences ─────────────────────────────────────────────
@@ -846,6 +906,8 @@ const QuranModule = {
   surahAyahToGlobalVerse,
   globalVerseToSurahAyah,
   getTafseer,
+  TAFSEER_SOURCES,
+  DEFAULT_TAFSEER_SOURCE,
   getChaptersMetadata,
   getVerseAudioUrls,
   getReciterDisplayName,

@@ -1,10 +1,10 @@
 /**
  * Athar TAB - Weather Module
  * Uses WeatherAPI (https://www.weatherapi.com/)
- * API Key: 4a6e3cdf671142729a8170023260911
  */
 
-const WEATHER_API_KEY = '4a6e3cdf671142729a8170023260911';
+import { getApiConfig } from './apiConfig.js';
+
 const WEATHER_BASE_URL = 'https://api.weatherapi.com/v1/forecast.json';
 const CACHE_KEY = 'athar_weather_cache';
 const CACHE_DURATION_MS = 20 * 60 * 1000; // 20 minutes
@@ -12,7 +12,6 @@ const CACHE_DURATION_MS = 20 * 60 * 1000; // 20 minutes
 class WeatherModule {
   constructor() {
     this.currentData = null;
-    this.apiKey = WEATHER_API_KEY;
   }
 
   async init(lang = 'ar') {
@@ -87,7 +86,11 @@ class WeatherModule {
 
   async fetchWeather(lat, lon, lang = 'ar') {
     const q = `${lat},${lon}`;
-    const url = `${WEATHER_BASE_URL}?key=${this.apiKey}&q=${encodeURIComponent(q)}&lang=${lang}&days=2&aqi=no&alerts=no`;
+    const cfg = await getApiConfig();
+    if (!cfg.proxyBase && !cfg.weatherKey) throw new Error('Weather API not configured');
+    const base = cfg.proxyBase ? cfg.proxyBase + '/weather' : WEATHER_BASE_URL;
+    const keyParam = cfg.proxyBase ? '' : 'key=' + cfg.weatherKey + '&';
+    const url = `${base}?${keyParam}q=${encodeURIComponent(q)}&lang=${lang}&days=2&aqi=no&alerts=no`;
 
     const response = await fetch(url);
     if (!response.ok) {

@@ -92,17 +92,10 @@ Used only when the user explicitly clicks the 'Copy Verse' or 'Copy Link' button
 ---
 
 ### I. `Host permission` Justification
-**Field:** `Host permission justification` (0 / 1,000 chars)
+**Field:** `Host permission justification`
 
 ```text
-Required to fetch essential public content and Islamic resources directly from vetted public APIs and CDNs:
-1. api.alquran.cloud, cdn.islamic.network, everyayah.com, www.mp3quran.net, cdn.mp3quran.net: Quranic verses, translations, audio recitations and ayah timings.
-2. api.aladhan.com, cdn.aladhan.com: Astronomical prayer calculation times, Hijri calendar, and Azan audio.
-3. qul.tarteel.ai: Tafseer and linguistic word explanations.
-4. api.weatherapi.com, cdn.weatherapi.com: Real-time weather data for the user's city.
-5. pixabay.com: Curated high-resolution background imagery (nature and Islamic landmarks).
-6. cdn.jsdelivr.net, raw.githubusercontent.com: Open-source font assets.
-No user identifiers, telemetry, or personal data are ever transmitted to any of these hosts.
+Not applicable since v1.1.6: the extension declares NO host_permissions. All requests go to public CORS-enabled APIs/CDNs (Quran text and tafseer, prayer times, weather, recitation audio, background images) and send no user identifiers, telemetry, or personal data.
 ```
 
 ---

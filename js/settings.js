@@ -9,6 +9,7 @@ const DEFAULT_SETTINGS = {
   uiLanguage: 'ar',
   translation: 'eng-abdelhaleem',
   reciter: 'ar.alafasy',
+  tafseerSource: 'muyassar',
   audioRepeat: '1',
   autoPlaySurah: true,
   azanVoice: 'makkah',

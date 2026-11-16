@@ -14,6 +14,10 @@ foreach ($item in $itemsToCopy) {
     }
 }
 
+if (-not (Test-Path (Join-Path $scriptDir 'js/secrets.local.js'))) {
+    Write-Warning 'js/secrets.local.js not found: weather and Pixabay backgrounds need a key or API_PROXY_BASE (see proxy/README.md).'
+}
+
 $version = (Get-Content (Join-Path $scriptDir 'manifest.json') -Raw | ConvertFrom-Json).version
 $zipPath = Join-Path $scriptDir "Athar_TAB_v$version.zip"
 $rarPath = Join-Path $scriptDir "Athar_TAB_v$version.rar"
