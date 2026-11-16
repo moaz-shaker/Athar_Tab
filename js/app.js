@@ -1085,6 +1085,12 @@ class AtharApp {
     this.applyThemePalette();
 
     if (bgSource.startsWith('pixabay_')) {
+      // A loved + fixed photo replaces the random rotation
+      const pinned = SettingsModule.getSetting('bgPinned');
+      if (pinned && pinned.url) {
+        await this.showBackgroundPhoto(pinned, container);
+        return;
+      }
       const categoryMap = {
         pixabay_nature: 'nature',
         pixabay_islamic: 'islamic',
@@ -1109,16 +1115,7 @@ class AtharApp {
       const photo = await PixabayModule.getRandomPixabayImage(category);
       if (photo && photo.url) {
         try { localStorage.setItem(`athar_last_bg_v2_${category}`, photo.url); } catch {}
-        const img = new Image();
-        img.onload = () => {
-          if (container) {
-            container.style.backgroundImage = `url('${photo.url}')`;
-            container.classList.add('loaded');
-            document.body.classList.add('has-bg-image');
-            document.documentElement.classList.add('has-bg-image');
-          }
-        };
-        img.src = photo.url;
+        await this.showBackgroundPhoto(photo, container);
         return;
       }
     }
@@ -1132,6 +1129,184 @@ class AtharApp {
     document.documentElement.classList.remove('has-bg-image');
   }
 
+  // ─── LOVED / FIXED BACKGROUND PHOTOS ────────────────────────────────────────
+
+  async showBackgroundPhoto(photo, container = document.getElementById('background-image-container')) {
+    this.currentBgPhoto = { id: photo.id, url: photo.url, thumb: photo.thumb || photo.url };
+    this.updateLoveButton();
+    await new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        if (container) {
+          container.style.backgroundImage = `url('${photo.url}')`;
+          container.classList.add('loaded');
+          document.body.classList.add('has-bg-image');
+          document.documentElement.classList.add('has-bg-image');
+        }
+        resolve();
+      };
+      img.onerror = async () => {
+        // A fixed photo that vanished must not break the background: drop it and rotate again
+        const pinned = SettingsModule.getSetting('bgPinned');
+        if (pinned && pinned.url === photo.url) {
+          await this.removeBgFavorite(photo.url);
+          await SettingsModule.setSetting('bgPinned', null);
+          showToast(T('bgFixLoadFail'), 'error');
+          this.currentBgPhoto = null;
+          this.updateLoveButton();
+          this.applyBackground(true);
+        }
+        resolve();
+      };
+      img.src = photo.url;
+    });
+  }
+
+  async getBgFavorites() {
+    try {
+      const d = await chrome.storage.local.get(['athar_bg_favs']);
+      return Array.isArray(d.athar_bg_favs) ? d.athar_bg_favs : [];
+    } catch { return []; }
+  }
+
+  async saveBgFavorites(list) {
+    try { await chrome.storage.local.set({ athar_bg_favs: list.slice(0, 40) }); } catch {}
+  }
+
+  async removeBgFavorite(url) {
+    const list = (await this.getBgFavorites()).filter((p) => p.url !== url);
+    await this.saveBgFavorites(list);
+  }
+
+  isBgPinned(photo) {
+    const pinned = SettingsModule.getSetting('bgPinned');
+    return Boolean(pinned && photo && pinned.url === photo.url);
+  }
+
+  async updateLoveButton() {
+    const btn = document.getElementById('btn-love-bg');
+    if (!btn) return;
+    const source = SettingsModule.getSetting('bgSource') || 'pixabay_all';
+    const isPhoto = source.startsWith('pixabay_');
+    btn.hidden = !isPhoto || !this.currentBgPhoto;
+    if (btn.hidden) { this.renderBgFavorites(); return; }
+    const favs = await this.getBgFavorites();
+    const loved = favs.some((p) => p.url === this.currentBgPhoto.url);
+    btn.classList.toggle('loved', loved);
+    btn.classList.toggle('pinned', this.isBgPinned(this.currentBgPhoto));
+    btn.setAttribute('aria-pressed', String(loved));
+    const tip = T(loved ? 'bgUnloveTip' : 'bgLoveTip');
+    btn.title = tip;
+    btn.setAttribute('aria-label', tip);
+    this.renderBgFavorites();
+  }
+
+  async toggleLoveBackground() {
+    const photo = this.currentBgPhoto;
+    if (!photo || !photo.url) return;
+    const favs = await this.getBgFavorites();
+    const loved = favs.some((p) => p.url === photo.url);
+    const btn = document.getElementById('btn-love-bg');
+    if (!loved) {
+      await this.saveBgFavorites([{ id: photo.id, url: photo.url, thumb: photo.thumb || photo.url }].concat(favs));
+      await SettingsModule.setSetting('bgPinned', { id: photo.id, url: photo.url, thumb: photo.thumb || photo.url });
+      showToast(T('bgLovedFixed'), 'success', 3200);
+      if (btn) { btn.classList.remove('love-pop'); void btn.offsetWidth; btn.classList.add('love-pop'); }
+    } else {
+      await this.saveBgFavorites(favs.filter((p) => p.url !== photo.url));
+      if (this.isBgPinned(photo)) await SettingsModule.setSetting('bgPinned', null);
+      showToast(T('bgUnloved'), 'info');
+    }
+    this.updateLoveButton();
+  }
+
+  async pinFavorite(photo) {
+    await SettingsModule.setSetting('bgPinned', { id: photo.id, url: photo.url, thumb: photo.thumb || photo.url });
+    await this.applyBackground();
+    showToast(T('bgFixedNow'), 'success', 2000);
+  }
+
+  async unpinBackground() {
+    await SettingsModule.setSetting('bgPinned', null);
+    this.updateLoveButton();
+    await this.applyBackground(true);
+  }
+
+  async renderBgFavorites() {
+    const grid = document.getElementById('bg-favs-grid');
+    if (!grid) return;
+    const favs = await this.getBgFavorites();
+    const pinned = SettingsModule.getSetting('bgPinned');
+    const emptyEl = document.getElementById('bg-favs-empty');
+    if (emptyEl) { emptyEl.textContent = T('bgFavsEmpty'); emptyEl.style.display = favs.length ? 'none' : 'block'; }
+    const lbl = document.getElementById('lbl-bg-favs');
+    if (lbl) lbl.textContent = T('bgFavsTitle') + (favs.length ? ' (' + this.azkarNum(favs.length) + ')' : '');
+    const unfix = document.getElementById('btn-bg-unfix');
+    if (unfix) { unfix.hidden = !(pinned && pinned.url); unfix.textContent = T('bgUnfix'); }
+    grid.replaceChildren();
+    favs.forEach((p) => {
+      const isPinned = Boolean(pinned && pinned.url === p.url);
+      const tile = document.createElement('div');
+      tile.className = 'fav-tile' + (isPinned ? ' is-pinned' : '');
+      const pick = document.createElement('button');
+      pick.type = 'button';
+      pick.className = 'fav-pick';
+      pick.style.backgroundImage = "url('" + (p.thumb || p.url) + "')";
+      pick.title = T('bgFixedNow');
+      pick.setAttribute('aria-label', T('bgFixedNow'));
+      pick.addEventListener('click', () => this.pinFavorite(p));
+      if (isPinned) {
+        const badge = document.createElement('span');
+        badge.className = 'fav-badge';
+        badge.textContent = '📌 ' + T('bgPinnedBadge');
+        tile.appendChild(badge);
+      }
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'fav-del';
+      del.textContent = '×';
+      del.title = T('bgRemoveFav');
+      del.setAttribute('aria-label', T('bgRemoveFav'));
+      del.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        await this.removeBgFavorite(p.url);
+        if (isPinned) { await SettingsModule.setSetting('bgPinned', null); this.applyBackground(true); }
+        this.updateLoveButton();
+      });
+      tile.prepend(pick);
+      tile.appendChild(del);
+      grid.appendChild(tile);
+    });
+  }
+
+  /** Dropdown version of the royal themes list: shows the active theme, opens a compact list. */
+  initThemeDropdown() {
+    const wrap = document.getElementById('theme-select-wrap');
+    const btn = document.getElementById('theme-select-btn');
+    const list = document.getElementById('theme-list');
+    if (!wrap || !btn || !list || wrap.dataset.bound) return;
+    wrap.dataset.bound = '1';
+    const sync = () => {
+      const active = list.querySelector('.theme-option.active') || list.querySelector('.theme-option');
+      if (!active) return;
+      const sw = active.querySelector('.theme-swatch');
+      const target = document.getElementById('theme-select-swatch');
+      if (sw && target) { target.setAttribute('style', sw.getAttribute('style') || ''); }
+      const nm = document.getElementById('theme-select-name');
+      if (nm) nm.textContent = active.querySelector('.theme-name')?.textContent.trim() || '';
+    };
+    const setOpen = (open) => {
+      wrap.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!wrap.classList.contains('open')); });
+    list.addEventListener('click', (e) => { if (e.target.closest('.theme-option')) setTimeout(() => { sync(); setOpen(false); }, 0); });
+    document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+    new MutationObserver(sync).observe(list, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true, characterData: true });
+    sync();
+  }
+
   async refreshPixabayBackground() {
     const refreshBtn = document.getElementById('btn-refresh-bg');
     if (refreshBtn) refreshBtn.classList.add('spinning');
@@ -1139,6 +1314,10 @@ class AtharApp {
 
     try {
       const bgSource = SettingsModule.getSetting('bgSource') || 'pixabay_all';
+      if (bgSource.startsWith('pixabay_') && SettingsModule.getSetting('bgPinned')) {
+        showToast(T('bgFixedNotice'), 'info', 4200);
+        return;
+      }
       if (!bgSource.startsWith('pixabay_')) {
         const presets = ['royal_gold', 'emerald_mosque', 'fajr_sky', 'sapphire_mihrab', 'andalusian_sunset', 'madinah_slate'];
         const current = SettingsModule.getSetting('bgPreset') || 'royal_gold';
@@ -3255,6 +3434,9 @@ class AtharApp {
       el.textContent = this.translateAzkarSource(el.dataset.orig, lang);
     });
     this.updateAzkarProgress?.();
+    this.renderBgFavorites?.();
+    this.updateLoveButton?.();
+    const dd = document.getElementById('theme-select-btn'); if (dd) dd.setAttribute('aria-label', T('bgThemePick', {}, lang));
     // Re-render pieces that are generated (not static markup) so they pick up the new language
     try { this.loadQuickLinks?.(); } catch {}
     try { this.updateAutoplayUI?.(this.autoPlaySurah !== false); } catch {}
@@ -4826,6 +5008,9 @@ class AtharApp {
     // Show photo refresh button & blur slider only when using Pixabay photo sources
     const isPhoto = source.startsWith('pixabay_');
     if (refreshBtnSettings) refreshBtnSettings.style.display = isPhoto ? 'flex' : 'none';
+    this.updateLoveButton?.();
+    const favsBox = document.getElementById('bg-favs-container');
+    if (favsBox) favsBox.style.display = isPhoto ? 'flex' : 'none';
     if (blurSetting) blurSetting.style.display = isPhoto ? 'flex' : 'none';
   }
 
@@ -4976,6 +5161,10 @@ class AtharApp {
 
     // Refresh Pixabay Background
     document.getElementById('btn-refresh-bg')?.addEventListener('click', () => this.refreshPixabayBackground());
+    document.getElementById('btn-love-bg')?.addEventListener('click', () => this.toggleLoveBackground());
+    document.getElementById('btn-bg-unfix')?.addEventListener('click', () => this.unpinBackground());
+    this.initThemeDropdown();
+    this.renderBgFavorites();
     document.getElementById('btn-refresh-bg-settings')?.addEventListener('click', () => this.refreshPixabayBackground());
 
     // Panel triggers

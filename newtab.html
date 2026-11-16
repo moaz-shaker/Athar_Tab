@@ -46,6 +46,10 @@
           <button class="btn-icon" id="btn-refresh-bg" aria-label="تغيير الخلفية" title="تغيير صورة الخلفية">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
           </button>
+          <!-- Love & fix the current background photo -->
+          <button class="btn-icon btn-love-bg" id="btn-love-bg" aria-pressed="false" aria-label="Love this photo" title="Love this photo" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
         </div>
       </div>
     </header>
@@ -1109,6 +1113,12 @@
         </div>
         <div class="settings-item settings-item-column" id="bg-presets-container">
           <label class="settings-label" id="lbl-setting-bg-preset">الثيمات (Themes)</label>
+          <div class="theme-select-wrap" id="theme-select-wrap">
+            <button type="button" class="theme-select-btn" id="theme-select-btn" aria-haspopup="listbox" aria-expanded="false">
+              <span class="theme-swatch" id="theme-select-swatch"></span>
+              <span class="theme-select-name" id="theme-select-name"></span>
+              <svg class="theme-select-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
           <div class="theme-list" id="theme-list" role="radiogroup" aria-label="الثيمات الملكية">
             <button type="button" class="theme-option active" role="radio" aria-checked="true" data-bg="royal_gold">
               <span class="theme-swatch" style="background: linear-gradient(135deg, #080c14, #1e293b); --swatch-accent: #d4af37;"></span>
@@ -1147,12 +1157,21 @@
               <svg class="theme-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             </button>
           </div>
+          </div>
         </div>
         <div class="settings-item">
           <button class="btn-settings-action" id="btn-refresh-bg-settings" style="width:100%; justify-content:center;">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
             <span class="btn-label">تحديث صورة الخلفية الآن</span>
           </button>
+        </div>
+        <div class="settings-item settings-item-column" id="bg-favs-container">
+          <div class="favs-head">
+            <label class="settings-label" id="lbl-bg-favs">الصور المفضّلة</label>
+            <button type="button" class="favs-unfix" id="btn-bg-unfix" hidden>إلغاء التثبيت</button>
+          </div>
+          <div class="favs-grid" id="bg-favs-grid"></div>
+          <p class="favs-empty" id="bg-favs-empty"></p>
         </div>
       </div>
 
