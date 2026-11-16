@@ -6131,3 +6131,7 @@ html[dir="ltr"] .favs-head, html[dir="ltr"] .theme-select-btn { direction: ltr; 
 [data-theme-mode="light"] .theme-select-wrap .theme-list { background: #ffffff; }
 html[dir="ltr"] .theme-select-wrap .theme-list { direction: ltr; }
 html[dir="ltr"] .theme-select-wrap .theme-option { text-align: left; }
+
+/* What's New: children must not shrink, otherwise opened sections are clipped instead of scrolling */
+.whats-new-card .whats-new-body > * { flex-shrink: 0; }
+.wn-earlier[open] { box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 30%, transparent); }

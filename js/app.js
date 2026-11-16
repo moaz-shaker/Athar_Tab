@@ -4490,6 +4490,18 @@ class AtharApp {
       '<details class="wn-earlier"><summary><span>' + escapeHtml(T('wnEarlier', {}, lang)) + '</span><span class="wn-count">' + earlier.length + '</span></summary>' +
       '<div class="wn-earlier-list">' + earlier.map((it, i) => card(it, i, false)).join('') + '</div></details>';
     bodyEl.scrollTop = 0;
+
+    // Opening "earlier updates" must reveal the list: scroll it into view inside the dialog
+    const earlierEl = bodyEl.querySelector('.wn-earlier');
+    if (earlierEl) {
+      earlierEl.addEventListener('toggle', () => {
+        if (!earlierEl.open) return;
+        setTimeout(() => {
+          const top = earlierEl.getBoundingClientRect().top - bodyEl.getBoundingClientRect().top + bodyEl.scrollTop - 8;
+          bodyEl.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        }, 60);
+      });
+    }
   }
 
   // ─── SURAH & AYAH PICKER / AUTOPLAY ─────────────────────────────────────────
