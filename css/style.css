@@ -5352,3 +5352,54 @@ body.has-bg-image .background-overlay {
 }
 .tafseer-source-select option { color: #111; background: #fff; }
 .tafseer-body.is-loading { opacity: 0.7; font-style: italic; }
+
+/* ── Support popover: official Buy Me a Coffee button + brand tiles ───────── */
+.support-popover { width: 300px; }
+.support-links-list { gap: 12px; }
+
+.support-link.support-bmc-hero {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px -6px rgba(255, 221, 0, 0.45), 0 0 0 1px rgba(255, 221, 0, 0.35);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
+}
+.support-link.support-bmc-hero img { display: block; width: 100%; height: auto; }
+.support-link.support-bmc-hero:hover,
+[dir="rtl"] .support-link.support-bmc-hero:hover {
+  background: transparent;
+  transform: translateY(-3px) scale(1.015);
+  box-shadow: 0 14px 28px -8px rgba(255, 221, 0, 0.6), 0 0 0 1px rgba(255, 221, 0, 0.7);
+}
+.support-link.support-bmc-hero:active { transform: translateY(-1px) scale(0.99); }
+.support-link.support-bmc-hero:focus-visible,
+.support-tile:focus-visible { outline: 2px solid var(--accent, #d4af37); outline-offset: 3px; }
+
+.support-social-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.support-link.support-tile {
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px 6px 10px;
+  border-radius: 14px;
+  text-align: center;
+}
+.support-tile svg { border-radius: 8px; transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1); flex: none; }
+.support-tile .support-link-name { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.2px; opacity: 0.85; }
+.support-link.support-tile:hover,
+[dir="rtl"] .support-link.support-tile:hover { transform: translateY(-3px); }
+.support-tile:hover svg { transform: scale(1.12); }
+.support-tile:hover .support-link-name { opacity: 1; }
+
+.support-tile.support-link-email:hover { border-color: rgba(234, 67, 53, 0.55); box-shadow: 0 10px 22px -10px rgba(234, 67, 53, 0.6); }
+.support-tile.support-link-github:hover { border-color: rgba(255, 255, 255, 0.4); box-shadow: 0 10px 22px -10px rgba(255, 255, 255, 0.35); }
+.support-tile.support-link-linkedin:hover { border-color: rgba(10, 102, 194, 0.7); box-shadow: 0 10px 22px -10px rgba(10, 102, 194, 0.7); }
+[data-theme-mode="light"] .support-tile.support-link-github:hover { border-color: rgba(36, 41, 46, 0.5); box-shadow: 0 10px 22px -10px rgba(36, 41, 46, 0.45); }
+[data-theme-mode="light"] .support-tile.support-link-email svg rect { fill: #eef1f4; stroke: rgba(15, 23, 42, 0.08); }
