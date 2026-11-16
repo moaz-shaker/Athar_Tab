@@ -181,6 +181,7 @@
               <div class="tafseer-title-wrapper">
                 <span class="tafseer-badge">التفسير الميسر</span>
                 <select class="tafseer-source-select" id="tafseer-source-select" aria-label="مصدر التفسير"></select>
+                <span class="tafseer-ref" id="tafseer-ref"></span>
               </div>
               <button class="btn-tafseer-close" id="btn-tafseer-close" aria-label="إغلاق التفسير">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -475,13 +476,33 @@
       </button>
     </div>
 
+    <!-- Azkar daily summary -->
+    <div class="azkar-hero" id="azkar-hero">
+      <div class="azkar-hero-ring" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><circle class="azkar-hero-ring-bg" cx="32" cy="32" r="28"/><circle class="azkar-hero-ring-fg" id="azkar-hero-ring-fg" cx="32" cy="32" r="28"/></svg>
+        <span class="azkar-hero-pct" id="azkar-hero-pct">0%</span>
+      </div>
+      <div class="azkar-hero-info">
+        <div class="azkar-hero-title" id="azkar-hero-title">تقدّمك اليوم</div>
+        <div class="azkar-hero-sub" id="azkar-hero-sub"></div>
+      </div>
+      <div class="azkar-hero-side">
+        <span class="azkar-streak" id="azkar-streak"></span>
+        <div class="azkar-hero-tools">
+          <button type="button" class="azkar-hero-btn" id="azkar-font-dec" aria-label="تصغير الخط">A<small>−</small></button>
+          <button type="button" class="azkar-hero-btn" id="azkar-font-inc" aria-label="تكبير الخط">A<small>+</small></button>
+          <button type="button" class="azkar-hero-btn" id="azkar-reset-all" aria-label="إعادة تعيين تقدّم اليوم"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>
+        </div>
+      </div>
+    </div>
+
     <!-- Azkar Category Tabs -->
     <div class="azkar-tabs-header">
-      <div class="azkar-tabs">
-        <button class="azkar-tab active" data-tab="morning">أذكار الصباح</button>
-        <button class="azkar-tab" data-tab="evening">أذكار المساء</button>
-        <button class="azkar-tab" data-tab="general">أدعية قرآنية</button>
-        <button class="azkar-tab" data-tab="custom">أدعيتي الخاصة</button>
+      <div class="azkar-tabs" role="tablist">
+        <button class="azkar-tab active" data-tab="morning" role="tab" aria-selected="true"><svg class="azkar-tab-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/><polyline points="8 6 12 2 16 6"/></svg><span class="azkar-tab-label">أذكار الصباح</span><span class="azkar-tab-count" aria-hidden="true"></span></button>
+        <button class="azkar-tab" data-tab="evening" role="tab" aria-selected="false"><svg class="azkar-tab-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/><polyline points="16 5 12 9 8 5"/></svg><span class="azkar-tab-label">أذكار المساء</span><span class="azkar-tab-count" aria-hidden="true"></span></button>
+        <button class="azkar-tab" data-tab="general" role="tab" aria-selected="false"><svg class="azkar-tab-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span class="azkar-tab-label">أدعية قرآنية</span><span class="azkar-tab-count" aria-hidden="true"></span></button>
+        <button class="azkar-tab" data-tab="custom" role="tab" aria-selected="false"><svg class="azkar-tab-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span class="azkar-tab-label">أدعيتي الخاصة</span><span class="azkar-tab-count" aria-hidden="true"></span></button>
       </div>
       <button class="btn-add-custom-zikr" id="btn-add-custom-zikr" title="إضافة دعاء مخصص">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -1250,69 +1271,24 @@
 
   <!-- ========== WHAT'S NEW MODAL ========== -->
   <div class="custom-modal-backdrop" id="whats-new-modal" style="display:none;">
-    <div class="custom-modal-card whats-new-card">
-      <div class="custom-modal-header">
-        <h3 class="custom-modal-title" id="whats-new-modal-title">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-          ما الجديد في أثر تاب • الإصدار ١.١.٥
-        </h3>
-        <button class="btn-modal-close" id="btn-close-whats-new">&times;</button>
+    <div class="custom-modal-card whats-new-card" role="dialog" aria-modal="true" aria-labelledby="whats-new-modal-title">
+      <button class="btn-modal-close wn-close" id="btn-close-whats-new" aria-label="Close">&times;</button>
+      <div class="wn-hero">
+        <div class="wn-hero-glow" aria-hidden="true"></div>
+        <div class="wn-spark" aria-hidden="true">✨</div>
+        <div class="wn-hero-text">
+          <h3 class="wn-title" id="whats-new-modal-title">ما الجديد في أثر تاب</h3>
+          <p class="wn-sub" id="wn-sub"></p>
+        </div>
+        <span class="wn-version" id="wn-version">v1.1.9</span>
       </div>
-      <div class="custom-modal-body whats-new-body" id="whats-new-body">
-        <div class="whats-new-item">
-          <div class="whats-new-icon">🌤️</div>
-          <div class="whats-new-info">
-            <h4>تكامل حالة الطقس المباشرة (WeatherAPI)</h4>
-            <p>ويدجت حي متطور في الشريط العلوي يعرض درجة الحرارة وحالة الطقس وسرعة الرياح والرطوبة، مع دعم التبديل بين المئوية والفهرنهايت وبطاقة تفصيلية أنيقة.</p>
-          </div>
-        </div>
-        <div class="whats-new-item">
-          <div class="whats-new-icon">🖼️</div>
-          <div class="whats-new-info">
-            <h4>خلفيات فائقة الدقة 4K من Pixabay وشريط تغبيش متطور</h4>
-            <p>مئات الخلفيات الطبيعية والمعالم والمساجد الإسلامية المتجددة، مع شريط تحكم كامل بدرجة تغبيش الخلفية (Background Blur) وتصميم زجاجي مصنفر فخم للوحات.</p>
-          </div>
-        </div>
-        <div class="whats-new-item">
-          <div class="whats-new-icon">🔁</div>
-          <div class="whats-new-info">
-            <h4>التلاوة المستمرة واختيار السور والآيات (Surah Picker)</h4>
-            <p>خاصية إكمال السورة تلقائياً آية تلو آية، مع نافذة متكاملة للبحث في فهرس سور القرآن واختيار أي سورة وآية مباشرة للتشغيل أو العرض.</p>
-          </div>
-        </div>
-        <div class="whats-new-item">
-          <div class="whats-new-icon">🔗</div>
-          <div class="whats-new-info">
-            <h4>الروابط السريعة الذكية (Quick Links)</h4>
-            <p>إمكانية الاختيار بين عرض آخر التبويبات المفتوحة في المتصفح، المواقع الأكثر زيارة، أو قائمة روابطك الشخصية المخصصة مع عزل تام وتصميم عصري.</p>
-          </div>
-        </div>
-        <div class="whats-new-item">
-          <div class="whats-new-icon">⏰</div>
-          <div class="whats-new-info">
-            <h4>تنبيهات استباقية للصلاة وتنسيق العد التنازلي</h4>
-            <p>تنبيه تلقائي قبل دخول وقت الصلاة بـ ١٥ دقيقة للاستعداد للوضوء، مع تمييز العد التنازلي بلون ذهبي نابض، وتاريخ هجري حي متصل بـ Aladhan API.</p>
-          </div>
-        </div>
-        <div class="whats-new-item">
-          <div class="whats-new-icon">🌐</div>
-          <div class="whats-new-info">
-            <h4>تعريب وترجمة كاملة للغة الإنجليزية والوضع النهاري</h4>
-            <p>دعم كامل وثنائي الاتجاه للغة الإنجليزية في جميع اللوحات والإعدادات والتنبيهات، مع تحسينات شاملة لتباين وأناقة الوضع النهاري (Light Mode).</p>
-          </div>
-        </div>
-        <div class="whats-new-item">
-          <div class="whats-new-icon">🤲</div>
-          <div class="whats-new-info">
-            <h4>مشاركة الثواب ودعم المطور</h4>
-            <p>نافذة سريعة لمشاركة أجر التبويب عبر واتساب، تيليجرام، وتويتر، مع خيارات لدعم استمرار وتطوير المشروع عبر PayPal و Buy Me a Coffee.</p>
-          </div>
-        </div>
+      <div class="custom-modal-body whats-new-body" id="whats-new-body"></div>
+      <div class="wn-footer">
+        <button class="wn-ok" id="btn-wn-ok" type="button">حسناً، فهمت</button>
       </div>
     </div>
   </div>
 
-  <!-- ========== QUICK LINK MODAL ========== -->
   <div class="custom-modal-backdrop" id="quick-link-modal" style="display:none;">
     <div class="custom-modal-card">
       <div class="custom-modal-header">

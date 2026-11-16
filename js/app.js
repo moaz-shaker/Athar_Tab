@@ -763,33 +763,149 @@ function T(key, vars = {}, langOverride) {
 }
 
 /**
- * Toast Notification System
+ * Toast notifications: identical messages are merged (with a counter), at most
+ * MAX_TOASTS are visible at once, and every toast can be dismissed.
  */
+const MAX_TOASTS = 3;
+const activeToasts = new Map();
+const TOAST_ICONS = {
+  success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="16.5" x2="12.01" y2="16.5"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="11"/><line x1="12" y1="7.5" x2="12.01" y2="7.5"/></svg>'
+};
+
+function dismissToast(entry) {
+  if (!entry || entry.closing) return;
+  entry.closing = true;
+  clearTimeout(entry.timer);
+  activeToasts.delete(entry.key);
+  entry.el.classList.add('toast-out');
+  entry.el.addEventListener('animationend', () => entry.el.remove(), { once: true });
+  setTimeout(() => entry.el.remove(), 450);
+}
+
 function showToast(message, type = 'info', duration = 3000) {
   try {
     const container = document.getElementById('toast-container');
-    if (!container) return;
+    if (!container || !message) return;
+    if (!TOAST_ICONS[type]) type = 'info';
+    const key = type + '|' + message;
 
-    const toast = document.createElement('div');
-    toast.className = `toast ${type}`;
+    // Same message already on screen: bump a counter and restart its timer instead of stacking
+    const existing = activeToasts.get(key);
+    if (existing && !existing.closing) {
+      existing.count++;
+      const badge = existing.el.querySelector('.toast-count');
+      badge.textContent = '×' + existing.count;
+      badge.hidden = false;
+      existing.el.classList.remove('toast-bump');
+      void existing.el.offsetWidth;
+      existing.el.classList.add('toast-bump');
+      const bar = existing.el.querySelector('.toast-progress');
+      bar.style.animation = 'none';
+      void bar.offsetWidth;
+      bar.style.animation = '';
+      clearTimeout(existing.timer);
+      existing.timer = setTimeout(() => dismissToast(existing), duration);
+      return;
+    }
 
-    const iconSvg = type === 'success'
-      ? '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>'
-      : type === 'error'
-      ? '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
-      : '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+    // Cap the number of visible toasts: drop the oldest ones
+    const visible = Array.from(activeToasts.values()).filter((t) => !t.closing);
+    while (visible.length >= MAX_TOASTS) dismissToast(visible.shift());
 
-    toast.innerHTML = `${iconSvg}<span>${message}</span>`;
-    container.appendChild(toast);
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    el.style.setProperty('--toast-dur', duration + 'ms');
+    el.innerHTML =
+      '<span class="toast-icon-wrap">' + TOAST_ICONS[type] + '</span>' +
+      '<span class="toast-msg"></span>' +
+      '<span class="toast-count" hidden></span>' +
+      '<button type="button" class="toast-close" aria-label="Close">&times;</button>' +
+      '<span class="toast-progress"></span>';
+    el.querySelector('.toast-msg').textContent = message;
+    container.appendChild(el);
 
-    setTimeout(() => {
-      toast.classList.add('toast-out');
-      toast.addEventListener('animationend', () => toast.remove(), { once: true });
-      setTimeout(() => toast.remove(), 400);
-    }, duration);
+    const entry = { key, el, count: 1, closing: false, timer: null };
+    entry.timer = setTimeout(() => dismissToast(entry), duration);
+    el.querySelector('.toast-close').addEventListener('click', () => dismissToast(entry));
+    el.addEventListener('mouseenter', () => clearTimeout(entry.timer));
+    el.addEventListener('mouseleave', () => { entry.timer = setTimeout(() => dismissToast(entry), 1500); });
+    activeToasts.set(key, entry);
   } catch (err) {
     console.warn('showToast error:', err);
   }
+}
+
+/**
+ * Floating dialog (errors / connectivity). One instance at a time (replaced by id).
+ * actions: [{ label, primary, onClick }]. Returns { close, update }.
+ */
+let activeDialog = null;
+const DIALOG_ICONS = {
+  offline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="2" x2="22" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>',
+  error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+};
+
+function showFloatingDialog({ tone = 'error', icon = 'error', title = '', message = '', status = '', actions = [], onClose } = {}) {
+  if (activeDialog) activeDialog.close(true);
+  const root = document.createElement('div');
+  root.className = 'fd-root';
+  root.setAttribute('role', 'alertdialog');
+  root.setAttribute('aria-live', 'assertive');
+  root.innerHTML =
+    '<div class="fd-card fd-' + tone + '">' +
+      '<div class="fd-icon fd-icon-' + icon + '">' + (DIALOG_ICONS[icon] || DIALOG_ICONS.error) + '</div>' +
+      '<div class="fd-body"><h4 class="fd-title"></h4><p class="fd-msg"></p>' +
+      '<div class="fd-status" hidden><span class="fd-dot"></span><span class="fd-status-text"></span></div></div>' +
+      '<button type="button" class="fd-x" aria-label="Close">&times;</button>' +
+      '<div class="fd-actions"></div>' +
+    '</div>';
+  const q = (s) => root.querySelector(s);
+  q('.fd-title').textContent = title;
+  q('.fd-msg').textContent = message;
+  const setStatus = (t) => { const box = q('.fd-status'); box.hidden = !t; q('.fd-status-text').textContent = t || ''; };
+  setStatus(status);
+
+  const dlg = {
+    el: root,
+    closed: false,
+    close(silent) {
+      if (dlg.closed) return;
+      dlg.closed = true;
+      if (activeDialog === dlg) activeDialog = null;
+      document.removeEventListener('keydown', onKey);
+      root.classList.add('fd-out');
+      setTimeout(() => root.remove(), 320);
+      if (!silent && onClose) onClose();
+    },
+    update(next) {
+      if (next.tone) q('.fd-card').className = 'fd-card fd-' + next.tone;
+      if (next.icon) { const ic = q('.fd-icon'); ic.className = 'fd-icon fd-icon-' + next.icon; ic.innerHTML = DIALOG_ICONS[next.icon] || DIALOG_ICONS.error; }
+      if (next.title !== undefined) q('.fd-title').textContent = next.title;
+      if (next.message !== undefined) q('.fd-msg').textContent = next.message;
+      if (next.status !== undefined) setStatus(next.status);
+    }
+  };
+  const onKey = (e) => { if (e.key === 'Escape') dlg.close(); };
+  document.addEventListener('keydown', onKey);
+  q('.fd-x').addEventListener('click', () => dlg.close());
+  const actionsEl = q('.fd-actions');
+  actions.forEach((act) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'fd-btn' + (act.primary ? ' fd-btn-primary' : '');
+    b.textContent = act.label;
+    b.addEventListener('click', () => { if (act.onClick) act.onClick(dlg); if (!act.keepOpen) dlg.close(); });
+    actionsEl.appendChild(b);
+  });
+  document.body.appendChild(root);
+  activeDialog = dlg;
+  const first = actionsEl.querySelector('.fd-btn-primary') || actionsEl.querySelector('.fd-btn');
+  if (first) setTimeout(() => first.focus({ preventScroll: true }), 60);
+  return dlg;
 }
 
 if (typeof window !== 'undefined') {
@@ -1444,8 +1560,10 @@ class AtharApp {
     const drawer = document.getElementById('quran-tafseer-card');
     const btnTafseer = document.getElementById('btn-tafseer');
 
-    if (drawer) drawer.style.display = 'none';
-    if (btnTafseer) btnTafseer.classList.remove('active');
+    // Keep the tafseer drawer open when the verse changes (e.g. recitation moves to the next ayah)
+    const drawerWasOpen = Boolean(drawer && drawer.style.display === 'block');
+    if (drawer && !drawerWasOpen) drawer.style.display = 'none';
+    if (btnTafseer && !drawerWasOpen) btnTafseer.classList.remove('active');
 
     const ayahNum = verse.numberInSurah || verse.number || 1;
 
@@ -1502,6 +1620,7 @@ class AtharApp {
     }
 
     this.updateBookmarkButtonState(verse);
+    if (drawerWasOpen) this.loadTafseer(verse);
 
     // Pre-fetch & decode current + upcoming Ayahs in background when idle so Play & transitions start instantly
     if (!this.isPlaying && !this.isPaused) {
@@ -1541,25 +1660,63 @@ class AtharApp {
     badge.textContent = lang === 'ar' ? src.ar : src.en;
   }
 
-  async loadTafseer() {
+  async loadTafseer(verse = this.currentVerse) {
     const bodyText = document.getElementById('tafseer-body-text');
-    if (!bodyText || !this.currentVerse) return;
-    const surahNum = this.currentVerse.surah?.number || 1;
-    const ayahNum = this.currentVerse.numberInSurah || 1;
+    if (!bodyText || !verse) return;
+    const surahNum = verse.surah?.number || 1;
+    const ayahNum = verse.numberInSurah || 1;
     const source = SettingsModule.getSetting('tafseerSource') || QuranModule.DEFAULT_TAFSEER_SOURCE;
     const token = (this._tafseerToken = (this._tafseerToken || 0) + 1);
+    const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
 
-    bodyText.classList.add('is-loading');
-    bodyText.textContent = this.tafseerText('tafseerLoading');
+    // Reference chip: which verse this tafseer belongs to
+    const refEl = document.getElementById('tafseer-ref');
+    if (refEl) {
+      const nm = lang === 'ar' ? (verse.surah?.name || '') : (verse.surah?.englishName || verse.surah?.name || '');
+      refEl.textContent = nm + ' • ' + this.azkarNum(ayahNum);
+    }
     this.updateTafseerBadge();
 
-    const taf = await QuranModule.getTafseer(surahNum, ayahNum, source);
+    // Keep the previous text visible (dimmed) while the next one loads, so the drawer never flashes empty
+    const hadContent = bodyText.dataset.loaded === '1';
+    bodyText.classList.add('is-loading');
+    if (!hadContent) bodyText.textContent = this.tafseerText('tafseerLoading');
+
+    let taf = null;
+    if (navigator.onLine !== false) taf = await QuranModule.getTafseer(surahNum, ayahNum, source);
     if (token !== this._tafseerToken) return; // a newer request superseded this one
     bodyText.classList.remove('is-loading');
-    bodyText.textContent = taf || this.tafseerText('tafseerUnavailable');
-    const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
     bodyText.setAttribute('dir', 'rtl'); // tafseer text is always Arabic
     bodyText.setAttribute('lang', 'ar');
+
+    if (taf) {
+      bodyText.textContent = taf;
+      bodyText.dataset.loaded = '1';
+      bodyText.classList.remove('is-error');
+      bodyText.classList.remove('tafseer-swap');
+      void bodyText.offsetWidth;
+      bodyText.classList.add('tafseer-swap');
+      bodyText.scrollTop = 0;
+    } else {
+      bodyText.dataset.loaded = '0';
+      bodyText.classList.add('is-error');
+      bodyText.setAttribute('dir', lang === 'ar' || lang === 'ur' ? 'rtl' : 'ltr');
+      bodyText.setAttribute('lang', lang);
+      bodyText.textContent = '';
+      const msg = document.createElement('div');
+      msg.className = 'tafseer-error-msg';
+      msg.textContent = navigator.onLine === false ? this.tafseerText('tafseerOffline') : this.tafseerText('tafseerUnavailable');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tafseer-retry';
+      btn.textContent = T('netRetry');
+      btn.addEventListener('click', () => this.loadTafseer());
+      bodyText.append(msg, btn);
+      if (navigator.onLine === false) {
+        const once = () => { window.removeEventListener('online', once); const d = document.getElementById('quran-tafseer-card'); if (d && d.style.display === 'block') this.loadTafseer(); };
+        window.addEventListener('online', once);
+      }
+    }
   }
 
   async toggleTafseer() {
@@ -1874,7 +2031,12 @@ class AtharApp {
       },
 
       onError: () => {
-        showToast(T('toastPlayFail'), 'error');
+        // Never leave the button stuck in paused/loading after a failure
+        try { this.quranPlayer?.stop?.(); } catch {}
+        this.isPlaying = false;
+        this.isPaused = false;
+        this.setAudioButtonState('idle');
+        this.showNetworkDialog(navigator.onLine ? 'server' : 'offline', () => this.playAudioInternal());
       }
     };
   }
@@ -1907,6 +2069,37 @@ class AtharApp {
     return this.quranPlayer;
   }
 
+  /**
+   * Friendly connectivity / playback error dialog. When offline it waits for the
+   * connection and retries by itself; otherwise it offers a manual retry.
+   */
+  showNetworkDialog(kind, retry) {
+    const offline = kind === 'offline';
+    const dlg = showFloatingDialog({
+      tone: 'error',
+      icon: offline ? 'offline' : 'error',
+      title: offline ? T('netTitle') : T('errAudioTitle'),
+      message: offline ? T('netMsgAudio') : T('errAudioMsg'),
+      status: offline ? T('netWaiting') : '',
+      actions: [
+        { label: T('netRetry'), primary: true, keepOpen: true, onClick: (d) => {
+          if (!navigator.onLine) { d.update({ status: T('netWaiting'), icon: 'offline', title: T('netTitle'), message: T('netMsgAudio') }); return; }
+          d.close(); if (retry) retry();
+        } },
+        { label: T('netDismiss') }
+      ],
+      onClose: () => window.removeEventListener('online', onOnline)
+    });
+    const onOnline = () => {
+      window.removeEventListener('online', onOnline);
+      if (dlg.closed) return;
+      dlg.update({ tone: 'success', icon: 'success', title: T('netRestored'), message: '', status: '' });
+      setTimeout(() => { if (!dlg.closed) { dlg.close(true); if (retry) retry(); } }, 900);
+    };
+    if (offline) window.addEventListener('online', onOnline);
+    return dlg;
+  }
+
   async toggleAudio() {
     const player = this.getQuranPlayer();
 
@@ -1936,6 +2129,14 @@ class AtharApp {
     if (!this.currentVerse) {
       this.setAudioButtonState('idle');
       showToast(T('toastVerseLoading'), 'info');
+      return;
+    }
+
+    if (!navigator.onLine) {
+      this.isPlaying = false;
+      this.isPaused = false;
+      this.setAudioButtonState('idle');
+      this.showNetworkDialog('offline', () => this.playAudioInternal());
       return;
     }
 
@@ -2476,27 +2677,97 @@ class AtharApp {
 
   // ─── AZKAR MODULE, CUSTOM PRAYERS & TASBEEH BEADS ───────────────────────────
 
+  azkarDayKey(d = new Date()) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  azkarNum(n) {
+    return (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar' ? toArabicNumerals(n) : String(n);
+  }
+
   async initAzkarSection() {
-    const tabs = document.querySelectorAll('.azkar-tab');
-    tabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        tabs.forEach((t) => t.classList.remove('active'));
-        tab.classList.add('active');
+    // Restore today's progress (it resets automatically on a new day)
+    try {
+      const d = await chrome.storage.local.get(['azkar_progress_today', 'azkar_progress_date', 'azkar_done_days']);
+      this.azkarProgress = (d.azkar_progress_date === this.azkarDayKey() && d.azkar_progress_today) ? d.azkar_progress_today : {};
+      this.azkarDoneDays = Array.isArray(d.azkar_done_days) ? d.azkar_done_days : [];
+    } catch {
+      this.azkarProgress = {};
+      this.azkarDoneDays = [];
+    }
 
-        const cat = tab.getAttribute('data-tab');
-        const lists = document.querySelectorAll('.azkar-list');
-        lists.forEach((list) => {
-          if (list.getAttribute('data-content') === cat) {
-            list.classList.add('active');
-          } else {
-            list.classList.remove('active');
-          }
-        });
-      });
+    document.querySelectorAll('.azkar-tab').forEach((tab) => {
+      tab.addEventListener('click', () => this.selectAzkarTab(tab.getAttribute('data-tab')));
     });
+    // Smart default: morning adhkar until mid-afternoon, evening adhkar afterwards
+    this.selectAzkarTab(new Date().getHours() < 15 ? 'morning' : 'evening');
 
+    // Reading size
+    const scale = Number(SettingsModule.getSetting('azkarFontScale')) || 1;
+    this.applyAzkarFontScale(scale);
+    const step = (delta) => {
+      const cur = Number(SettingsModule.getSetting('azkarFontScale')) || 1;
+      const next = Math.min(1.5, Math.max(0.85, Math.round((cur + delta) * 100) / 100));
+      SettingsModule.setSetting('azkarFontScale', next);
+      this.applyAzkarFontScale(next);
+    };
+    document.getElementById('azkar-font-dec')?.addEventListener('click', () => step(-0.1));
+    document.getElementById('azkar-font-inc')?.addEventListener('click', () => step(0.1));
+    document.getElementById('azkar-reset-all')?.addEventListener('click', () => this.resetAllAzkar());
+
+    this.enhanceAzkarItems();
     this.setupAzkarCounters();
     this.updateAzkarProgress();
+  }
+
+  applyAzkarFontScale(scale) {
+    document.getElementById('azkar-panel')?.style.setProperty('--azkar-font-scale', String(scale));
+  }
+
+  selectAzkarTab(cat) {
+    document.querySelectorAll('.azkar-tab').forEach((t) => {
+      const on = t.getAttribute('data-tab') === cat;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', String(on));
+    });
+    document.querySelectorAll('.azkar-list').forEach((list) => {
+      list.classList.toggle('active', list.getAttribute('data-content') === cat);
+    });
+    const content = document.getElementById('azkar-content');
+    if (content) content.scrollTop = 0;
+  }
+
+  /** Decorate the static adhkar cards with an index badge and copy / reset tools. */
+  enhanceAzkarItems() {
+    document.querySelectorAll('.azkar-item:not(.enhanced)').forEach((item, i, all) => {
+      item.classList.add('enhanced');
+      const list = item.closest('.azkar-list');
+      const n = list ? Array.from(list.querySelectorAll('.azkar-item')).indexOf(item) + 1 : i + 1;
+      const idx = document.createElement('span');
+      idx.className = 'azkar-index';
+      idx.textContent = this.azkarNum(n);
+      item.prepend(idx);
+
+      const tools = document.createElement('div');
+      tools.className = 'azkar-tools';
+      tools.innerHTML =
+        '<button type="button" class="azkar-tool azkar-tool-copy"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>' +
+        '<button type="button" class="azkar-tool azkar-tool-reset"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>';
+      const meta = item.querySelector('.azkar-meta');
+      const counter = item.querySelector('.azkar-counter-container');
+      if (meta) meta.insertBefore(tools, counter);
+
+      tools.querySelector('.azkar-tool-copy').addEventListener('click', async () => {
+        const text = item.querySelector('.azkar-text')?.textContent.trim() || '';
+        const src = item.querySelector('.azkar-source')?.dataset.orig || item.querySelector('.azkar-source')?.textContent.trim() || '';
+        const ok = await this.copyTextToClipboard(text + (src ? '\n— ' + src : '') + '\n\n- أثر تاب | Athar TAB');
+        showToast(ok ? T('azkarCopied') : T('toastCopyFail'), ok ? 'success' : 'error', 1800);
+      });
+      tools.querySelector('.azkar-tool-reset').addEventListener('click', () => {
+        const btn = item.querySelector('.azkar-counter-btn');
+        if (btn && btn._reset) btn._reset();
+      });
+    });
   }
 
   playClickSound() {
@@ -2524,31 +2795,126 @@ class AtharApp {
     } catch {}
   }
 
+  saveAzkarProgress() {
+    try {
+      chrome.storage.local.set({
+        azkar_progress_today: this.azkarProgress,
+        azkar_progress_date: this.azkarDayKey()
+      });
+    } catch {}
+  }
+
+  buildAzkarCounter(btn) {
+    if (btn.querySelector('.zk-ring')) return;
+    const C = 2 * Math.PI * 22;
+    btn.innerHTML =
+      '<svg class="zk-ring" viewBox="0 0 52 52" aria-hidden="true"><circle class="zk-ring-bg" cx="26" cy="26" r="22"/>' +
+      '<circle class="zk-ring-fg" cx="26" cy="26" r="22" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + C.toFixed(2) + '"/></svg>' +
+      '<span class="azkar-counter-num"></span>' +
+      '<svg class="zk-check" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  }
+
+  paintAzkarCounter(btn, total, remaining) {
+    this.buildAzkarCounter(btn);
+    const C = 2 * Math.PI * 22;
+    const frac = total > 0 ? (total - remaining) / total : 0;
+    btn.querySelector('.zk-ring-fg').style.strokeDashoffset = (C * (1 - frac)).toFixed(2);
+    btn.querySelector('.azkar-counter-num').textContent = this.azkarNum(remaining);
+    const done = remaining === 0;
+    btn.classList.toggle('done', done);
+    const item = btn.closest('.azkar-item, .custom-zikr-card');
+    if (item) item.classList.toggle('completed', done);
+    btn.setAttribute('aria-label', done ? T('azkarDoneLabel') : T('azkarTapHint') + ' (' + this.azkarNum(remaining) + ')');
+  }
+
   setupAzkarCounters() {
-    const btns = document.querySelectorAll('.azkar-counter-btn:not(.bound)');
-    btns.forEach((btn) => {
+    if (!this.azkarProgress) this.azkarProgress = {};
+    document.querySelectorAll('.azkar-counter-btn:not(.bound)').forEach((btn) => {
       btn.classList.add('bound');
-      const initialCount = parseInt(btn.getAttribute('data-count'), 10) || 1;
-      let remaining = initialCount;
-      const numSpan = btn.querySelector('.azkar-counter-num') || btn;
+      const list = btn.closest('.azkar-list');
+      const listKey = list ? list.getAttribute('data-content') : 'x';
+      const idx = list ? Array.from(list.querySelectorAll('.azkar-counter-btn')).indexOf(btn) : 0;
+      const key = btn.dataset.zid || (listKey + '-' + idx);
+      const total = parseInt(btn.getAttribute('data-count'), 10) || 1;
+      let remaining = Number.isFinite(this.azkarProgress[key]) ? Math.min(total, Math.max(0, this.azkarProgress[key])) : total;
+      this.paintAzkarCounter(btn, total, remaining);
+
+      btn._reset = () => {
+        remaining = total;
+        delete this.azkarProgress[key];
+        this.saveAzkarProgress();
+        this.paintAzkarCounter(btn, total, remaining);
+        this.updateAzkarProgress();
+      };
 
       btn.addEventListener('click', () => {
-        if (remaining > 0) {
-          remaining--;
-          numSpan.textContent = remaining;
-          this.playClickSound();
-
-          if (remaining === 0) {
-            btn.classList.add('done');
-            btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
-            const item = btn.closest('.azkar-item') || btn.closest('.custom-zikr-card');
-            if (item) item.classList.add('completed');
-          }
-
-          this.updateAzkarProgress();
-        }
+        if (remaining <= 0) return;
+        remaining--;
+        this.azkarProgress[key] = remaining;
+        this.saveAzkarProgress();
+        this.paintAzkarCounter(btn, total, remaining);
+        this.playClickSound();
+        try { if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(remaining === 0 ? [12, 40, 12] : 8); } catch {}
+        btn.classList.remove('zk-pulse');
+        void btn.offsetWidth;
+        btn.classList.add('zk-pulse');
+        this.updateAzkarProgress();
+        if (remaining === 0) this.onAzkarItemDone(list);
       });
     });
+  }
+
+  onAzkarItemDone(list) {
+    if (!list) return;
+    const btns = Array.from(list.querySelectorAll('.azkar-counter-btn'));
+    if (!btns.length || !btns.every((b) => b.classList.contains('done'))) return;
+    const cat = list.getAttribute('data-content');
+    if (cat === 'morning' || cat === 'evening') {
+      const today = this.azkarDayKey();
+      if (!this.azkarDoneDays.includes(today)) {
+        this.azkarDoneDays = this.azkarDoneDays.concat(today).slice(-90);
+        try { chrome.storage.local.set({ azkar_done_days: this.azkarDoneDays }); } catch {}
+      }
+    }
+    showToast(T('azkarListDone'), 'success', 3200);
+    this.azkarConfetti();
+    this.updateAzkarProgress();
+  }
+
+  azkarConfetti() {
+    const panel = document.getElementById('azkar-panel');
+    if (!panel) return;
+    const box = document.createElement('div');
+    box.className = 'zk-confetti';
+    const colors = ['#d4af37', '#f3e8c8', '#34d399', '#60a5fa', '#f472b6'];
+    for (let i = 0; i < 26; i++) {
+      const p = document.createElement('span');
+      p.style.setProperty('--x', (Math.random() * 100).toFixed(1) + '%');
+      p.style.setProperty('--dx', (Math.random() * 160 - 80).toFixed(0) + 'px');
+      p.style.setProperty('--r', (Math.random() * 720 - 360).toFixed(0) + 'deg');
+      p.style.setProperty('--d', (900 + Math.random() * 900).toFixed(0) + 'ms');
+      p.style.setProperty('--dl', (Math.random() * 180).toFixed(0) + 'ms');
+      p.style.background = colors[i % colors.length];
+      box.appendChild(p);
+    }
+    panel.appendChild(box);
+    setTimeout(() => box.remove(), 2200);
+  }
+
+  resetAllAzkar() {
+    this.azkarProgress = {};
+    this.saveAzkarProgress();
+    document.querySelectorAll('.azkar-counter-btn.bound').forEach((btn) => btn._reset && btn._reset());
+    this.updateAzkarProgress();
+  }
+
+  azkarStreakCount() {
+    const done = new Set(this.azkarDoneDays || []);
+    const d = new Date();
+    if (!done.has(this.azkarDayKey(d))) d.setDate(d.getDate() - 1);
+    let n = 0;
+    while (done.has(this.azkarDayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+    return n;
   }
 
   async renderCustomAzkar() {
@@ -2574,20 +2940,19 @@ class AtharApp {
       card.innerHTML = `
         <div class="custom-zikr-text">${escapeHtml(item.text)}</div>
         <div class="custom-zikr-meta">
-          <button class="azkar-counter-btn" data-count="${Number(item.count) || 1}">
-            <span class="azkar-counter-num">${Number(item.count) || 1}</span>
-          </button>
           <div class="custom-zikr-actions">
             <span class="azkar-repeat">${T('zikrTimes', { n: Number(item.count || 1) })}</span>
             <button class="custom-zikr-delete" title="${T('delDua')}">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
             </button>
           </div>
+          <button class="azkar-counter-btn" data-zid="c-${escapeHtml(String(item.id))}" data-count="${Number(item.count) || 1}"></button>
         </div>
       `;
 
       card.querySelector('.custom-zikr-delete').onclick = async () => {
         await AzkarModule.removeCustomZikr(item.id);
+        if (this.azkarProgress) { delete this.azkarProgress['c-' + item.id]; this.saveAzkarProgress(); }
         await this.renderCustomAzkar();
         showToast(T('toastDuaDeleted'), 'info');
       };
@@ -2600,20 +2965,65 @@ class AtharApp {
   }
 
   updateAzkarProgress() {
-    const totalItems = document.querySelectorAll('.azkar-counter-btn').length;
-    const completedItems = document.querySelectorAll('.azkar-counter-btn.done').length;
+    const btns = Array.from(document.querySelectorAll('.azkar-counter-btn'));
+    const totalItems = btns.length;
+    const completedItems = btns.filter((b) => b.classList.contains('done')).length;
+    const pct = totalItems ? Math.round((completedItems / totalItems) * 100) : 0;
 
+    // Legacy footer bar (kept in sync for compatibility)
     const countEl = document.getElementById('azkar-progress-count');
     const fillEl = document.getElementById('azkar-progress-fill');
+    if (countEl) countEl.textContent = this.azkarNum(completedItems) + ' / ' + this.azkarNum(totalItems);
+    if (fillEl && totalItems > 0) fillEl.style.width = pct + '%';
 
-    if (countEl) {
-      countEl.textContent = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar' ? `${toArabicNumerals(completedItems)} / ${toArabicNumerals(totalItems)}` : `${completedItems} / ${totalItems}`;
+    // Hero ring
+    const C = 2 * Math.PI * 28;
+    const ring = document.getElementById('azkar-hero-ring-fg');
+    if (ring) {
+      ring.style.strokeDasharray = C.toFixed(2);
+      ring.style.strokeDashoffset = (C * (1 - pct / 100)).toFixed(2);
+    }
+    const pctEl = document.getElementById('azkar-hero-pct');
+    if (pctEl) pctEl.textContent = this.azkarNum(pct) + ((SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar' ? '٪' : '%');
+    const hero = document.getElementById('azkar-hero');
+    if (hero) hero.classList.toggle('all-done', totalItems > 0 && completedItems === totalItems);
+
+    const hour = new Date().getHours();
+    const greet = (totalItems > 0 && completedItems === totalItems) ? 'azkarAllDone' : (hour < 11 ? 'azkarGreetMorning' : hour < 16 ? 'azkarGreetDay' : 'azkarGreetEvening');
+    const titleEl = document.getElementById('azkar-hero-title');
+    if (titleEl) titleEl.textContent = T('azkarToday') + ' • ' + this.azkarNum(completedItems) + '/' + this.azkarNum(totalItems);
+    const subEl = document.getElementById('azkar-hero-sub');
+    if (subEl) subEl.textContent = T(greet);
+
+    const streak = this.azkarStreakCount();
+    const streakEl = document.getElementById('azkar-streak');
+    if (streakEl) {
+      streakEl.textContent = streak > 0 ? '🔥 ' + T('azkarStreak', { n: streak }) : T('azkarStreakStart');
+      streakEl.classList.toggle('active', streak > 0);
     }
 
-    if (fillEl && totalItems > 0) {
-      const pct = Math.round((completedItems / totalItems) * 100);
-      fillEl.style.width = `${pct}%`;
-    }
+    // Per-tab counters
+    document.querySelectorAll('.azkar-tab').forEach((tab) => {
+      const list = document.querySelector('.azkar-list[data-content="' + tab.getAttribute('data-tab') + '"]');
+      const lb = list ? Array.from(list.querySelectorAll('.azkar-counter-btn')) : [];
+      const done = lb.filter((b) => b.classList.contains('done')).length;
+      const countSpan = tab.querySelector('.azkar-tab-count');
+      if (countSpan) countSpan.textContent = lb.length ? this.azkarNum(done) + '/' + this.azkarNum(lb.length) : '';
+      tab.classList.toggle('complete', lb.length > 0 && done === lb.length);
+    });
+
+    // Localized tooltips on dynamic controls
+    document.querySelectorAll('.azkar-tool-copy').forEach((b) => { b.title = T('azkarCopy'); b.setAttribute('aria-label', T('azkarCopy')); });
+    document.querySelectorAll('.azkar-tool-reset').forEach((b) => { b.title = T('azkarReset'); b.setAttribute('aria-label', T('azkarReset')); });
+    const setAria = (id, key) => { const el = document.getElementById(id); if (el) { el.title = T(key); el.setAttribute('aria-label', T(key)); } };
+    setAria('azkar-font-dec', 'azkarFontDec');
+    setAria('azkar-font-inc', 'azkarFontInc');
+    setAria('azkar-reset-all', 'azkarResetAll');
+    document.querySelectorAll('.azkar-index').forEach((el, i) => {
+      const list = el.closest('.azkar-list');
+      const n = list ? Array.from(list.querySelectorAll('.azkar-item')).indexOf(el.parentElement) + 1 : i + 1;
+      el.textContent = this.azkarNum(n);
+    });
   }
 
   // ─── PANELS & OVERLAY ───────────────────────────────────────────────────────
@@ -2944,13 +3354,13 @@ class AtharApp {
       const svg = azkarHeader.querySelector('svg')?.outerHTML || '';
       azkarHeader.innerHTML = `${svg} ${trans.azkarTitle}`;
     }
-    const tabMorning = document.querySelector('.azkar-tab[data-tab="morning"]');
+    const tabMorning = document.querySelector('.azkar-tab[data-tab="morning"] .azkar-tab-label');
     if (tabMorning) tabMorning.textContent = trans.morningTab;
-    const tabEvening = document.querySelector('.azkar-tab[data-tab="evening"]');
+    const tabEvening = document.querySelector('.azkar-tab[data-tab="evening"] .azkar-tab-label');
     if (tabEvening) tabEvening.textContent = trans.eveningTab;
-    const tabGeneral = document.querySelector('.azkar-tab[data-tab="general"]');
+    const tabGeneral = document.querySelector('.azkar-tab[data-tab="general"] .azkar-tab-label');
     if (tabGeneral) tabGeneral.textContent = trans.quranicTab;
-    const tabCustom = document.querySelector('.azkar-tab[data-tab="custom"]');
+    const tabCustom = document.querySelector('.azkar-tab[data-tab="custom"] .azkar-tab-label');
     if (tabCustom) tabCustom.textContent = trans.customTab;
     setBtnText('btn-add-custom-zikr', trans.addDuaBtn);
     const btnOpenCustomEmpty = document.getElementById('btn-open-custom-modal-empty');
@@ -3668,6 +4078,7 @@ class AtharApp {
     openWhatsNewTop?.addEventListener('click', openWhatsNew);
     openWhatsNewBrand?.addEventListener('click', openWhatsNew);
     closeWhatsNewBtn?.addEventListener('click', closeWhatsNew);
+    document.getElementById('btn-wn-ok')?.addEventListener('click', closeWhatsNew);
     whatsNewModal?.addEventListener('click', (e) => {
       if (e.target === whatsNewModal) closeWhatsNew();
     });
@@ -3774,11 +4185,14 @@ class AtharApp {
     if (!bodyEl) return;
 
     const isEn = lang !== 'ar';
-    const svgIcon = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
-    if (titleEl) {
-      const appVer = this.getAppVersion();
-      titleEl.innerHTML = `${svgIcon} ${T('whatsNewTitle', {}, lang)} • ${lang === 'ar' ? 'الإصدار ' + toArabicNumerals(appVer) : (lang === 'en' ? 'Version ' : '') + appVer}`;
-    }
+    const appVer = this.getAppVersion();
+    if (titleEl) titleEl.textContent = T('whatsNewTitle', {}, lang);
+    const verEl = document.getElementById('wn-version');
+    if (verEl) verEl.textContent = 'v' + appVer;
+    const subEl = document.getElementById('wn-sub');
+    if (subEl) subEl.textContent = T('wnSub', {}, lang);
+    const okBtn = document.getElementById('btn-wn-ok');
+    if (okBtn) okBtn.textContent = T('wnGotIt', {}, lang);
 
     const olderItems = isEn ? [
       {
@@ -3873,24 +4287,27 @@ class AtharApp {
         desc: 'زر الاستماع ينتظر تحميل الآية بدلاً من عدم الاستجابة عند بطء التحميل، ولا يتأخر نص الآية عن التلاوة، مع أيقونات أكبر للإضافة.'
       }
     ];
-    const latestItems = [
-      { icon: '🔔', title: T('wn4Title', {}, lang), desc: T('wn4Desc', {}, lang) },
-      { icon: '📚', title: T('wn1Title', {}, lang), desc: T('wn1Desc', {}, lang) },
-      { icon: '🌍', title: T('wn2Title', {}, lang), desc: T('wn2Desc', {}, lang) },
-      { icon: '🔒', title: T('wn3Title', {}, lang), desc: T('wn3Desc', {}, lang) }
-    ];
-    // Older release notes only exist in Arabic and English; other languages show the latest, fully localized.
-    const items = (lang === 'ar' || lang === 'en') ? latestItems.concat(olderItems) : latestItems;
 
-    bodyEl.innerHTML = items.map(it => `
-      <div class="whats-new-item">
-        <div class="whats-new-icon">${it.icon}</div>
-        <div class="whats-new-info">
-          <h4>${it.title}</h4>
-          <p>${it.desc}</p>
+    const pick = (n) => ({ icon: n.i, title: T('wn' + n.n + 'Title', {}, lang), desc: T('wn' + n.n + 'Desc', {}, lang) });
+    const newItems = [{ n: 5, i: '🕌' }, { n: 6, i: '📖' }, { n: 7, i: '📡' }, { n: 8, i: '🔔' }].map(pick);
+    // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
+    const prevItems = [{ n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
+    const earlier = prevItems.concat((lang === 'ar' || lang === 'en') ? olderItems : []);
+
+    const card = (it, idx, isNew) => `
+      <div class="wn-card${isNew ? ' is-new' : ''}" style="--i:${idx}">
+        <div class="wn-icon">${it.icon}</div>
+        <div class="wn-info">
+          <h4>${escapeHtml(it.title)}${isNew ? '<span class="wn-new">' + escapeHtml(T('wnNew', {}, lang)) + '</span>' : ''}</h4>
+          <p>${escapeHtml(it.desc)}</p>
         </div>
-      </div>
-    `).join('');
+      </div>`;
+
+    bodyEl.innerHTML =
+      newItems.map((it, i) => card(it, i, true)).join('') +
+      '<details class="wn-earlier"><summary><span>' + escapeHtml(T('wnEarlier', {}, lang)) + '</span><span class="wn-count">' + earlier.length + '</span></summary>' +
+      '<div class="wn-earlier-list">' + earlier.map((it, i) => card(it, i, false)).join('') + '</div></details>';
+    bodyEl.scrollTop = 0;
   }
 
   // ─── SURAH & AYAH PICKER / AUTOPLAY ─────────────────────────────────────────
@@ -5103,16 +5520,10 @@ class AtharApp {
       toggleAzkarNotif.checked = SettingsModule.getSetting('azkarNotification') === true;
       toggleAzkarNotif.addEventListener('change', async (e) => {
         await SettingsModule.setSetting('azkarNotification', e.target.checked);
-        if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
-          chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
-        }
-        const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
-        showToast(
-          e.target.checked
-            ? (isAr ? 'تم تفعيل تنبيه أذكار الصباح والمساء' : 'Morning & Evening Azkar reminders enabled')
-            : (isAr ? 'تم تعطيل تنبيه الأذكار' : 'Azkar reminders disabled'),
-          'info'
-        );
+        // Mirror to local storage and wait for the background worker to reschedule, so the setting survives and takes effect immediately
+        try { await chrome.storage.local.set({ azkarNotification: e.target.checked }); } catch {}
+        try { await chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' }); } catch {}
+        showToast(T(e.target.checked ? 'toastAzkarOn' : 'toastAzkarOff'), 'info');
       });
     }
   }

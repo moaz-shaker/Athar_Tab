@@ -69,13 +69,14 @@ async function closeOffscreenDocument() {
 const ICON_URL = chrome.runtime.getURL('icons/icon128.png');
 
 function notify(id, options) {
-  const full = { type: 'basic', iconUrl: ICON_URL, ...options };
+  const full = { type: 'basic', iconUrl: ICON_URL, contextMessage: 'Athar Tab • أثر تاب', ...options };
   return new Promise((resolve) => {
     chrome.notifications.create(id, full, (createdId) => {
       const err = chrome.runtime.lastError;
       if (!err) { resolve(createdId); return; }
       console.warn('Athar TAB: notification failed, retrying minimal:', err.message);
       const minimal = { type: 'basic', iconUrl: ICON_URL, title: full.title, message: full.message };
+      delete full.contextMessage;
       chrome.notifications.create(id, minimal, (retryId) => {
         if (chrome.runtime.lastError) console.error('Athar TAB: notification failed:', chrome.runtime.lastError.message);
         resolve(retryId);
@@ -198,6 +199,51 @@ async function showSoonNotification(prayer, minutes) {
   const names = (PRAYER_NOTIF_TEXT[lang] || PRAYER_NOTIF_TEXT.ar).names;
   const [title, message] = SOON_TEXT[lang](minutes, names[prayer] || prayer);
   notify(key, { title, message, priority: minutes <= 5 ? 2 : 1 });
+}
+
+
+const AZKAR_TEXT = {
+  ar: { m: ['أذكار الصباح 🌅', '«أصبحنا وأصبح الملك لله» — ابدأ يومك بذكر الله وحفظه'], e: ['أذكار المساء 🌇', '«أمسينا وأمسى الملك لله» — حصّن نفسك بأذكار المساء'], open: 'افتح الأذكار' },
+  en: { m: ['Morning Adhkar 🌅', 'Start your day under Allah’s protection with the morning remembrance'], e: ['Evening Adhkar 🌇', 'Protect your evening with the evening remembrance'], open: 'Open Adhkar' },
+  fr: { m: ['Adhkar du matin 🌅', 'Commencez la journée sous la protection d’Allah'], e: ['Adhkar du soir 🌇', 'Protégez votre soirée par les adhkar du soir'], open: 'Ouvrir les adhkar' },
+  tr: { m: ['Sabah Zikirleri 🌅', 'Güne Allah’ın korumasında, sabah zikirleriyle başlayın'], e: ['Akşam Zikirleri 🌇', 'Akşamınızı akşam zikirleriyle koruyun'], open: 'Zikirleri aç' },
+  ur: { m: ['صبح کے اذکار 🌅', 'دن کا آغاز اللہ کی حفاظت اور ذکر سے کریں'], e: ['شام کے اذکار 🌇', 'شام کے اذکار سے اپنی حفاظت کریں'], open: 'اذکار کھولیں' },
+  id: { m: ['Zikir Pagi 🌅', 'Mulai hari dengan zikir pagi dalam lindungan Allah'], e: ['Zikir Petang 🌇', 'Lindungi sore Anda dengan zikir petang'], open: 'Buka zikir' },
+  es: { m: ['Adhkar de la mañana 🌅', 'Empieza el día bajo la protección de Alá'], e: ['Adhkar de la tarde 🌇', 'Protege tu tarde con los adhkar vespertinos'], open: 'Abrir adhkar' },
+  de: { m: ['Morgen-Adhkar 🌅', 'Beginne den Tag unter Allahs Schutz'], e: ['Abend-Adhkar 🌇', 'Schütze deinen Abend mit den Abend-Adhkar'], open: 'Adhkar öffnen' },
+  ru: { m: ['Утренние азкары 🌅', 'Начните день под защитой Аллаха'], e: ['Вечерние азкары 🌇', 'Защитите вечер вечерними азкарами'], open: 'Открыть азкары' }
+};
+const AZKAR_WINDOWS = { m: [7, 12], e: [17, 23] }; // hour windows in which a missed reminder is still delivered
+
+function nextOccurrence(hour) {
+  const d = new Date();
+  d.setHours(hour, 0, 0, 0);
+  if (d.getTime() <= Date.now() + 1000) d.setDate(d.getDate() + 1);
+  return d.getTime();
+}
+
+async function showAzkarNotification(kind) {
+  const key = 'azkar_' + kind + '_' + todayKey();
+  if (!(await claimNotification(key))) return;
+  const { settings = {} } = await chrome.storage.sync.get(['settings']);
+  if (settings.azkarNotification !== true) return;
+  const T = AZKAR_TEXT[settings.uiLanguage] || AZKAR_TEXT.ar;
+  const [title, message] = T[kind];
+  notify(key, { title, message, priority: 1, buttons: [{ title: T.open }] });
+}
+
+/** Deliver a reminder that was missed (browser was closed at 7:00 / 17:00) as soon as the browser is back, within its window. */
+async function azkarCatchUp(settings) {
+  if (settings.azkarNotification !== true) return;
+  const h = new Date().getHours();
+  if (h >= AZKAR_WINDOWS.m[0] && h < AZKAR_WINDOWS.m[1]) await showAzkarNotification('m');
+  if (h >= AZKAR_WINDOWS.e[0] && h < AZKAR_WINDOWS.e[1]) await showAzkarNotification('e');
+}
+
+function scheduleAzkarAlarms(settings) {
+  if (settings.azkarNotification !== true) return;
+  chrome.alarms.create('athar_azkar_morning', { when: nextOccurrence(7) });
+  chrome.alarms.create('athar_azkar_evening', { when: nextOccurrence(17) });
 }
 
 async function playAzanInBackground(voice) {
@@ -386,13 +432,17 @@ async function ensureTodaysTimings(data) {
  */
 async function schedulePrayerAlarmsImpl() {
   try {
-    const data = await chrome.storage.local.get(['cachedPrayerTimes', 'cachedPrayerTimings', 'prayerCacheDate', 'savedLocation', 'calculationMethod', 'prayerMadhab']);
-    const timings = (await ensureTodaysTimings(data)) || data.cachedPrayerTimings;
-    if (!timings) return;
-
     const syncData = await chrome.storage.sync.get(['settings']);
     const settings = syncData.settings || {};
     await clearPrayerAlarms();
+
+    // Azkar reminders are independent of prayer timings and of the prayer toggles
+    scheduleAzkarAlarms(settings);
+    await azkarCatchUp(settings);
+
+    const data = await chrome.storage.local.get(['cachedPrayerTimes', 'cachedPrayerTimings', 'prayerCacheDate', 'savedLocation', 'calculationMethod', 'prayerMadhab']);
+    const timings = (await ensureTodaysTimings(data)) || data.cachedPrayerTimings;
+    if (!timings) return;
 
     if (settings.prayerNotification === false && settings.prayerSoonNotification === false && settings.azanSoundNotification === false) {
       return;
@@ -434,20 +484,6 @@ async function schedulePrayerAlarmsImpl() {
       }
     }
 
-    // 4. Daily Morning & Evening Azkar Alarms
-    if (settings.azkarNotification === true) {
-      const morningTime = new Date();
-      morningTime.setHours(7, 0, 0, 0); // 7:00 AM
-      if (morningTime.getTime() > now) {
-        chrome.alarms.create('athar_azkar_morning', { when: morningTime.getTime() });
-      }
-
-      const eveningTime = new Date();
-      eveningTime.setHours(17, 0, 0, 0); // 5:00 PM
-      if (eveningTime.getTime() > now) {
-        chrome.alarms.create('athar_azkar_evening', { when: eveningTime.getTime() });
-      }
-    }
   } catch (err) {
     console.error('Athar TAB: Error scheduling prayer alarms:', err);
   }
@@ -506,25 +542,10 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   // Everything below shows UI: ignore alarms that fired late (e.g. right after an update or browser start)
   if (isStaleAlarm(alarm)) return;
 
-  // Morning Azkar Alarm
-  if (alarm.name === 'athar_azkar_morning') {
-    if (!(await claimNotification(`azkar_m_${todayKey()}`))) return;
-    notify(`azkar_m_${todayKey()}`, {
-      title: 'أذكار الصباح المباركة 🌅',
-      message: '«أصبحنا وأصبح الملك لله، والحمد لله» — ابدأ يومك بحفظ الله وذكره',
-      priority: 2
-    });
-    return;
-  }
-
-  // Evening Azkar Alarm
-  if (alarm.name === 'athar_azkar_evening') {
-    if (!(await claimNotification(`azkar_e_${todayKey()}`))) return;
-    notify(`azkar_e_${todayKey()}`, {
-      title: 'أذكار المساء المباركة 🌇',
-      message: '«أمسينا وأمسى الملك لله، والحمد لله» — حصّن نفسك بأذكار المساء',
-      priority: 2
-    });
+  // Morning / Evening Azkar reminders (then schedule the next day's)
+  if (alarm.name === 'athar_azkar_morning' || alarm.name === 'athar_azkar_evening') {
+    await showAzkarNotification(alarm.name === 'athar_azkar_morning' ? 'm' : 'e');
+    scheduleOnce();
     return;
   }
 
@@ -575,6 +596,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
  * Handle notification clicks & dismissals to stop background Azan
  */
 chrome.notifications.onButtonClicked?.addListener((notificationId) => {
+  if (notificationId.startsWith('azkar_')) { chrome.tabs.create({}); chrome.notifications.clear(notificationId); return; }
   if (!notificationId.startsWith('prayer_')) { chrome.notifications.clear(notificationId); return; }
   stopAzanInBackground();
   closeOffscreenDocument();
@@ -582,6 +604,7 @@ chrome.notifications.onButtonClicked?.addListener((notificationId) => {
 });
 
 chrome.notifications.onClicked?.addListener((notificationId) => {
+  if (notificationId.startsWith('azkar_')) { chrome.tabs.create({}); chrome.notifications.clear(notificationId); return; }
   if (!notificationId.startsWith('prayer_')) { chrome.notifications.clear(notificationId); return; }
   stopAzanInBackground();
   closeOffscreenDocument();
@@ -616,6 +639,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.action === 'testNotification') {
+    // Spam protection: one test notification per 4 seconds, always replacing the previous one
+    if (Date.now() - (globalThis.__lastTestNotif || 0) < 4000) { sendResponse({ success: true, throttled: true }); return true; }
+    globalThis.__lastTestNotif = Date.now();
     notify('test_notification', {
       title: 'أثر تاب - تجربة الإشعار',
       message: 'إشعارات مواقيت الصلاة تعمل بنجاح',
