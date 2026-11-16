@@ -3874,6 +3874,7 @@ class AtharApp {
       }
     ];
     const latestItems = [
+      { icon: '🔔', title: T('wn4Title', {}, lang), desc: T('wn4Desc', {}, lang) },
       { icon: '📚', title: T('wn1Title', {}, lang), desc: T('wn1Desc', {}, lang) },
       { icon: '🌍', title: T('wn2Title', {}, lang), desc: T('wn2Desc', {}, lang) },
       { icon: '🔒', title: T('wn3Title', {}, lang), desc: T('wn3Desc', {}, lang) }

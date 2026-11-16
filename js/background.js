@@ -12,6 +12,7 @@ const ALARM_CHECK_PRAYERS = 'athar_check_prayers';
 const ALARM_SOON_15M_PREFIX = 'athar_soon_15m_';
 const ALARM_SOON_5M_PREFIX = 'athar_soon_5m_';
 const ALARM_BADGE_CLEAR = 'athar_badge_clear';
+const ALARM_BADGE_TICK = 'athar_badge_tick';
 
 const OFFSCREEN_DOCUMENT_PATH = 'offscreen.html';
 
@@ -57,6 +58,113 @@ async function closeOffscreenDocument() {
   } catch (_) {}
 }
 
+
+/**
+ * Robust notification helper.
+ * ROOT CAUSE of "sound plays but no notification": a relative iconUrl cannot be
+ * resolved inside the service worker ("Unable to download all specified images"),
+ * so chrome.notifications.create failed silently. Always use an absolute
+ * chrome-extension:// URL, surface errors, and retry with a minimal payload.
+ */
+const ICON_URL = chrome.runtime.getURL('icons/icon128.png');
+
+function notify(id, options) {
+  const full = { type: 'basic', iconUrl: ICON_URL, ...options };
+  return new Promise((resolve) => {
+    chrome.notifications.create(id, full, (createdId) => {
+      const err = chrome.runtime.lastError;
+      if (!err) { resolve(createdId); return; }
+      console.warn('Athar TAB: notification failed, retrying minimal:', err.message);
+      const minimal = { type: 'basic', iconUrl: ICON_URL, title: full.title, message: full.message };
+      chrome.notifications.create(id, minimal, (retryId) => {
+        if (chrome.runtime.lastError) console.error('Athar TAB: notification failed:', chrome.runtime.lastError.message);
+        resolve(retryId);
+      });
+    });
+  });
+}
+
+const LOCALE_BY_LANG = { ar: 'ar-SA-u-nu-arab', en: 'en-US', fr: 'fr-FR', tr: 'tr-TR', ur: 'ur-PK', id: 'id-ID', es: 'es-ES', de: 'de-DE', ru: 'ru-RU' };
+const PRAYER_ORDER = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+
+// Toolbar badge / tooltip strings: [next prayer label, hour unit, minute unit, "now" badge]
+const BADGE_TEXT = {
+  ar: ['الصلاة القادمة', 'س', 'د', 'الآن'],
+  en: ['Next prayer', 'h', 'm', 'NOW'],
+  fr: ['Prochaine prière', 'h', 'min', 'MAINT'],
+  tr: ['Sonraki vakit', 'sa', 'dk', 'ŞİMDİ'],
+  ur: ['اگلی نماز', 'گ', 'م', 'اب'],
+  id: ['Shalat berikutnya', 'j', 'm', 'KINI'],
+  es: ['Próxima oración', 'h', 'min', 'AHORA'],
+  de: ['Nächstes Gebet', 'Std', 'Min', 'JETZT'],
+  ru: ['Следующий намаз', 'ч', 'м', 'СЕЙЧАС']
+};
+
+function parsePrayerTime(entry, base) {
+  const timeStr = typeof entry === 'string' ? entry : (entry && (entry.time || entry.formatted));
+  if (!timeStr) return null;
+  const [h, m] = String(timeStr).replace(/\s*\(.*\)/, '').trim().split(':').map(Number);
+  if (Number.isNaN(h) || Number.isNaN(m)) return null;
+  const d = new Date(base);
+  d.setHours(h, m, 0, 0);
+  return d.getTime();
+}
+
+/**
+ * Compute what the toolbar icon should show: a live countdown to the next prayer,
+ * turning amber / red as the time approaches, and "NOW" for 15 minutes after the adhan.
+ */
+async function updateActionBadge() {
+  try {
+    const data = await chrome.storage.local.get(['cachedPrayerTimes', 'cachedPrayerTimings', 'prayerCacheDate', 'savedLocation', 'calculationMethod', 'prayerMadhab']);
+    const timings = (await ensureTodaysTimings(data)) || data.cachedPrayerTimings;
+    if (!timings) return;
+    const { settings = {} } = await chrome.storage.sync.get(['settings']);
+    const lang = BADGE_TEXT[settings.uiLanguage] ? settings.uiLanguage : 'ar';
+    const [nextLabel, hUnit, mUnit, nowText] = BADGE_TEXT[lang];
+
+    const now = Date.now();
+    const today = new Date();
+    const list = PRAYER_ORDER
+      .map((name) => ({ name, at: parsePrayerTime(timings[name], today) }))
+      .filter((p) => p.at !== null);
+    if (!list.length) return;
+
+    const names = (PRAYER_NOTIF_TEXT[lang] || PRAYER_NOTIF_TEXT.ar).names;
+    const fmt = (ts) => new Date(ts).toLocaleTimeString(LOCALE_BY_LANG[lang] || 'en-US', { hour: 'numeric', minute: '2-digit', hour12: settings.timeFormat !== '24' });
+
+    // Within 15 minutes after the adhan: show NOW
+    const justStarted = [...list].reverse().find((p) => p.at <= now && now - p.at < 15 * 60 * 1000);
+    if (justStarted) {
+      await chrome.action.setBadgeText({ text: nowText });
+      await chrome.action.setBadgeBackgroundColor({ color: '#0a7d4f' });
+      await chrome.action.setTitle({ title: 'Athar Tab\n' + names[justStarted.name] + ' • ' + fmt(justStarted.at) });
+      return;
+    }
+
+    let next = list.find((p) => p.at > now);
+    if (!next) {
+      // After Isha: tomorrow's Fajr (today's time + 24h is accurate to a minute or two)
+      const fajr = list.find((p) => p.name === 'Fajr') || list[0];
+      next = { name: fajr.name, at: fajr.at + 24 * 3600 * 1000 };
+    }
+
+    const mins = Math.max(1, Math.ceil((next.at - now) / 60000));
+    const hh = Math.floor(mins / 60);
+    const mm = mins % 60;
+    const badge = mins >= 60 ? hh + ':' + String(mm).padStart(2, '0') : mins + (lang === 'ar' || lang === 'ur' ? '' : 'm');
+    const color = mins <= 5 ? '#c92a2a' : mins <= 15 ? '#d9480f' : mins <= 60 ? '#b8860b' : '#0b5d4b';
+
+    await chrome.action.setBadgeText({ text: badge });
+    await chrome.action.setBadgeBackgroundColor({ color });
+    if (chrome.action.setBadgeTextColor) await chrome.action.setBadgeTextColor({ color: '#ffffff' });
+    const left = (hh ? hh + ' ' + hUnit + ' ' : '') + mm + ' ' + mUnit;
+    await chrome.action.setTitle({ title: 'Athar Tab\n' + nextLabel + ': ' + names[next.name] + ' • ' + fmt(next.at) + '\n(' + left + ')' });
+  } catch (err) {
+    console.warn('Athar TAB: badge update failed:', err.message);
+  }
+}
+
 const PRAYER_NOTIF_TEXT = {
   ar: { title: 'حيّ على الصلاة 🕌', body: (p) => 'حان الآن موعد ' + p, stop: 'إيقاف صوت الأذان ⏹️', names: { Fajr: 'صلاة الفجر', Dhuhr: 'صلاة الظهر', Asr: 'صلاة العصر', Maghrib: 'صلاة المغرب', Isha: 'صلاة العشاء' } },
   en: { title: 'Time for Prayer 🕌', body: (p) => 'It is now time for ' + p, stop: 'Stop Azan ⏹️', names: { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' } },
@@ -68,6 +176,29 @@ const PRAYER_NOTIF_TEXT = {
   de: { title: 'Gebetszeit 🕌', body: (p) => 'Es ist Zeit für ' + p, stop: 'Adhan stoppen ⏹️', names: { Fajr: 'Fadschr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Ischa' } },
   ru: { title: 'Время намаза 🕌', body: (p) => 'Наступило время: ' + p, stop: 'Остановить азан ⏹️', names: { Fajr: 'Фаджр', Dhuhr: 'Зухр', Asr: 'Аср', Maghrib: 'Магриб', Isha: 'Иша' } }
 };
+
+
+const SOON_TEXT = {
+  ar: (m, p) => ['اقترب موعد الصلاة (' + m + ' دقيقة)', 'باقي ' + m + ' دقيقة على أذان ' + p + ' — استعد للوضوء والصلاة 🕌'],
+  en: (m, p) => ['Prayer is near (' + m + ' min)', m + ' minutes until ' + p + ' — get ready for wudu and prayer 🕌'],
+  fr: (m, p) => ['La prière approche (' + m + ' min)', m + ' minutes avant ' + p + ' — préparez-vous aux ablutions 🕌'],
+  tr: (m, p) => ['Namaz vakti yaklaşıyor (' + m + ' dk)', p + ' vaktine ' + m + ' dakika kaldı — abdest için hazırlanın 🕌'],
+  ur: (m, p) => ['نماز کا وقت قریب (' + m + ' منٹ)', p + ' میں ' + m + ' منٹ باقی ہیں — وضو کی تیاری کریں 🕌'],
+  id: (m, p) => ['Waktu shalat hampir tiba (' + m + ' mnt)', m + ' menit lagi ' + p + ' — bersiaplah berwudhu 🕌'],
+  es: (m, p) => ['La oración se acerca (' + m + ' min)', 'Faltan ' + m + ' minutos para ' + p + ' — prepárate para el wudu 🕌'],
+  de: (m, p) => ['Gebetszeit naht (' + m + ' Min.)', 'Noch ' + m + ' Minuten bis ' + p + ' — bereite dich auf Wudu vor 🕌'],
+  ru: (m, p) => ['Скоро намаз (' + m + ' мин)', 'До ' + p + ' осталось ' + m + ' мин — подготовьтесь к омовению 🕌']
+};
+
+async function showSoonNotification(prayer, minutes) {
+  const key = 'soon_' + minutes + 'm_' + prayer + '_' + todayKey();
+  if (!(await claimNotification(key))) return;
+  const { settings = {} } = await chrome.storage.sync.get(['settings']);
+  const lang = SOON_TEXT[settings.uiLanguage] ? settings.uiLanguage : 'ar';
+  const names = (PRAYER_NOTIF_TEXT[lang] || PRAYER_NOTIF_TEXT.ar).names;
+  const [title, message] = SOON_TEXT[lang](minutes, names[prayer] || prayer);
+  notify(key, { title, message, priority: minutes <= 5 ? 2 : 1 });
+}
 
 async function playAzanInBackground(voice) {
   try {
@@ -143,6 +274,7 @@ async function scheduleOnce() {
     do {
       schedulePending = false;
       await schedulePrayerAlarmsImpl();
+      await updateActionBadge();
     } while (schedulePending);
   } finally {
     scheduleRunning = false;
@@ -188,12 +320,16 @@ chrome.runtime.onInstalled.addListener((details) => {
   // Create recurring alarms
   setupMidnightAlarm();
   chrome.alarms.create(ALARM_CHECK_PRAYERS, { periodInMinutes: 30 });
+  chrome.alarms.create(ALARM_BADGE_TICK, { periodInMinutes: 1 });
   scheduleOnce();
+  updateActionBadge();
 });
 
 chrome.runtime.onStartup.addListener(() => {
   chrome.alarms.create(ALARM_CHECK_PRAYERS, { periodInMinutes: 30 });
+  chrome.alarms.create(ALARM_BADGE_TICK, { periodInMinutes: 1 });
   scheduleOnce();
+  updateActionBadge();
 });
 
 /**
@@ -358,7 +494,12 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   }
 
   if (alarm.name === ALARM_BADGE_CLEAR) {
-    chrome.action.setBadgeText({ text: '' });
+    updateActionBadge();
+    return;
+  }
+
+  if (alarm.name === ALARM_BADGE_TICK) {
+    updateActionBadge();
     return;
   }
 
@@ -368,9 +509,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   // Morning Azkar Alarm
   if (alarm.name === 'athar_azkar_morning') {
     if (!(await claimNotification(`azkar_m_${todayKey()}`))) return;
-    chrome.notifications.create(`azkar_m_${todayKey()}`, {
-      type: 'basic',
-      iconUrl: 'icons/icon128.png',
+    notify(`azkar_m_${todayKey()}`, {
       title: 'أذكار الصباح المباركة 🌅',
       message: '«أصبحنا وأصبح الملك لله، والحمد لله» — ابدأ يومك بحفظ الله وذكره',
       priority: 2
@@ -381,9 +520,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   // Evening Azkar Alarm
   if (alarm.name === 'athar_azkar_evening') {
     if (!(await claimNotification(`azkar_e_${todayKey()}`))) return;
-    chrome.notifications.create(`azkar_e_${todayKey()}`, {
-      type: 'basic',
-      iconUrl: 'icons/icon128.png',
+    notify(`azkar_e_${todayKey()}`, {
       title: 'أذكار المساء المباركة 🌇',
       message: '«أمسينا وأمسى الملك لله، والحمد لله» — حصّن نفسك بأذكار المساء',
       priority: 2
@@ -391,35 +528,13 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     return;
   }
 
-  // "Prayer is near" notification (Exactly 15 minutes before)
+  // "Prayer is near" notifications (15 and 5 minutes before)
   if (alarm.name.startsWith(ALARM_SOON_15M_PREFIX)) {
-    const prayer = alarm.name.replace(ALARM_SOON_15M_PREFIX, '');
-    const namesAr = { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
-    const prayerNameAr = namesAr[prayer] || prayer;
-    if (!(await claimNotification(`soon_15m_${prayer}_${todayKey()}`))) return;
-    chrome.notifications.create(`soon_15m_${prayer}_${todayKey()}`, {
-      type: 'basic',
-      iconUrl: 'icons/icon128.png',
-      title: 'اقترب موعد الصلاة (١٥ دقيقة)',
-      message: `باقي ١٥ دقيقة على أذان ${prayerNameAr} — استعد للوضوء والصلاة 🕌`,
-      priority: 1
-    });
+    await showSoonNotification(alarm.name.replace(ALARM_SOON_15M_PREFIX, ''), 15);
     return;
   }
-
-  // "Prayer is near" notification (Exactly 5 minutes before)
   if (alarm.name.startsWith(ALARM_SOON_5M_PREFIX)) {
-    const prayer = alarm.name.replace(ALARM_SOON_5M_PREFIX, '');
-    const namesAr = { Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء' };
-    const prayerNameAr = namesAr[prayer] || prayer;
-    if (!(await claimNotification(`soon_5m_${prayer}_${todayKey()}`))) return;
-    chrome.notifications.create(`soon_5m_${prayer}_${todayKey()}`, {
-      type: 'basic',
-      iconUrl: 'icons/icon128.png',
-      title: 'اقترب موعد الصلاة (٥ دقائق)',
-      message: `باقي ٥ دقائق فقط على أذان ${prayerNameAr} — حيّ على الفلاح 🕌`,
-      priority: 2
-    });
+    await showSoonNotification(alarm.name.replace(ALARM_SOON_5M_PREFIX, ''), 5);
     return;
   }
 
@@ -436,9 +551,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 
     // 1. Show Desktop Notification (also whenever Azan audio plays, so it can always be stopped)
     if (settings.prayerNotification !== false || azanOn) {
-      chrome.notifications.create(`prayer_${prayer}_${todayKey()}`, {
-        type: 'basic',
-        iconUrl: 'icons/icon128.png',
+      notify(`prayer_${prayer}_${todayKey()}`, {
         title: T.title,
         message: T.body(prayerName),
         buttons: azanOn ? [{ title: T.stop }] : [],
@@ -447,10 +560,9 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
       });
     }
 
-    // 2. Update Extension Badge
-    chrome.action.setBadgeText({ text: 'صلاة' });
-    chrome.action.setBadgeBackgroundColor({ color: '#c9a227' });
-    chrome.alarms.create(ALARM_BADGE_CLEAR, { delayInMinutes: 15 });
+    // 2. Update Extension Badge (shows NOW for 15 minutes, then the next countdown)
+    updateActionBadge();
+    chrome.alarms.create(ALARM_BADGE_CLEAR, { delayInMinutes: 15.1 });
 
     // 3. Play Azan Audio in the background (even if Athar Tab is closed!)
     if (settings.azanSoundNotification !== false) {
@@ -504,9 +616,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.action === 'testNotification') {
-    chrome.notifications.create('test_notification', {
-      type: 'basic',
-      iconUrl: 'icons/icon128.png',
+    notify('test_notification', {
       title: 'أثر تاب - تجربة الإشعار',
       message: 'إشعارات مواقيت الصلاة تعمل بنجاح',
       priority: 1
