@@ -1186,7 +1186,22 @@
             <option value="pixabay_nature">صور طبيعة فائقة الدقة (Nature)</option>
             <option value="pixabay_islamic">معالم ومساجد إسلامية (Islamic)</option>
             <option value="pixabay_all" selected>خليط طبيعة وإسلامي (Nature & Islamic)</option>
+            <option value="custom">خلفيتي الخاصة (رفع صورة أو رابط)</option>
           </select>
+        </div>
+        <div class="settings-item settings-item-stack" id="custom-bg-container" style="display:none">
+          <label class="settings-label" id="lbl-custom-bg" for="custom-bg-url">خلفيتك الخاصة</label>
+          <div class="custom-bg-row">
+            <input type="url" class="manual-loc-input" id="custom-bg-url" placeholder="https://example.com/wallpaper.jpg" dir="ltr" autocomplete="off" spellcheck="false">
+            <button type="button" class="btn-settings-action" id="btn-custom-bg-apply">تطبيق الرابط</button>
+          </div>
+          <div class="custom-bg-row">
+            <button type="button" class="btn-settings-action" id="btn-custom-bg-upload">رفع صورة من جهازك</button>
+            <button type="button" class="btn-settings-action custom-bg-remove" id="btn-custom-bg-remove" hidden>إزالة الصورة</button>
+            <input type="file" id="custom-bg-file" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
+          </div>
+          <div class="custom-bg-preview" id="custom-bg-preview" hidden role="img" aria-label="Preview"></div>
+          <div class="manual-loc-hint" id="custom-bg-msg" role="status" aria-live="polite"></div>
         </div>
         <div class="settings-item">
           <label class="settings-label" for="setting-bg-blur">تغبيش الخلفية (Background Blur)</label>
@@ -1398,7 +1413,7 @@
           <h3 class="wn-title" id="whats-new-modal-title">ما الجديد في أثر تاب</h3>
           <p class="wn-sub" id="wn-sub"></p>
         </div>
-        <span class="wn-version" id="wn-version">v1.1.25</span>
+        <span class="wn-version" id="wn-version">v1.1.26</span>
       </div>
       <div class="custom-modal-body whats-new-body" id="whats-new-body"></div>
       <div class="wn-footer">

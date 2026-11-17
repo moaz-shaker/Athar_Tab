@@ -6340,3 +6340,16 @@ html[dir="ltr"] .theme-select-wrap .theme-option { text-align: left; }
 [data-theme-mode="light"] .settings-toolbar { background: rgba(255,255,255,.88); }
 [data-theme-mode="light"] .settings-content .settings-group { background: rgba(255,255,255,.55); }
 [data-theme-mode="light"] .settings-nav button[aria-current="true"] { color: #8a6a0a; border-color: rgba(138,106,10,.45); }
+
+/* Custom wallpaper (URL / upload) */
+.custom-bg-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.custom-bg-row .manual-loc-input { flex: 1 1 200px; direction: ltr; text-align: left; }
+.custom-bg-remove { color: #f87171; border-color: rgba(248,113,113,.4); background: rgba(248,113,113,.08); }
+.custom-bg-remove:hover { background: rgba(248,113,113,.16); border-color: #f87171; }
+.custom-bg-preview {
+  width: 100%; height: 120px; border-radius: var(--radius-md);
+  background-size: cover; background-position: center; background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+}
+.custom-bg-msg-error { color: #f87171 !important; }
+.custom-bg-msg-ok { color: #34d399 !important; }

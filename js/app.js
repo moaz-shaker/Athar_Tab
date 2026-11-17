@@ -1200,12 +1200,12 @@ class AtharApp {
    * light/dark mode. Light mode must never receive the dark glass/gradient
    * values, otherwise dark text lands on dark cards.
    */
-  applyThemePalette() {
+  applyThemePalette(forceGradient = false) {
     const root = document.documentElement;
     const bgLayer = document.getElementById('background-layer');
     const isLight = this.themeMode === 'light';
     const bgSource = SettingsModule.getSetting('bgSource') || 'pixabay_all';
-    const isGradient = !bgSource.startsWith('pixabay_');
+    const isGradient = forceGradient || (!bgSource.startsWith('pixabay_') && bgSource !== 'custom');
     const theme = THEMES[SettingsModule.getSetting('bgPreset')] || THEMES.royal_gold;
 
     if (bgLayer) {
@@ -1238,7 +1238,13 @@ class AtharApp {
     const container = this.dom?.bgContainer || document.getElementById('background-image-container');
     this.applyThemePalette();
 
-    if (bgSource.startsWith('pixabay_')) {
+    if (bgSource === 'custom') {
+      this.currentBgPhoto = null;
+      this.updateLoveButton();
+      if (await this.showCustomBackground(container)) return;
+      this.applyThemePalette(true);
+      // nothing saved / failed to load: fall through to the gradient fallback below
+    } else if (bgSource.startsWith('pixabay_')) {
       // A loved + fixed photo replaces the random rotation
       const pinned = SettingsModule.getSetting('bgPinned');
       if (pinned && pinned.url) {
@@ -1313,6 +1319,168 @@ class AtharApp {
         resolve();
       };
       img.src = photo.url;
+    });
+  }
+
+  // ─── CUSTOM WALLPAPER (URL or uploaded image) ────────────────────────────────
+
+  async getCustomBg() {
+    try {
+      const d = await chrome.storage.local.get(['athar_custom_bg']);
+      const v = d.athar_custom_bg;
+      return v && typeof v.value === 'string' ? v : null;
+    } catch { return null; }
+  }
+
+  isSafeBgValue(v) {
+    return /^https:\/\//i.test(v) || /^data:image\/(png|jpe?g|webp|avif);base64,/i.test(v);
+  }
+
+  async showCustomBackground(container = document.getElementById('background-image-container')) {
+    const cb = await this.getCustomBg();
+    if (!cb || !this.isSafeBgValue(cb.value)) return false;
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        if (container) {
+          container.style.backgroundImage = `url(${JSON.stringify(cb.value)})`;
+          container.classList.add('loaded');
+          document.body.classList.add('has-bg-image');
+          document.documentElement.classList.add('has-bg-image');
+        }
+        resolve(true);
+      };
+      img.onerror = () => resolve(false);
+      img.src = cb.value;
+    });
+  }
+
+  /** Settings UI for the custom wallpaper: paste an https link or upload an image from the device. */
+  bindCustomBackground() {
+    const box = document.getElementById('custom-bg-container');
+    const urlInput = document.getElementById('custom-bg-url');
+    const applyBtn = document.getElementById('btn-custom-bg-apply');
+    const uploadBtn = document.getElementById('btn-custom-bg-upload');
+    const removeBtn = document.getElementById('btn-custom-bg-remove');
+    const fileInput = document.getElementById('custom-bg-file');
+    const preview = document.getElementById('custom-bg-preview');
+    const msg = document.getElementById('custom-bg-msg');
+    if (!box || !urlInput || !applyBtn || !uploadBtn || !fileInput) return;
+
+    const TXT = {
+      ar: { opt: 'خلفيتي الخاصة (رفع صورة أو رابط)', title: 'خلفيتك الخاصة', apply: 'تطبيق الرابط', upload: 'رفع صورة من جهازك', remove: 'إزالة الصورة', hint: 'الصق رابط صورة (https) أو ارفع صورة من جهازك. تُحفظ على جهازك فقط.', https: 'الرابط يجب أن يبدأ بـ https://', load: 'تعذّر تحميل الصورة من هذا الرابط', file: 'اختر ملف صورة صالحاً (PNG أو JPG أو WebP)', big: 'الصورة كبيرة جداً (الحد ٢٠ ميجابايت)', ok: 'تم تطبيق الخلفية', removed: 'تمت إزالة الصورة', refresh: 'الخلفية الخاصة ثابتة. غيّرها بالرابط أو الرفع.' },
+      en: { opt: 'My own wallpaper (upload or link)', title: 'Your wallpaper', apply: 'Use link', upload: 'Upload from device', remove: 'Remove image', hint: 'Paste an https image link or upload from your device. Stored on this device only.', https: 'The link must start with https://', load: 'Could not load an image from that link', file: 'Choose a valid image file (PNG, JPG or WebP)', big: 'Image is too large (20 MB max)', ok: 'Wallpaper applied', removed: 'Image removed', refresh: 'Your wallpaper is fixed. Change it with a link or upload.' },
+      fr: { opt: 'Mon fond d’écran (import ou lien)', title: 'Votre fond d’écran', apply: 'Utiliser le lien', upload: 'Importer depuis l’appareil', remove: 'Supprimer l’image', hint: 'Collez un lien https ou importez une image. Stockée uniquement sur cet appareil.', https: 'Le lien doit commencer par https://', load: 'Impossible de charger l’image', file: 'Choisissez une image valide (PNG, JPG, WebP)', big: 'Image trop volumineuse (20 Mo max)', ok: 'Fond d’écran appliqué', removed: 'Image supprimée', refresh: 'Votre fond est fixe.' },
+      tr: { opt: 'Kendi duvar kağıdım (yükle veya bağlantı)', title: 'Duvar kağıdınız', apply: 'Bağlantıyı kullan', upload: 'Cihazdan yükle', remove: 'Görseli kaldır', hint: 'https görsel bağlantısı yapıştırın veya cihazdan yükleyin. Yalnızca bu cihazda saklanır.', https: 'Bağlantı https:// ile başlamalı', load: 'Görsel yüklenemedi', file: 'Geçerli bir görsel seçin (PNG, JPG, WebP)', big: 'Görsel çok büyük (en çok 20 MB)', ok: 'Duvar kağıdı uygulandı', removed: 'Görsel kaldırıldı', refresh: 'Duvar kağıdınız sabit.' },
+      ur: { opt: 'میری اپنی وال پیپر (اپ لوڈ یا لنک)', title: 'آپ کا وال پیپر', apply: 'لنک استعمال کریں', upload: 'ڈیوائس سے اپ لوڈ', remove: 'تصویر ہٹائیں', hint: 'https تصویر کا لنک پیسٹ کریں یا ڈیوائس سے اپ لوڈ کریں۔ صرف اسی ڈیوائس پر محفوظ۔', https: 'لنک https:// سے شروع ہونا چاہیے', load: 'تصویر لوڈ نہیں ہو سکی', file: 'درست تصویر منتخب کریں (PNG, JPG, WebP)', big: 'تصویر بہت بڑی ہے (زیادہ سے زیادہ 20 MB)', ok: 'وال پیپر لگا دیا گیا', removed: 'تصویر ہٹا دی گئی', refresh: 'آپ کا وال پیپر مقرر ہے۔' },
+      id: { opt: 'Wallpaper saya (unggah atau tautan)', title: 'Wallpaper Anda', apply: 'Pakai tautan', upload: 'Unggah dari perangkat', remove: 'Hapus gambar', hint: 'Tempel tautan gambar https atau unggah dari perangkat. Disimpan hanya di perangkat ini.', https: 'Tautan harus diawali https://', load: 'Gambar tidak dapat dimuat', file: 'Pilih file gambar yang valid (PNG, JPG, WebP)', big: 'Gambar terlalu besar (maks 20 MB)', ok: 'Wallpaper diterapkan', removed: 'Gambar dihapus', refresh: 'Wallpaper Anda tetap.' },
+      es: { opt: 'Mi fondo (subir o enlace)', title: 'Tu fondo de pantalla', apply: 'Usar enlace', upload: 'Subir desde el dispositivo', remove: 'Quitar imagen', hint: 'Pega un enlace https o sube una imagen. Se guarda solo en este dispositivo.', https: 'El enlace debe empezar por https://', load: 'No se pudo cargar la imagen', file: 'Elige una imagen válida (PNG, JPG, WebP)', big: 'Imagen demasiado grande (máx. 20 MB)', ok: 'Fondo aplicado', removed: 'Imagen eliminada', refresh: 'Tu fondo es fijo.' },
+      de: { opt: 'Mein Hintergrund (Upload oder Link)', title: 'Dein Hintergrundbild', apply: 'Link verwenden', upload: 'Vom Gerät hochladen', remove: 'Bild entfernen', hint: 'https-Bildlink einfügen oder vom Gerät hochladen. Nur auf diesem Gerät gespeichert.', https: 'Der Link muss mit https:// beginnen', load: 'Bild konnte nicht geladen werden', file: 'Gültige Bilddatei wählen (PNG, JPG, WebP)', big: 'Bild zu groß (max. 20 MB)', ok: 'Hintergrund angewendet', removed: 'Bild entfernt', refresh: 'Dein Hintergrund ist festgelegt.' },
+      ru: { opt: 'Мои обои (загрузка или ссылка)', title: 'Ваши обои', apply: 'Использовать ссылку', upload: 'Загрузить с устройства', remove: 'Удалить изображение', hint: 'Вставьте https-ссылку или загрузите изображение. Хранится только на этом устройстве.', https: 'Ссылка должна начинаться с https://', load: 'Не удалось загрузить изображение', file: 'Выберите корректный файл (PNG, JPG, WebP)', big: 'Файл слишком большой (макс. 20 МБ)', ok: 'Обои применены', removed: 'Изображение удалено', refresh: 'Ваши обои закреплены.' }
+    };
+    const lang = () => SettingsModule.getSetting('uiLanguage') || 'ar';
+    const tx = (k) => (TXT[lang()] || TXT.en)[k];
+    this._customBgText = tx;
+
+    const say = (text, kind) => {
+      if (!msg) return;
+      msg.textContent = text || '';
+      msg.classList.toggle('custom-bg-msg-error', kind === 'error');
+      msg.classList.toggle('custom-bg-msg-ok', kind === 'ok');
+    };
+
+    const renderPreview = async () => {
+      const cb = await this.getCustomBg();
+      const has = !!(cb && this.isSafeBgValue(cb.value));
+      if (preview) {
+        preview.hidden = !has;
+        preview.style.backgroundImage = has ? `url(${JSON.stringify(cb.value)})` : '';
+      }
+      if (removeBtn) removeBtn.hidden = !has;
+    };
+
+    const refreshText = () => {
+      const opt = document.querySelector('#setting-bg-source option[value="custom"]');
+      if (opt) opt.textContent = tx('opt');
+      const l = document.getElementById('lbl-custom-bg'); if (l) l.textContent = tx('title');
+      applyBtn.textContent = tx('apply');
+      uploadBtn.textContent = tx('upload');
+      if (removeBtn) removeBtn.textContent = tx('remove');
+      if (!msg.classList.contains('custom-bg-msg-error') && !msg.classList.contains('custom-bg-msg-ok')) msg.textContent = tx('hint');
+    };
+    refreshText();
+    renderPreview();
+    this._refreshCustomBg = () => { refreshText(); };
+
+    const activate = async (record) => {
+      await chrome.storage.local.set({ athar_custom_bg: record });
+      await SettingsModule.setSetting('bgSource', 'custom');
+      const sel = document.getElementById('setting-bg-source'); if (sel) sel.value = 'custom';
+      this.updateThemeListVisibility();
+      await this.applyBackground();
+      await renderPreview();
+      say(tx('ok'), 'ok');
+      showToast(tx('ok'), 'success', 2200);
+    };
+
+    const preload = (src) => new Promise((resolve, reject) => {
+      const img = new Image();
+      const t = setTimeout(() => reject(new Error('timeout')), 12000);
+      img.onload = () => { clearTimeout(t); resolve(img); };
+      img.onerror = () => { clearTimeout(t); reject(new Error('load')); };
+      img.src = src;
+    });
+
+    applyBtn.addEventListener('click', async () => {
+      const v = urlInput.value.trim();
+      if (!/^https:\/\//i.test(v)) { say(tx('https'), 'error'); return; }
+      applyBtn.disabled = true;
+      try {
+        await preload(v);
+        await activate({ kind: 'url', value: v, savedAt: Date.now() });
+        urlInput.value = '';
+      } catch { say(tx('load'), 'error'); } finally { applyBtn.disabled = false; }
+    });
+    urlInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyBtn.click(); } });
+
+    uploadBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', async () => {
+      const f = fileInput.files && fileInput.files[0];
+      fileInput.value = '';
+      if (!f) return;
+      if (!/^image\/(png|jpe?g|webp|avif)$/i.test(f.type)) { say(tx('file'), 'error'); return; }
+      if (f.size > 20 * 1024 * 1024) { say(tx('big'), 'error'); return; }
+      uploadBtn.disabled = true;
+      try {
+        const objUrl = URL.createObjectURL(f);
+        let img;
+        try { img = await preload(objUrl); } finally { URL.revokeObjectURL(objUrl); }
+        // Downscale to a screen-sized JPEG so it fits comfortably in extension storage
+        let maxSide = 1920; let quality = 0.85; let data = '';
+        for (let i = 0; i < 4; i++) {
+          const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          data = c.toDataURL('image/jpeg', quality);
+          if (data.length < 3.5 * 1024 * 1024) break;
+          maxSide = Math.round(maxSide * 0.75); quality = Math.max(0.6, quality - 0.1);
+        }
+        await activate({ kind: 'upload', value: data, name: f.name.slice(0, 80), savedAt: Date.now() });
+      } catch { say(tx('file'), 'error'); } finally { uploadBtn.disabled = false; }
+    });
+
+    removeBtn?.addEventListener('click', async () => {
+      await chrome.storage.local.remove('athar_custom_bg');
+      if ((SettingsModule.getSetting('bgSource') || '') === 'custom') {
+        await SettingsModule.setSetting('bgSource', 'pixabay_all');
+        const sel = document.getElementById('setting-bg-source'); if (sel) sel.value = 'pixabay_all';
+        this.updateThemeListVisibility();
+        await this.applyBackground(true);
+      }
+      await renderPreview();
+      say(tx('removed'), 'ok');
     });
   }
 
@@ -1470,6 +1638,10 @@ class AtharApp {
       const bgSource = SettingsModule.getSetting('bgSource') || 'pixabay_all';
       if (bgSource.startsWith('pixabay_') && SettingsModule.getSetting('bgPinned')) {
         showToast(T('bgFixedNotice'), 'info', 4200);
+        return;
+      }
+      if (bgSource === 'custom') {
+        showToast(this._customBgText ? this._customBgText('refresh') : 'Custom wallpaper is fixed', 'info', 3000);
         return;
       }
       if (!bgSource.startsWith('pixabay_')) {
@@ -4122,6 +4294,7 @@ class AtharApp {
     this.updateLocationDisplay(lang);
     if (typeof this._refreshManualLocation === 'function') this._refreshManualLocation();
     if (typeof this._refreshSettingsToolbar === 'function') this._refreshSettingsToolbar();
+    if (typeof this._refreshCustomBg === 'function') this._refreshCustomBg();
 
     // About Section
     const aboutDesc = document.querySelector('.about-desc');
@@ -4720,7 +4893,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.25'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.26'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -4833,10 +5006,30 @@ class AtharApp {
     ];
 
     const pick = (n) => ({ icon: n.i, title: T('wn' + n.n + 'Title', {}, lang), desc: T('wn' + n.n + 'Desc', {}, lang) });
-    const newItems = [{ n: 13, i: '⭐' }, { n: 12, i: '🕌' }, { n: 9, i: '❤️' }, { n: 10, i: '🎨' }, { n: 5, i: '✨' }, { n: 6, i: '📖' }, { n: 7, i: '📡' }, { n: 8, i: '🔔' }].map(pick);
+    const oldNew = [{ n: 13, i: '⭐' }, { n: 12, i: '🕌' }, { n: 9, i: '❤️' }, { n: 10, i: '🎨' }, { n: 5, i: '✨' }, { n: 6, i: '📖' }, { n: 7, i: '📡' }, { n: 8, i: '🔔' }].map(pick);
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
-    const earlier = prevItems.concat((lang === 'ar' || lang === 'en') ? olderItems : []);
+    const latestItems = (lang === 'ar') ? [
+      { icon: '🖼️', title: 'خلفيتك الخاصة', desc: 'اختر «خلفيتي الخاصة» من الإعدادات، ثم الصق رابط صورة (https) أو ارفع صورة من جهازك. تُحفظ على جهازك فقط ويمكنك إزالتها في أي وقت.' },
+      { icon: '🔎', title: 'إعدادات أسهل', desc: 'بحث فوري داخل الإعدادات وشرائط أقسام ثابتة للانتقال السريع، مع بطاقات أوضح وأزرار أكبر وتصميم يناسب الشاشات الصغيرة.' },
+      { icon: '📍', title: 'موقع يدوي لأي مدينة في العالم', desc: 'إن لم يتوفر الـ GPS اختر الدولة ثم المدينة من قائمة تضم أكثر من ٣٤ ألف مدينة تعمل بدون إنترنت، وتُضبط المواقيت والطقس تلقائياً.' },
+      { icon: '🔢', title: 'أرقام عربية أو إنجليزية', desc: 'اختر شكل الأرقام للساعة ومواقيت الأذان وعدّاد الصلاة القادمة من الإعدادات (للواجهة العربية).' },
+      { icon: '🎙️', title: 'قائمة القرّاء مرتبة', desc: 'القرّاء الآن في مجموعات: الأشهر، ثم باقي القرّاء مرتبين أبجدياً، ثم رواية ورش. وأذان ناصر القطامي هو الصوت الافتراضي الجديد.' },
+      { icon: '🔔', title: 'تنبيه التحديث داخل الإضافة', desc: 'عند صدور نسخة جديدة يصلك إشعار وشريط داخل التبويب لتحديث الإضافة بضغطة واحدة، ثم تُعرض لك الميزات الجديدة تلقائياً.' },
+      { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
+      { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
+    ] : [
+      { icon: '🖼️', title: 'Your own wallpaper', desc: 'Pick “My own wallpaper” in Settings, then paste an https image link or upload a picture from your device. It stays on your device and you can remove it any time.' },
+      { icon: '🔎', title: 'Easier settings', desc: 'Instant search inside Settings and sticky section chips for quick jumps, with clearer cards, bigger touch targets and a layout that fits small screens.' },
+      { icon: '📍', title: 'Manual location for any city', desc: 'No GPS? Choose a country, then a city from a list of 34,000+ cities that works offline. Prayer times and weather update automatically.' },
+      { icon: '🔢', title: 'Arabic or Latin digits', desc: 'Choose the digit style for the clock, prayer times and the next-prayer countdown from Settings (Arabic interface).' },
+      { icon: '🎙️', title: 'Organized reciter list', desc: 'Reciters are now grouped: most popular, the rest sorted alphabetically, then Warsh. Al-Qatami is the new default Azan voice.' },
+      { icon: '🔔', title: 'In-extension update alert', desc: 'When a new version is out you get a notification and an in-tab banner to update in one click, then the new features open automatically.' },
+      { icon: '🕋', title: 'Correct times in any timezone', desc: 'The countdown, alerts and toolbar icon now use the chosen city’s own clock, even outside your timezone.' },
+      { icon: '⚡', title: 'Faster and safer', desc: 'The timer pauses in background tabs, fewer storage writes, loading race fixes, safer links and images, and better privacy for quick-link icons.' }
+    ];
+    const newItems = latestItems;
+    const earlier = oldNew.concat(prevItems, (lang === 'ar' || lang === 'en') ? olderItems : []);
 
     const card = (it, idx, isNew) => `
       <div class="wn-card${isNew ? ' is-new' : ''}" style="--i:${idx}">
@@ -5381,11 +5574,14 @@ class AtharApp {
 
     // Show photo refresh button & blur slider only when using Pixabay photo sources
     const isPhoto = source.startsWith('pixabay_');
+    const isCustom = source === 'custom';
+    const customBox = document.getElementById('custom-bg-container');
+    if (customBox) customBox.style.display = isCustom ? 'flex' : 'none';
     if (refreshBtnSettings) refreshBtnSettings.style.display = isPhoto ? 'flex' : 'none';
     this.updateLoveButton?.();
     const favsBox = document.getElementById('bg-favs-container');
     if (favsBox) favsBox.style.display = isPhoto ? 'flex' : 'none';
-    if (blurSetting) blurSetting.style.display = isPhoto ? 'flex' : 'none';
+    if (blurSetting) blurSetting.style.display = (isPhoto || isCustom) ? 'flex' : 'none';
   }
 
   bindThemeAndQuickLinkSettings() {
@@ -5714,6 +5910,8 @@ class AtharApp {
 
     toggleDarkBtn?.addEventListener('click', () => this.applyThemeMode('dark'));
     toggleLightBtn?.addEventListener('click', () => this.applyThemeMode('light'));
+
+    this.bindCustomBackground();
 
     // Background Source Selector (Luxury Royal Gradients / Pixabay Nature / Islamic)
     const bgSourceSelect = document.getElementById('setting-bg-source');
