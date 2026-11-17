@@ -6235,3 +6235,6 @@ html[dir="ltr"] .theme-select-wrap .theme-option { text-align: left; }
 .manual-loc-results button:hover, .manual-loc-results button:focus { background: rgba(212,175,55,.15); outline: none; }
 .manual-loc-results small { color: var(--color-text-dimmed); margin-inline-start: 6px; }
 .manual-loc-results .manual-loc-empty { cursor: default; color: var(--color-text-dimmed); }
+
+.manual-loc-hint { font-size: 0.8rem; color: var(--color-text-dimmed); padding: 2px 4px; }
+.manual-loc-input[hidden] { display: none; }

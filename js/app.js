@@ -3311,108 +3311,127 @@ class AtharApp {
     if (weatherWidget) weatherWidget.style.display = showWeather ? 'inline-flex' : 'none';
   }
 
-  /** Manual location: any country (Intl names) + city search via Open-Meteo geocoding. */
+  /** Manual location: pick a country, then a city from that country's list (bundled offline dataset). */
   bindManualLocation(citySelect) {
     const countrySel = document.getElementById('manual-country');
-    const cityInput = document.getElementById('manual-city');
-    const results = document.getElementById('manual-city-results');
-    if (!countrySel || !cityInput || !results) return;
+    const cityList = document.getElementById('manual-city-select');
+    const filter = document.getElementById('manual-city-filter');
+    const hint = document.getElementById('manual-loc-hint');
+    if (!countrySel || !cityList || !filter || !hint) return;
 
-    const CODES = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
-    const TXT = {
-      ar: ['كل الدول', 'ابحث عن مدينتك…', 'لا توجد نتائج', 'تعذّر الاتصال بخدمة البحث، تحقق من الإنترنت', 'إضافة موقع يدوياً (أي دولة ومدينة في العالم)'],
-      en: ['All countries', 'Search your city…', 'No results', 'Search service unreachable, check your connection', 'Add location manually (any country & city)'],
-      fr: ['Tous les pays', 'Rechercher votre ville…', 'Aucun résultat', 'Service de recherche indisponible', 'Ajouter un lieu manuellement'],
-      tr: ['Tüm ülkeler', 'Şehrinizi arayın…', 'Sonuç yok', 'Arama hizmetine ulaşılamadı', 'Konumu elle ekle'],
-      ur: ['تمام ممالک', 'اپنا شہر تلاش کریں…', 'کوئی نتیجہ نہیں', 'سرچ سروس دستیاب نہیں', 'دستی طور پر مقام شامل کریں'],
-      id: ['Semua negara', 'Cari kota Anda…', 'Tidak ada hasil', 'Layanan pencarian tidak tersedia', 'Tambah lokasi manual'],
-      es: ['Todos los países', 'Busca tu ciudad…', 'Sin resultados', 'Servicio de búsqueda no disponible', 'Añadir ubicación manualmente'],
-      de: ['Alle Länder', 'Stadt suchen…', 'Keine Ergebnisse', 'Suchdienst nicht erreichbar', 'Standort manuell hinzufügen'],
-      ru: ['Все страны', 'Найдите свой город…', 'Нет результатов', 'Служба поиска недоступна', 'Добавить местоположение вручную']
-    };
     const lang = () => SettingsModule.getSetting('uiLanguage') || 'ar';
-    const PALESTINE = { ar: 'فلسطين', en: 'Palestine', fr: 'Palestine', tr: 'Filistin', ur: 'فلسطین', id: 'Palestina', es: 'Palestina', de: 'Palästina', ru: 'Палестина' };
-    // All territory in the region is presented as Palestine
-    const countryLabel = (code, fallback) => {
-      if (code === 'IL' || code === 'PS') return PALESTINE[lang()] || PALESTINE.en;
-      return fallback || '';
+    const TXT = {
+      ar: ['اختر الدولة', 'اختر المدينة', 'تصفية المدن…', 'لا توجد مدن مسجلة لهذه الدولة', 'إضافة موقع يدوياً (اختر الدولة ثم المدينة)', 'تعذّر تحميل قائمة المدن'],
+      en: ['Select country', 'Select city', 'Filter cities…', 'No cities listed for this country', 'Add location manually (country, then city)', 'Could not load the city list'],
+      fr: ['Choisir le pays', 'Choisir la ville', 'Filtrer les villes…', 'Aucune ville pour ce pays', 'Ajouter un lieu manuellement', 'Liste des villes indisponible'],
+      tr: ['Ülke seçin', 'Şehir seçin', 'Şehirleri filtrele…', 'Bu ülke için şehir yok', 'Konumu elle ekle', 'Şehir listesi yüklenemedi'],
+      ur: ['ملک منتخب کریں', 'شہر منتخب کریں', 'شہر فلٹر کریں…', 'اس ملک کے لیے کوئی شہر نہیں', 'دستی طور پر مقام شامل کریں', 'شہروں کی فہرست لوڈ نہیں ہوئی'],
+      id: ['Pilih negara', 'Pilih kota', 'Saring kota…', 'Tidak ada kota untuk negara ini', 'Tambah lokasi manual', 'Gagal memuat daftar kota'],
+      es: ['Elegir país', 'Elegir ciudad', 'Filtrar ciudades…', 'Sin ciudades para este país', 'Añadir ubicación manualmente', 'No se pudo cargar la lista'],
+      de: ['Land wählen', 'Stadt wählen', 'Städte filtern…', 'Keine Städte für dieses Land', 'Standort manuell hinzufügen', 'Städteliste nicht ladbar'],
+      ru: ['Выберите страну', 'Выберите город', 'Фильтр городов…', 'Нет городов для этой страны', 'Добавить местоположение вручную', 'Не удалось загрузить список']
     };
+    const PALESTINE = { ar: 'فلسطين', en: 'Palestine', fr: 'Palestine', tr: 'Filistin', ur: 'فلسطین', id: 'Palestina', es: 'Palestina', de: 'Palästina', ru: 'Палестина' };
+    const CODES = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
     const tx = (i) => (TXT[lang()] || TXT.en)[i];
+    const regionName = (c) => {
+      if (c === 'PS') return PALESTINE[lang()] || PALESTINE.en;
+      try { return new Intl.DisplayNames([lang()], { type: 'region' }).of(c) || c; } catch (_) { return c; }
+    };
+
+    let dataset = null;
+    let currentCc = '';
+    let currentCities = [];
+    const loadData = async () => {
+      if (dataset) return dataset;
+      const res = await fetch(chrome.runtime.getURL('data/cities.json'));
+      dataset = await res.json();
+      return dataset;
+    };
+    const showHint = (msg) => { hint.textContent = msg || ''; hint.hidden = !msg; };
+    const cityLabel = (c) => (lang() === 'ar' && c[1]) ? c[1] : c[0];
 
     const fillCountries = () => {
       const l = lang();
-      let names;
-      try { names = new Intl.DisplayNames([l], { type: 'region' }); } catch (_) { names = null; }
       const prev = countrySel.value;
-      const opts = CODES.map((c) => ({ c, n: c === 'PS' ? (PALESTINE[l] || PALESTINE.en) : ((names && names.of(c)) || c) }))
-        .sort((a, b) => a.n.localeCompare(b.n, l));
+      const opts = CODES.filter((c) => c !== 'AQ' && c !== 'BV' && c !== 'HM' && c !== 'TF' && c !== 'UM')
+        .map((c) => ({ c, n: regionName(c) })).sort((a, b) => a.n.localeCompare(b.n, l));
       countrySel.textContent = '';
-      const all = document.createElement('option');
-      all.value = ''; all.textContent = tx(0);
-      countrySel.appendChild(all);
+      const ph = document.createElement('option');
+      ph.value = ''; ph.textContent = tx(0);
+      countrySel.appendChild(ph);
       opts.forEach(({ c, n }) => { const o = document.createElement('option'); o.value = c; o.textContent = n; countrySel.appendChild(o); });
       countrySel.value = prev;
-      cityInput.placeholder = tx(1);
+      filter.placeholder = tx(2);
       const lbl = document.getElementById('lbl-manual-location');
       if (lbl) lbl.textContent = tx(4);
-      countrySel.style.direction = (l === 'ar' || l === 'ur') ? 'rtl' : 'ltr';
+      const rtl = (l === 'ar' || l === 'ur') ? 'rtl' : 'ltr';
+      countrySel.style.direction = rtl; cityList.style.direction = rtl;
+      renderCities();
     };
+
+    const renderCities = () => {
+      const q = filter.value.trim().toLowerCase();
+      cityList.textContent = '';
+      const ph = document.createElement('option');
+      ph.value = ''; ph.textContent = tx(1);
+      cityList.appendChild(ph);
+      currentCities.forEach((c, i) => {
+        if (q && !(c[0].toLowerCase().includes(q) || (c[1] && c[1].includes(q)))) return;
+        const o = document.createElement('option');
+        o.value = String(i); o.textContent = cityLabel(c);
+        cityList.appendChild(o);
+      });
+      cityList.value = '';
+    };
+
     fillCountries();
     this._refreshManualLocation = fillCountries; // re-run on UI language change
 
-    let timer = null; let seq = 0;
-    const showMsg = (msg) => {
-      results.textContent = '';
-      const d = document.createElement('div'); d.className = 'manual-loc-empty'; d.textContent = msg;
-      results.appendChild(d); results.hidden = false;
-    };
-    const search = async () => {
-      const q = cityInput.value.trim();
-      if (q.length < 2) { results.hidden = true; return; }
-      const mine = ++seq;
-      const code = countrySel.value;
-      const mk = (cc) => 'https://geocoding-api.open-meteo.com/v1/search?count=15&format=json&language=' + encodeURIComponent(lang())
-        + '&name=' + encodeURIComponent(q) + (cc ? '&countryCode=' + cc : '');
+    countrySel.addEventListener('change', async () => {
+      currentCc = countrySel.value;
+      filter.value = '';
+      currentCities = [];
+      cityList.disabled = true;
+      filter.hidden = true;
+      showHint('');
+      renderCities();
+      if (!currentCc) return;
       try {
-        const urls = code === 'PS' ? [mk('PS'), mk('IL')] : [mk(code)];
-        const datas = await Promise.all(urls.map(async (u) => {
-          const res = await fetch(u);
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          return res.json();
-        }));
-        if (mine !== seq) return;
-        const list = datas.flatMap((d) => d.results || []).filter((r) => r.latitude != null && r.timezone);
-        if (!list.length) { showMsg(tx(2)); return; }
-        results.textContent = '';
-        list.forEach((r) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.textContent = r.name;
-          const sm = document.createElement('small');
-          sm.textContent = [r.country_code === 'IL' || r.country_code === 'PS' ? '' : r.admin1, countryLabel(r.country_code, r.country)].filter(Boolean).join('، ');
-          b.appendChild(sm);
-          b.addEventListener('click', () => choose(r));
-          results.appendChild(b);
-        });
-        results.hidden = false;
+        const d = await loadData();
+        currentCities = d.c[currentCc] || [];
+        if (!currentCities.length) { showHint(tx(3)); return; }
+        renderCities();
+        cityList.disabled = false;
+        filter.hidden = currentCities.length < 15;
+        cityList.focus();
       } catch (e) {
-        if (mine === seq) showMsg(tx(3));
+        console.error('Athar TAB: city list load failed', e);
+        showHint(tx(5));
       }
-    };
-    const choose = async (r) => {
+    });
+    filter.addEventListener('input', renderCities);
+
+    cityList.addEventListener('change', async () => {
+      if (cityList.value === '') return;
+      const idx = cityList.value;
+      const c = currentCities[Number(idx)];
+      if (!c) return;
+      // Selection made: clear and hide the filter, keep the chosen city shown
+      filter.value = '';
+      filter.hidden = true;
+      renderCities();
+      cityList.value = idx;
       const curLang = lang();
       const isAr = curLang === 'ar';
-      results.hidden = true;
-      cityInput.value = '';
+      const tz = dataset.tz[c[4]];
+      const country = regionName(currentCc);
+      const name = cityLabel(c);
       await PrayerModule.setCustomLocation({
-        latitude: r.latitude, longitude: r.longitude, city: r.name,
-        country: countryLabel(r.country_code, r.country), countryCode: r.country_code === 'IL' ? 'PS' : r.country_code, timezone: r.timezone
+        latitude: c[2], longitude: c[3], city: name, country, countryCode: currentCc, timezone: tz
       });
       await SettingsModule.updateSettings({
-        latitude: r.latitude,
-        longitude: r.longitude,
-        locationName: countryLabel(r.country_code, r.country) ? (r.name + ' (' + countryLabel(r.country_code, r.country) + ')') : r.name,
-        cityPreset: 'custom'
+        latitude: c[2], longitude: c[3], locationName: name + ' (' + country + ')', cityPreset: 'custom'
       });
       if (citySelect) citySelect.value = 'custom';
       await this.updateLocationDisplay(curLang);
@@ -3422,12 +3441,7 @@ class AtharApp {
       this.tickCountdown();
       this.refreshWeather(true);
       try { chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' }); } catch (_) {}
-      showToast(isAr ? ('تم ضبط الموقع على: ' + r.name) : ('Location set to: ' + r.name), 'success');
-    };
-    cityInput.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 350); });
-    countrySel.addEventListener('change', () => { if (cityInput.value.trim().length >= 2) search(); else cityInput.focus(); });
-    document.addEventListener('click', (e) => {
-      if (!results.contains(e.target) && e.target !== cityInput) results.hidden = true;
+      showToast(isAr ? ('تم ضبط الموقع على: ' + name) : ('Location set to: ' + name), 'success');
     });
   }
 
@@ -4551,7 +4565,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.17'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.18'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
