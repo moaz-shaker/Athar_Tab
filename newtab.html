@@ -132,6 +132,12 @@
 
           <div class="verse-state-chip" id="verse-state-chip" aria-live="polite"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="verse-state-text"></span></div>
 
+          <!-- Reciter picker: shown only while the recitation is playing (same list/style as Settings) -->
+          <div class="quran-reciter-picker" id="quran-reciter-picker">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
+            <select class="settings-select quran-reciter-select" id="quran-reciter-select" aria-label="القارئ"></select>
+          </div>
+
           <!-- Translation -->
           <div class="quran-translation" id="quran-translation-text">
             And whoever fears Allah - He will make for him a way out. And will provide for him from where he does not expect. And whoever relies upon Allah - then He is sufficient for him.
@@ -1413,7 +1419,7 @@
           <h3 class="wn-title" id="whats-new-modal-title">ما الجديد في أثر تاب</h3>
           <p class="wn-sub" id="wn-sub"></p>
         </div>
-        <span class="wn-version" id="wn-version">v1.1.26</span>
+        <span class="wn-version" id="wn-version">v1.1.27</span>
       </div>
       <div class="custom-modal-body whats-new-body" id="whats-new-body"></div>
       <div class="wn-footer">

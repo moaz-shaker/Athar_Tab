@@ -6353,3 +6353,10 @@ html[dir="ltr"] .theme-select-wrap .theme-option { text-align: left; }
 }
 .custom-bg-msg-error { color: #f87171 !important; }
 .custom-bg-msg-ok { color: #34d399 !important; }
+
+/* Reciter picker inside the Quran card: visible only while the recitation plays */
+.quran-reciter-picker { display: none; align-items: center; justify-content: center; gap: 8px; margin: 10px auto 0; }
+.quran-card.is-playing .quran-reciter-picker,
+.quran-card.is-loading .quran-reciter-picker { display: flex; animation: fadeIn .3s ease-out both; }
+.quran-reciter-picker svg { width: 18px; height: 18px; color: var(--color-accent); flex: none; }
+.quran-reciter-select { min-width: 0; width: min(280px, 70vw); }

@@ -957,6 +957,29 @@ class AtharApp {
     };
   }
 
+  /** Copies the reciter list of Settings into the picker shown on the Quran card while playing. */
+  syncQuranReciterSelect() {
+    const src = document.getElementById('setting-reciter');
+    const dst = document.getElementById('quran-reciter-select');
+    if (!src || !dst) return;
+    dst.textContent = '';
+    Array.from(src.children).forEach((n) => dst.appendChild(n.cloneNode(true)));
+    dst.value = src.value;
+    dst.setAttribute('aria-label', T('labelReciter'));
+    if (!this._quranReciterBound) {
+      this._quranReciterBound = true;
+      dst.addEventListener('change', () => {
+        // Reuse the Settings handler: it saves the reciter, updates the badge and restarts playback
+        src.value = dst.value;
+        src.dispatchEvent(new Event('change'));
+      });
+      // keep both selects in sync when the reciter changes from Settings
+      src.addEventListener('change', () => { dst.value = src.value; });
+      // clicks inside the picker must not trigger card-level handlers
+      document.getElementById('quran-reciter-picker')?.addEventListener('click', (e) => e.stopPropagation());
+    }
+  }
+
   /** Settings panel: search box + sticky section chips with scroll-spy. Settings ids are untouched. */
   initSettingsToolbar() {
     const content = document.getElementById('settings-content');
@@ -4230,6 +4253,7 @@ class AtharApp {
         reciterSelectEl.appendChild(og);
       });
       reciterSelectEl.value = activeReciter;
+      this.syncQuranReciterSelect();
     }
 
     const azanSelectEl = document.getElementById('setting-azan-voice');
@@ -4893,7 +4917,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.26'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.27'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -5014,7 +5038,7 @@ class AtharApp {
       { icon: '🔎', title: 'إعدادات أسهل', desc: 'بحث فوري داخل الإعدادات وشرائط أقسام ثابتة للانتقال السريع، مع بطاقات أوضح وأزرار أكبر وتصميم يناسب الشاشات الصغيرة.' },
       { icon: '📍', title: 'موقع يدوي لأي مدينة في العالم', desc: 'إن لم يتوفر الـ GPS اختر الدولة ثم المدينة من قائمة تضم أكثر من ٣٤ ألف مدينة تعمل بدون إنترنت، وتُضبط المواقيت والطقس تلقائياً.' },
       { icon: '🔢', title: 'أرقام عربية أو إنجليزية', desc: 'اختر شكل الأرقام للساعة ومواقيت الأذان وعدّاد الصلاة القادمة من الإعدادات (للواجهة العربية).' },
-      { icon: '🎙️', title: 'قائمة القرّاء مرتبة', desc: 'القرّاء الآن في مجموعات: الأشهر، ثم باقي القرّاء مرتبين أبجدياً، ثم رواية ورش. وأذان ناصر القطامي هو الصوت الافتراضي الجديد.' },
+      { icon: '🎙️', title: 'قائمة القرّاء مرتبة', desc: 'القرّاء الآن في مجموعات: الأشهر، ثم باقي القرّاء مرتبين أبجدياً، ثم رواية ورش. وأذان ناصر القطامي هو الصوت الافتراضي الجديد. وأثناء التلاوة تظهر قائمة القرّاء داخل بطاقة الآية لتغيير القارئ فوراً، وتختفي عند الإيقاف.' },
       { icon: '🔔', title: 'تنبيه التحديث داخل الإضافة', desc: 'عند صدور نسخة جديدة يصلك إشعار وشريط داخل التبويب لتحديث الإضافة بضغطة واحدة، ثم تُعرض لك الميزات الجديدة تلقائياً.' },
       { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
@@ -5023,7 +5047,7 @@ class AtharApp {
       { icon: '🔎', title: 'Easier settings', desc: 'Instant search inside Settings and sticky section chips for quick jumps, with clearer cards, bigger touch targets and a layout that fits small screens.' },
       { icon: '📍', title: 'Manual location for any city', desc: 'No GPS? Choose a country, then a city from a list of 34,000+ cities that works offline. Prayer times and weather update automatically.' },
       { icon: '🔢', title: 'Arabic or Latin digits', desc: 'Choose the digit style for the clock, prayer times and the next-prayer countdown from Settings (Arabic interface).' },
-      { icon: '🎙️', title: 'Organized reciter list', desc: 'Reciters are now grouped: most popular, the rest sorted alphabetically, then Warsh. Al-Qatami is the new default Azan voice.' },
+      { icon: '🎙️', title: 'Organized reciter list', desc: 'Reciters are now grouped: most popular, the rest sorted alphabetically, then Warsh. Al-Qatami is the new default Azan voice. While a recitation plays, a reciter picker appears on the verse card to switch reciters instantly, and it hides when you pause or stop.' },
       { icon: '🔔', title: 'In-extension update alert', desc: 'When a new version is out you get a notification and an in-tab banner to update in one click, then the new features open automatically.' },
       { icon: '🕋', title: 'Correct times in any timezone', desc: 'The countdown, alerts and toolbar icon now use the chosen city’s own clock, even outside your timezone.' },
       { icon: '⚡', title: 'Faster and safer', desc: 'The timer pauses in background tabs, fewer storage writes, loading race fixes, safer links and images, and better privacy for quick-link icons.' }
