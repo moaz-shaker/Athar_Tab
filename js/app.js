@@ -1538,11 +1538,6 @@ class AtharApp {
     const sEl = dom.cdS || document.getElementById('cd-seconds') || document.getElementById('countdown-seconds');
     const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
 
-    const kickerEl = document.getElementById('next-prayer-label');
-    if (kickerEl) {
-      const NEXT = { ar: 'الصلاة القادمة', en: 'Next prayer', fr: 'Prochaine prière', tr: 'Sonraki namaz', ur: 'اگلی نماز', id: 'Salat berikutnya', es: 'Próxima oración', de: 'Nächstes Gebet', ru: 'Следующий намаз' };
-      kickerEl.textContent = NEXT[lang] || NEXT.en;
-    }
     if (nameEl) {
       const trans = UI_TRANSLATIONS[lang] || UI_TRANSLATIONS.ar;
       const prayerKey = next.name.toLowerCase();
@@ -4435,7 +4430,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.14'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.15'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {

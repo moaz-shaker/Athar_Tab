@@ -3627,23 +3627,11 @@ body.has-bg-image .background-overlay {
   transition: color 0.4s ease;
 }
 
-.prayer-countdown.soon .countdown-prayer-name::after {
-  content: ' • اقترب الوقت';
-  font-family: var(--font-arabic-ui);
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: #f59e0b;
-}
-
 .prayer-countdown.urgent .countdown-value,
 .prayer-countdown.urgent .countdown-sep {
   color: #ef4444;
   text-shadow: 0 0 20px rgba(239, 68, 68, 0.6);
   animation: countdownPulse 1s ease-in-out infinite;
-}
-
-.prayer-countdown.urgent .countdown-prayer-name::after {
-  color: #ef4444;
 }
 
 @keyframes countdownPulse {
@@ -6222,56 +6210,3 @@ html[dir="ltr"] .theme-select-wrap .theme-option { text-align: left; }
 /* What's New: children must not shrink, otherwise opened sections are clipped instead of scrolling */
 .whats-new-card .whats-new-body > * { flex-shrink: 0; }
 .wn-earlier[open] { box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 30%, transparent); }
-
-
-/* =========================================
-   Next-prayer countdown card (v1.1.14)
-   ========================================= */
-.countdown-card {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 14px 28px 12px;
-  min-width: 260px;
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-xl, 20px);
-  position: relative;
-}
-.countdown-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 50%;
-  transform: translateX(-50%);
-  width: 50%; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
-  opacity: 0.5;
-}
-.countdown-kicker {
-  font-family: var(--font-arabic-ui);
-  font-size: 0.72rem;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: var(--color-text-dimmed);
-}
-.countdown-card .countdown-prayer-name {
-  margin: 0;
-  font-size: 1.6rem;
-  line-height: 1.2;
-}
-.countdown-divider {
-  width: 36px; height: 2px; border-radius: 2px;
-  background: var(--color-accent);
-  opacity: 0.45;
-  margin: 2px 0 4px;
-}
-.countdown-card .countdown-value { font-variant-numeric: tabular-nums; }
-.countdown-card .countdown-unit { min-width: 52px; }
-.prayer-countdown.soon .countdown-card { border-color: rgba(245, 158, 11, 0.55); }
-.prayer-countdown.urgent .countdown-card { border-color: rgba(239, 68, 68, 0.6); }
-@media (max-width: 480px) {
-  .countdown-card { min-width: 0; width: 100%; padding: 12px 16px; }
-}
