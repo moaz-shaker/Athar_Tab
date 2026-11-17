@@ -2445,7 +2445,7 @@ class AtharApp {
       return;
     }
 
-    const voice = voiceSelect ? voiceSelect.value : 'makkah';
+    const voice = voiceSelect ? voiceSelect.value : 'qatami';
     const voiceUrl = AZAN_AUDIO_URLS[voice] || AZAN_AUDIO_URLS.makkah;
 
     if (!azanAudio) return;
@@ -3888,28 +3888,48 @@ class AtharApp {
     if (reciterSelectEl && QuranModule.getReciters) {
       const activeReciter = SettingsModule.getSetting('reciter') || reciterSelectEl.value || 'ar.alafasy';
       const reciters = QuranModule.getReciters();
-      if (reciterSelectEl.options.length !== reciters.length) {
-        reciterSelectEl.innerHTML = '';
-        reciters.forEach((r) => {
+      const GROUP_TXT = {
+        ar: ['الأشهر', 'القرّاء (برواية حفص)', 'قرّاء إضافيون', 'رواية ورش'],
+        en: ['Most popular', 'Reciters (Hafs)', 'More reciters', 'Warsh recitation'],
+        fr: ['Les plus populaires', 'Récitateurs (Hafs)', 'Autres récitateurs', 'Récitation Warsh'],
+        tr: ['En popüler', 'Kariler (Hafs)', 'Diğer kariler', 'Verş okuyuşu'],
+        ur: ['مقبول ترین', 'قاری (حفص)', 'مزید قاری', 'روایت ورش'],
+        id: ['Terpopuler', 'Qari (Hafs)', 'Qari lainnya', 'Riwayat Warsh'],
+        es: ['Más populares', 'Recitadores (Hafs)', 'Más recitadores', 'Recitación Warsh'],
+        de: ['Beliebteste', 'Rezitatoren (Hafs)', 'Weitere Rezitatoren', 'Warsh-Rezitation'],
+        ru: ['Популярные', 'Чтецы (Хафс)', 'Другие чтецы', 'Чтение Варш']
+      };
+      const gt = GROUP_TXT[lang] || GROUP_TXT.en;
+      const POPULAR = ['ar.alafasy', 'ar.abdurrahmaansudais', 'ar.mahermuaiqly', 'ar.saoodshuraym', 'ar.abdulbasitmurattal', 'ar.minshawi', 'ar.husary', 'ar.yasseraddossari', 'ar.saadghamidi', 'ar.hudhaify', 'ar.nasserqatami', 'ar.salahbudair', 'mq.273'];
+      const label = (r) => (lang === 'ar' ? r.name : (r.nameEn || r.name));
+      const sortFn = (x, y) => label(x).localeCompare(label(y), lang === 'ar' ? 'ar' : 'en');
+      const popular = POPULAR.map((id) => reciters.find((r) => r.id === id)).filter(Boolean);
+      const rest = reciters.filter((r) => !POPULAR.includes(r.id));
+      const groups = [
+        [gt[0], popular],
+        [gt[1], rest.filter((r) => !r.id.startsWith('mq.') && !r.id.includes('warsh')).sort(sortFn)],
+        [gt[2], rest.filter((r) => r.id.startsWith('mq.')).sort(sortFn)],
+        [gt[3], rest.filter((r) => r.id.includes('warsh')).sort(sortFn)]
+      ];
+      reciterSelectEl.textContent = '';
+      groups.forEach(([title, list]) => {
+        if (!list.length) return;
+        const og = document.createElement('optgroup');
+        og.label = title;
+        list.forEach((r) => {
           const opt = document.createElement('option');
           opt.value = r.id;
-          opt.textContent = lang === 'ar' ? r.name : (r.nameEn || r.name);
-          reciterSelectEl.appendChild(opt);
+          opt.textContent = label(r);
+          og.appendChild(opt);
         });
-      } else {
-        reciters.forEach((r, idx) => {
-          const opt = reciterSelectEl.options[idx];
-          if (opt && opt.value === r.id) {
-            opt.textContent = lang === 'ar' ? r.name : (r.nameEn || r.name);
-          }
-        });
-      }
+        reciterSelectEl.appendChild(og);
+      });
       reciterSelectEl.value = activeReciter;
     }
 
     const azanSelectEl = document.getElementById('setting-azan-voice');
     if (azanSelectEl && Array.isArray(AZAN_VOICES)) {
-      const activeVoice = SettingsModule.getSetting('azanVoice') || azanSelectEl.value || 'makkah';
+      const activeVoice = SettingsModule.getSetting('azanVoice') || azanSelectEl.value || 'qatami';
       if (azanSelectEl.options.length !== AZAN_VOICES.length) {
         azanSelectEl.innerHTML = '';
         AZAN_VOICES.forEach((v) => {
@@ -4565,7 +4585,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.18'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.19'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -5680,7 +5700,7 @@ class AtharApp {
     // Azan Voice Selector (36 Verified Voices)
     const azanVoiceSelect = document.getElementById('setting-azan-voice');
     if (azanVoiceSelect) {
-      azanVoiceSelect.value = SettingsModule.getSetting('azanVoice') || 'makkah';
+      azanVoiceSelect.value = SettingsModule.getSetting('azanVoice') || 'qatami';
       azanVoiceSelect.addEventListener('change', async (e) => {
         const activeLang = SettingsModule.getSetting('uiLanguage') || 'ar';
         await SettingsModule.setSetting('azanVoice', e.target.value);

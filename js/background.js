@@ -249,7 +249,7 @@ function scheduleAzkarAlarms(settings) {
 
 async function playAzanInBackground(voice) {
   try {
-    const voiceKey = voice || 'makkah';
+    const voiceKey = voice || 'qatami';
     const voiceUrl = AZAN_AUDIO_URLS[voiceKey] || AZAN_AUDIO_URLS.makkah;
     if (!voiceUrl) return;
 
@@ -360,7 +360,7 @@ chrome.runtime.onInstalled.addListener((details) => {
         prayerNotification: true,
         prayerSoonNotification: true,
         azanSoundNotification: true,
-        azanVoice: 'makkah',
+        azanVoice: 'qatami',
         azkarNotification: false
       };
       chrome.storage.sync.set({ settings: defaultSettings });
@@ -652,7 +652,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 
     // 3. Play Azan Audio in the background (even if Athar Tab is closed!)
     if (settings.azanSoundNotification !== false) {
-      playAzanInBackground(settings.azanVoice || 'makkah');
+      playAzanInBackground(settings.azanVoice || 'qatami');
     }
   }
 });

@@ -12,7 +12,7 @@ const DEFAULT_SETTINGS = {
   tafseerSource: 'muyassar',
   audioRepeat: '1',
   autoPlaySurah: true,
-  azanVoice: 'makkah',
+  azanVoice: 'qatami',
   calcMethod: 4, // 4: Umm Al-Qura
   madhab: 'shafi',
   timeFormat: '12', // '12' or '24'
