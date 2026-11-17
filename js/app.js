@@ -3311,6 +3311,117 @@ class AtharApp {
     if (weatherWidget) weatherWidget.style.display = showWeather ? 'inline-flex' : 'none';
   }
 
+  /** Manual location: any country (Intl names) + city search via Open-Meteo geocoding. */
+  bindManualLocation(citySelect) {
+    const countrySel = document.getElementById('manual-country');
+    const cityInput = document.getElementById('manual-city');
+    const results = document.getElementById('manual-city-results');
+    if (!countrySel || !cityInput || !results) return;
+
+    const CODES = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
+    const TXT = {
+      ar: ['كل الدول', 'ابحث عن مدينتك…', 'لا توجد نتائج', 'تعذّر الاتصال بخدمة البحث، تحقق من الإنترنت', 'إضافة موقع يدوياً (أي دولة ومدينة في العالم)'],
+      en: ['All countries', 'Search your city…', 'No results', 'Search service unreachable, check your connection', 'Add location manually (any country & city)'],
+      fr: ['Tous les pays', 'Rechercher votre ville…', 'Aucun résultat', 'Service de recherche indisponible', 'Ajouter un lieu manuellement'],
+      tr: ['Tüm ülkeler', 'Şehrinizi arayın…', 'Sonuç yok', 'Arama hizmetine ulaşılamadı', 'Konumu elle ekle'],
+      ur: ['تمام ممالک', 'اپنا شہر تلاش کریں…', 'کوئی نتیجہ نہیں', 'سرچ سروس دستیاب نہیں', 'دستی طور پر مقام شامل کریں'],
+      id: ['Semua negara', 'Cari kota Anda…', 'Tidak ada hasil', 'Layanan pencarian tidak tersedia', 'Tambah lokasi manual'],
+      es: ['Todos los países', 'Busca tu ciudad…', 'Sin resultados', 'Servicio de búsqueda no disponible', 'Añadir ubicación manualmente'],
+      de: ['Alle Länder', 'Stadt suchen…', 'Keine Ergebnisse', 'Suchdienst nicht erreichbar', 'Standort manuell hinzufügen'],
+      ru: ['Все страны', 'Найдите свой город…', 'Нет результатов', 'Служба поиска недоступна', 'Добавить местоположение вручную']
+    };
+    const lang = () => SettingsModule.getSetting('uiLanguage') || 'ar';
+    const tx = (i) => (TXT[lang()] || TXT.en)[i];
+
+    const fillCountries = () => {
+      const l = lang();
+      let names;
+      try { names = new Intl.DisplayNames([l], { type: 'region' }); } catch (_) { names = null; }
+      const prev = countrySel.value;
+      const opts = CODES.map((c) => ({ c, n: (names && names.of(c)) || c }))
+        .sort((a, b) => a.n.localeCompare(b.n, l));
+      countrySel.textContent = '';
+      const all = document.createElement('option');
+      all.value = ''; all.textContent = tx(0);
+      countrySel.appendChild(all);
+      opts.forEach(({ c, n }) => { const o = document.createElement('option'); o.value = c; o.textContent = n; countrySel.appendChild(o); });
+      countrySel.value = prev;
+      cityInput.placeholder = tx(1);
+      const lbl = document.getElementById('lbl-manual-location');
+      if (lbl) lbl.textContent = tx(4);
+      countrySel.style.direction = (l === 'ar' || l === 'ur') ? 'rtl' : 'ltr';
+    };
+    fillCountries();
+    this._refreshManualLocation = fillCountries; // re-run on UI language change
+
+    let timer = null; let seq = 0;
+    const showMsg = (msg) => {
+      results.textContent = '';
+      const d = document.createElement('div'); d.className = 'manual-loc-empty'; d.textContent = msg;
+      results.appendChild(d); results.hidden = false;
+    };
+    const search = async () => {
+      const q = cityInput.value.trim();
+      if (q.length < 2) { results.hidden = true; return; }
+      const mine = ++seq;
+      const code = countrySel.value;
+      const url = 'https://geocoding-api.open-meteo.com/v1/search?count=15&format=json&language=' + encodeURIComponent(lang())
+        + '&name=' + encodeURIComponent(q) + (code ? '&countryCode=' + code : '');
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (mine !== seq) return;
+        const list = (data.results || []).filter((r) => r.latitude != null && r.timezone);
+        if (!list.length) { showMsg(tx(2)); return; }
+        results.textContent = '';
+        list.forEach((r) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = r.name;
+          const sm = document.createElement('small');
+          sm.textContent = [r.admin1, r.country].filter(Boolean).join('، ');
+          b.appendChild(sm);
+          b.addEventListener('click', () => choose(r));
+          results.appendChild(b);
+        });
+        results.hidden = false;
+      } catch (e) {
+        if (mine === seq) showMsg(tx(3));
+      }
+    };
+    const choose = async (r) => {
+      const curLang = lang();
+      const isAr = curLang === 'ar';
+      results.hidden = true;
+      cityInput.value = '';
+      await PrayerModule.setCustomLocation({
+        latitude: r.latitude, longitude: r.longitude, city: r.name,
+        country: r.country || '', countryCode: r.country_code, timezone: r.timezone
+      });
+      await SettingsModule.updateSettings({
+        latitude: r.latitude,
+        longitude: r.longitude,
+        locationName: r.country ? (r.name + ' (' + r.country + ')') : r.name,
+        cityPreset: 'custom'
+      });
+      if (citySelect) citySelect.value = 'custom';
+      await this.updateLocationDisplay(curLang);
+      const data = await PrayerModule.initPrayer();
+      this.prayerTimings = data.prayerTimes;
+      this.updatePrayerTimesDisplay();
+      this.tickCountdown();
+      this.refreshWeather(true);
+      try { chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' }); } catch (_) {}
+      showToast(isAr ? ('تم ضبط الموقع على: ' + r.name) : ('Location set to: ' + r.name), 'success');
+    };
+    cityInput.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 350); });
+    countrySel.addEventListener('change', () => { if (cityInput.value.trim().length >= 2) search(); else cityInput.focus(); });
+    document.addEventListener('click', (e) => {
+      if (!results.contains(e.target) && e.target !== cityInput) results.hidden = true;
+    });
+  }
+
   async updateLocationDisplay(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
     const locEl = document.getElementById('current-location');
     if (!locEl) return;
@@ -3833,6 +3944,7 @@ class AtharApp {
     // Detect Location Button & Current Location label
     setBtnText('btn-detect-location', trans.btnDetectLocation);
     this.updateLocationDisplay(lang);
+    if (typeof this._refreshManualLocation === 'function') this._refreshManualLocation();
 
     // About Section
     const aboutDesc = document.querySelector('.about-desc');
@@ -4430,7 +4542,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.15'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.16'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -5795,6 +5907,8 @@ class AtharApp {
         }
       });
     }
+
+    this.bindManualLocation(citySelect);
 
     if (detectBtn) {
       detectBtn.addEventListener('click', async () => {

@@ -6210,3 +6210,28 @@ html[dir="ltr"] .theme-select-wrap .theme-option { text-align: left; }
 /* What's New: children must not shrink, otherwise opened sections are clipped instead of scrolling */
 .whats-new-card .whats-new-body > * { flex-shrink: 0; }
 .wn-earlier[open] { box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 30%, transparent); }
+
+
+/* Manual location (country + city search) */
+.settings-item-stack { flex-direction: column; align-items: stretch; gap: 8px; }
+.manual-loc-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.manual-loc-row .settings-select { flex: 1 1 160px; min-width: 0; }
+.manual-loc-input {
+  flex: 1 1 180px; min-width: 0;
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm); padding: var(--spacing-sm) var(--spacing-md);
+  color: var(--color-text-primary); font-size: 0.85rem; font-family: var(--font-arabic-ui);
+}
+.manual-loc-input:focus { border-color: var(--color-accent); outline: none; }
+.manual-loc-results {
+  max-height: 220px; overflow-y: auto; border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm); background: var(--glass-bg);
+}
+.manual-loc-results button, .manual-loc-results .manual-loc-empty {
+  display: block; width: 100%; text-align: start; padding: 8px 12px;
+  background: none; border: 0; border-bottom: 1px solid var(--glass-border);
+  color: var(--color-text-primary); font: inherit; font-size: 0.85rem; cursor: pointer;
+}
+.manual-loc-results button:hover, .manual-loc-results button:focus { background: rgba(212,175,55,.15); outline: none; }
+.manual-loc-results small { color: var(--color-text-dimmed); margin-inline-start: 6px; }
+.manual-loc-results .manual-loc-empty { cursor: default; color: var(--color-text-dimmed); }

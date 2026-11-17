@@ -893,6 +893,44 @@ export function getDstShift() {
   return dstShiftMinutes;
 }
 
+/** Default calculation method per ISO country code (falls back to MWL = 3). */
+const METHOD_BY_COUNTRY = { EG: 5, SA: 4, AE: 8, KW: 9, QA: 10, SG: 11, FR: 12, TR: 13, RU: 14, US: 2, CA: 2, PK: 1, IN: 1, BD: 1, AF: 1 };
+
+/**
+ * Set a manually searched location (any city in the world).
+ * input: { latitude, longitude, city, country, countryCode, timezone }
+ */
+export async function setCustomLocation(input) {
+  const loc = {
+    latitude: Number(input.latitude),
+    longitude: Number(input.longitude),
+    city: input.city,
+    country: input.country,
+    timezone: input.timezone,
+    presetKey: 'custom',
+    isEgypt: input.countryCode === 'EG',
+  };
+  if (!Number.isFinite(loc.latitude) || !Number.isFinite(loc.longitude)) return null;
+
+  userLocation = loc;
+  const method = METHOD_BY_COUNTRY[input.countryCode] || 3;
+  if (!userExplicitlyChoseMethod) {
+    calculationMethod = method;
+    await storageLocalSet({ calculationMethod: method });
+  }
+  await storageLocalSet({ savedLocation: loc, userLocationSetManually: true });
+
+  const result = await fetchPrayerTimes(loc, calculationMethod, dstMode);
+  if (result) {
+    prayerTimes = result.times;
+    hijriDate = result.hijri;
+    await cachePrayerData(result);
+    notifyBackgroundAlarms();
+    return getPrayerTimes();
+  }
+  return null;
+}
+
 /**
  * Select a preset city (e.g. 'cairo', 'giza', 'alexandria', 'makkah', etc.).
  */
@@ -1078,6 +1116,7 @@ const PrayerModule = {
   getDstMode,
   getDstShift,
   setLocationPreset,
+  setCustomLocation,
   detectUserLocation,
   isEgyptLocation,
   getCalculationMethods,

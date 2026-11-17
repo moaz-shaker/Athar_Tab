@@ -1040,7 +1040,16 @@
               <option value="tunis">تونس العاصمة</option>
               <option value="istanbul">إسطنبول (تركيا)</option>
             </optgroup>
+            <option value="custom" hidden>موقع مخصص</option>
           </select>
+        </div>
+        <div class="settings-item settings-item-stack" id="manual-location-item">
+          <label class="settings-label" id="lbl-manual-location">إضافة موقع يدوياً (أي دولة ومدينة في العالم)</label>
+          <div class="manual-loc-row">
+            <select class="settings-select" id="manual-country" aria-label="Country"></select>
+            <input type="search" class="manual-loc-input" id="manual-city" autocomplete="off" placeholder="ابحث عن مدينتك…">
+          </div>
+          <div class="manual-loc-results" id="manual-city-results" role="listbox" hidden></div>
         </div>
       </div>
 
@@ -1379,7 +1388,7 @@
           <h3 class="wn-title" id="whats-new-modal-title">ما الجديد في أثر تاب</h3>
           <p class="wn-sub" id="wn-sub"></p>
         </div>
-        <span class="wn-version" id="wn-version">v1.1.15</span>
+        <span class="wn-version" id="wn-version">v1.1.16</span>
       </div>
       <div class="custom-modal-body whats-new-body" id="whats-new-body"></div>
       <div class="wn-footer">
