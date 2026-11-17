@@ -132,7 +132,8 @@ async function updateActionBadge() {
     if (!list.length) return;
 
     const names = (PRAYER_NOTIF_TEXT[lang] || PRAYER_NOTIF_TEXT.ar).names;
-    const fmt = (ts) => new Date(ts).toLocaleTimeString(LOCALE_BY_LANG[lang] || 'en-US', { hour: 'numeric', minute: '2-digit', hour12: settings.timeFormat !== '24' });
+    const locale = (lang === 'ar' && settings.numeralStyle === 'latin') ? 'ar-SA-u-nu-latn' : (LOCALE_BY_LANG[lang] || 'en-US');
+    const fmt = (ts) => new Date(ts).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', hour12: settings.timeFormat !== '24' });
 
     // Within 15 minutes after the adhan: show NOW
     const justStarted = [...list].reverse().find((p) => p.at <= now && now - p.at < 15 * 60 * 1000);

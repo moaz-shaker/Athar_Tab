@@ -39,6 +39,13 @@ function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
+/** Digits for clock / prayer times / countdown: Arabic UI honours the 'numeralStyle' setting (arabic | latin). */
+function clockDigits(str, lang) {
+  if (lang !== 'ar') return str;
+  const style = SettingsModule.getSetting('numeralStyle') || 'arabic';
+  return style === 'latin' ? String(str) : toArabicNumerals(str);
+}
+
 function toArabicNumerals(num) {
   if (num === null || num === undefined) return '';
   return String(num).replace(/[0-9]/g, (d) => ARABIC_DIGITS[d]);
@@ -1429,14 +1436,14 @@ class AtharApp {
     const elS = dom.clockS || document.getElementById('clock-seconds');
     const elAmpm = dom.clockAmpm || document.getElementById('clock-ampm');
 
-    if (elH) elH.textContent = lang === 'ar' ? toArabicNumerals(hStr) : hStr;
-    if (elM) elM.textContent = lang === 'ar' ? toArabicNumerals(mStr) : mStr;
+    if (elH) elH.textContent = clockDigits(hStr, lang);
+    if (elM) elM.textContent = clockDigits(mStr, lang);
     if (elAmpm) {
       elAmpm.textContent = ampm;
       elAmpm.style.display = timeFormat === '12' ? 'inline-block' : 'none';
     }
     if (elS) {
-      elS.textContent = lang === 'ar' ? toArabicNumerals(sStr) : sStr;
+      elS.textContent = clockDigits(sStr, lang);
       elS.style.display = showSeconds ? 'block' : 'none';
     }
 
@@ -1547,9 +1554,9 @@ class AtharApp {
     const mStr = String(minutes).padStart(2, '0');
     const sStr = String(seconds).padStart(2, '0');
 
-    if (hEl) hEl.textContent = lang === 'ar' ? toArabicNumerals(hStr) : hStr;
-    if (mEl) mEl.textContent = lang === 'ar' ? toArabicNumerals(mStr) : mStr;
-    if (sEl) sEl.textContent = lang === 'ar' ? toArabicNumerals(sStr) : sStr;
+    if (hEl) hEl.textContent = clockDigits(hStr, lang);
+    if (mEl) mEl.textContent = clockDigits(mStr, lang);
+    if (sEl) sEl.textContent = clockDigits(sStr, lang);
 
     const cdSection = dom.cdSection || document.querySelector('.prayer-countdown');
     if (cdSection) {
@@ -1593,12 +1600,12 @@ class AtharApp {
         if (timeFormat === '12') {
           const ampm = lang === 'ar' ? (h >= 12 ? 'م' : 'ص') : (h >= 12 ? 'PM' : 'AM');
           const h12 = h % 12 || 12;
-          const hFormatted = lang === 'ar' ? toArabicNumerals(String(h12).padStart(2, '0')) : String(h12).padStart(2, '0');
-          const mFormatted = lang === 'ar' ? toArabicNumerals(String(m).padStart(2, '0')) : String(m).padStart(2, '0');
+          const hFormatted = clockDigits(String(h12).padStart(2, '0'), lang);
+          const mFormatted = clockDigits(String(m).padStart(2, '0'), lang);
           el.innerHTML = `<span dir="ltr">${hFormatted}:${mFormatted}</span> <span class="prayer-ampm">${ampm}</span>`;
         } else {
-          const hFormatted = lang === 'ar' ? toArabicNumerals(String(h).padStart(2, '0')) : String(h).padStart(2, '0');
-          const mFormatted = lang === 'ar' ? toArabicNumerals(String(m).padStart(2, '0')) : String(m).padStart(2, '0');
+          const hFormatted = clockDigits(String(h).padStart(2, '0'), lang);
+          const mFormatted = clockDigits(String(m).padStart(2, '0'), lang);
           el.innerHTML = `<span dir="ltr">${hFormatted}:${mFormatted}</span>`;
         }
       }
@@ -3680,6 +3687,9 @@ class AtharApp {
     const lblTf = document.getElementById('lbl-setting-time-format');
     if (lblTf) lblTf.textContent = trans.labelTimeFormat || (lang === 'ar' ? 'تنسيق الوقت' : 'Time Display Format');
 
+    const numItem = document.getElementById('setting-numerals-item');
+    if (numItem) numItem.style.display = lang === 'ar' ? '' : 'none';
+
     const t12 = document.getElementById('toggle-12h');
     if (t12) t12.textContent = T('time12', {}, lang);
     const t24 = document.getElementById('toggle-24h');
@@ -4420,7 +4430,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.12'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.13'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -5616,6 +5626,24 @@ class AtharApp {
       this.tickClock();
       this.updatePrayerTimesDisplay();
     });
+
+    // Numerals style (Arabic UI only): Arabic-Indic vs Latin digits for clock & prayer times
+    const btnNumAr = document.getElementById('toggle-num-ar');
+    const btnNumEn = document.getElementById('toggle-num-en');
+    const syncNum = () => {
+      const latin = SettingsModule.getSetting('numeralStyle') === 'latin';
+      btnNumEn?.classList.toggle('active', latin);
+      btnNumAr?.classList.toggle('active', !latin);
+    };
+    syncNum();
+    const setNum = async (v) => {
+      await SettingsModule.setSetting('numeralStyle', v);
+      syncNum();
+      this.tickClock();
+      this.updatePrayerTimesDisplay();
+    };
+    btnNumAr?.addEventListener('click', () => setNum('arabic'));
+    btnNumEn?.addEventListener('click', () => setNum('latin'));
 
     // Show Clock toggle
     const toggleClock = document.getElementById('setting-show-clock');
