@@ -2641,7 +2641,15 @@ class AtharApp {
     const img = document.createElement('img');
     img.className = 'quick-link-icon-img';
     img.alt = '';
-    img.src = link.favIconUrl || `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32`;
+    // Privacy: only user-added links use Google's favicon service. Recent-tab / most-visited
+    // sites (browsing history) never have their hostnames sent to a third party.
+    const iconSrc = link.favIconUrl || (source === 'custom' ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=32` : '');
+    if (iconSrc && /^(https:|data:image\/)/i.test(iconSrc)) {
+      img.src = iconSrc;
+    } else {
+      img.style.display = 'none';
+      fallback.style.display = 'inline-flex';
+    }
     // Inline onerror handlers are blocked by the extension CSP, so bind the listener here.
     img.addEventListener('error', () => {
       img.style.display = 'none';
@@ -4612,7 +4620,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.22'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.23'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {

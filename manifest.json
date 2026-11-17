@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Athar Tab - القرآن الكريم",
   "short_name": "Athar Tab",
-  "version": "1.1.22",
+  "version": "1.1.23",
   "description": "Islamic new tab: daily Quran verse with tafseer, many reciters, accurate prayer times, Azan, Azkar & 9 languages. Free, no ads.",
   "author": "Moaz Shaker",
   "chrome_url_overrides": {
