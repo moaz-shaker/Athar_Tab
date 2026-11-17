@@ -1406,6 +1406,13 @@ class AtharApp {
     };
     tick();
     this._masterTimer = setInterval(tick, 1000);
+    if (!this._visBound) {
+      this._visBound = true;
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { clearInterval(this._masterTimer); this._masterTimer = null; }
+        else if (!this._masterTimer) this.startMasterTimer();
+      });
+    }
   }
 
   startClock() {
@@ -1479,6 +1486,9 @@ class AtharApp {
   updateGregorianDate(date, lang = 'ar') {
     const el = document.getElementById('gregorian-date-text');
     if (!el) return;
+    const dateKey = date.getFullYear() + '-' + date.getMonth() + '-' + date.getDate() + '|' + lang + '|' + SettingsModule.getSetting('numeralStyle');
+    if (this._gregKey === dateKey) return;
+    this._gregKey = dateKey;
 
     if (lang === 'ar') {
       const daysAr = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -2601,7 +2611,7 @@ class AtharApp {
   createQuickLinkTile(link, source) {
     const tile = document.createElement('a');
     tile.className = 'quick-link-tile';
-    tile.href = link.url;
+    tile.href = /^(https?|chrome):\/\//i.test(String(link.url || '')) ? link.url : '#';
     tile.rel = 'noreferrer';
     tile.title = link.url;
 
@@ -4585,7 +4595,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.19'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.20'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {

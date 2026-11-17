@@ -688,6 +688,7 @@ chrome.notifications.onClosed?.addListener((notificationId, byUser) => {
  * Message listener for communication with newtab page and offscreen player
  */
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (!message || sender.id !== chrome.runtime.id) return;
   if (message.action === 'refreshPrayerAlarms') {
     scheduleOnce().then(() => sendResponse({ success: true }));
     return true; // async response
