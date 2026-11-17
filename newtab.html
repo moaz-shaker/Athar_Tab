@@ -756,7 +756,16 @@
       </button>
     </div>
 
-    <div class="settings-content">
+    <div class="settings-content" id="settings-content">
+      <!-- Sticky toolbar: search + section navigation (built by app.js, ids of settings below are untouched) -->
+      <div class="settings-toolbar" id="settings-toolbar">
+        <div class="settings-search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="settings-search" class="settings-search-input" autocomplete="off" placeholder="ابحث في الإعدادات…" aria-label="ابحث في الإعدادات">
+        </div>
+        <nav class="settings-nav" id="settings-nav" aria-label="أقسام الإعدادات"></nav>
+      </div>
+      <div class="settings-empty" id="settings-empty" hidden>لا توجد إعدادات مطابقة</div>
       <!-- UI Language & Translations -->
       <div class="settings-group">
         <h3 class="settings-group-title" id="title-group-lang">اللغات والترجمة</h3>
@@ -1389,7 +1398,7 @@
           <h3 class="wn-title" id="whats-new-modal-title">ما الجديد في أثر تاب</h3>
           <p class="wn-sub" id="wn-sub"></p>
         </div>
-        <span class="wn-version" id="wn-version">v1.1.24</span>
+        <span class="wn-version" id="wn-version">v1.1.25</span>
       </div>
       <div class="custom-modal-body whats-new-body" id="whats-new-body"></div>
       <div class="wn-footer">

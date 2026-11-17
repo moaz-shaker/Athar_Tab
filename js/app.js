@@ -957,6 +957,108 @@ class AtharApp {
     };
   }
 
+  /** Settings panel: search box + sticky section chips with scroll-spy. Settings ids are untouched. */
+  initSettingsToolbar() {
+    const content = document.getElementById('settings-content');
+    const nav = document.getElementById('settings-nav');
+    const search = document.getElementById('settings-search');
+    const emptyEl = document.getElementById('settings-empty');
+    if (!content || !nav || !search) return;
+
+    const SHORT = {
+      ar: ['اللغة', 'القارئ', 'المواقيت', 'الموقع', 'العرض', 'المظهر', 'التنبيهات'],
+      en: ['Language', 'Reciter', 'Prayer', 'Location', 'Display', 'Theme', 'Alerts'],
+      fr: ['Langue', 'Récitateur', 'Prière', 'Lieu', 'Affichage', 'Thème', 'Alertes'],
+      tr: ['Dil', 'Kari', 'Namaz', 'Konum', 'Görünüm', 'Tema', 'Bildirim'],
+      ur: ['زبان', 'قاری', 'اوقات', 'مقام', 'ڈسپلے', 'تھیم', 'اطلاعات'],
+      id: ['Bahasa', 'Qari', 'Salat', 'Lokasi', 'Tampilan', 'Tema', 'Notifikasi'],
+      es: ['Idioma', 'Recitador', 'Oración', 'Ubicación', 'Pantalla', 'Tema', 'Avisos'],
+      de: ['Sprache', 'Rezitator', 'Gebet', 'Standort', 'Anzeige', 'Design', 'Hinweise'],
+      ru: ['Язык', 'Чтец', 'Намаз', 'Место', 'Экран', 'Тема', 'Уведомления']
+    };
+    const PH = {
+      ar: ['ابحث في الإعدادات…', 'لا توجد إعدادات مطابقة'],
+      en: ['Search settings…', 'No matching settings'],
+      fr: ['Rechercher…', 'Aucun réglage trouvé'],
+      tr: ['Ayarlarda ara…', 'Eşleşen ayar yok'],
+      ur: ['ترتیبات تلاش کریں…', 'کوئی ترتیب نہیں ملی'],
+      id: ['Cari pengaturan…', 'Tidak ada pengaturan'],
+      es: ['Buscar ajustes…', 'Sin resultados'],
+      de: ['Einstellungen suchen…', 'Keine Treffer'],
+      ru: ['Поиск настроек…', 'Ничего не найдено']
+    };
+    const groups = () => Array.from(content.querySelectorAll('.settings-group'));
+    let spy = null;
+
+    const build = () => {
+      const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
+      const names = SHORT[lang] || SHORT.en;
+      const ph = PH[lang] || PH.en;
+      search.placeholder = ph[0];
+      search.setAttribute('aria-label', ph[0]);
+      if (emptyEl) emptyEl.textContent = ph[1];
+      nav.textContent = '';
+      const gs = groups().filter((g) => g.querySelector('.settings-group-title'));
+      gs.forEach((g, i) => {
+        if (!g.id) g.id = 'settings-group-' + i;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = names[i] || (g.querySelector('.settings-group-title')?.textContent || '').replace(/\(.*?\)/g, '').trim();
+        b.dataset.target = g.id;
+        b.addEventListener('click', () => g.scrollIntoView({ block: 'start' }));
+        nav.appendChild(b);
+      });
+      if (spy) spy.disconnect();
+      if ('IntersectionObserver' in window) {
+        spy = new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            if (!en.isIntersecting) return;
+            nav.querySelectorAll('button').forEach((b) => {
+              if (b.dataset.target === en.target.id) {
+                b.setAttribute('aria-current', 'true');
+                // scroll only the chip row (scrollIntoView would cancel the smooth page scroll)
+                const nr = nav.getBoundingClientRect(); const br = b.getBoundingClientRect();
+                nav.scrollBy({ left: (br.left + br.width / 2) - (nr.left + nr.width / 2) });
+              }
+              else b.removeAttribute('aria-current');
+            });
+          });
+        }, { root: content, rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+        gs.forEach((g) => spy.observe(g));
+      }
+    };
+
+    const applyFilter = () => {
+      const q = search.value.trim().toLowerCase();
+      let any = false;
+      groups().forEach((g) => {
+        let visible = 0;
+        g.querySelectorAll('.settings-item').forEach((it) => {
+          const hit = !q || (it.textContent || '').toLowerCase().includes(q);
+          it.classList.toggle('is-filtered', !hit);
+          it.classList.toggle('is-match', !!q && hit);
+          if (hit) visible++;
+        });
+        const title = (g.querySelector('.settings-group-title')?.textContent || '').toLowerCase();
+        const showAll = q && title.includes(q);
+        if (showAll) g.querySelectorAll('.settings-item').forEach((it) => it.classList.remove('is-filtered'));
+        const show = !q || visible > 0 || showAll;
+        g.classList.toggle('is-filtered', !show);
+        if (show) any = true;
+      });
+      if (emptyEl) emptyEl.hidden = any;
+    };
+    search.addEventListener('input', applyFilter);
+    search.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      if (search.value) { search.value = ''; applyFilter(); } else { search.blur(); this.closeAllPanels(); }
+    });
+
+    build();
+    this._refreshSettingsToolbar = () => { build(); applyFilter(); };
+  }
+
   /** Banner when a new version is waiting + auto-open What's New after an update */
   async initUpdateBanner() {
     const L = {
@@ -1018,6 +1120,7 @@ class AtharApp {
       console.error('Athar TAB: Event binding error:', err);
     }
     try { this.initUpdateBanner(); } catch (e) { console.warn('Athar TAB: update banner', e); }
+    try { this.initSettingsToolbar(); } catch (e) { console.warn('Athar TAB: settings toolbar', e); }
 
     // 4. Load Settings & apply UI language & theme
     try {
@@ -4018,6 +4121,7 @@ class AtharApp {
     setBtnText('btn-detect-location', trans.btnDetectLocation);
     this.updateLocationDisplay(lang);
     if (typeof this._refreshManualLocation === 'function') this._refreshManualLocation();
+    if (typeof this._refreshSettingsToolbar === 'function') this._refreshSettingsToolbar();
 
     // About Section
     const aboutDesc = document.querySelector('.about-desc');
@@ -4616,7 +4720,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.24'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.25'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
