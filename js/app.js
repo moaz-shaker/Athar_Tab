@@ -1155,7 +1155,7 @@ class AtharApp {
           localStorage.removeItem(`athar_last_bg_${category}`);
           const cachedUrl = localStorage.getItem(`athar_last_bg_v2_${category}`);
           if (cachedUrl && container && !container.classList.contains('loaded')) {
-            container.style.backgroundImage = `url('${cachedUrl}')`;
+            container.style.backgroundImage = /^https:\/\//i.test(cachedUrl) ? `url(${JSON.stringify(cachedUrl)})` : 'none';
             container.classList.add('loaded');
             document.body.classList.add('has-bg-image');
             document.documentElement.classList.add('has-bg-image');
@@ -1189,7 +1189,7 @@ class AtharApp {
       const img = new Image();
       img.onload = () => {
         if (container) {
-          container.style.backgroundImage = `url('${photo.url}')`;
+          container.style.backgroundImage = /^https:\/\//i.test(photo.url) ? `url(${JSON.stringify(photo.url)})` : 'none';
           container.classList.add('loaded');
           document.body.classList.add('has-bg-image');
           document.documentElement.classList.add('has-bg-image');
@@ -1469,7 +1469,7 @@ class AtharApp {
     this._dayKey = key;
     this.refreshHijriDate();
     PrayerModule.initPrayer().then((data) => {
-      this.prayerTimings = data.prayerTimes;
+      if (data && data.prayerTimes) this.prayerTimings = data.prayerTimes;
       this.updatePrayerTimesDisplay();
     }).catch(() => {});
   }
@@ -1952,8 +1952,9 @@ class AtharApp {
       btn.textContent = T('netRetry');
       btn.addEventListener('click', () => this.loadTafseer());
       bodyText.append(msg, btn);
-      if (navigator.onLine === false) {
-        const once = () => { window.removeEventListener('online', once); const d = document.getElementById('quran-tafseer-card'); if (d && d.style.display === 'block') this.loadTafseer(); };
+      if (navigator.onLine === false && !this._tafOnlineBound) {
+        this._tafOnlineBound = true;
+        const once = () => { this._tafOnlineBound = false; window.removeEventListener('online', once); const d = document.getElementById('quran-tafseer-card'); if (d && d.style.display === 'block') this.loadTafseer(); };
         window.addEventListener('online', once);
       }
     }
@@ -2227,9 +2228,12 @@ class AtharApp {
       },
 
       onProgress: (curSec, totalSec) => {
-        const fill = document.getElementById('audio-progress-fill');
-        const curTimeEl = document.getElementById('audio-current-time');
-        const totalTimeEl = document.getElementById('audio-total-time');
+        const pd = this._pd || (this._pd = {});
+        const fill = pd.fill || (pd.fill = document.getElementById('audio-progress-fill'));
+        const curTimeEl = pd.cur || (pd.cur = document.getElementById('audio-current-time'));
+        const totalTimeEl = pd.tot || (pd.tot = document.getElementById('audio-total-time'));
+        const btnAudio = pd.btn || (pd.btn = document.getElementById('btn-audio'));
+        const quranCard = pd.card || (pd.card = document.querySelector('.quran-card'));
 
         const formatSec = (sec) => {
           if (!sec || isNaN(sec)) return '0:00';
@@ -2239,12 +2243,18 @@ class AtharApp {
         };
 
         const pct = totalSec > 0 ? Math.min(100, Math.max(0, (curSec / totalSec) * 100)) : 0;
-        if (fill) fill.style.width = `${pct}%`;
-        document.getElementById('btn-audio')?.style.setProperty('--audio-progress', `${pct}%`);
-        document.querySelector('.quran-card')?.style.setProperty('--audio-progress', `${pct}%`);
+        const pctStr = pct.toFixed(1);
+        if (pctStr !== pd.lastPct) {
+          pd.lastPct = pctStr;
+          if (fill) fill.style.width = `${pct}%`;
+          btnAudio?.style.setProperty('--audio-progress', `${pct}%`);
+          quranCard?.style.setProperty('--audio-progress', `${pct}%`);
+        }
         if (totalSec > 0 && this.currentAudioState !== 'idle') this.highlightQuranWord(curSec, totalSec);
-        if (curTimeEl) curTimeEl.textContent = formatSec(curSec);
-        if (totalTimeEl) totalTimeEl.textContent = formatSec(totalSec);
+        const curKey = Math.floor(curSec || 0);
+        if (curKey !== pd.lastCur) { pd.lastCur = curKey; if (curTimeEl) curTimeEl.textContent = formatSec(curSec); }
+        const totKey = Math.floor(totalSec || 0);
+        if (totKey !== pd.lastTot) { pd.lastTot = totKey; if (totalTimeEl) totalTimeEl.textContent = formatSec(totalSec); }
       },
 
       onStateChange: (state) => {
@@ -3386,12 +3396,17 @@ class AtharApp {
       const ph = document.createElement('option');
       ph.value = ''; ph.textContent = tx(1);
       cityList.appendChild(ph);
-      currentCities.forEach((c, i) => {
-        if (q && !(c[0].toLowerCase().includes(q) || (c[1] && c[1].includes(q)))) return;
+      const frag = document.createDocumentFragment();
+      let shown = 0;
+      for (let i = 0; i < currentCities.length && shown < 400; i++) {
+        const c = currentCities[i];
+        if (q && !(c[0].toLowerCase().includes(q) || (c[1] && c[1].includes(q)))) continue;
         const o = document.createElement('option');
         o.value = String(i); o.textContent = cityLabel(c);
-        cityList.appendChild(o);
-      });
+        frag.appendChild(o);
+        shown++;
+      }
+      cityList.appendChild(frag);
       cityList.value = '';
     };
 
@@ -3420,7 +3435,8 @@ class AtharApp {
         showHint(tx(5));
       }
     });
-    filter.addEventListener('input', renderCities);
+    let filterTimer = null;
+    filter.addEventListener('input', () => { clearTimeout(filterTimer); filterTimer = setTimeout(renderCities, 120); });
 
     cityList.addEventListener('change', async () => {
       if (cityList.value === '') return;
@@ -3446,7 +3462,7 @@ class AtharApp {
       if (citySelect) citySelect.value = 'custom';
       await this.updateLocationDisplay(curLang);
       const data = await PrayerModule.initPrayer();
-      this.prayerTimings = data.prayerTimes;
+      if (data && data.prayerTimes) this.prayerTimings = data.prayerTimes;
       this.updatePrayerTimesDisplay();
       this.tickCountdown();
       this.refreshWeather(true);
@@ -4134,7 +4150,7 @@ class AtharApp {
     if (cityEl) cityEl.textContent = `${data.cityName || ''} • ${data.conditionText || ''}`;
 
     if (iconEl && data.conditionIcon) {
-      iconEl.src = data.conditionIcon;
+      if (/^(https:|\/\/)/i.test(String(data.conditionIcon || ''))) iconEl.src = data.conditionIcon;
       iconEl.style.display = 'block';
     }
 
@@ -4264,9 +4280,10 @@ class AtharApp {
           'success'
         );
       }
-      if (iconEl) iconEl.classList.remove('weather-spinning');
     } catch (err) {
       showToast(T('toastWeatherFail'), 'error');
+    } finally {
+      document.getElementById('weather-icon')?.classList.remove('weather-spinning');
     }
   }
 
@@ -4595,7 +4612,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.20'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.21'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -4832,7 +4849,7 @@ class AtharApp {
       // 4. If not available synchronously, fetch text & translation asynchronously
       if (!syncVerse) {
         const verse = await QuranModule.fetchAyahBySurah(sNum, aNum);
-        if (verse && this.currentVerse && this.currentVerse.numberInSurah === aNum) {
+        if (verse && this.currentVerse && this.currentVerse.numberInSurah === aNum && (!this.currentVerse.surah || this.currentVerse.surah.number === sNum)) {
           this.currentVerse = verse;
           this.renderVerse(verse);
         }
@@ -5296,11 +5313,13 @@ class AtharApp {
       blurSlider.value = savedBlur;
       if (blurVal) blurVal.textContent = `${savedBlur}px`;
       document.documentElement.style.setProperty('--bg-blur', `${savedBlur}px`);
-      blurSlider.addEventListener('input', async (e) => {
+      blurSlider.addEventListener('input', (e) => {
         const val = parseInt(e.target.value, 10) || 0;
         if (blurVal) blurVal.textContent = `${val}px`;
         document.documentElement.style.setProperty('--bg-blur', `${val}px`);
-        await SettingsModule.setSetting('bgBlur', val);
+      });
+      blurSlider.addEventListener('change', async (e) => {
+        await SettingsModule.setSetting('bgBlur', parseInt(e.target.value, 10) || 0);
       });
     }
 
@@ -5481,6 +5500,8 @@ class AtharApp {
     // Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+      if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || e.repeat) return;
+      if (e.key !== 'Escape' && e.target.closest && e.target.closest('button,a,[role="button"],[contenteditable="true"]')) return;
 
       if (e.key === 'Escape') {
         this.closeAllPanels();
@@ -5727,7 +5748,7 @@ class AtharApp {
         await SettingsModule.setSetting('calcMethod', methodId);
         await PrayerModule.setCalculationMethod(methodId);
         const data = await PrayerModule.initPrayer();
-        this.prayerTimings = data.prayerTimes;
+        if (data && data.prayerTimes) this.prayerTimings = data.prayerTimes;
         this.updatePrayerTimesDisplay();
         this.tickCountdown();
         if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
@@ -5747,7 +5768,7 @@ class AtharApp {
         await SettingsModule.setSetting('dstMode', mode);
         await PrayerModule.setDstMode(mode);
         const data = await PrayerModule.initPrayer();
-        this.prayerTimings = data.prayerTimes;
+        if (data && data.prayerTimes) this.prayerTimings = data.prayerTimes;
         this.updatePrayerTimesDisplay();
         this.tickCountdown();
         if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
@@ -5934,7 +5955,7 @@ class AtharApp {
           });
           await this.updateLocationDisplay(curLang);
           const data = await PrayerModule.initPrayer();
-          this.prayerTimings = data.prayerTimes;
+          if (data && data.prayerTimes) this.prayerTimings = data.prayerTimes;
           this.updatePrayerTimesDisplay();
           this.tickCountdown();
           this.refreshWeather(true);
@@ -5952,7 +5973,7 @@ class AtharApp {
           if (calcSel && preset.method) calcSel.value = preset.method;
           await this.updateLocationDisplay(curLang);
           const data = await PrayerModule.initPrayer();
-          this.prayerTimings = data.prayerTimes;
+          if (data && data.prayerTimes) this.prayerTimings = data.prayerTimes;
           this.updatePrayerTimesDisplay();
           this.tickCountdown();
           this.refreshWeather(true);
@@ -5988,7 +6009,7 @@ class AtharApp {
 
           await this.updateLocationDisplay(curLang);
           const data = await PrayerModule.initPrayer();
-          this.prayerTimings = data.prayerTimes;
+          if (data && data.prayerTimes) this.prayerTimings = data.prayerTimes;
           this.updatePrayerTimesDisplay();
           this.tickCountdown();
           this.refreshWeather(true);

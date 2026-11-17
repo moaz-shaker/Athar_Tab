@@ -403,7 +403,7 @@ function storageGet(area, keys) {
 function storageSet(area, items) {
   return new Promise((resolve) => {
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage[area]) {
-      chrome.storage[area].set(items, () => resolve());
+      chrome.storage[area].set(items, () => { if (chrome.runtime.lastError) console.warn('Athar TAB: storage set failed:', chrome.runtime.lastError.message); resolve(); });
     } else {
       resolve();
     }
@@ -607,7 +607,6 @@ export async function fetchAyahBySurah(surahNumber, ayahInSurah, translationKey 
   }
 
   // 2. Tafseer is loaded lazily (getTafseer) when the user opens it; never block the verse on it.
-  fetchChapter('ara-sirajtafseer', surah.number, 8000); // warm cache in the background
 
   // 3. Fallback to AlQuran Cloud if Fawaz CDN did not return Arabic text
   if (!arabicText) {

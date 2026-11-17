@@ -613,7 +613,14 @@ const AzkarModule = (() => {
    * @param {number} id - The zikr ID
    * @returns {Promise<number>} The new completed count
    */
-  async function markZikrComplete(id) {
+  let zikrQueue = Promise.resolve();
+  function markZikrComplete(id) {
+    // serialize read-modify-write so rapid taps never lose increments
+    const run = zikrQueue.then(() => markZikrCompleteImpl(id));
+    zikrQueue = run.catch(() => {});
+    return run;
+  }
+  async function markZikrCompleteImpl(id) {
     const progress = await getAzkarProgress();
     const currentCount = progress[id] || 0;
     progress[id] = currentCount + 1;

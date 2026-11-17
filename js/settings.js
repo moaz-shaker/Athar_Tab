@@ -208,8 +208,9 @@ const SettingsModule = (() => {
    * Save a single setting
    */
   async function setSetting(key, value) {
+    const unchanged = settings[key] === value && typeof value !== 'object';
     settings[key] = value;
-    await storageSet('sync', { settings });
+    if (!unchanged) await storageSet('sync', { settings }); // skip redundant sync writes (quota)
     notifyListeners(key, value);
     return settings;
   }

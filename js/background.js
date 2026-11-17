@@ -117,7 +117,7 @@ function parsePrayerTime(entry, base) {
  */
 async function updateActionBadge() {
   try {
-    const data = await chrome.storage.local.get(['cachedPrayerTimes', 'cachedPrayerTimings', 'prayerCacheDate', 'savedLocation', 'calculationMethod', 'prayerMadhab']);
+    const data = await chrome.storage.local.get(['cachedPrayerTimes', 'cachedPrayerTimings', 'prayerCacheDate', 'savedLocation', 'calculationMethod', 'prayerMadhab', 'dstShiftMinutes', 'dstMode', 'userExplicitlyChoseMethod', 'athar_timings_retry_at']);
     const timings = (await ensureTodaysTimings(data)) || data.cachedPrayerTimings;
     if (!timings) return;
     const { settings = {} } = await chrome.storage.sync.get(['settings']);
@@ -347,7 +347,7 @@ chrome.runtime.onInstalled.addListener((details) => {
     if (!res.settings) {
       const defaultSettings = {
         language: 'ar',
-        translation: 'en.sahih',
+        translation: 'eng-abdelhaleem',
         reciter: 'ar.alafasy',
         calcMethod: 4, // Umm Al-Qura
         madhab: 'shafi',
@@ -455,6 +455,8 @@ function shiftTimeString(timeStr, shiftMinutes) {
  */
 async function ensureTodaysTimings(data) {
   if (data.cachedPrayerTimes && data.prayerCacheDate === todayKey()) return data.cachedPrayerTimes;
+  // Don't hammer the API every minute while offline / API down
+  if (Date.now() < (data.athar_timings_retry_at || 0)) return data.cachedPrayerTimes || null;
 
   try {
     const loc = data.savedLocation || { latitude: 30.0444, longitude: 31.2357, timezone: 'Africa/Cairo' };
@@ -469,7 +471,8 @@ async function ensureTodaysTimings(data) {
     const school = (data.prayerMadhab === 'hanafi' || data.prayerMadhab === 1) ? 1 : 0;
     const tz = loc.timezone || (inEgypt ? 'Africa/Cairo' : 'Asia/Riyadh');
     const url = `https://api.aladhan.com/v1/timings/${todayKey()}?latitude=${loc.latitude}&longitude=${loc.longitude}&method=${method}&school=${school}&timezonestring=${encodeURIComponent(tz)}`;
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const json = await res.json();
     if (json.code === 200 && json.data) {
       const shiftMin = data.dstShiftMinutes || 0;
@@ -479,11 +482,12 @@ async function ensureTodaysTimings(data) {
         const adjustedTime = shiftTimeString(rawTime, shiftMin);
         times[name] = { name, time: adjustedTime, rawApiTime: rawTime };
       }
-      await chrome.storage.local.set({ cachedPrayerTimes: times, prayerCacheDate: todayKey() });
+      await chrome.storage.local.set({ cachedPrayerTimes: times, prayerCacheDate: todayKey(), athar_timings_retry_at: 0 });
       return times;
     }
   } catch (err) {
     console.warn('Athar TAB: background prayer refresh failed:', err.message);
+    try { await chrome.storage.local.set({ athar_timings_retry_at: Date.now() + 10 * 60000 }); } catch (_) {}
   }
   return data.cachedPrayerTimes || null;
 }
@@ -499,14 +503,16 @@ async function schedulePrayerAlarmsImpl() {
   try {
     const syncData = await chrome.storage.sync.get(['settings']);
     const settings = syncData.settings || {};
+
+    const data = await chrome.storage.local.get(['cachedPrayerTimes', 'cachedPrayerTimings', 'prayerCacheDate', 'savedLocation', 'calculationMethod', 'prayerMadhab', 'dstShiftMinutes', 'dstMode', 'userExplicitlyChoseMethod', 'athar_timings_retry_at']);
+    const timings = (await ensureTodaysTimings(data)) || data.cachedPrayerTimings;
+    // Clear only after timings are in hand (a hung fetch must not leave zero alarms)
     await clearPrayerAlarms();
 
     // Azkar reminders are independent of prayer timings and of the prayer toggles
     scheduleAzkarAlarms(settings);
     await azkarCatchUp(settings);
 
-    const data = await chrome.storage.local.get(['cachedPrayerTimes', 'cachedPrayerTimings', 'prayerCacheDate', 'savedLocation', 'calculationMethod', 'prayerMadhab']);
-    const timings = (await ensureTodaysTimings(data)) || data.cachedPrayerTimings;
     if (!timings) return;
 
     if (settings.prayerNotification === false && settings.prayerSoonNotification === false && settings.azanSoundNotification === false) {

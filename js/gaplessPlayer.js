@@ -510,6 +510,7 @@ export class GaplessQuranPlayer {
     const currentActive = this.active;
     const remaining = currentActive.endCtxTime - this.ctx.currentTime;
     if (remaining > LOOKAHEAD_SCHEDULE_SEC) return;
+    if (Date.now() < (this._nextFailUntil || 0)) return; // back off after a failed pre-load
 
     const nextMeta = this.getNextTrackMeta(currentActive.surah, currentActive.ayah, currentActive.repeatIndex);
     if (!nextMeta) return;
@@ -553,6 +554,7 @@ export class GaplessQuranPlayer {
         }, waitMs);
       })
       .catch((err) => {
+        this._nextFailUntil = Date.now() + 3000;
         console.warn('Lookahead pre-decode deferred to boundary:', err);
       });
   }

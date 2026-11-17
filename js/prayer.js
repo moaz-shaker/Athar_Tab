@@ -997,6 +997,8 @@ export async function setTimeFormat(is24h) {
 /**
  * Load user preferences from storage.
  */
+let manualLocationFlag = false;
+
 async function loadPreferences() {
   try {
     const result = await storageLocalGet([
@@ -1006,7 +1008,9 @@ async function loadPreferences() {
       'savedLocation',
       'prayerMadhab',
       'dstMode',
+      'userLocationSetManually',
     ]);
+    manualLocationFlag = !!result.userLocationSetManually;
 
     if (result.userExplicitlyChoseMethod) {
       userExplicitlyChoseMethod = true;
@@ -1048,7 +1052,7 @@ export async function initPrayer() {
   await loadPreferences();
 
   // If savedLocation is the old default Makkah, automatically re-detect so Egyptian users get their real location
-  if (!userLocation || isDefaultMakkah(userLocation)) {
+  if (!userLocation || (!manualLocationFlag && isDefaultMakkah(userLocation))) {
     userLocation = await detectUserLocation(true);
   }
 
