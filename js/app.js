@@ -1533,10 +1533,6 @@ class AtharApp {
 
   // ─── PRAYER TIMES & COUNTDOWN (NO NaN GUARANTEED) ───────────────────────────
 
-  startPrayerCountdown() {
-    this.startMasterTimer();
-  }
-
   tickCountdown() {
     const next = PrayerModule.getNextPrayer();
     if (!next) return;
@@ -4620,7 +4616,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.23'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.24'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {

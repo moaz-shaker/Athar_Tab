@@ -385,8 +385,6 @@ export const TRANSLATIONS = {
 let currentVerse = null;
 let currentReciter = RECITERS[0];
 let currentTranslationKey = 'eng-abdelhaleem';
-let audioPlayer = null;
-let isRepeatMode = false;
 
 // ─── Storage Helpers ─────────────────────────────────────────────────────────
 
@@ -415,13 +413,6 @@ function randomInt(min, max) {
 }
 
 // ─── Chapters & Surah Metadata ──────────────────────────────────────────────
-
-/**
- * Returns all 114 Surahs with Arabic & English names, revelation place, verse count.
- */
-export async function getChaptersMetadata() {
-  return SURAHS_INDEXED;
-}
 
 /**
  * Get Surah object by Surah number (1..114)
@@ -759,46 +750,6 @@ export async function loadCachedVerse() {
 
 // ─── Audio Recitation ────────────────────────────────────────────────────────
 
-export function getAudioPlayer() {
-  if (!audioPlayer) {
-    audioPlayer = new Audio();
-    audioPlayer.addEventListener('ended', () => {
-      if (isRepeatMode) {
-        audioPlayer.currentTime = 0;
-        audioPlayer.play().catch(() => {});
-      }
-    });
-  }
-  return audioPlayer;
-}
-
-export function playAudio(verseNumber) {
-  const verse = currentVerse || { number: 1, numberInSurah: 1, surah: { number: 1 } };
-  const surahNum = verse.surah?.number || 1;
-  const ayahNum = verse.numberInSurah || 1;
-  const urls = getVerseAudioUrls(currentReciter.id, surahNum, ayahNum, verse.number);
-
-  const player = getAudioPlayer();
-  player.src = urls.primary;
-  player.onerror = () => {
-    if (urls.fallback && player.src !== urls.fallback) {
-      player.src = urls.fallback;
-      player.load();
-      player.play().catch(() => {});
-    }
-  };
-  return player.play();
-}
-
-export function pauseAudio() {
-  if (audioPlayer) audioPlayer.pause();
-}
-
-export function toggleRepeat() {
-  isRepeatMode = !isRepeatMode;
-  return isRepeatMode;
-}
-
 // ─── Bookmarks ───────────────────────────────────────────────────────────────
 
 // Bookmarks live in storage.local (10 MB). storage.sync allows only 8 KB per item, which silently
@@ -861,18 +812,6 @@ export function getReciters() {
   return RECITERS;
 }
 
-export function getTranslations() {
-  return Object.entries(TRANSLATIONS).map(([key, item]) => ({
-    key,
-    name: item.name,
-    lang: item.lang
-  }));
-}
-
-export function getCurrentVerse() {
-  return currentVerse;
-}
-
 export async function getRandomVerse() {
   const num = randomInt(1, TOTAL_VERSES);
   const verse = await fetchVerse(num);
@@ -900,7 +839,6 @@ export async function initQuran(autoVerse = true) {
 const QuranModule = {
   initQuran,
   getRandomVerse,
-  getCurrentVerse,
   fetchVerse,
   fetchAyahBySurah,
   prefetchSurah,
@@ -913,12 +851,8 @@ const QuranModule = {
   getTafseer,
   TAFSEER_SOURCES,
   DEFAULT_TAFSEER_SOURCE,
-  getChaptersMetadata,
   getVerseAudioUrls,
   getReciterDisplayName,
-  playAudio,
-  pauseAudio,
-  toggleRepeat,
   toggleBookmark,
   getBookmarks,
   isBookmarked,
@@ -926,7 +860,6 @@ const QuranModule = {
   setTranslation,
   getReciters,
   getStreamConfig,
-  getTranslations,
   RECITERS,
   TRANSLATIONS
 };

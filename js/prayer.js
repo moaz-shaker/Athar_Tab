@@ -7,6 +7,8 @@
 
 import { intlLocale } from './i18n_extra.js';
 import { getApiConfig } from './apiConfig.js';
+import { tzOffsetMinutes as getTimezoneOffsetMinutes, shiftTimeString, locationInstant } from './timeutil.js';
+export { getTimezoneOffsetMinutes, shiftTimeString };
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -154,35 +156,6 @@ function isDefaultMakkah(loc) {
 }
 
 /**
- * Get timezone offset in minutes for a specific IANA timezone at a given date.
- */
-export function getTimezoneOffsetMinutes(tzName, date = new Date()) {
-  try {
-    const d = new Date(date);
-    const invDate = new Date(d.toLocaleString('en-US', { timeZone: tzName }));
-    const utcDate = new Date(d.toLocaleString('en-US', { timeZone: 'UTC' }));
-    return Math.round((invDate.getTime() - utcDate.getTime()) / 60000);
-  } catch (_) {
-    return -date.getTimezoneOffset();
-  }
-}
-
-/**
- * Shift a "HH:MM" 24h time string by a given number of minutes.
- */
-export function shiftTimeString(timeStr, shiftMinutes) {
-  if (!shiftMinutes || !timeStr) return timeStr;
-  const clean = String(timeStr).replace(/\s*\(.*\)/, '').trim();
-  const [h, m] = clean.split(':').map(Number);
-  if (isNaN(h) || isNaN(m)) return timeStr;
-  let totalMin = h * 60 + m + shiftMinutes;
-  totalMin = ((totalMin % 1440) + 1440) % 1440;
-  const newH = Math.floor(totalMin / 60);
-  const newM = totalMin % 60;
-  return `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}`;
-}
-
-/**
  * Compute the DST shift in minutes needed for the user's prayer display.
  * Handles Egypt's Summer (UTC+3) vs Winter (UTC+2) changes seamlessly.
  */
@@ -234,26 +207,6 @@ function getTodayDateString(date = new Date()) {
 /**
  * Parse a 24h time string "HH:MM" into a Date object for today.
  */
-
-/**
- * Turn a location-local "HH:MM" into a real instant. When the chosen location is in a clearly
- * different timezone than the device (> 75 min apart; a 1h gap is the DST mismatch handled
- * elsewhere), interpret the time in the location's timezone instead of the device's.
- * Returns null when no conversion is needed.
- */
-function locationInstant(hours, minutes, tz) {
-  try {
-    if (!tz) return null;
-    const now = new Date();
-    const locOff = getTimezoneOffsetMinutes(tz, now);
-    const devOff = -now.getTimezoneOffset();
-    if (Math.abs(locOff - devOff) <= 75) return null;
-    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now).split('-').map(Number);
-    return Date.UTC(parts[0], parts[1] - 1, parts[2], hours, minutes, 0, 0) - locOff * 60000;
-  } catch (_) {
-    return null;
-  }
-}
 
 function parseTimeToDate(timeStr) {
   const clean = String(timeStr || '').replace(/\s*\(.*\)/, '').trim();
@@ -825,10 +778,6 @@ export function notifyBackgroundAlarms() {
   } catch (_) {}
 }
 
-export function handleAlarm() {
-  // handled in background.js
-}
-
 // ─── Settings Controls ───────────────────────────────────────────────────────
 
 /**
@@ -847,28 +796,6 @@ export async function setCalculationMethod(methodId) {
   }
 
   const result = await fetchPrayerTimes(userLocation, methodId, dstMode);
-  if (result) {
-    prayerTimes = result.times;
-    hijriDate = result.hijri;
-    await cachePrayerData(result);
-    notifyBackgroundAlarms();
-    return getPrayerTimes();
-  }
-  return null;
-}
-
-/**
- * Change Asr calculation school (0: Shafi/Hanbali/Maliki, 1: Hanafi).
- */
-export async function setMadhab(madhab) {
-  currentSchool = (madhab === 'hanafi' || madhab === 1) ? 1 : 0;
-  try {
-    await storageLocalSet({ prayerMadhab: madhab });
-  } catch (error) {
-    console.error('Athar Tab – Failed to save prayer madhab:', error.message);
-  }
-
-  const result = await fetchPrayerTimes(userLocation, calculationMethod, dstMode);
   if (result) {
     prayerTimes = result.times;
     hijriDate = result.hijri;
@@ -910,10 +837,6 @@ export async function setDstMode(mode) {
 
 export function getDstMode() {
   return dstMode;
-}
-
-export function getDstShift() {
-  return dstShiftMinutes;
 }
 
 /** Default calculation method per ISO country code (falls back to MWL = 3). */
@@ -993,35 +916,12 @@ export async function setLocationPreset(presetKey) {
   return null;
 }
 
-export function getCalculationMethods() {
-  return CALCULATION_METHODS.map((m) => ({
-    ...m,
-    active: m.id === calculationMethod,
-  }));
-}
-
-export async function setTimeFormat(is24h) {
-  use24hFormat = is24h;
-  try {
-    await storageLocalSet({ use24hFormat: is24h });
-  } catch (error) {
-    console.error('Athar Tab – Failed to save time format:', error.message);
-  }
-
-  if (prayerTimes) {
-    for (const name of PRAYER_NAMES) {
-      if (prayerTimes[name]) {
-        prayerTimes[name].formatted = formatTime(prayerTimes[name].time);
-      }
-    }
-  }
-}
+// True when the user picked the location by hand (auto-detect must not overwrite it)
+let manualLocationFlag = false;
 
 /**
  * Load user preferences from storage.
  */
-let manualLocationFlag = false;
-
 async function loadPreferences() {
   try {
     const result = await storageLocalGet([
@@ -1138,18 +1038,13 @@ const PrayerModule = {
   getHijriDate,
   fetchFreshHijriDate,
   setCalculationMethod,
-  setMadhab,
   setDstMode,
   getDstMode,
-  getDstShift,
   setLocationPreset,
   setCustomLocation,
   detectUserLocation,
   isEgyptLocation,
-  getCalculationMethods,
-  setTimeFormat,
   formatCountdown,
-  handleAlarm,
   CITY_PRESETS,
   PRAYER_NAMES,
   PRAYER_NAMES_AR,

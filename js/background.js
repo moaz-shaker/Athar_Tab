@@ -4,6 +4,7 @@
  */
 
 import { AZAN_AUDIO_URLS } from './config.js';
+import { shiftTimeString, locationInstant } from './timeutil.js';
 
 // Alarm names
 const ALARM_MIDNIGHT_RESET = 'athar_midnight_reset';
@@ -101,38 +102,12 @@ const BADGE_TEXT = {
   ru: ['Следующий намаз', 'ч', 'м', 'СЕЙЧАС']
 };
 
-function bgTzOffsetMinutes(tz, date) {
-  const inv = new Date(date.toLocaleString('en-US', { timeZone: tz }));
-  const utc = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }));
-  return Math.round((inv.getTime() - utc.getTime()) / 60000);
-}
-
-/**
- * Turn a location-local "HH:MM" into a real instant. When the chosen location is in a clearly
- * different timezone than the device (> 75 min apart; a 1h gap is the DST mismatch handled
- * elsewhere), interpret the time in the location's timezone instead of the device's.
- * Returns null when no conversion is needed.
- */
-function bgLocationInstant(hours, minutes, tz) {
-  try {
-    if (!tz) return null;
-    const now = new Date();
-    const locOff = bgTzOffsetMinutes(tz, now);
-    const devOff = -now.getTimezoneOffset();
-    if (Math.abs(locOff - devOff) <= 75) return null;
-    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now).split('-').map(Number);
-    return Date.UTC(parts[0], parts[1] - 1, parts[2], hours, minutes, 0, 0) - locOff * 60000;
-  } catch (_) {
-    return null;
-  }
-}
-
 function parsePrayerTime(entry, base, tz) {
   const timeStr = typeof entry === 'string' ? entry : (entry && (entry.time || entry.formatted));
   if (!timeStr) return null;
   const [h, m] = String(timeStr).replace(/\s*\(.*\)/, '').trim().split(':').map(Number);
   if (Number.isNaN(h) || Number.isNaN(m)) return null;
-  const inst = bgLocationInstant(h, m, tz);
+  const inst = locationInstant(h, m, tz);
   if (inst !== null) return inst;
   const d = new Date(base);
   d.setHours(h, m, 0, 0);
@@ -466,18 +441,6 @@ function todayKey(d = new Date()) {
   return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
 }
 
-function shiftTimeString(timeStr, shiftMinutes) {
-  if (!shiftMinutes || !timeStr) return timeStr;
-  const clean = String(timeStr).replace(/\s*\(.*\)/, '').trim();
-  const [h, m] = clean.split(':').map(Number);
-  if (isNaN(h) || isNaN(m)) return timeStr;
-  let totalMin = h * 60 + m + shiftMinutes;
-  totalMin = ((totalMin % 1440) + 1440) % 1440;
-  const newH = Math.floor(totalMin / 60);
-  const newM = totalMin % 60;
-  return `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}`;
-}
-
 /**
  * Make sure we have today's prayer times even if no new tab was opened today.
  */
@@ -561,7 +524,7 @@ async function schedulePrayerAlarmsImpl() {
       const [hours, minutes] = clean.split(':').map(Number);
       if (isNaN(hours) || isNaN(minutes)) continue;
 
-      const inst = bgLocationInstant(hours, minutes, data.savedLocation && data.savedLocation.timezone);
+      const inst = locationInstant(hours, minutes, data.savedLocation && data.savedLocation.timezone);
       let prayerTime;
       if (inst !== null) {
         prayerTime = inst;
