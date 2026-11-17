@@ -101,11 +101,39 @@ const BADGE_TEXT = {
   ru: ['Следующий намаз', 'ч', 'м', 'СЕЙЧАС']
 };
 
-function parsePrayerTime(entry, base) {
+function bgTzOffsetMinutes(tz, date) {
+  const inv = new Date(date.toLocaleString('en-US', { timeZone: tz }));
+  const utc = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }));
+  return Math.round((inv.getTime() - utc.getTime()) / 60000);
+}
+
+/**
+ * Turn a location-local "HH:MM" into a real instant. When the chosen location is in a clearly
+ * different timezone than the device (> 75 min apart; a 1h gap is the DST mismatch handled
+ * elsewhere), interpret the time in the location's timezone instead of the device's.
+ * Returns null when no conversion is needed.
+ */
+function bgLocationInstant(hours, minutes, tz) {
+  try {
+    if (!tz) return null;
+    const now = new Date();
+    const locOff = bgTzOffsetMinutes(tz, now);
+    const devOff = -now.getTimezoneOffset();
+    if (Math.abs(locOff - devOff) <= 75) return null;
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now).split('-').map(Number);
+    return Date.UTC(parts[0], parts[1] - 1, parts[2], hours, minutes, 0, 0) - locOff * 60000;
+  } catch (_) {
+    return null;
+  }
+}
+
+function parsePrayerTime(entry, base, tz) {
   const timeStr = typeof entry === 'string' ? entry : (entry && (entry.time || entry.formatted));
   if (!timeStr) return null;
   const [h, m] = String(timeStr).replace(/\s*\(.*\)/, '').trim().split(':').map(Number);
   if (Number.isNaN(h) || Number.isNaN(m)) return null;
+  const inst = bgLocationInstant(h, m, tz);
+  if (inst !== null) return inst;
   const d = new Date(base);
   d.setHours(h, m, 0, 0);
   return d.getTime();
@@ -127,7 +155,7 @@ async function updateActionBadge() {
     const now = Date.now();
     const today = new Date();
     const list = PRAYER_ORDER
-      .map((name) => ({ name, at: parsePrayerTime(timings[name], today) }))
+      .map((name) => ({ name, at: parsePrayerTime(timings[name], today, data.savedLocation && data.savedLocation.timezone) }))
       .filter((p) => p.at !== null);
     if (!list.length) return;
 
@@ -533,9 +561,15 @@ async function schedulePrayerAlarmsImpl() {
       const [hours, minutes] = clean.split(':').map(Number);
       if (isNaN(hours) || isNaN(minutes)) continue;
 
-      const prayerDate = new Date();
-      prayerDate.setHours(hours, minutes, 0, 0);
-      const prayerTime = prayerDate.getTime();
+      const inst = bgLocationInstant(hours, minutes, data.savedLocation && data.savedLocation.timezone);
+      let prayerTime;
+      if (inst !== null) {
+        prayerTime = inst;
+      } else {
+        const prayerDate = new Date();
+        prayerDate.setHours(hours, minutes, 0, 0);
+        prayerTime = prayerDate.getTime();
+      }
 
       // 1. Exact Prayer Time Alarm (0 minutes)
       if (prayerTime > now && (settings.prayerNotification !== false || settings.azanSoundNotification !== false)) {

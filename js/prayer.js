@@ -234,9 +234,32 @@ function getTodayDateString(date = new Date()) {
 /**
  * Parse a 24h time string "HH:MM" into a Date object for today.
  */
+
+/**
+ * Turn a location-local "HH:MM" into a real instant. When the chosen location is in a clearly
+ * different timezone than the device (> 75 min apart; a 1h gap is the DST mismatch handled
+ * elsewhere), interpret the time in the location's timezone instead of the device's.
+ * Returns null when no conversion is needed.
+ */
+function locationInstant(hours, minutes, tz) {
+  try {
+    if (!tz) return null;
+    const now = new Date();
+    const locOff = getTimezoneOffsetMinutes(tz, now);
+    const devOff = -now.getTimezoneOffset();
+    if (Math.abs(locOff - devOff) <= 75) return null;
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now).split('-').map(Number);
+    return Date.UTC(parts[0], parts[1] - 1, parts[2], hours, minutes, 0, 0) - locOff * 60000;
+  } catch (_) {
+    return null;
+  }
+}
+
 function parseTimeToDate(timeStr) {
   const clean = String(timeStr || '').replace(/\s*\(.*\)/, '').trim();
   const [hours, minutes] = clean.split(':').map(Number);
+  const inst = locationInstant(hours || 0, minutes || 0, userLocation && userLocation.timezone);
+  if (inst !== null) return new Date(inst);
   const now = new Date();
   return new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours || 0, minutes || 0, 0, 0);
 }

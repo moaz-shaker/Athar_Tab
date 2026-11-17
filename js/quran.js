@@ -801,9 +801,15 @@ export function toggleRepeat() {
 
 // ─── Bookmarks ───────────────────────────────────────────────────────────────
 
+// Bookmarks live in storage.local (10 MB). storage.sync allows only 8 KB per item, which silently
+// broke saving after ~10-20 bookmarks. Existing sync bookmarks are migrated once.
 export async function getBookmarks() {
-  const data = await storageGet('sync', ['quranBookmarks']);
-  return data.quranBookmarks || [];
+  const local = await storageGet('local', ['quranBookmarks']);
+  if (Array.isArray(local.quranBookmarks)) return local.quranBookmarks;
+  const legacy = await storageGet('sync', ['quranBookmarks']);
+  const list = Array.isArray(legacy.quranBookmarks) ? legacy.quranBookmarks : [];
+  if (list.length) await storageSet('local', { quranBookmarks: list });
+  return list;
 }
 
 export async function isBookmarked(verseNumber) {
@@ -818,7 +824,7 @@ export async function toggleBookmark(verse) {
 
   if (idx !== -1) {
     bookmarks.splice(idx, 1);
-    await storageSet('sync', { quranBookmarks: bookmarks });
+    await storageSet('local', { quranBookmarks: bookmarks });
     return false;
   } else {
     bookmarks.unshift({
@@ -830,7 +836,7 @@ export async function toggleBookmark(verse) {
       surah: verse.surah,
       savedAt: Date.now()
     });
-    await storageSet('sync', { quranBookmarks: bookmarks });
+    await storageSet('local', { quranBookmarks: bookmarks });
     return true;
   }
 }

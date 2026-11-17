@@ -179,6 +179,7 @@ const SettingsModule = (() => {
   /**
    * Initialize settings from storage
    */
+  let pendingWrites = 0;
   async function initSettings() {
     const data = await storageGet('sync', 'settings');
     if (data && data.settings) {
@@ -187,6 +188,19 @@ const SettingsModule = (() => {
       settings = { ...DEFAULT_SETTINGS };
       await storageSet('sync', { settings });
     }
+    // Keep this tab's snapshot in sync when another tab / the background worker changes settings,
+    // so a later save here never overwrites those changes with stale values.
+    try {
+      if (!initSettings._bound && typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
+        initSettings._bound = true;
+        chrome.storage.onChanged.addListener((changes, area) => {
+          if (pendingWrites > 0) return; // our own in-flight writes echo back; ignore them
+          if (area === 'sync' && changes.settings && changes.settings.newValue) {
+            settings = { ...DEFAULT_SETTINGS, ...changes.settings.newValue };
+          }
+        });
+      }
+    } catch (_) {}
     return settings;
   }
 
@@ -210,7 +224,10 @@ const SettingsModule = (() => {
   async function setSetting(key, value) {
     const unchanged = settings[key] === value && typeof value !== 'object';
     settings[key] = value;
-    if (!unchanged) await storageSet('sync', { settings }); // skip redundant sync writes (quota)
+    if (!unchanged) {
+      pendingWrites++;
+      try { await storageSet('sync', { settings }); } finally { setTimeout(() => { pendingWrites--; }, 300); }
+    } // skip redundant sync writes (quota)
     notifyListeners(key, value);
     return settings;
   }
@@ -220,7 +237,8 @@ const SettingsModule = (() => {
    */
   async function updateSettings(newSettings) {
     settings = { ...settings, ...newSettings };
-    await storageSet('sync', { settings });
+    pendingWrites++;
+    try { await storageSet('sync', { settings }); } finally { setTimeout(() => { pendingWrites--; }, 300); }
     for (const [key, value] of Object.entries(newSettings)) {
       notifyListeners(key, value);
     }
