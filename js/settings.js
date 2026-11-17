@@ -16,6 +16,8 @@ const DEFAULT_SETTINGS = {
   calcMethod: 4, // 4: Umm Al-Qura
   madhab: 'shafi',
   timeFormat: '12', // '12' or '24'
+  dstMode: 'auto', // 'auto', 'winter', 'summer', 'plus1', 'minus1'
+  cityPreset: 'auto',
   showClock: true,
   showSeconds: true,
   showCountdown: true,

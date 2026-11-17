@@ -942,12 +942,55 @@ class AtharApp {
       clockAmpm: document.getElementById('clock-ampm'),
       gregorianDate: document.getElementById('gregorian-date'),
       nextPrayerName: document.getElementById('next-prayer-name'),
-      cdH: document.getElementById('countdown-hours'),
-      cdM: document.getElementById('countdown-minutes'),
-      cdS: document.getElementById('countdown-seconds'),
+      cdH: document.getElementById('cd-hours') || document.getElementById('countdown-hours'),
+      cdM: document.getElementById('cd-minutes') || document.getElementById('countdown-minutes'),
+      cdS: document.getElementById('cd-seconds') || document.getElementById('countdown-seconds'),
       cdSection: document.querySelector('.prayer-countdown'),
       bgContainer: document.getElementById('background-image-container')
     };
+  }
+
+  /** Banner when a new version is waiting + auto-open What's New after an update */
+  async initUpdateBanner() {
+    const L = {
+      ar: ['تحديث جديد متاح', 'حدّث الآن', 'لاحقاً'],
+      en: ['A new version is available', 'Update now', 'Later'],
+      fr: ['Nouvelle version disponible', 'Mettre à jour', 'Plus tard'],
+      tr: ['Yeni sürüm mevcut', 'Şimdi güncelle', 'Sonra'],
+      ur: ['نیا ورژن دستیاب ہے', 'ابھی اپ ڈیٹ کریں', 'بعد میں'],
+      id: ['Versi baru tersedia', 'Perbarui sekarang', 'Nanti'],
+      es: ['Nueva versión disponible', 'Actualizar ahora', 'Después'],
+      de: ['Neue Version verfügbar', 'Jetzt aktualisieren', 'Später'],
+      ru: ['Доступна новая версия', 'Обновить', 'Позже']
+    };
+    const { pendingUpdate, showWhatsNew } = await chrome.storage.local.get(['pendingUpdate', 'showWhatsNew']);
+    const current = chrome.runtime.getManifest().version;
+
+    if (showWhatsNew) {
+      await chrome.storage.local.remove('showWhatsNew');
+      setTimeout(() => document.getElementById('btn-whats-new-top')?.click(), 800);
+    }
+    if (!pendingUpdate || pendingUpdate === current) {
+      if (pendingUpdate) chrome.storage.local.remove('pendingUpdate');
+      return;
+    }
+    const lang = (document.documentElement.lang || 'en').slice(0, 2);
+    const [msg, btn, later] = L[lang] || L.en;
+    const bar = document.createElement('div');
+    bar.setAttribute('role', 'status');
+    bar.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;display:flex;gap:12px;align-items:center;padding:10px 16px;border-radius:12px;background:rgba(20,20,20,.92);color:#fff;border:1px solid #d4af37;box-shadow:0 6px 24px rgba(0,0,0,.4);font:14px system-ui,sans-serif';
+    const text = document.createElement('span');
+    text.textContent = `${msg} (v${pendingUpdate})`;
+    const ok = document.createElement('button');
+    ok.textContent = btn;
+    ok.style.cssText = 'background:#d4af37;color:#111;border:0;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer';
+    ok.onclick = () => chrome.runtime.reload();
+    const no = document.createElement('button');
+    no.textContent = later;
+    no.style.cssText = 'background:transparent;color:#ccc;border:0;cursor:pointer';
+    no.onclick = () => bar.remove();
+    bar.append(text, ok, no);
+    document.body.appendChild(bar);
   }
 
   async init() {
@@ -967,6 +1010,7 @@ class AtharApp {
     } catch (err) {
       console.error('Athar TAB: Event binding error:', err);
     }
+    try { this.initUpdateBanner(); } catch (e) { console.warn('Athar TAB: update banner', e); }
 
     // 4. Load Settings & apply UI language & theme
     try {
@@ -1482,9 +1526,9 @@ class AtharApp {
 
     const dom = this.dom || {};
     const nameEl = dom.nextPrayerName || document.getElementById('next-prayer-name');
-    const hEl = dom.cdH || document.getElementById('countdown-hours');
-    const mEl = dom.cdM || document.getElementById('countdown-minutes');
-    const sEl = dom.cdS || document.getElementById('countdown-seconds');
+    const hEl = dom.cdH || document.getElementById('cd-hours') || document.getElementById('countdown-hours');
+    const mEl = dom.cdM || document.getElementById('cd-minutes') || document.getElementById('countdown-minutes');
+    const sEl = dom.cdS || document.getElementById('cd-seconds') || document.getElementById('countdown-seconds');
     const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
 
     if (nameEl) {
@@ -3260,25 +3304,30 @@ class AtharApp {
     if (weatherWidget) weatherWidget.style.display = showWeather ? 'inline-flex' : 'none';
   }
 
-  updateLocationDisplay(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
+  async updateLocationDisplay(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
     const locEl = document.getElementById('current-location');
     if (!locEl) return;
 
-    const trans = UI_TRANSLATIONS[lang] || UI_TRANSLATIONS.ar;
+    const isAr = lang === 'ar';
+    let storedLoc = null;
+    try {
+      if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+        const res = await new Promise((r) => chrome.storage.local.get(['savedLocation'], r));
+        storedLoc = res?.savedLocation;
+      }
+    } catch (_) {}
+
     const savedLoc = SettingsModule.getSetting('locationName');
 
-    const isDefaultLoc = !savedLoc ||
-      savedLoc === 'default' ||
-      /مكة|makkah|mecque|mekke/i.test(savedLoc);
-    const isDetectedLoc = savedLoc === 'detected' ||
-      /تم التحديد|تم تحديد موقعك|location detected|position détectée|konum.*algılandı/i.test(savedLoc || '');
-
-    if (isDetectedLoc) {
-      locEl.textContent = trans.locationDetected;
-    } else if (isDefaultLoc) {
-      locEl.textContent = trans.locationDefault;
-    } else {
+    if (storedLoc && storedLoc.city && !storedLoc.isDefault) {
+      locEl.textContent = `${storedLoc.city} (${storedLoc.country || (storedLoc.isEgypt ? 'مصر' : '')})`;
+    } else if (savedLoc && savedLoc !== 'default' && !/مكة|makkah/i.test(savedLoc)) {
       locEl.textContent = savedLoc;
+    } else if (storedLoc && storedLoc.isEgypt) {
+      locEl.textContent = isAr ? 'القاهرة، مصر' : 'Cairo, Egypt';
+    } else {
+      const trans = UI_TRANSLATIONS[lang] || UI_TRANSLATIONS.ar;
+      locEl.textContent = trans.locationDefault || (isAr ? 'مكة المكرمة (افتراضي)' : 'Makkah (Default)');
     }
   }
 
@@ -3589,6 +3638,8 @@ class AtharApp {
       'setting-audio-repeat': trans.labelAudioRepeat,
       'setting-azan-voice': trans.labelAzanVoice,
       'setting-calc-method': trans.labelCalcMethod,
+      'setting-dst-mode': trans.labelDstMode || (lang === 'ar' ? 'التوقيت الصيفي والشتوي (Daylight Saving)' : 'Daylight Saving Time (DST)'),
+      'setting-city-preset': trans.labelCityPreset || (lang === 'ar' ? 'اختيار المدينة أو المحافظة' : 'Choose City / Governorate'),
       'setting-time-format': trans.labelTimeFormat,
       'setting-weather-unit': trans.labelWeatherUnit,
       'setting-quick-links-source': trans.labelQuickLinksSource
@@ -3781,6 +3832,17 @@ class AtharApp {
       const v = this.getAppVersion();
       aboutVersion.textContent = String(trans.aboutVersion || '').replace(/[\d٠-٩]+(?:[.٫][\d٠-٩]+)*\s*$/, '') + (lang === 'ar' ? toArabicNumerals(v) : v);
     }
+
+    // About Section Rate & Feedback
+    const lblRate = document.getElementById('lbl-rate-extension');
+    if (lblRate) lblRate.textContent = trans.lblRateExtension || 'تقييم الإضافة في متجر كروم';
+    const btnRate = document.getElementById('btn-rate-extension');
+    if (btnRate) btnRate.title = trans.lblRateExtension || 'تقييم الإضافة في متجر كروم';
+
+    const lblFeedback = document.getElementById('lbl-feedback-extension');
+    if (lblFeedback) lblFeedback.textContent = trans.lblFeedbackExtension || 'إرسال ملاحظات وآراء';
+    const btnFeedback = document.getElementById('btn-feedback-extension');
+    if (btnFeedback) btnFeedback.title = trans.lblFeedbackExtension || 'إرسال ملاحظات وآراء';
 
     // Modals
     const shareVerseTitle = document.getElementById('share-verse-modal-title');
@@ -4358,7 +4420,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.5'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.12'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -4413,14 +4475,14 @@ class AtharApp {
         desc: 'Ten new voices were added; preview any of them from Settings.'
       },
       {
-        icon: '🤲',
+        icon: '☕',
         title: 'Share Thawab & Support',
-        desc: 'Share the extension link on WhatsApp, Telegram or X, or support the developer from the icon in the footer.'
+        desc: 'Share the extension link on WhatsApp, Telegram or X, or support the developer via Buy Me a Coffee, GitHub, LinkedIn and email.'
       },
       {
         icon: '🛠️',
         title: 'Fixes & polish',
-        desc: 'Play now waits for the verse instead of doing nothing on a slow start, ayah text no longer lags behind the recitation, and larger extension icons.'
+        desc: 'Smooth earlier-updates navigation, play button reliability, live verse sync, and crisp extension icons.'
       }
     ] : [
       {
@@ -4459,21 +4521,21 @@ class AtharApp {
         desc: 'أُضيفت عشرة أصوات جديدة، ويمكنك سماع أي منها من الإعدادات.'
       },
       {
-        icon: '🤲',
+        icon: '☕',
         title: 'مشاركة الثواب ودعم المطوّر',
-        desc: 'شارك رابط الإضافة عبر واتساب أو تيليجرام أو إكس، أو ادعم المطوّر من الأيقونة في أسفل الصفحة.'
+        desc: 'شارك رابط الإضافة عبر واتساب أو تيليجرام أو إكس، أو ادعم المطوّر عبر منصة Buy Me a Coffee وقنوات التواصل (GitHub, LinkedIn, Email).'
       },
       {
         icon: '🛠️',
         title: 'إصلاحات وتحسينات',
-        desc: 'زر الاستماع ينتظر تحميل الآية بدلاً من عدم الاستجابة عند بطء التحميل، ولا يتأخر نص الآية عن التلاوة، مع أيقونات أكبر للإضافة.'
+        desc: 'تنقل سلس ومفتوح للتحديثات السابقة، وثبات تشغيل التلاوة بدون تأخير، ومزامنة فورية للآية، وأيقونات أوضح للإضافة.'
       }
     ];
 
     const pick = (n) => ({ icon: n.i, title: T('wn' + n.n + 'Title', {}, lang), desc: T('wn' + n.n + 'Desc', {}, lang) });
-    const newItems = [{ n: 5, i: '🕌' }, { n: 6, i: '📖' }, { n: 7, i: '📡' }, { n: 8, i: '🔔' }].map(pick);
+    const newItems = [{ n: 13, i: '⭐' }, { n: 12, i: '🕌' }, { n: 9, i: '❤️' }, { n: 10, i: '🎨' }, { n: 5, i: '✨' }, { n: 6, i: '📖' }, { n: 7, i: '📡' }, { n: 8, i: '🔔' }].map(pick);
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
-    const prevItems = [{ n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
+    const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const earlier = prevItems.concat((lang === 'ar' || lang === 'en') ? olderItems : []);
 
     const card = (it, idx, isNew) => `
@@ -5185,6 +5247,12 @@ class AtharApp {
     document.getElementById('btn-settings')?.addEventListener('click', () => this.openPanel('settings-panel'));
     document.getElementById('btn-settings-bottom')?.addEventListener('click', () => this.openPanel('settings-panel'));
     document.getElementById('btn-share-thawab')?.addEventListener('click', () => this.openShareThawabModal());
+    document.getElementById('btn-feedback-extension')?.addEventListener('click', () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText('moazshaker121@gmail.com').catch(() => {});
+      }
+      showToast(T('toastFeedbackCopied'), 'info', 3000);
+    });
 
     // Panel close buttons
     document.getElementById('azkar-close')?.addEventListener('click', () => this.closeAllPanels());
@@ -5478,19 +5546,45 @@ class AtharApp {
     // Calculation Method (12 Methods)
     const calcSelect = document.getElementById('setting-calc-method');
     if (calcSelect) {
-      calcSelect.value = SettingsModule.getSetting('calcMethod') || 4;
+      calcSelect.value = SettingsModule.getSetting('calcMethod') || (PrayerModule.isEgyptLocation?.(PrayerModule.userLocation) ? 5 : 4);
       calcSelect.addEventListener('change', async (e) => {
         const methodId = parseInt(e.target.value, 10) || 4;
         await SettingsModule.setSetting('calcMethod', methodId);
-        PrayerModule.setCalculationMethod(methodId);
+        await PrayerModule.setCalculationMethod(methodId);
         const data = await PrayerModule.initPrayer();
         this.prayerTimings = data.prayerTimes;
         this.updatePrayerTimesDisplay();
+        this.tickCountdown();
         if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
           chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
         }
         const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
         showToast(isAr ? 'تم تحديث طريقة حساب المواقيت' : 'Prayer calculation method updated', 'success');
+      });
+    }
+
+    // Daylight Saving / Winter-Summer Time Adjustment
+    const dstSelect = document.getElementById('setting-dst-mode');
+    if (dstSelect) {
+      dstSelect.value = SettingsModule.getSetting('dstMode') || PrayerModule.getDstMode() || 'auto';
+      dstSelect.addEventListener('change', async (e) => {
+        const mode = e.target.value;
+        await SettingsModule.setSetting('dstMode', mode);
+        await PrayerModule.setDstMode(mode);
+        const data = await PrayerModule.initPrayer();
+        this.prayerTimings = data.prayerTimes;
+        this.updatePrayerTimesDisplay();
+        this.tickCountdown();
+        if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
+          chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
+        }
+        const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+        const msg = mode === 'winter'
+          ? (isAr ? 'تم تفعيل التوقيت الشتوي القياسي' : 'Standard Winter Time enabled')
+          : mode === 'summer'
+          ? (isAr ? 'تم تفعيل التوقيت الصيفي (+1 ساعة)' : 'Summer Time (+1 hour) enabled')
+          : (isAr ? 'تم تفعيل الضبط التلقائي لمزامنة التوقيت الصيفي/الشتوي' : 'Auto Daylight Saving sync enabled');
+        showToast(msg, 'success');
       });
     }
 
@@ -5624,56 +5718,98 @@ class AtharApp {
 
     this.bindThemeAndQuickLinkSettings();
 
-    // Geolocation detection button
+    // Geolocation detection button (Smart GPS + IP + Timezone fallback)
     const detectBtn = document.getElementById('btn-detect-location');
     const locText = document.getElementById('current-location');
-    if (detectBtn) {
-      detectBtn.addEventListener('click', () => {
+    const citySelect = document.getElementById('setting-city-preset');
+
+    if (citySelect) {
+      citySelect.value = SettingsModule.getSetting('cityPreset') || 'auto';
+      citySelect.addEventListener('change', async (e) => {
+        const val = e.target.value;
+        await SettingsModule.setSetting('cityPreset', val);
         const curLang = SettingsModule.getSetting('uiLanguage') || 'ar';
-        const trans = UI_TRANSLATIONS[curLang] || UI_TRANSLATIONS.ar;
         const isAr = curLang === 'ar';
 
-        if (!navigator.geolocation) {
-          showToast(trans.locationUnsupported || 'Geolocation not supported', 'error');
-          return;
+        if (val === 'auto') {
+          if (locText) locText.textContent = isAr ? 'جاري تحديد الموقع...' : 'Detecting location...';
+          const loc = await PrayerModule.detectUserLocation(true);
+          await SettingsModule.updateSettings({
+            latitude: loc.latitude,
+            longitude: loc.longitude,
+            locationName: `${loc.city} (${loc.country})`
+          });
+          await this.updateLocationDisplay(curLang);
+          const data = await PrayerModule.initPrayer();
+          this.prayerTimings = data.prayerTimes;
+          this.updatePrayerTimesDisplay();
+          this.tickCountdown();
+          this.refreshWeather(true);
+          showToast(isAr ? `تم تحديد موقعك تلقائياً: ${loc.city}` : `Location detected: ${loc.city}`, 'success');
+        } else if (PrayerModule.CITY_PRESETS && PrayerModule.CITY_PRESETS[val]) {
+          const preset = PrayerModule.CITY_PRESETS[val];
+          await PrayerModule.setLocationPreset(val);
+          await SettingsModule.updateSettings({
+            latitude: preset.latitude,
+            longitude: preset.longitude,
+            locationName: `${preset.name} (${preset.country})`,
+            calcMethod: preset.method || 5
+          });
+          const calcSel = document.getElementById('setting-calc-method');
+          if (calcSel && preset.method) calcSel.value = preset.method;
+          await this.updateLocationDisplay(curLang);
+          const data = await PrayerModule.initPrayer();
+          this.prayerTimings = data.prayerTimes;
+          this.updatePrayerTimesDisplay();
+          this.tickCountdown();
+          this.refreshWeather(true);
+          showToast(isAr ? `تم ضبط الموقع على: ${preset.name}` : `Location set to: ${preset.nameEn || preset.name}`, 'success');
         }
+      });
+    }
 
-        if (locText) locText.textContent = trans.locationDetecting || '...';
+    if (detectBtn) {
+      detectBtn.addEventListener('click', async () => {
+        const curLang = SettingsModule.getSetting('uiLanguage') || 'ar';
+        const isAr = curLang === 'ar';
 
-        navigator.geolocation.getCurrentPosition(
-          async (pos) => {
-            const { latitude, longitude } = pos.coords;
-            await SettingsModule.updateSettings({
-              latitude,
-              longitude,
-              locationName: 'detected'
-            });
+        if (locText) locText.textContent = isAr ? 'جاري تحديد الموقع بدقة...' : 'Detecting location...';
 
-            if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-              await chrome.storage.local.set({ savedLocation: { latitude, longitude } });
-              await chrome.storage.local.remove(['cachedPrayerTimes', 'cachedPrayerTimings', 'prayerCacheDate']);
-            }
+        try {
+          const loc = await PrayerModule.detectUserLocation(true);
+          await SettingsModule.updateSettings({
+            latitude: loc.latitude,
+            longitude: loc.longitude,
+            locationName: `${loc.city} (${loc.country})`,
+            cityPreset: 'auto'
+          });
+          if (citySelect) citySelect.value = 'auto';
 
-            this.updateLocationDisplay(SettingsModule.getSetting('uiLanguage') || 'ar');
-            const data = await PrayerModule.initPrayer();
-            this.prayerTimings = data.prayerTimes;
-            this.updatePrayerTimesDisplay();
-            this.refreshWeather(true);
-            if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
-              chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
-            }
-            const activeAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
-            showToast(activeAr ? 'تم تحديث مواقيت الصلاة والطقس لموقعك بدقة' : 'Prayer times & weather updated for your location', 'success');
-          },
-          (err) => {
-            console.error('Geo error:', err);
-            const activeLang = SettingsModule.getSetting('uiLanguage') || 'ar';
-            const activeTrans = UI_TRANSLATIONS[activeLang] || UI_TRANSLATIONS.ar;
-            if (locText) locText.textContent = activeTrans.locationDefault;
-            showToast(activeLang === 'ar' ? 'تعذر الوصول للموقع، تم استخدام موقع مكة المكرمة' : 'Location access failed; using Makkah (Default)', 'info');
-          },
-          { timeout: 10000, enableHighAccuracy: true }
-        );
+          const calcSel = document.getElementById('setting-calc-method');
+          if (calcSel && loc.isEgypt) {
+            calcSel.value = 5;
+            await SettingsModule.setSetting('calcMethod', 5);
+          }
+
+          await this.updateLocationDisplay(curLang);
+          const data = await PrayerModule.initPrayer();
+          this.prayerTimings = data.prayerTimes;
+          this.updatePrayerTimesDisplay();
+          this.tickCountdown();
+          this.refreshWeather(true);
+
+          if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
+            chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
+          }
+
+          const toastMsg = isAr
+            ? `تم تحديد موقعك بدقة: ${loc.city} (${loc.country}) وتحديث مواقيت الصلاة والطقس`
+            : `Location detected: ${loc.city} (${loc.country}), prayer times updated`;
+          showToast(toastMsg, 'success');
+        } catch (err) {
+          console.error('Location error:', err);
+          showToast(isAr ? 'تعذر تحديد الموقع، يرجى اختيار مدينتك من القائمة' : 'Could not detect location, please pick your city from the list', 'error');
+        }
       });
     }
 

@@ -317,6 +317,14 @@ const RUNTIME = {
   wn7Desc: ['نافذة عائمة أنيقة تشرح المشكلة وتعيد المحاولة تلقائياً فور عودة الاتصال، بدل تعليق زر التشغيل.', 'A polished floating dialog explains the problem and retries automatically when you are back online, instead of leaving the play button stuck.', 'Une fenêtre flottante explique le problème et réessaie dès le retour de la connexion, au lieu de bloquer le bouton lecture.', 'Sorunu açıklayan şık bir pencere, bağlantı gelince otomatik yeniden dener; oynat düğmesi takılı kalmaz.', 'ایک خوبصورت فلوٹنگ ڈائیلاگ مسئلہ بتاتا ہے اور کنکشن آتے ہی خود دوبارہ کوشش کرتا ہے۔', 'Dialog melayang yang rapi menjelaskan masalah dan mencoba lagi otomatis saat online, tombol putar tidak macet.', 'Un cuadro flotante explica el problema y reintenta al volver la conexión, sin dejar el botón bloqueado.', 'Ein eleganter Dialog erklärt das Problem und versucht es bei Verbindung automatisch erneut.', 'Аккуратное окно объясняет проблему и само повторяет попытку при появлении сети.'],
   wn8Title: ['إشعارات أنيقة بلا تكدّس', 'Cleaner notifications, no pile-ups', 'Notifications plus propres', 'Daha temiz bildirimler', 'صاف ستھری اطلاعات', 'Notifikasi lebih rapi', 'Notificaciones más limpias', 'Aufgeräumtere Hinweise', 'Аккуратные уведомления'],
   wn8Desc: ['تصميم جديد للإشعارات مع دمج المتكرر وحدٍّ أقصى للظاهر منها، وتنبيهات أذكار الصباح (٧ص) والمساء (٥م) تعمل وتُحفظ بشكل موثوق.', 'A new notification design that merges repeats and caps what is visible, plus reliable, saved morning (7 AM) and evening (5 PM) adhkar reminders.', 'Nouveau style de notifications qui fusionne les doublons, et rappels d’adhkar du matin (7 h) et du soir (17 h) fiables.', 'Tekrarları birleştiren yeni bildirim tasarımı; sabah (07:00) ve akşam (17:00) zikir hatırlatıcıları güvenilir.', 'نیا اطلاعاتی ڈیزائن جو دہرائی ہوئی اطلاعات ملاتا ہے، اور صبح 7 / شام 5 کے اذکار کی قابلِ بھروسہ یاد دہانی۔', 'Desain notifikasi baru yang menggabungkan duplikat, plus pengingat zikir pagi (07.00) dan petang (17.00) yang andal.', 'Nuevo diseño que agrupa repetidas, y recordatorios fiables de adhkar de mañana (7:00) y tarde (17:00).', 'Neues Hinweis-Design, das Doppelte bündelt, plus zuverlässige Adhkar-Erinnerungen um 7:00 und 17:00 Uhr.', 'Новый дизайн уведомлений без дублей и надёжные напоминания об азкарах в 7:00 и 17:00.'],
+  wn9Title: ['تثبيت الخلفيات وقائمة المفضلة', 'Favorite & fix background photos', 'Photos favorites et arrière-plan fixe', 'Favori fotoğraflar ve sabit arka plan', 'پسندیدہ تصاویر اور مستقل پس منظر', 'Foto favorit & latar belakang tetap', 'Fotos favoritas y fondo fijo', 'Lieblingsfotos & fester Hintergrund', 'Избранные фото и закреплённый фон'],
+  wn9Desc: ['اضغط على القلب فوق أي صورة لحفظها في مفضلتك وتثبيتها كخلفية دائمة، مع معرض مخصص في الإعدادات لإدارة صورك المفضلة.', 'Tap the heart on any photo to save it to your favorites and fix it as your permanent background, with a dedicated gallery in Settings.', 'Touchez le cœur sur une photo pour l’ajouter à vos favoris et la fixer en arrière-plan, avec une galerie dédiée dans les paramètres.', 'Herhangi bir fotoğraftaki kalbe dokunarak favorilerinize ekleyin ve arka plan olarak sabitleyin; Ayarlar’daki galeriden yönetin.', 'کسی بھی تصویر پر دل دبا کر اسے پسندیدہ میں محفوظ کریں اور مستقل پس منظر بنائیں، ترتیبات میں گیلری سے آسانی سے نظم کریں۔', 'Ketuk hati pada foto mana pun untuk menyimpannya ke favorit dan menjadikannya latar tetap, dengan galeri khusus di Pengaturan.', 'Pulsa el corazón en cualquier foto para guardarla en favoritas y fijarla como fondo permanente, con una galería en Ajustes.', 'Tippe auf das Herz bei einem Foto, um es als Favorit zu speichern und als festen Hintergrund festzulegen, mit Galerie in den Einstellungen.', 'Нажмите на сердце на фото, чтобы добавить его в избранное и закрепить как фон, с удобной галереей в настройках.'],
+  wn10Title: ['قائمة منسدلة للثيمات الملكية', 'Royal themes dropdown', 'Menu déroulant des thèmes royaux', 'Kraliyet temaları açılır menüsü', 'شاہی تھیمز کا ڈراپ ڈاؤن', 'Menu tarik-turun tema kerajaan', 'Desplegable de temas reales', 'Dropdown für königliche Themes', 'Выпадающий список королевских тем'],
+  wn10Desc: ['اختيار الثيمات الفاخرة أصبح أسهل وأكثر تنظيماً عبر قائمة منسدلة مدمجة تتيح لك التبديل الفوري بين المظاهر الملكية الستة.', 'Switch between the six luxury royal themes effortlessly with an elegant, compact dropdown selector in Settings.', 'Basculez facilement entre les six thèmes royaux grâce à un sélecteur déroulant élégant et compact dans les paramètres.', 'Ayarlar’daki zarif ve kompakt açılır liste sayesinde altı lüks kraliyet teması arasında kolayca geçiş yapın.', 'ترتیبات میں ایک خوبصورت ڈراپ ڈاؤن مینو سے چھ شاہی تھیمز کے درمیان آسانی سے انتخاب کریں۔', 'Beralih antara enam tema kerajaan mewah dengan mudah lewat pemilih tarik-turun yang elegan dan ringkas di Pengaturan.', 'Cambia fácilmente entre los seis lujosos temas reales con un selector desplegable elegante y compacto en Ajustes.', 'Wechsle dank eines eleganten, kompakten Dropdowns in den Einstellungen mühelos zwischen den sechs königlichen Themes.', 'Легко переключайтесь между шестью роскошными королевскими темами с помощью компактного выпадающего списка в настройках.'],
+  wn11Title: ['دعم المطوّر والقهوة', 'Developer support & Coffee', 'Soutien du développeur & Café', 'Geliştirici desteği & Kahve', 'ڈویلپر کا تعاون اور کافی', 'Dukungan pengembang & Kopi', 'Apoyo al desarrollador y Café', 'Entwickler unterstützen & Kaffee', 'Поддержка разработчика и Кофе'],
+  wn11Desc: ['زر رسمي لدعم المطوّر عبر Buy Me a Coffee وبطاقات تواصل مباشرة للبريد وGitHub وLinkedIn، مع مشاركة الثواب بسهولة.', 'Official Buy Me a Coffee support button with direct cards for Email, GitHub and LinkedIn, plus easy Share Thawab.', 'Bouton officiel Buy Me a Coffee avec cartes directes pour Email, GitHub et LinkedIn, plus le partage de la récompense.', 'Resmi Buy Me a Coffee destek düğmesi, E-posta, GitHub ve LinkedIn için doğrudan kartlar ve Sevap Paylaş seçeneği.', 'سرکاری Buy Me a Coffee بٹن، ای میل، گٹ ہب اور لنکڈ ان کے رابطے، اور ثواب شیئر کرنے کی سہولت۔', 'Tombol resmi Buy Me a Coffee dengan kartu kontak langsung untuk Email, GitHub, dan LinkedIn, serta Bagikan Pahala.', 'Botón oficial de Buy Me a Coffee con tarjetas directas para Email, GitHub y LinkedIn, y compartir la recompensa.', 'Offizielle Buy Me a Coffee-Schaltfläche mit Direktkarten für E-Mail, GitHub und LinkedIn sowie Belohnung teilen.', 'Официальная кнопка Buy Me a Coffee, прямые контакты для Email, GitHub и LinkedIn, а также обмен наградой.'],
+  wn12Title: ['مواقيت الصلاة والتوقيت الصيفي والشتوي', 'Accurate prayer times & Daylight Saving', 'Horaires de prière & Heure d’été/hiver', 'Doğru namaz vakitleri & Yaz/Kış saati', 'نماز کے درست اوقات اور موسمی وقت', 'Waktu shalat akurat & Penyesuaian waktu', 'Horarios de oración y Horario de verano/invierno', 'Genaue Gebetszeiten & Sommer-/Winterzeit', 'Точное время намаза и сезонное время'],
+  wn12Desc: ['تحديد تلقائي دقيق لموقعك (مصر وكافة المدن)، مع ضبط ومزامنة ذكية للتوقيت الصيفي والشتوي واختيار المحافظات بسهولة.', 'Smart auto-location for Egypt and worldwide, with seamless Summer & Winter time adjustment and quick governorate selector.', 'Détection automatique précise de votre position et synchronisation intelligente de l’heure d’été et d’hiver.', 'Konumunuza göre otomatik güncelleme ve yaz/kış saati farklarını sorunsuz eşitleyen akıllı namaz vakitleri.', 'مقام کا خودکار تعین اور موسم گرما و سرما (DST) کے مطابق نماز کے اوقات کی مکمل ہم آہنگی۔', 'Deteksi lokasi otomatis dan sinkronisasi cerdas waktu musim panas/dingin (DST) yang akurat.', 'Detección automática de ubicación y ajuste inteligente del horario de verano e invierno.', 'Automatische Standorterkennung und intelligente Anpassung an Sommer- und Winterzeit (DST).', 'Автоматическое определение местоположения и умная синхронизация летнего и зимнего времени.'],
   bgFavsTitle: ['الصور المفضّلة', 'Favorite photos', 'Photos favorites', 'Favori fotoğraflar', 'پسندیدہ تصاویر', 'Foto favorit', 'Fotos favoritas', 'Lieblingsfotos', 'Избранные фото'],
   bgFavsEmpty: ['اضغط على القلب فوق الخلفية لحفظ الصورة وتثبيتها كخلفيتك.', 'Tap the heart on a background photo to save it and fix it as your background.', 'Touchez le cœur sur une photo pour l’enregistrer et la fixer comme arrière-plan.', 'Bir arka plan fotoğrafındaki kalbe dokunarak kaydedin ve sabitleyin.', 'پس منظر کی تصویر پر دل دبائیں تاکہ وہ محفوظ ہو کر مستقل پس منظر بن جائے۔', 'Ketuk hati pada foto latar untuk menyimpan dan menetapkannya sebagai latar.', 'Pulsa el corazón en una foto de fondo para guardarla y fijarla como fondo.', 'Tippe auf das Herz, um ein Hintergrundfoto zu speichern und festzulegen.', 'Нажмите на сердце, чтобы сохранить фото и закрепить его как фон.'],
   bgUnfix: ['إلغاء التثبيت (خلفيات متغيّرة)', 'Stop fixing (rotate randomly)', 'Ne plus fixer (aléatoire)', 'Sabitlemeyi kaldır (rastgele)', 'مستقل ہٹائیں (بے ترتیب)', 'Lepas tetap (acak)', 'Dejar de fijar (aleatorio)', 'Fixierung aufheben (zufällig)', 'Открепить (случайные)'],
@@ -329,7 +337,84 @@ const RUNTIME = {
   bgFixLoadFail: ['لم تعد هذه الصورة متاحة وأُزيلت من المفضلة', 'This photo is no longer available and was removed', 'Cette photo n’est plus disponible et a été retirée', 'Bu fotoğraf artık yok ve kaldırıldı', 'یہ تصویر اب دستیاب نہیں اور ہٹا دی گئی', 'Foto ini tidak tersedia lagi dan dihapus', 'Esta foto ya no está disponible y se eliminó', 'Dieses Foto ist nicht mehr verfügbar und wurde entfernt', 'Фото недоступно и удалено'],
   bgPinnedBadge: ['مثبّتة', 'Fixed', 'Fixée', 'Sabit', 'مقرر', 'Tetap', 'Fijada', 'Fest', 'Закреплено'],
   bgRemoveFav: ['إزالة', 'Remove', 'Retirer', 'Kaldır', 'ہٹائیں', 'Hapus', 'Quitar', 'Entfernen', 'Удалить'],
-  bgThemePick: ['اختر الثيم', 'Choose theme', 'Choisir le thème', 'Tema seç', 'تھیم چنیں', 'Pilih tema', 'Elegir tema', 'Design wählen', 'Выбрать тему']
+  bgThemePick: ['اختر الثيم', 'Choose theme', 'Choisir le thème', 'Tema seç', 'تھیم چنیں', 'Pilih tema', 'Elegir tema', 'Design wählen', 'Выбрать тему'],
+  labelDstMode: [
+    'التوقيت الصيفي والشتوي (Daylight Saving)',
+    'Daylight Saving Time (DST)',
+    'Heure d’été et d’hiver (DST)',
+    'Yaz ve Kış Saati (DST)',
+    'موسم گرما اور سرما کا وقت (DST)',
+    'Waktu Musim Panas & Dingin (DST)',
+    'Horario de verano e invierno (DST)',
+    'Sommer- und Winterzeit (DST)',
+    'Летнее и зимнее время (DST)'
+  ],
+  labelCityPreset: [
+    'اختيار المدينة أو المحافظة',
+    'Choose City / Governorate',
+    'Choisir la ville / le gouvernorat',
+    'Şehir / İl Seçin',
+    'شہر یا صوبہ منتخب کریں',
+    'Pilih Kota / Provinsi',
+    'Elegir ciudad o provincia',
+    'Stadt / Region wählen',
+    'Выбрать город / провинцию'
+  ],
+  wn13Title: [
+    'تقييم الإضافة وملاحظات التطوير',
+    'Rate extension & feedback',
+    'Évaluation & commentaires directs',
+    'Eklentiyi oyla & geri bildirim',
+    'ایکسٹینشن کی ریٹنگ اور فیڈ بیک',
+    'Beri nilai & saran pengembangan',
+    'Calificar extensión y opiniones',
+    'Erweiterung bewerten & Feedback',
+    'Оценка расширения и обратная связь'
+  ],
+  wn13Desc: [
+    'أُضيف زران في الإعدادات أسفل قسم «أثر تاب» لتقييم الإضافة بـ 5 نجوم على متجر كروم وإرسال مقترحاتكم وآرائكم مباشرة.',
+    'Added quick buttons in Settings under Athar Tab to rate the extension on Chrome Web Store and send your direct feedback and suggestions.',
+    'Ajout de boutons dans les paramètres sous « Athar Tab » pour noter l’extension sur le Chrome Web Store et envoyer vos suggestions.',
+    'Ayarlar’daki «Athar Tab» bölümü altına Chrome Web Mağazası’nda 5 yıldızla puanlama ve doğrudan öneri gönderme butonları eklendi.',
+    'ترتیبات میں «اثر ٹیب» کے نیچے کروم ویب اسٹور پر 5 اسٹار ریٹنگ دینے اور اپنی آراء و تجاویز بھیجنے کے بٹن شامل کیے گئے۔',
+    'Menambahkan tombol di Pengaturan di bawah «Athar Tab» untuk memberi rating bintang 5 di Chrome Web Store dan mengirimkan masukan langsung.',
+    'Se añadieron botones en Ajustes bajo «Athar Tab» para calificar la extensión en Chrome Web Store y enviar sugerencias directamente.',
+    'Schaltflächen in den Einstellungen unter «Athar Tab» hinzugefügt, um die Erweiterung im Chrome Web Store zu bewerten und Feedback zu senden.',
+    'В настройках под разделом «Athar Tab» добавлены кнопки для оценки расширения в Chrome Web Store и отправки ваших отзывов и предложений.'
+  ],
+  lblRateExtension: [
+    'تقييم الإضافة في متجر كروم',
+    'Rate on Chrome Web Store',
+    'Noter sur le Chrome Web Store',
+    'Chrome Web Mağazası’nda oyla',
+    'کروم ویب اسٹور پر ریٹنگ دیں',
+    'Beri nilai di Chrome Web Store',
+    'Calificar en Chrome Web Store',
+    'Im Chrome Web Store bewerten',
+    'Оценить в Chrome Web Store'
+  ],
+  lblFeedbackExtension: [
+    'إرسال ملاحظات وآراء',
+    'Send feedback & suggestions',
+    'Envoyer des commentaires & avis',
+    'Geri bildirim ve öneri gönder',
+    'رائے اور تجاویز بھیجیں',
+    'Kirim masukan & saran',
+    'Enviar sugerencias y opiniones',
+    'Feedback & Vorschläge senden',
+    'Отправить отзыв и предложения'
+  ],
+  toastFeedbackCopied: [
+    'تم نسخ بريد الملاحظات للمطور بنجاح 📋',
+    'Developer email copied to clipboard 📋',
+    'E-mail du développeur copié 📋',
+    'Geliştirici e-postası panoya kopyalandı 📋',
+    'ڈویلپر کا ای میل کلپ بورڈ پر کاپی ہو گیا 📋',
+    'Email pengembang disalin ke papan klip 📋',
+    'Correo del desarrollador copiado al portapapeles 📋',
+    'Entwickler-E-Mail in die Zwischenablage kopiert 📋',
+    'Email разработчика скопирован в буфер 📋'
+  ]
 };
 
 function buildRuntime() {

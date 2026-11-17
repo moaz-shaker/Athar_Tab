@@ -333,6 +333,9 @@ async function scheduleOnce() {
 chrome.runtime.onInstalled.addListener((details) => {
   console.log('Athar TAB installed/updated:', details.reason);
   if (details.reason === 'update') {
+    // Updated: clear pending-update state and flag What's New for the next new tab
+    chrome.storage.local.remove('pendingUpdate');
+    chrome.storage.local.set({ showWhatsNew: chrome.runtime.getManifest().version });
     // Drop anything left over from the previous version so users never see stacked dialogs
     clearAllNotifications();
     stopAzanInBackground();
@@ -371,7 +374,45 @@ chrome.runtime.onInstalled.addListener((details) => {
   updateActionBadge();
 });
 
+/* ---------- Extension update notification ---------- */
+const ALARM_UPDATE_CHECK = 'athar_update_check';
+
+async function announceUpdate(version) {
+  const { pendingUpdate } = await chrome.storage.local.get('pendingUpdate');
+  if (pendingUpdate === version) return; // already announced, don't nag
+  await chrome.storage.local.set({ pendingUpdate: version });
+  chrome.action.setBadgeText({ text: 'NEW' });
+  chrome.action.setBadgeBackgroundColor({ color: '#d4af37' });
+  notify('update_available', {
+    title: 'Athar Tab – تحديث جديد / Update available',
+    message: `v${version} — انقر للتحديث الآن / Click to update now`,
+    requireInteraction: true
+  });
+}
+
+function checkForUpdate() {
+  try {
+    chrome.runtime.requestUpdateCheck((status, details) => {
+      if (chrome.runtime.lastError) return;
+      if (status === 'update_available' && details?.version) announceUpdate(details.version);
+    });
+  } catch (e) { console.warn('Athar TAB: update check failed', e); }
+}
+
+// Chrome downloaded a new version and is waiting to apply it
+chrome.runtime.onUpdateAvailable.addListener((details) => announceUpdate(details.version));
+
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === ALARM_UPDATE_CHECK) checkForUpdate();
+});
+
+function setupUpdateChecks() {
+  chrome.alarms.create(ALARM_UPDATE_CHECK, { delayInMinutes: 1, periodInMinutes: 360 });
+}
+setupUpdateChecks();
+
 chrome.runtime.onStartup.addListener(() => {
+  checkForUpdate();
   chrome.alarms.create(ALARM_CHECK_PRAYERS, { periodInMinutes: 30 });
   chrome.alarms.create(ALARM_BADGE_TICK, { periodInMinutes: 1 });
   scheduleOnce();
@@ -396,6 +437,18 @@ function todayKey(d = new Date()) {
   return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
 }
 
+function shiftTimeString(timeStr, shiftMinutes) {
+  if (!shiftMinutes || !timeStr) return timeStr;
+  const clean = String(timeStr).replace(/\s*\(.*\)/, '').trim();
+  const [h, m] = clean.split(':').map(Number);
+  if (isNaN(h) || isNaN(m)) return timeStr;
+  let totalMin = h * 60 + m + shiftMinutes;
+  totalMin = ((totalMin % 1440) + 1440) % 1440;
+  const newH = Math.floor(totalMin / 60);
+  const newM = totalMin % 60;
+  return `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}`;
+}
+
 /**
  * Make sure we have today's prayer times even if no new tab was opened today.
  */
@@ -403,16 +456,27 @@ async function ensureTodaysTimings(data) {
   if (data.cachedPrayerTimes && data.prayerCacheDate === todayKey()) return data.cachedPrayerTimes;
 
   try {
-    const loc = data.savedLocation || { latitude: 21.4225, longitude: 39.8262 };
-    const method = data.calculationMethod ?? 4;
+    const loc = data.savedLocation || { latitude: 30.0444, longitude: 31.2357, timezone: 'Africa/Cairo' };
+    const lat = Number(loc.latitude);
+    const lon = Number(loc.longitude);
+    const inEgypt = loc.isEgypt || loc.timezone === 'Africa/Cairo' || (lat >= 21.5 && lat <= 32.2 && lon >= 24.5 && lon <= 37.0);
+
+    let method = data.calculationMethod ?? (inEgypt ? 5 : 4);
+    if (inEgypt && method === 4 && !data.userExplicitlyChoseMethod) {
+      method = 5;
+    }
     const school = (data.prayerMadhab === 'hanafi' || data.prayerMadhab === 1) ? 1 : 0;
-    const url = `https://api.aladhan.com/v1/timings/${todayKey()}?latitude=${loc.latitude}&longitude=${loc.longitude}&method=${method}&school=${school}`;
+    const tz = loc.timezone || (inEgypt ? 'Africa/Cairo' : 'Asia/Riyadh');
+    const url = `https://api.aladhan.com/v1/timings/${todayKey()}?latitude=${loc.latitude}&longitude=${loc.longitude}&method=${method}&school=${school}&timezonestring=${encodeURIComponent(tz)}`;
     const res = await fetch(url);
     const json = await res.json();
     if (json.code === 200 && json.data) {
+      const shiftMin = data.dstShiftMinutes || 0;
       const times = {};
       for (const name of ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']) {
-        times[name] = { name, time: json.data.timings[name] };
+        const rawTime = json.data.timings[name];
+        const adjustedTime = shiftTimeString(rawTime, shiftMin);
+        times[name] = { name, time: adjustedTime, rawApiTime: rawTime };
       }
       await chrome.storage.local.set({ cachedPrayerTimes: times, prayerCacheDate: todayKey() });
       return times;
@@ -596,6 +660,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
  * Handle notification clicks & dismissals to stop background Azan
  */
 chrome.notifications.onButtonClicked?.addListener((notificationId) => {
+  if (notificationId === 'update_available') { chrome.notifications.clear(notificationId); chrome.runtime.reload(); return; }
   if (notificationId.startsWith('azkar_')) { chrome.tabs.create({}); chrome.notifications.clear(notificationId); return; }
   if (!notificationId.startsWith('prayer_')) { chrome.notifications.clear(notificationId); return; }
   stopAzanInBackground();
@@ -604,6 +669,7 @@ chrome.notifications.onButtonClicked?.addListener((notificationId) => {
 });
 
 chrome.notifications.onClicked?.addListener((notificationId) => {
+  if (notificationId === 'update_available') { chrome.notifications.clear(notificationId); chrome.runtime.reload(); return; }
   if (notificationId.startsWith('azkar_')) { chrome.tabs.create({}); chrome.notifications.clear(notificationId); return; }
   if (!notificationId.startsWith('prayer_')) { chrome.notifications.clear(notificationId); return; }
   stopAzanInBackground();

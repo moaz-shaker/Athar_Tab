@@ -920,6 +920,18 @@
           </select>
         </div>
 
+        <!-- Daylight Saving Time (Winter / Summer) -->
+        <div class="settings-item">
+          <label class="settings-label" for="setting-dst-mode" id="lbl-setting-dst">التوقيت الصيفي والشتوي (Daylight Saving)</label>
+          <select class="settings-select" id="setting-dst-mode">
+            <option value="auto" selected>تلقائي (مزامنة ذكية مع توقيت وساعة جهازك)</option>
+            <option value="winter">التوقيت الشتوي القياسي (بدون تقديم)</option>
+            <option value="summer">التوقيت الصيفي (تقديم ساعة +1)</option>
+            <option value="plus1">تقديم التوقيت يدويًا (+1 ساعة)</option>
+            <option value="minus1">تأخير التوقيت يدويًا (-1 ساعة)</option>
+          </select>
+        </div>
+
 
         <!-- 36 Verified Azan Voices -->
         <div class="settings-item">
@@ -980,9 +992,55 @@
             <span id="current-location">مكة المكرمة (افتراضي)</span>
             <button class="btn-settings-action" id="btn-detect-location">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
-              <span class="btn-label">تحديد تلقائي</span>
+              <span class="btn-label" id="lbl-btn-detect-location">تحديد تلقائي</span>
             </button>
           </div>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label" for="setting-city-preset" id="lbl-setting-city-preset">اختيار المدينة أو المحافظة</label>
+          <select class="settings-select" id="setting-city-preset">
+            <option value="auto" selected>تحديد تلقائي (عبر GPS والشبكة)</option>
+            <optgroup label="جمهورية مصر العربية">
+              <option value="cairo">القاهرة</option>
+              <option value="giza">الجيزة والدقي</option>
+              <option value="alexandria">الإسكندرية</option>
+              <option value="mansoura">المنصورة (الدقهلية)</option>
+              <option value="tanta">طنطا (الغربية)</option>
+              <option value="port_said">بورسعيد</option>
+              <option value="suez">السويس</option>
+              <option value="ismailia">الإسماعيلية</option>
+              <option value="faiyum">الفيوم</option>
+              <option value="zagazig">الزقازيق (الشرقية)</option>
+              <option value="damanhour">دمنهور (البحيرة)</option>
+              <option value="shebin">شبين الكوم (المنوفية)</option>
+              <option value="beni_suef">بني سويف</option>
+              <option value="minya">المنيا</option>
+              <option value="asyut">أسيوط</option>
+              <option value="sohag">سوهاج</option>
+              <option value="qena">قنا</option>
+              <option value="luxor">الأقصر</option>
+              <option value="aswan">أسوان</option>
+              <option value="hurghada">الغردقة (البحر الأحمر)</option>
+              <option value="sharm">شرم الشيخ (جنوب سيناء)</option>
+              <option value="arish">العريش (شمال سيناء)</option>
+              <option value="marsa_matruh">مرسى مطروح</option>
+            </optgroup>
+            <optgroup label="مدن رئيسية أخرى">
+              <option value="makkah">مكة المكرمة (السعودية)</option>
+              <option value="madinah">المدينة المنورة (السعودية)</option>
+              <option value="riyadh">الرياض (السعودية)</option>
+              <option value="jerusalem">القدس الشريف (فلسطين)</option>
+              <option value="dubai">دبي (الإمارات)</option>
+              <option value="kuwait">الكويت</option>
+              <option value="doha">الدوحة (قطر)</option>
+              <option value="amman">عمّان (الأردن)</option>
+              <option value="baghdad">بغداد (العراق)</option>
+              <option value="casablanca">الدار البيضاء (المغرب)</option>
+              <option value="algiers">الجزائر العاصمة</option>
+              <option value="tunis">تونس العاصمة</option>
+              <option value="istanbul">إسطنبول (تركيا)</option>
+            </optgroup>
+          </select>
         </div>
       </div>
 
@@ -1220,9 +1278,24 @@
       <div class="settings-group settings-about">
         <div class="about-brand">Athar Tab</div>
         <div class="athar-logo-wrap"><img src="icons/icon128.png" alt="Athar TAB" class="athar-logo-img" width="90" height="90" loading="lazy"></div>
-        <div class="about-version">الإصدار ١.١.٥</div>
+        <div class="about-version">الإصدار ١.١.١١</div>
         <div class="about-desc">
           لوحة تبويب إسلامية متميزة تُلهمك بآيات من الذكر الحكيم مع كل تبويب جديد، مع مواقيت دقيقة للصلاة وأذكار يومية وتلاوات عذبة.
+        </div>
+        <!-- Rate & Feedback Actions -->
+        <div class="about-actions">
+          <a href="https://chromewebstore.google.com/detail/odjmepdgmofkhlehcmempjaiipoaknkh/reviews" target="_blank" rel="noopener noreferrer" class="btn-about-action btn-rate-ext" id="btn-rate-extension" title="تقييم الإضافة بـ 5 نجوم على متجر كروم">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true">
+              <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+            </svg>
+            <span id="lbl-rate-extension">تقييم الإضافة في متجر كروم</span>
+          </a>
+          <a href="mailto:moazshaker121@gmail.com?subject=Athar%20Tab%20-%20Feedback%20%26%20Suggestions" class="btn-about-action btn-feedback-ext" id="btn-feedback-extension" title="إرسال ملاحظاتك أو اقتراحاتك لتطوير الإضافة">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span id="lbl-feedback-extension">إرسال ملاحظات وآراء</span>
+          </a>
         </div>
       </div>
     </div>
@@ -1299,7 +1372,7 @@
           <h3 class="wn-title" id="whats-new-modal-title">ما الجديد في أثر تاب</h3>
           <p class="wn-sub" id="wn-sub"></p>
         </div>
-        <span class="wn-version" id="wn-version">v1.1.9</span>
+        <span class="wn-version" id="wn-version">v1.1.12</span>
       </div>
       <div class="custom-modal-body whats-new-body" id="whats-new-body"></div>
       <div class="wn-footer">

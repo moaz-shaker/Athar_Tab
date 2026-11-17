@@ -1,23 +1,27 @@
 /**
  * Athar Tab - Prayer Times Module
  * Handles prayer time calculation via Aladhan API, countdown tracking,
- * Hijri date formatting, and azan notification alarms.
+ * Hijri date formatting, automatic location detection (GPS + IP + Timezone),
+ * Winter/Summer daylight saving adjustments, and azan notification alarms.
  */
 
 import { intlLocale } from './i18n_extra.js';
+import { getApiConfig } from './apiConfig.js';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
 const ALADHAN_API = 'https://api.aladhan.com/v1/timings';
 
-/** Default fallback coordinates (Mecca) */
-const DEFAULT_LOCATION = { latitude: 21.4225, longitude: 39.8262 };
+/** Fallback coordinates */
+const MECCA_LOCATION = { latitude: 21.4225, longitude: 39.8262, city: 'مكة المكرمة', country: 'السعودية', timezone: 'Asia/Riyadh', isDefault: true };
+const CAIRO_LOCATION = { latitude: 30.0444, longitude: 31.2357, city: 'القاهرة', country: 'مصر', timezone: 'Africa/Cairo', isEgypt: true };
+const DEFAULT_LOCATION = CAIRO_LOCATION;
 
 /** Prayer names in order */
-const PRAYER_NAMES = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+export const PRAYER_NAMES = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
 /** Arabic prayer names */
-const PRAYER_NAMES_AR = {
+export const PRAYER_NAMES_AR = {
   Fajr: 'الفجر',
   Sunrise: 'الشروق',
   Dhuhr: 'الظهر',
@@ -27,7 +31,7 @@ const PRAYER_NAMES_AR = {
 };
 
 /** Supported calculation methods */
-const CALCULATION_METHODS = [
+export const CALCULATION_METHODS = [
   { id: 0, name: 'Shia Ithna-Ashari', nameAr: 'الشيعة الإثنا عشرية' },
   { id: 1, name: 'University of Islamic Sciences, Karachi', nameAr: 'جامعة العلوم الإسلامية، كراتشي' },
   { id: 2, name: 'Islamic Society of North America (ISNA)', nameAr: 'الجمعية الإسلامية لأمريكا الشمالية' },
@@ -42,6 +46,46 @@ const CALCULATION_METHODS = [
   { id: 13, name: 'Diyanet İşleri Başkanlığı, Turkey', nameAr: 'رئاسة الشؤون الدينية، تركيا' },
   { id: 14, name: 'Spiritual Administration of Muslims of Russia', nameAr: 'الإدارة الروحية لمسلمي روسيا' },
 ];
+
+/** Predefined major cities & all Egyptian governorates */
+export const CITY_PRESETS = {
+  cairo: { name: 'القاهرة', nameEn: 'Cairo', country: 'مصر', latitude: 30.0444, longitude: 31.2357, timezone: 'Africa/Cairo', method: 5 },
+  giza: { name: 'الجيزة والدقي', nameEn: 'Giza & Dokki', country: 'مصر', latitude: 30.0131, longitude: 31.2089, timezone: 'Africa/Cairo', method: 5 },
+  alexandria: { name: 'الإسكندرية', nameEn: 'Alexandria', country: 'مصر', latitude: 31.2001, longitude: 29.9187, timezone: 'Africa/Cairo', method: 5 },
+  mansoura: { name: 'المنصورة (الدقهلية)', nameEn: 'Mansoura', country: 'مصر', latitude: 31.0409, longitude: 31.3785, timezone: 'Africa/Cairo', method: 5 },
+  tanta: { name: 'طنطا (الغربية)', nameEn: 'Tanta', country: 'مصر', latitude: 30.7865, longitude: 31.0004, timezone: 'Africa/Cairo', method: 5 },
+  port_said: { name: 'بورسعيد', nameEn: 'Port Said', country: 'مصر', latitude: 31.2653, longitude: 32.3019, timezone: 'Africa/Cairo', method: 5 },
+  suez: { name: 'السويس', nameEn: 'Suez', country: 'مصر', latitude: 29.9668, longitude: 32.5498, timezone: 'Africa/Cairo', method: 5 },
+  ismailia: { name: 'الإسماعيلية', nameEn: 'Ismailia', country: 'مصر', latitude: 30.5965, longitude: 32.2715, timezone: 'Africa/Cairo', method: 5 },
+  faiyum: { name: 'الفيوم', nameEn: 'Faiyum', country: 'مصر', latitude: 29.3084, longitude: 30.8428, timezone: 'Africa/Cairo', method: 5 },
+  zagazig: { name: 'الزقازيق (الشرقية)', nameEn: 'Zagazig', country: 'مصر', latitude: 30.5765, longitude: 31.5041, timezone: 'Africa/Cairo', method: 5 },
+  damanhour: { name: 'دمنهور (البحيرة)', nameEn: 'Damanhour', country: 'مصر', latitude: 31.0340, longitude: 30.4680, timezone: 'Africa/Cairo', method: 5 },
+  shebin: { name: 'شبين الكوم (المنوفية)', nameEn: 'Shebin El Koum', country: 'مصر', latitude: 30.5526, longitude: 31.0090, timezone: 'Africa/Cairo', method: 5 },
+  beni_suef: { name: 'بني سويف', nameEn: 'Beni Suef', country: 'مصر', latitude: 29.0661, longitude: 31.0994, timezone: 'Africa/Cairo', method: 5 },
+  minya: { name: 'المنيا', nameEn: 'Minya', country: 'مصر', latitude: 28.0871, longitude: 30.7618, timezone: 'Africa/Cairo', method: 5 },
+  asyut: { name: 'أسيوط', nameEn: 'Asyut', country: 'مصر', latitude: 27.1783, longitude: 31.1859, timezone: 'Africa/Cairo', method: 5 },
+  sohag: { name: 'سوهاج', nameEn: 'Sohag', country: 'مصر', latitude: 26.5590, longitude: 31.6957, timezone: 'Africa/Cairo', method: 5 },
+  qena: { name: 'قنا', nameEn: 'Qena', country: 'مصر', latitude: 26.1551, longitude: 32.7160, timezone: 'Africa/Cairo', method: 5 },
+  luxor: { name: 'الأقصر', nameEn: 'Luxor', country: 'مصر', latitude: 25.6872, longitude: 32.6396, timezone: 'Africa/Cairo', method: 5 },
+  aswan: { name: 'أسوان', nameEn: 'Aswan', country: 'مصر', latitude: 24.0889, longitude: 32.8998, timezone: 'Africa/Cairo', method: 5 },
+  hurghada: { name: 'الغردقة (البحر الأحمر)', nameEn: 'Hurghada', country: 'مصر', latitude: 27.2579, longitude: 33.8116, timezone: 'Africa/Cairo', method: 5 },
+  sharm: { name: 'شرم الشيخ (جنوب سيناء)', nameEn: 'Sharm El-Sheikh', country: 'مصر', latitude: 27.9158, longitude: 34.3299, timezone: 'Africa/Cairo', method: 5 },
+  arish: { name: 'العريش (شمال سيناء)', nameEn: 'Arish', country: 'مصر', latitude: 31.1316, longitude: 33.7984, timezone: 'Africa/Cairo', method: 5 },
+  marsa_matruh: { name: 'مرسى مطروح', nameEn: 'Marsa Matruh', country: 'مصر', latitude: 31.3543, longitude: 27.2373, timezone: 'Africa/Cairo', method: 5 },
+  makkah: { name: 'مكة المكرمة', nameEn: 'Makkah', country: 'السعودية', latitude: 21.4225, longitude: 39.8262, timezone: 'Asia/Riyadh', method: 4 },
+  madinah: { name: 'المدينة المنورة', nameEn: 'Madinah', country: 'السعودية', latitude: 24.4672, longitude: 39.6111, timezone: 'Asia/Riyadh', method: 4 },
+  riyadh: { name: 'الرياض', nameEn: 'Riyadh', country: 'السعودية', latitude: 24.7136, longitude: 46.6753, timezone: 'Asia/Riyadh', method: 4 },
+  jerusalem: { name: 'القدس الشريف', nameEn: 'Jerusalem', country: 'فلسطين', latitude: 31.7683, longitude: 35.2137, timezone: 'Asia/Jerusalem', method: 3 },
+  dubai: { name: 'دبي', nameEn: 'Dubai', country: 'الإمارات', latitude: 25.2048, longitude: 55.2708, timezone: 'Asia/Dubai', method: 8 },
+  kuwait: { name: 'الكويت', nameEn: 'Kuwait City', country: 'الكويت', latitude: 29.3759, longitude: 47.9774, timezone: 'Asia/Kuwait', method: 9 },
+  doha: { name: 'الدوحة', nameEn: 'Doha', country: 'قطر', latitude: 25.2854, longitude: 51.5310, timezone: 'Asia/Qatar', method: 10 },
+  amman: { name: 'عمّان', nameEn: 'Amman', country: 'الأردن', latitude: 31.9454, longitude: 35.9284, timezone: 'Asia/Amman', method: 3 },
+  baghdad: { name: 'بغداد', nameEn: 'Baghdad', country: 'العراق', latitude: 33.3152, longitude: 44.3661, timezone: 'Asia/Baghdad', method: 3 },
+  casablanca: { name: 'الدار البيضاء', nameEn: 'Casablanca', country: 'المغرب', latitude: 33.5731, longitude: -7.5898, timezone: 'Africa/Casablanca', method: 3 },
+  algiers: { name: 'الجزائر العاصمة', nameEn: 'Algiers', country: 'الجزائر', latitude: 36.7538, longitude: 3.0588, timezone: 'Africa/Algiers', method: 3 },
+  tunis: { name: 'تونس العاصمة', nameEn: 'Tunis', country: 'تونس', latitude: 36.8065, longitude: 10.1815, timezone: 'Africa/Tunis', method: 3 },
+  istanbul: { name: 'إسطنبول', nameEn: 'Istanbul', country: 'تركيا', latitude: 41.0082, longitude: 28.9784, timezone: 'Europe/Istanbul', method: 13 }
+};
 
 /** Eastern-Arabic numeral map */
 const EASTERN_NUMERALS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -58,16 +102,18 @@ const HIJRI_MONTHS_AR = [
 let prayerTimes = null;
 let hijriDate = null;
 let userLocation = null;
-let calculationMethod = 4; // Default: Umm Al-Qura
+let calculationMethod = 5; // Default: Egyptian Survey (Method 5) or Umm Al-Qura (Method 4)
 let currentSchool = 0; // 0: Shafi/default, 1: Hanafi
-let countdownInterval = null;
 let use24hFormat = false;
+let dstMode = 'auto'; // 'auto' | 'winter' | 'summer' | 'plus1' | 'minus1'
+let dstShiftMinutes = 0;
+let userExplicitlyChoseMethod = false;
 
 // ─── Storage Helpers ─────────────────────────────────────────────────────────
 
 function storageLocalGet(keys) {
   return new Promise((resolve) => {
-    chrome.storage.local.get(keys, (result) => resolve(result));
+    chrome.storage.local.get(keys, (result) => resolve(result || {}));
   });
 }
 
@@ -77,87 +123,143 @@ function storageLocalSet(data) {
   });
 }
 
-// ─── Location ────────────────────────────────────────────────────────────────
+// ─── Utility & Timezone Functions ───────────────────────────────────────────
 
 /**
- * Get user's geolocation. Falls back to Mecca coordinates.
+ * Check if a location is within Egypt (by coordinates, country name, or timezone).
  */
-function getUserLocation() {
-  return new Promise((resolve) => {
-    if (!navigator.geolocation) {
-      console.warn('Athar Tab – Geolocation not available, using Mecca coordinates.');
-      resolve(DEFAULT_LOCATION);
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        resolve({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        });
-      },
-      (error) => {
-        console.warn('Athar Tab – Geolocation denied/failed, using Mecca coordinates:', error.message);
-        resolve(DEFAULT_LOCATION);
-      },
-      { timeout: 8000, maximumAge: 3600000 }
-    );
-  });
+export function isEgyptLocation(loc) {
+  if (!loc) return false;
+  if (loc.isEgypt) return true;
+  if (loc.country && /Egypt|مصر/i.test(loc.country)) return true;
+  if (loc.timezone === 'Africa/Cairo') return true;
+  if (loc.city && /Cairo|Giza|Alexandria|Dokki|Mansoura|Tanta|القاهرة|الجيزة|الدقي|الإسكندرية/i.test(loc.city)) return true;
+  const lat = Number(loc.latitude);
+  const lon = Number(loc.longitude);
+  if (!isNaN(lat) && !isNaN(lon) && lat >= 21.5 && lat <= 32.2 && lon >= 24.5 && lon <= 37.0) {
+    return true;
+  }
+  return false;
 }
 
-// ─── Utility Functions ───────────────────────────────────────────────────────
+/**
+ * Check if stored location is the default unconfigured Mecca fallback.
+ */
+function isDefaultMakkah(loc) {
+  if (!loc) return true;
+  if (loc.isDefault) return true;
+  const lat = Number(loc.latitude);
+  const lon = Number(loc.longitude);
+  return Math.abs(lat - 21.4225) < 0.01 && Math.abs(lon - 39.8262) < 0.01;
+}
 
 /**
- * Convert a Western number to Eastern-Arabic numerals.
+ * Get timezone offset in minutes for a specific IANA timezone at a given date.
+ */
+export function getTimezoneOffsetMinutes(tzName, date = new Date()) {
+  try {
+    const d = new Date(date);
+    const invDate = new Date(d.toLocaleString('en-US', { timeZone: tzName }));
+    const utcDate = new Date(d.toLocaleString('en-US', { timeZone: 'UTC' }));
+    return Math.round((invDate.getTime() - utcDate.getTime()) / 60000);
+  } catch (_) {
+    return -date.getTimezoneOffset();
+  }
+}
+
+/**
+ * Shift a "HH:MM" 24h time string by a given number of minutes.
+ */
+export function shiftTimeString(timeStr, shiftMinutes) {
+  if (!shiftMinutes || !timeStr) return timeStr;
+  const clean = String(timeStr).replace(/\s*\(.*\)/, '').trim();
+  const [h, m] = clean.split(':').map(Number);
+  if (isNaN(h) || isNaN(m)) return timeStr;
+  let totalMin = h * 60 + m + shiftMinutes;
+  totalMin = ((totalMin % 1440) + 1440) % 1440;
+  const newH = Math.floor(totalMin / 60);
+  const newM = totalMin % 60;
+  return `${String(newH).padStart(2, '0')}:${String(newM).padStart(2, '0')}`;
+}
+
+/**
+ * Compute the DST shift in minutes needed for the user's prayer display.
+ * Handles Egypt's Summer (UTC+3) vs Winter (UTC+2) changes seamlessly.
+ */
+export function getDstShiftMinutes(location, mode = dstMode) {
+  if (mode === 'winter') return 0;
+  if (mode === 'summer' || mode === 'plus1') return 60;
+  if (mode === 'minus1') return -60;
+
+  // 'auto' mode:
+  // If the user's device clock is offset from the target location's official DST time
+  // (e.g. Windows hasn't toggled Egypt's winter time and stays on UTC+3, or vice versa),
+  // shift prayer times so they align 100% with the clock on the user's screen!
+  try {
+    const locTz = location?.timezone || (isEgyptLocation(location) ? 'Africa/Cairo' : null);
+    if (!locTz) return 0;
+
+    const now = new Date();
+    const deviceOffset = -now.getTimezoneOffset(); // in minutes (e.g. +180 for UTC+3)
+    const locOffset = getTimezoneOffsetMinutes(locTz, now); // in minutes (e.g. +120 for Egypt Winter UTC+2)
+
+    const diffMinutes = deviceOffset - locOffset;
+    // If difference is roughly ±60 minutes (1 hour DST mismatch)
+    if (Math.abs(diffMinutes) >= 45 && Math.abs(diffMinutes) <= 75) {
+      return diffMinutes > 0 ? 60 : -60;
+    }
+    return 0;
+  } catch (_) {
+    return 0;
+  }
+}
+
+/**
+ * Convert Western numbers to Eastern-Arabic numerals.
  */
 function toEasternNumerals(num) {
   return String(num).replace(/\d/g, (d) => EASTERN_NUMERALS[parseInt(d, 10)]);
 }
 
 /**
- * Get today's date string in DD-MM-YYYY format (required by Aladhan API).
+ * Today's date string in DD-MM-YYYY format for Aladhan API.
  */
-function getTodayDateString() {
-  const now = new Date();
-  const dd = String(now.getDate()).padStart(2, '0');
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const yyyy = now.getFullYear();
+function getTodayDateString(date = new Date()) {
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const yyyy = date.getFullYear();
   return `${dd}-${mm}-${yyyy}`;
 }
 
 /**
- * Parse a 24h time string "HH:MM" (or "HH:MM (XXX)") into a Date object for today.
+ * Parse a 24h time string "HH:MM" into a Date object for today.
  */
 function parseTimeToDate(timeStr) {
-  // Strip any timezone abbreviation in parentheses
-  const clean = timeStr.replace(/\s*\(.*\)/, '').trim();
+  const clean = String(timeStr || '').replace(/\s*\(.*\)/, '').trim();
   const [hours, minutes] = clean.split(':').map(Number);
-
   const now = new Date();
-  const date = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0, 0);
-  return date;
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours || 0, minutes || 0, 0, 0);
 }
 
 /**
  * Format a time string to 12h or 24h based on user settings.
  */
 function formatTime(timeStr) {
-  if (use24hFormat) return timeStr.replace(/\s*\(.*\)/, '').trim();
+  const clean = String(timeStr || '').replace(/\s*\(.*\)/, '').trim();
+  if (use24hFormat) return clean;
 
-  const clean = timeStr.replace(/\s*\(.*\)/, '').trim();
   const [h, m] = clean.split(':').map(Number);
+  if (isNaN(h) || isNaN(m)) return clean;
   const period = h >= 12 ? 'م' : 'ص';
   const hour12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
   return `${hour12}:${String(m).padStart(2, '0')} ${period}`;
 }
 
 /**
- * Format a countdown value in seconds into a readable string.
+ * Format countdown remaining seconds into a readable string.
  */
-function formatCountdown(totalSeconds) {
+export function formatCountdown(totalSeconds) {
   if (totalSeconds <= 0) return 'حان الآن';
-
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = Math.floor(totalSeconds % 60);
@@ -166,22 +268,188 @@ function formatCountdown(totalSeconds) {
   if (hours > 0) parts.push(`${hours} ساعة`);
   if (minutes > 0) parts.push(`${minutes} دقيقة`);
   if (seconds > 0 && hours === 0) parts.push(`${seconds} ثانية`);
-
   return parts.join(' و ');
 }
 
-// ─── API ─────────────────────────────────────────────────────────────────────
+// ─── Multi-Tier Smart Location Detection ────────────────────────────────────
 
 /**
- * Fetch prayer times from the Aladhan API.
+ * Try high-accuracy device GPS via navigator.geolocation.
  */
-async function fetchPrayerTimes(location, method) {
-  const dateStr = getTodayDateString();
-  const lat = location.latitude;
-  const lng = location.longitude;
-  const m = method !== undefined ? method : calculationMethod;
+function tryGpsLocation(timeoutMs = 3500) {
+  return new Promise((resolve) => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      resolve(null);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        resolve({
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude,
+          source: 'gps',
+        });
+      },
+      () => resolve(null),
+      { timeout: timeoutMs, enableHighAccuracy: true, maximumAge: 300000 }
+    );
+  });
+}
 
-  const url = `${ALADHAN_API}/${dateStr}?latitude=${lat}&longitude=${lng}&method=${m}&school=${currentSchool}`;
+/**
+ * Try IP-based location via WeatherAPI (q=auto:ip).
+ */
+async function tryWeatherApiIpLocation() {
+  try {
+    const cfg = await getApiConfig();
+    const base = cfg.proxyBase ? cfg.proxyBase + '/weather' : 'https://api.weatherapi.com/v1/forecast.json';
+    const keyParam = cfg.proxyBase ? '' : `key=${cfg.weatherKey}&`;
+    if (!cfg.weatherKey && !cfg.proxyBase) return null;
+
+    const res = await fetch(`${base}?${keyParam}q=auto:ip&days=1`, { signal: AbortSignal.timeout(4500) });
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (json && json.location && json.location.lat && json.location.lon) {
+      return {
+        latitude: json.location.lat,
+        longitude: json.location.lon,
+        city: json.location.name,
+        region: json.location.region,
+        country: json.location.country,
+        timezone: json.location.tz_id || 'Africa/Cairo',
+        source: 'ip',
+      };
+    }
+  } catch (err) {
+    console.warn('Athar Tab - WeatherAPI IP lookup fallback:', err.message);
+  }
+  return null;
+}
+
+/**
+ * Heuristic location based on browser/system timezone.
+ */
+function tryTimezoneHeuristicLocation() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (tz === 'Africa/Cairo' || /Cairo|Egypt/i.test(tz)) {
+      return { ...CAIRO_LOCATION, source: 'timezone' };
+    }
+    if (tz === 'Asia/Riyadh') return { ...MECCA_LOCATION, source: 'timezone' };
+    if (tz === 'Asia/Dubai') return { ...CITY_PRESETS.dubai, source: 'timezone' };
+    if (tz === 'Asia/Kuwait') return { ...CITY_PRESETS.kuwait, source: 'timezone' };
+    if (tz === 'Asia/Jerusalem' || tz === 'Asia/Gaza') return { ...CITY_PRESETS.jerusalem, source: 'timezone' };
+    if (tz === 'Africa/Casablanca') return { ...CITY_PRESETS.casablanca, source: 'timezone' };
+    if (tz === 'Europe/Istanbul') return { ...CITY_PRESETS.istanbul, source: 'timezone' };
+  } catch (_) {}
+  return null;
+}
+
+/**
+ * Enrich detected location with Arabic city/country labels and timezone.
+ */
+function enrichLocation(loc) {
+  if (!loc) return DEFAULT_LOCATION;
+  const inEgypt = isEgyptLocation(loc);
+
+  let city = loc.city;
+  let country = loc.country;
+  let timezone = loc.timezone;
+
+  if (inEgypt) {
+    country = 'مصر';
+    timezone = timezone || 'Africa/Cairo';
+    if (!city || city === 'detected') {
+      const lat = Number(loc.latitude);
+      const lon = Number(loc.longitude);
+      // Nearest city approximation
+      if (Math.abs(lat - 31.2) < 0.3 && Math.abs(lon - 29.9) < 0.4) city = 'الإسكندرية';
+      else if (Math.abs(lat - 30.0) < 0.2 && Math.abs(lon - 31.2) < 0.2) city = 'الجيزة والدقي';
+      else city = 'القاهرة';
+    }
+  }
+
+  return {
+    latitude: Number(loc.latitude),
+    longitude: Number(loc.longitude),
+    city: city || (inEgypt ? 'القاهرة' : 'مكة المكرمة'),
+    country: country || (inEgypt ? 'مصر' : 'السعودية'),
+    timezone: timezone || (inEgypt ? 'Africa/Cairo' : 'Asia/Riyadh'),
+    isEgypt: inEgypt,
+    source: loc.source || 'auto',
+  };
+}
+
+/**
+ * Detect user location with multi-tier fallback (GPS -> IP -> Timezone -> Default).
+ */
+export async function detectUserLocation(force = false) {
+  if (!force) {
+    const stored = await storageLocalGet(['savedLocation', 'userLocationSetManually']);
+    if (stored.savedLocation && (stored.userLocationSetManually || !isDefaultMakkah(stored.savedLocation))) {
+      userLocation = stored.savedLocation;
+      return userLocation;
+    }
+  }
+
+  // 1. Device GPS
+  let loc = await tryGpsLocation(3500);
+
+  // 2. IP-based location via WeatherAPI
+  if (!loc) {
+    loc = await tryWeatherApiIpLocation();
+  }
+
+  // 3. Timezone heuristic
+  if (!loc) {
+    loc = tryTimezoneHeuristicLocation();
+  }
+
+  // 4. Default fallback: Cairo for Egypt context, or Makkah
+  if (!loc) {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    loc = (/Cairo|Egypt/i.test(tz) || -new Date().getTimezoneOffset() === 120) ? CAIRO_LOCATION : MECCA_LOCATION;
+  }
+
+  const enriched = enrichLocation(loc);
+  userLocation = enriched;
+
+  // Auto-switch to Egyptian Survey (Method 5) when Egypt is detected
+  if (enriched.isEgypt && (!userExplicitlyChoseMethod || calculationMethod === 4)) {
+    calculationMethod = 5;
+    await storageLocalSet({ calculationMethod: 5 });
+  }
+
+  await storageLocalSet({
+    savedLocation: enriched,
+    userLocationSetManually: false,
+  });
+
+  return enriched;
+}
+
+// ─── API & Prayer Calculation ───────────────────────────────────────────────
+
+/**
+ * Fetch prayer times from the Aladhan API with proper timezone and DST parameters.
+ */
+async function fetchPrayerTimes(location, method, dst = dstMode) {
+  const loc = location || userLocation || DEFAULT_LOCATION;
+  const inEgypt = isEgyptLocation(loc);
+
+  let m = method !== undefined ? method : calculationMethod;
+  if (inEgypt && m === 4 && !userExplicitlyChoseMethod) {
+    m = 5;
+    calculationMethod = 5;
+  }
+
+  const dateStr = getTodayDateString();
+  const lat = loc.latitude;
+  const lng = loc.longitude;
+  const tz = loc.timezone || (inEgypt ? 'Africa/Cairo' : 'Asia/Riyadh');
+  const school = currentSchool;
+
+  const url = `${ALADHAN_API}/${dateStr}?latitude=${lat}&longitude=${lng}&method=${m}&school=${school}&timezonestring=${encodeURIComponent(tz)}`;
 
   try {
     const response = await fetch(url);
@@ -190,7 +458,6 @@ async function fetchPrayerTimes(location, method) {
     }
 
     const data = await response.json();
-
     if (data.code !== 200 || !data.data) {
       throw new Error('Unexpected Aladhan API response');
     }
@@ -198,15 +465,23 @@ async function fetchPrayerTimes(location, method) {
     const timings = data.data.timings;
     const hijri = data.data.date.hijri;
 
+    // Calculate DST / winter-summer shift
+    dstShiftMinutes = getDstShiftMinutes(loc, dst);
+
     // Build structured prayer times
     const times = {};
     for (const name of PRAYER_NAMES) {
+      const rawApiTime = timings[name];
+      const adjustedTime = shiftTimeString(rawApiTime, dstShiftMinutes);
+
       times[name] = {
         name,
         nameAr: PRAYER_NAMES_AR[name],
-        time: timings[name],
-        formatted: formatTime(timings[name]),
-        date: parseTimeToDate(timings[name]),
+        time: adjustedTime,
+        raw: adjustedTime,
+        rawApiTime,
+        formatted: formatTime(adjustedTime),
+        date: parseTimeToDate(adjustedTime),
       };
     }
 
@@ -228,7 +503,14 @@ async function fetchPrayerTimes(location, method) {
       designation: hijri.designation?.abbreviated || 'AH',
     };
 
-    return { times, hijri: hijriObj, rawTimings: timings };
+    return {
+      times,
+      hijri: hijriObj,
+      rawTimings: timings,
+      dstShiftMinutes,
+      dstMode: dst,
+      location: loc,
+    };
   } catch (error) {
     console.error('Athar Tab – Failed to fetch prayer times:', error.message);
     return null;
@@ -247,6 +529,9 @@ async function cachePrayerData(data) {
       cachedPrayerTimes: data.times,
       cachedHijriDate: data.hijri,
       prayerCacheDate: getTodayDateString(),
+      dstShiftMinutes,
+      dstMode,
+      prayerTimezone: data.location?.timezone || 'Africa/Cairo',
     });
   } catch (error) {
     console.error('Athar Tab – Failed to cache prayer data:', error.message);
@@ -254,23 +539,41 @@ async function cachePrayerData(data) {
 }
 
 /**
- * Load cached prayer data if it is from today.
+ * Load cached prayer data if from today and matches current DST/location.
  */
 async function loadCachedPrayerData() {
   try {
-    const result = await storageLocalGet(['cachedPrayerTimes', 'cachedHijriDate', 'prayerCacheDate']);
+    const result = await storageLocalGet([
+      'cachedPrayerTimes',
+      'cachedHijriDate',
+      'prayerCacheDate',
+      'dstShiftMinutes',
+      'dstMode',
+      'savedLocation',
+    ]);
 
     if (!result.cachedPrayerTimes || result.prayerCacheDate !== getTodayDateString()) {
       return null;
     }
 
-    // Rebuild Date objects from cached times
+    // Verify location: do not use cached Mecca if user is in Egypt
+    if (isEgyptLocation(userLocation) && isDefaultMakkah(result.savedLocation)) {
+      return null;
+    }
+
+    // Check if DST mode changed
+    if (result.dstMode !== undefined && result.dstMode !== dstMode) {
+      return null;
+    }
+
     const times = result.cachedPrayerTimes;
     for (const name of PRAYER_NAMES) {
       if (times[name]) {
         times[name].date = parseTimeToDate(times[name].time);
       }
     }
+
+    dstShiftMinutes = result.dstShiftMinutes || 0;
 
     return {
       times,
@@ -285,29 +588,37 @@ async function loadCachedPrayerData() {
 // ─── Prayer Time Queries ─────────────────────────────────────────────────────
 
 /**
- * Get today's prayer times.
+ * Get today's prayer times. Returns array with named keys (times.Fajr = '04:51').
  */
-function getPrayerTimes() {
+export function getPrayerTimes() {
   if (!prayerTimes) return null;
 
-  return PRAYER_NAMES.map((name) => ({
+  const arr = PRAYER_NAMES.map((name) => ({
     name,
     nameAr: PRAYER_NAMES_AR[name],
     time: prayerTimes[name] ? prayerTimes[name].formatted : '--:--',
     raw: prayerTimes[name] ? prayerTimes[name].time : null,
   }));
+
+  // Attach named properties so both array and object indexing work (times.Fajr / times.fajr)
+  for (const name of PRAYER_NAMES) {
+    if (prayerTimes[name]) {
+      arr[name] = prayerTimes[name].time;
+      arr[name.toLowerCase()] = prayerTimes[name].time;
+    }
+  }
+
+  return arr;
 }
 
 /**
  * Get the next upcoming prayer with countdown.
  */
-function getNextPrayer() {
+export function getNextPrayer() {
   if (!prayerTimes) return null;
 
   const now = new Date();
 
-  // Only check actual prayer times (exclude Sunrise for notification purposes,
-  // but include it in the next-prayer calculation for display)
   for (const name of PRAYER_NAMES) {
     const prayer = prayerTimes[name];
     if (!prayer || !prayer.date) continue;
@@ -320,6 +631,7 @@ function getNextPrayer() {
         name,
         nameAr: PRAYER_NAMES_AR[name],
         time: prayer.formatted,
+        rawTime: prayer.time,
         remainingSeconds: diffSeconds,
         secondsRemaining: diffSeconds,
         remainingFormatted: formatCountdown(diffSeconds),
@@ -339,6 +651,7 @@ function getNextPrayer() {
       name: 'Fajr',
       nameAr: PRAYER_NAMES_AR.Fajr,
       time: fajr.formatted,
+      rawTime: fajr.time,
       remainingSeconds: diffSeconds,
       secondsRemaining: diffSeconds,
       remainingFormatted: formatCountdown(diffSeconds),
@@ -350,9 +663,9 @@ function getNextPrayer() {
 }
 
 /**
- * Get the current prayer period (which prayer we are currently in).
+ * Get current prayer period.
  */
-function getCurrentPrayer() {
+export function getCurrentPrayer() {
   if (!prayerTimes) return null;
 
   const now = new Date();
@@ -367,11 +680,11 @@ function getCurrentPrayer() {
         name,
         nameAr: PRAYER_NAMES_AR[name],
         time: prayer.formatted,
+        rawTime: prayer.time,
       };
     }
   }
 
-  // If no prayer has started yet today, current period is Isha (from yesterday)
   if (!current) {
     return {
       name: 'Isha',
@@ -384,7 +697,7 @@ function getCurrentPrayer() {
 }
 
 /**
- * Local date key (YYYY-MM-DD) used to decide when the cached Hijri date expires.
+ * Local date key (YYYY-MM-DD).
  */
 function localDateKey(d = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -405,11 +718,9 @@ function formatHijri(h) {
 }
 
 /**
- * Fetch the live Hijri date from the Aladhan Islamic Calendar API
- * (https://api.aladhan.com/v1/gToH/{DD-MM-YYYY}). Cached once per local day.
- * Falls back to the cache, then to the offline Umm Al-Qura algorithm.
+ * Fetch fresh Hijri date.
  */
-async function fetchFreshHijriDate(force = false) {
+export async function fetchFreshHijriDate(force = false) {
   const now = new Date();
   const key = localDateKey(now);
 
@@ -437,15 +748,14 @@ async function fetchFreshHijriDate(force = false) {
     console.warn('Athar TAB: live Hijri date unavailable, using fallback:', e.message);
   }
 
-  // Never trust a stale in-memory value from a previous day
   hijriDate = null;
   return getHijriDate();
 }
 
 /**
- * Get the formatted Hijri date (always returns a clean display string).
+ * Get formatted Hijri date.
  */
-function getHijriDate(lang = 'ar') {
+export function getHijriDate(lang = 'ar') {
   if (lang !== 'ar') {
     try {
       const now = new Date();
@@ -458,7 +768,7 @@ function getHijriDate(lang = 'ar') {
       }).format(now);
       return `${weekday}, ${dateStr}`;
     } catch {
-      // fallback to Arabic
+      // fallback
     }
   }
 
@@ -468,7 +778,6 @@ function getHijriDate(lang = 'ar') {
     return `${hijriDate.weekdayAr ? hijriDate.weekdayAr + '، ' : ''}${hijriDate.day || ''} ${hijriDate.monthAr || ''} ${hijriDate.year || ''} هـ`.trim();
   }
 
-  // Native algorithmic offline fallback (Dynamic Umm Al-Qura)
   try {
     const now = new Date();
     const weekday = new Intl.DateTimeFormat('ar-SA', { weekday: 'long' }).format(now);
@@ -485,11 +794,7 @@ function getHijriDate(lang = 'ar') {
 
 // ─── Background Alarms Coordination ──────────────────────────────────────────
 
-/**
- * Notify the background service worker to schedule or refresh prayer alarms.
- * All alarm creation & background Azan audio are centralized in background.js.
- */
-function notifyBackgroundAlarms() {
+export function notifyBackgroundAlarms() {
   try {
     if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.sendMessage) {
       chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' }).catch(() => {});
@@ -497,32 +802,28 @@ function notifyBackgroundAlarms() {
   } catch (_) {}
 }
 
-function handleAlarm() {
-  // Legacy stub: All alarm handling is centralized in background service worker
+export function handleAlarm() {
+  // handled in background.js
 }
 
-// ─── Settings ────────────────────────────────────────────────────────────────
+// ─── Settings Controls ───────────────────────────────────────────────────────
 
 /**
- * Change the calculation method and re-fetch prayer times.
+ * Change calculation method and refresh prayer times.
  */
-async function setCalculationMethod(methodId) {
+export async function setCalculationMethod(methodId) {
   const found = CALCULATION_METHODS.find((m) => m.id === methodId);
-  if (!found) {
-    console.warn('Athar Tab – Unknown calculation method ID:', methodId);
-    return null;
-  }
+  if (!found) return null;
 
   calculationMethod = methodId;
+  userExplicitlyChoseMethod = true;
   try {
-    await storageLocalSet({ calculationMethod: methodId });
+    await storageLocalSet({ calculationMethod: methodId, userExplicitlyChoseMethod: true });
   } catch (error) {
     console.error('Athar Tab – Failed to save calculation method:', error.message);
   }
 
-  // Re-fetch with new method
-  const location = userLocation || DEFAULT_LOCATION;
-  const result = await fetchPrayerTimes(location, methodId);
+  const result = await fetchPrayerTimes(userLocation, methodId, dstMode);
   if (result) {
     prayerTimes = result.times;
     hijriDate = result.hijri;
@@ -530,14 +831,13 @@ async function setCalculationMethod(methodId) {
     notifyBackgroundAlarms();
     return getPrayerTimes();
   }
-
   return null;
 }
 
 /**
- * Change the Asr calculation school (0: Shafi/Hanbali/Maliki, 1: Hanafi).
+ * Change Asr calculation school (0: Shafi/Hanbali/Maliki, 1: Hanafi).
  */
-async function setMadhab(madhab) {
+export async function setMadhab(madhab) {
   currentSchool = (madhab === 'hanafi' || madhab === 1) ? 1 : 0;
   try {
     await storageLocalSet({ prayerMadhab: madhab });
@@ -545,8 +845,7 @@ async function setMadhab(madhab) {
     console.error('Athar Tab – Failed to save prayer madhab:', error.message);
   }
 
-  const location = userLocation || DEFAULT_LOCATION;
-  const result = await fetchPrayerTimes(location, calculationMethod);
+  const result = await fetchPrayerTimes(userLocation, calculationMethod, dstMode);
   if (result) {
     prayerTimes = result.times;
     hijriDate = result.hijri;
@@ -554,24 +853,93 @@ async function setMadhab(madhab) {
     notifyBackgroundAlarms();
     return getPrayerTimes();
   }
-
   return null;
 }
 
 /**
- * Get calculation methods list.
+ * Change daylight saving / winter-summer adjustment mode ('auto' | 'winter' | 'summer' | 'plus1' | 'minus1').
  */
-function getCalculationMethods() {
+export async function setDstMode(mode) {
+  dstMode = mode || 'auto';
+  try {
+    await storageLocalSet({ dstMode });
+    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync) {
+      chrome.storage.sync.get(['settings'], (res) => {
+        const s = res?.settings || {};
+        s.dstMode = mode;
+        chrome.storage.sync.set({ settings: s });
+      });
+    }
+  } catch (err) {
+    console.warn('Athar Tab – Failed to save dstMode:', err.message);
+  }
+
+  const result = await fetchPrayerTimes(userLocation, calculationMethod, dstMode);
+  if (result) {
+    prayerTimes = result.times;
+    hijriDate = result.hijri;
+    await cachePrayerData(result);
+    notifyBackgroundAlarms();
+    return getPrayerTimes();
+  }
+  return null;
+}
+
+export function getDstMode() {
+  return dstMode;
+}
+
+export function getDstShift() {
+  return dstShiftMinutes;
+}
+
+/**
+ * Select a preset city (e.g. 'cairo', 'giza', 'alexandria', 'makkah', etc.).
+ */
+export async function setLocationPreset(presetKey) {
+  const preset = CITY_PRESETS[presetKey];
+  if (!preset) return null;
+
+  const loc = {
+    latitude: preset.latitude,
+    longitude: preset.longitude,
+    city: preset.name,
+    country: preset.country,
+    timezone: preset.timezone,
+    presetKey,
+    isEgypt: preset.country === 'مصر',
+  };
+
+  userLocation = loc;
+  if (preset.method && !userExplicitlyChoseMethod) {
+    calculationMethod = preset.method;
+    await storageLocalSet({ calculationMethod: preset.method });
+  }
+
+  await storageLocalSet({
+    savedLocation: loc,
+    userLocationSetManually: true,
+  });
+
+  const result = await fetchPrayerTimes(loc, calculationMethod, dstMode);
+  if (result) {
+    prayerTimes = result.times;
+    hijriDate = result.hijri;
+    await cachePrayerData(result);
+    notifyBackgroundAlarms();
+    return getPrayerTimes();
+  }
+  return null;
+}
+
+export function getCalculationMethods() {
   return CALCULATION_METHODS.map((m) => ({
     ...m,
     active: m.id === calculationMethod,
   }));
 }
 
-/**
- * Set time format preference.
- */
-async function setTimeFormat(is24h) {
+export async function setTimeFormat(is24h) {
   use24hFormat = is24h;
   try {
     await storageLocalSet({ use24hFormat: is24h });
@@ -579,7 +947,6 @@ async function setTimeFormat(is24h) {
     console.error('Athar Tab – Failed to save time format:', error.message);
   }
 
-  // Re-format existing prayer times
   if (prayerTimes) {
     for (const name of PRAYER_NAMES) {
       if (prayerTimes[name]) {
@@ -590,16 +957,22 @@ async function setTimeFormat(is24h) {
 }
 
 /**
- * Load user preferences.
+ * Load user preferences from storage.
  */
 async function loadPreferences() {
   try {
     const result = await storageLocalGet([
       'calculationMethod',
+      'userExplicitlyChoseMethod',
       'use24hFormat',
       'savedLocation',
       'prayerMadhab',
+      'dstMode',
     ]);
+
+    if (result.userExplicitlyChoseMethod) {
+      userExplicitlyChoseMethod = true;
+    }
 
     if (result.prayerMadhab !== undefined) {
       currentSchool = (result.prayerMadhab === 'hanafi' || result.prayerMadhab === 1) ? 1 : 0;
@@ -614,6 +987,10 @@ async function loadPreferences() {
       use24hFormat = result.use24hFormat;
     }
 
+    if (result.dstMode !== undefined) {
+      dstMode = result.dstMode;
+    }
+
     if (result.savedLocation) {
       userLocation = result.savedLocation;
     }
@@ -625,29 +1002,34 @@ async function loadPreferences() {
 // ─── Initialization ──────────────────────────────────────────────────────────
 
 /**
- * Initialize the Prayer Times module.
- * Loads preferences, gets location, fetches or loads cached times.
+ * Initialize Prayer Times module.
+ * Automatically resolves user location (GPS + IP), handles Winter/Summer time,
+ * fetches timings, and coordinates alarms.
  */
-async function initPrayer() {
+export async function initPrayer() {
   await loadPreferences();
 
-  // Try cached data first for instant 0ms display
+  // If savedLocation is the old default Makkah, automatically re-detect so Egyptian users get their real location
+  if (!userLocation || isDefaultMakkah(userLocation)) {
+    userLocation = await detectUserLocation(true);
+  }
+
+  // Auto-detect method for Egypt if user hasn't explicitly customized
+  if (isEgyptLocation(userLocation) && (!userExplicitlyChoseMethod || calculationMethod === 4)) {
+    calculationMethod = 5; // Egyptian Survey
+  }
+
+  // Try cached data first for 0ms render
   const cached = await loadCachedPrayerData();
   if (cached) {
     prayerTimes = cached.times;
     hijriDate = cached.hijri;
 
-    // Refresh in background if location or alarms need updating, without blocking UI
+    // Background verify in case location/DST shifted
     (async () => {
       try {
-        if (!userLocation) {
-          userLocation = await getUserLocation();
-          await storageLocalSet({ savedLocation: userLocation });
-        }
         notifyBackgroundAlarms();
-      } catch (err) {
-        // silent background failure
-      }
+      } catch (_) {}
     })();
 
     return {
@@ -655,29 +1037,19 @@ async function initPrayer() {
       hijriDate: getHijriDate(),
       nextPrayer: getNextPrayer(),
       currentPrayer: getCurrentPrayer(),
+      location: userLocation,
+      dstShiftMinutes,
+      dstMode,
     };
   }
 
-  // Get user location (use saved if available)
-  if (!userLocation) {
-    userLocation = await getUserLocation();
-    try {
-      await storageLocalSet({ savedLocation: userLocation });
-    } catch (error) {
-      console.error('Athar Tab – Failed to save location:', error.message);
-    }
-  }
-
-  // Fetch fresh data from API
-  const result = await fetchPrayerTimes(userLocation, calculationMethod);
+  // Fetch fresh data from Aladhan API
+  const result = await fetchPrayerTimes(userLocation, calculationMethod, dstMode);
   if (result) {
     prayerTimes = result.times;
     hijriDate = result.hijri;
     await cachePrayerData(result);
     notifyBackgroundAlarms();
-  } else if (!cached) {
-    // No API data and no cache – we have no prayer times
-    console.warn('Athar Tab – Unable to load prayer times (offline and no cache).');
   }
 
   return {
@@ -685,10 +1057,13 @@ async function initPrayer() {
     hijriDate: getHijriDate(),
     nextPrayer: getNextPrayer(),
     currentPrayer: getCurrentPrayer(),
+    location: userLocation,
+    dstShiftMinutes,
+    dstMode,
   };
 }
 
-// ─── Exports ─────────────────────────────────────────────────────────────────
+// ─── Export Object ───────────────────────────────────────────────────────────
 
 const PrayerModule = {
   initPrayer,
@@ -699,10 +1074,17 @@ const PrayerModule = {
   fetchFreshHijriDate,
   setCalculationMethod,
   setMadhab,
+  setDstMode,
+  getDstMode,
+  getDstShift,
+  setLocationPreset,
+  detectUserLocation,
+  isEgyptLocation,
   getCalculationMethods,
   setTimeFormat,
   formatCountdown,
   handleAlarm,
+  CITY_PRESETS,
   PRAYER_NAMES,
   PRAYER_NAMES_AR,
   CALCULATION_METHODS,
@@ -711,23 +1093,5 @@ const PrayerModule = {
 if (typeof window !== 'undefined') {
   window.PrayerModule = PrayerModule;
 }
-
-export {
-  initPrayer,
-  getPrayerTimes,
-  getNextPrayer,
-  getCurrentPrayer,
-  getHijriDate,
-  fetchFreshHijriDate,
-  setCalculationMethod,
-  setMadhab,
-  getCalculationMethods,
-  setTimeFormat,
-  formatCountdown,
-  handleAlarm,
-  PRAYER_NAMES,
-  PRAYER_NAMES_AR,
-  CALCULATION_METHODS,
-};
 
 export default PrayerModule;
