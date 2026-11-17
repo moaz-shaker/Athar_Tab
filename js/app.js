@@ -3318,7 +3318,7 @@ class AtharApp {
     const results = document.getElementById('manual-city-results');
     if (!countrySel || !cityInput || !results) return;
 
-    const CODES = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
+    const CODES = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
     const TXT = {
       ar: ['كل الدول', 'ابحث عن مدينتك…', 'لا توجد نتائج', 'تعذّر الاتصال بخدمة البحث، تحقق من الإنترنت', 'إضافة موقع يدوياً (أي دولة ومدينة في العالم)'],
       en: ['All countries', 'Search your city…', 'No results', 'Search service unreachable, check your connection', 'Add location manually (any country & city)'],
@@ -3331,6 +3331,12 @@ class AtharApp {
       ru: ['Все страны', 'Найдите свой город…', 'Нет результатов', 'Служба поиска недоступна', 'Добавить местоположение вручную']
     };
     const lang = () => SettingsModule.getSetting('uiLanguage') || 'ar';
+    const PALESTINE = { ar: 'فلسطين', en: 'Palestine', fr: 'Palestine', tr: 'Filistin', ur: 'فلسطین', id: 'Palestina', es: 'Palestina', de: 'Palästina', ru: 'Палестина' };
+    // All territory in the region is presented as Palestine
+    const countryLabel = (code, fallback) => {
+      if (code === 'IL' || code === 'PS') return PALESTINE[lang()] || PALESTINE.en;
+      return fallback || '';
+    };
     const tx = (i) => (TXT[lang()] || TXT.en)[i];
 
     const fillCountries = () => {
@@ -3338,7 +3344,7 @@ class AtharApp {
       let names;
       try { names = new Intl.DisplayNames([l], { type: 'region' }); } catch (_) { names = null; }
       const prev = countrySel.value;
-      const opts = CODES.map((c) => ({ c, n: (names && names.of(c)) || c }))
+      const opts = CODES.map((c) => ({ c, n: c === 'PS' ? (PALESTINE[l] || PALESTINE.en) : ((names && names.of(c)) || c) }))
         .sort((a, b) => a.n.localeCompare(b.n, l));
       countrySel.textContent = '';
       const all = document.createElement('option');
@@ -3365,14 +3371,17 @@ class AtharApp {
       if (q.length < 2) { results.hidden = true; return; }
       const mine = ++seq;
       const code = countrySel.value;
-      const url = 'https://geocoding-api.open-meteo.com/v1/search?count=15&format=json&language=' + encodeURIComponent(lang())
-        + '&name=' + encodeURIComponent(q) + (code ? '&countryCode=' + code : '');
+      const mk = (cc) => 'https://geocoding-api.open-meteo.com/v1/search?count=15&format=json&language=' + encodeURIComponent(lang())
+        + '&name=' + encodeURIComponent(q) + (cc ? '&countryCode=' + cc : '');
       try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
+        const urls = code === 'PS' ? [mk('PS'), mk('IL')] : [mk(code)];
+        const datas = await Promise.all(urls.map(async (u) => {
+          const res = await fetch(u);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        }));
         if (mine !== seq) return;
-        const list = (data.results || []).filter((r) => r.latitude != null && r.timezone);
+        const list = datas.flatMap((d) => d.results || []).filter((r) => r.latitude != null && r.timezone);
         if (!list.length) { showMsg(tx(2)); return; }
         results.textContent = '';
         list.forEach((r) => {
@@ -3380,7 +3389,7 @@ class AtharApp {
           b.type = 'button';
           b.textContent = r.name;
           const sm = document.createElement('small');
-          sm.textContent = [r.admin1, r.country].filter(Boolean).join('، ');
+          sm.textContent = [r.country_code === 'IL' || r.country_code === 'PS' ? '' : r.admin1, countryLabel(r.country_code, r.country)].filter(Boolean).join('، ');
           b.appendChild(sm);
           b.addEventListener('click', () => choose(r));
           results.appendChild(b);
@@ -3397,12 +3406,12 @@ class AtharApp {
       cityInput.value = '';
       await PrayerModule.setCustomLocation({
         latitude: r.latitude, longitude: r.longitude, city: r.name,
-        country: r.country || '', countryCode: r.country_code, timezone: r.timezone
+        country: countryLabel(r.country_code, r.country), countryCode: r.country_code === 'IL' ? 'PS' : r.country_code, timezone: r.timezone
       });
       await SettingsModule.updateSettings({
         latitude: r.latitude,
         longitude: r.longitude,
-        locationName: r.country ? (r.name + ' (' + r.country + ')') : r.name,
+        locationName: countryLabel(r.country_code, r.country) ? (r.name + ' (' + countryLabel(r.country_code, r.country) + ')') : r.name,
         cityPreset: 'custom'
       });
       if (citySelect) citySelect.value = 'custom';
@@ -4542,7 +4551,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.16'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.17'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
