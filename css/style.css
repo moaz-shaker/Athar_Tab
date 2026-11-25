@@ -291,17 +291,6 @@ input[type="checkbox"] {
   overflow: hidden;
 }
 
-/* Islamic Geometric Arabesque Pattern Overlay */
-.background-pattern {
-  position: absolute;
-  inset: -20px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.2' stroke-opacity='0.04'%3E%3Cpath d='M40 0 L52 28 L80 40 L52 52 L40 80 L28 52 L0 40 L28 28 Z'/%3E%3Cpath d='M40 14 L49 31 L66 40 L49 49 L40 66 L31 49 L14 40 L31 31 Z'/%3E%3Ccircle cx='40' cy='40' r='18'/%3E%3Ccircle cx='40' cy='40' r='6'/%3E%3Cpath d='M0 0 L15 15 M80 0 L65 15 M80 80 L65 65 M0 80 L15 65'/%3E%3Cpath d='M0 40 L12 40 M68 40 L80 40 M40 0 L40 12 M40 68 L40 80'/%3E%3C/g%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 80px 80px;
-  pointer-events: none;
-  z-index: 1;
-}
-
 /* Dynamic Ambient Glow centered behind the main Quran card */
 .background-ambient-glow {
   position: absolute;
@@ -2905,11 +2894,6 @@ input[type="checkbox"] {
 
 [data-theme-mode="light"] .background-layer {
   background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%);
-}
-
-[data-theme-mode="light"] .background-pattern {
-  opacity: 0.05;
-  filter: invert(1);
 }
 
 [data-theme-mode="light"] .background-overlay {
@@ -6397,18 +6381,6 @@ html[dir="ltr"] .theme-select-wrap .theme-option { text-align: left; }
 @media (hover: hover) { .quran-arabic .qw:hover { background: color-mix(in srgb, var(--color-accent) 18%, transparent); } }
 
 /* Prayer row: eye toggle + names-only (compact) mode */
-.prayer-times-toggle {
-  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none;
-  border-radius: 50%; cursor: pointer; color: var(--color-text-muted);
-  background: var(--glass-bg); border: 1px solid var(--glass-border);
-  transition: color .2s, border-color .2s, transform .2s, background .2s;
-}
-.prayer-times-toggle:hover { color: var(--color-accent); border-color: var(--color-accent); transform: translateY(-1px); }
-.prayer-times-toggle:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.prayer-times-toggle svg { width: 18px; height: 18px; }
-.prayer-times-toggle .pt-eye-off { display: none; }
-.prayer-times-row.names-only .prayer-times-toggle .pt-eye-on { display: none; }
-.prayer-times-row.names-only .prayer-times-toggle .pt-eye-off { display: block; }
 .prayer-times-row.names-only .prayer-time { display: none; }
 .prayer-times-row.names-only .prayer-time-card { min-width: 84px; padding: var(--spacing-sm) var(--spacing-md); }
 .prayer-times-row.names-only .prayer-name { font-size: .92rem; }
@@ -6451,5 +6423,90 @@ html[dir="ltr"] .theme-select-wrap .theme-option { text-align: left; }
 
 /* Prayer row: hide the prayer names (times + icons only) */
 .prayer-times-row.times-only .prayer-name { display: none; }
-.prayer-times-toggle .pn-glyph { font-family: var(--font-arabic-ui); font-weight: 700; font-size: 15px; line-height: 1; }
-.prayer-times-row.times-only #btn-prayer-names-toggle { color: var(--color-text-muted); text-decoration: line-through; }
+
+/* Prayer cards: reveal full details on hover / keyboard focus when a part is hidden */
+.prayer-time-card { position: relative; }
+.prayer-time-card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.prayer-time-card[data-tip]:hover::after,
+.prayer-time-card[data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+  padding: 6px 14px; white-space: nowrap; z-index: 30; pointer-events: none;
+  font-family: var(--font-arabic-ui); font-size: .85rem; font-weight: 600; direction: rtl;
+  color: var(--color-text-primary); background: var(--color-bg-primary);
+  border: 1px solid var(--color-accent); border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, .4);
+  animation: fadeIn .15s ease-out both;
+}
+
+/* Quick links: squared tiles with rounded borders */
+.quick-links-container { gap: 10px; }
+.quick-link-tile {
+  flex-direction: column; justify-content: center; gap: 7px;
+  width: 88px; height: 88px; padding: 10px 6px; border-radius: 22px; text-align: center;
+}
+.quick-link-icon-img { width: 32px; height: 32px; padding: 5px; border-radius: 11px; background: rgba(255, 255, 255, .10); }
+[data-theme-mode="light"] .quick-link-icon-img { background: rgba(15, 23, 42, .06); }
+.quick-link-icon-fallback { width: 32px; height: 32px; border-radius: 11px; font-size: 1rem; }
+.quick-link-title { max-width: 100%; font-size: .74rem; line-height: 1.25; }
+.quick-link-tile:focus-visible, .btn-add-quick-link:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.quick-link-delete { top: -6px; right: -6px; width: 20px; height: 20px; font-size: 13px; }
+.btn-add-quick-link { width: 88px; height: 88px; border-radius: 22px; font-size: 1.8rem; }
+@media (max-width: 520px) {
+  .quick-links-container { gap: 8px; }
+  .quick-link-tile, .btn-add-quick-link { width: 76px; height: 76px; border-radius: 18px; }
+  .quick-link-icon-img, .quick-link-icon-fallback { width: 28px; height: 28px; }
+}
+
+/* Optional top / bottom bars (Settings) */
+body.hide-header .top-bar { display: none; }
+body.hide-footer .bottom-bar { display: none; }
+.settings-float {
+  display: none; position: fixed; z-index: var(--z-topbar); left: 16px; bottom: 16px;
+  width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer;
+  color: var(--color-text-muted); background: var(--glass-bg); border: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  opacity: .55; transition: opacity .2s, color .2s, border-color .2s, transform .2s;
+}
+.settings-float svg { width: 20px; height: 20px; }
+.settings-float:hover, .settings-float:focus-visible { opacity: 1; color: var(--color-accent); border-color: var(--color-accent); transform: rotate(30deg); }
+.settings-float:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+body.hide-footer .settings-float { display: flex; }
+
+/* Quick links v2: small icon-only tiles, address on hover */
+.quick-links-container { gap: 8px; }
+.quick-link-tile {
+  width: 44px; height: 44px; padding: 0; gap: 0; border-radius: 14px;
+  align-items: center; justify-content: center; flex-direction: row;
+}
+.quick-link-icon-img { width: 26px; height: 26px; padding: 3px; border-radius: 8px; background: transparent; }
+[data-theme-mode="light"] .quick-link-icon-img { background: transparent; }
+.quick-link-icon-fallback { width: 26px; height: 26px; border-radius: 8px; font-size: .9rem; }
+.quick-link-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.btn-add-quick-link { width: 44px; height: 44px; border-radius: 14px; font-size: 1.4rem; }
+.quick-link-delete { top: -5px; right: -5px; width: 18px; height: 18px; font-size: 12px; }
+.quick-link-tile[data-tip]:hover::after,
+.quick-link-tile[data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 5px 12px; z-index: 40; pointer-events: none; direction: ltr;
+  font-family: var(--font-english); font-size: .78rem; font-weight: 500;
+  color: var(--color-text-primary); background: var(--color-bg-primary);
+  border: 1px solid var(--color-accent); border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, .4);
+  animation: fadeIn .15s ease-out both;
+}
+@media (max-width: 520px) {
+  .quick-link-tile, .btn-add-quick-link { width: 40px; height: 40px; border-radius: 12px; }
+}
+.reciter-trigger-text b { font-size: .9rem; }
+
+/* Footer now hosts the surah picker */
+.quran-footer .btn-surah-select { max-width: 200px; }
+.quran-footer .btn-surah-select #btn-select-surah-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Both names and times hidden: icon-only prayer cards (details on hover) */
+.prayer-times-row.names-only.times-only .prayer-time-card { min-width: 0; width: 54px; height: 54px; padding: 0; justify-content: center; border-radius: 16px; }
+.prayer-times-row.names-only.times-only .prayer-icon svg { width: 24px; height: 24px; }
+@media (max-width: 600px) {
+  .prayer-times-row.names-only.times-only .prayer-time-card { flex: 0 0 auto; width: 48px; height: 48px; }
+}

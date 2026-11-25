@@ -148,6 +148,8 @@ const UI_TRANSLATIONS = {
     labelShowPrayerBar: 'إظهار شريط مواقيت الصلاة',
     labelShowPrayerTimes: 'إظهار الساعة تحت أسماء الصلوات',
     labelShowPrayerNames: 'إظهار أسماء الصلوات',
+    labelShowHeader: 'إظهار الشريط العلوي (التاريخ والمظهر)',
+    labelShowFooter: 'إظهار الشريط السفلي (الصلوات والأزرار)',
     labelShowBismillah: 'إظهار البسملة في الآيات',
     labelShowWeather: 'إظهار حالة الطقس (Weather)',
     labelWeatherUnit: 'وحدة درجة الحرارة',
@@ -320,6 +322,8 @@ const UI_TRANSLATIONS = {
     labelShowPrayerBar: 'Show Prayer Times Bar',
     labelShowPrayerTimes: 'Show times under prayer names',
     labelShowPrayerNames: 'Show prayer names',
+    labelShowHeader: 'Show top bar (dates and theme)',
+    labelShowFooter: 'Show bottom bar (prayers and buttons)',
     labelShowBismillah: 'Show Bismillah in Verses',
     labelShowWeather: 'Show Weather Widget',
     labelWeatherUnit: 'Temperature Unit',
@@ -490,6 +494,8 @@ const UI_TRANSLATIONS = {
     labelShowPrayerBar: 'Afficher la barre des prières',
     labelShowPrayerTimes: 'Afficher les heures sous les noms',
     labelShowPrayerNames: 'Afficher les noms des prières',
+    labelShowHeader: 'Afficher la barre du haut',
+    labelShowFooter: 'Afficher la barre du bas',
     labelShowBismillah: 'Afficher la Basmala',
     labelShowWeather: 'Afficher la météo',
     labelWeatherUnit: 'Unité de température',
@@ -663,6 +669,8 @@ const UI_TRANSLATIONS = {
     labelShowPrayerBar: 'Vakit Çubuğunu Göster',
     labelShowPrayerTimes: 'Vakit saatlerini isimlerin altında göster',
     labelShowPrayerNames: 'Vakit isimlerini göster',
+    labelShowHeader: 'Üst çubuğu göster',
+    labelShowFooter: 'Alt çubuğu göster',
     labelShowBismillah: 'Besmeleyi Göster',
     labelShowWeather: 'Hava Durumunu Göster',
     labelWeatherUnit: 'Sıcaklık Birimi',
@@ -990,7 +998,6 @@ class AtharApp {
     search.placeholder = { ar: 'ابحث عن قارئ…', fr: 'Rechercher un récitateur…', tr: 'Kari ara…' }[lang] || 'Search reciter…';
     empty.textContent = { ar: 'لا توجد نتائج', fr: 'Aucun résultat', tr: 'Sonuç yok' }[lang] || 'No results';
     list.setAttribute('aria-label', T('labelReciter'));
-    document.getElementById('reciter-trigger-label').textContent = { ar: 'القارئ', fr: 'Récitateur', tr: 'Kari' }[lang] || 'Reciter';
 
     // Rebuild the rows from the Settings select (same groups and order)
     list.textContent = '';
@@ -3105,7 +3112,8 @@ class AtharApp {
     tile.className = 'quick-link-tile';
     tile.href = /^(https?|chrome):\/\//i.test(String(link.url || '')) ? link.url : '#';
     tile.rel = 'noreferrer';
-    tile.title = link.url;
+    // the full address shows as a small bubble on hover (CSS reads data-tip); no native tooltip
+    tile.dataset.tip = String(link.url || '').replace(/^https?:\/\//i, '').replace(/\/$/, '').slice(0, 70);
 
     let domain = '';
     try {
@@ -3142,6 +3150,7 @@ class AtharApp {
     title.className = 'quick-link-title';
     title.textContent = this.localizedQuickLinkTitle(link);
 
+    tile.setAttribute('aria-label', title.textContent || link.url);
     tile.append(img, fallback, title);
 
     if (source === 'recent' && link.tabId !== undefined) {
@@ -3460,32 +3469,32 @@ class AtharApp {
     this.updateAzkarProgress();
   }
 
+  /** Top bar / bottom bar visibility (Settings). A floating gear keeps Settings reachable when the bottom bar is hidden. */
+  applyBarsVisibility() {
+    const showHeader = SettingsModule.getSetting('showHeader') !== false;
+    const showFooter = SettingsModule.getSetting('showFooter') !== false;
+    document.body.classList.toggle('hide-header', !showHeader);
+    document.body.classList.toggle('hide-footer', !showFooter);
+    const h = document.getElementById('setting-show-header'); if (h) h.checked = showHeader;
+    const f = document.getElementById('setting-show-footer'); if (f) f.checked = showFooter;
+  }
+
   /** Names-only (compact) vs names + clock for the prayer row; the time stays available as a tooltip. */
   applyPrayerTimesVisibility() {
     const row = document.getElementById('prayer-times-row');
     if (!row) return;
-    let showTimes = SettingsModule.getSetting('showPrayerTimes') !== false;
-    let showNames = SettingsModule.getSetting('showPrayerNames') !== false;
-    if (!showTimes && !showNames) { showTimes = true; showNames = true; }
+    const showTimes = SettingsModule.getSetting('showPrayerTimes') !== false;
+    const showNames = SettingsModule.getSetting('showPrayerNames') !== false;
     row.classList.toggle('names-only', !showTimes);
     row.classList.toggle('times-only', !showNames);
-    const sync = (id, on, label) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.setAttribute('aria-pressed', String(on));
-      el.title = label;
-      el.setAttribute('aria-label', label);
-    };
-    sync('btn-prayer-times-toggle', showTimes, T('labelShowPrayerTimes'));
-    sync('btn-prayer-names-toggle', showNames, T('labelShowPrayerNames'));
     const stT = document.getElementById('setting-show-prayer-times'); if (stT) stT.checked = showTimes;
     const stN = document.getElementById('setting-show-prayer-names'); if (stN) stN.checked = showNames;
-    // the hidden part stays available as a tooltip on each card
+    // hovering / focusing a card reveals the full details (name + time) when something is hidden
     row.querySelectorAll('.prayer-time-card').forEach((card) => {
       const t = card.querySelector('.prayer-time')?.textContent.trim();
       const n = card.querySelector('.prayer-name')?.textContent.trim();
-      const tip = !showTimes ? t : (!showNames ? n : '');
-      if (tip) card.title = tip; else card.removeAttribute('title');
+      const tip = (!showTimes || !showNames) ? [n, t].filter(Boolean).join(' • ') : '';
+      if (tip) card.dataset.tip = tip; else delete card.dataset.tip;
     });
   }
 
@@ -3851,6 +3860,7 @@ class AtharApp {
     const prayerBar = document.getElementById('prayer-times-row');
     if (prayerBar) prayerBar.style.display = showPrayerBar ? '' : 'none';
     this.applyPrayerTimesVisibility();
+    this.applyBarsVisibility();
 
     const showBismillah = SettingsModule.getSetting('showBismillah') !== false;
     const bismillahEl = document.getElementById('quran-bismillah');
@@ -4374,6 +4384,8 @@ class AtharApp {
       { id: 'setting-show-prayer-bar', text: trans.labelShowPrayerBar },
       { id: 'setting-show-prayer-times', text: trans.labelShowPrayerTimes },
       { id: 'setting-show-prayer-names', text: trans.labelShowPrayerNames },
+      { id: 'setting-show-header', text: trans.labelShowHeader },
+      { id: 'setting-show-footer', text: trans.labelShowFooter },
       { id: 'setting-show-bismillah', text: trans.labelShowBismillah },
       { id: 'setting-show-weather', text: trans.labelShowWeather },
       { id: 'setting-show-quick-links', text: trans.labelShowQuickLinks },
@@ -5283,9 +5295,10 @@ class AtharApp {
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const latestItems = (lang === 'ar') ? [
-      { icon: '🙈', title: 'إخفاء أسماء الصلوات أو الساعة', desc: 'يمكنك إظهار الساعة فقط أو الأسماء فقط (لا يمكن إخفاء الاثنين معاً) من زرّين بجانب شريط الصلوات أو من الإعدادات.' },
-      { icon: '🧰', title: 'تذييل جديد لبطاقة الآية', desc: 'صار القارئ وحفظ الآية ومشاركتها في شريط واحد أنيق أسفل البطاقة، وقائمة القرّاء متاحة دائماً (وليس أثناء التلاوة فقط). وشارة حالة التلاوة صارت أوضح مع شريط تقدّم وحالة «جارٍ التحميل».' },
-      { icon: '👁️', title: 'أسماء الصلوات فقط أو مع الساعة', desc: 'زر العين بجانب شريط الصلوات (أو خيار في الإعدادات) يخفي الساعة ويُبقي أسماء الصلوات فقط بشكل مضغوط وأنيق، ويظهر الوقت عند تمرير الماوس. كما أُصلح خيار «إظهار شريط مواقيت الصلاة» ليعمل.' },
+      { icon: '🧰', title: 'تذييل جديد لبطاقة الآية', desc: 'صار القارئ واختيار السورة في شريط واحد أنيق أسفل البطاقة (وبقي «حفظ» و«مشاركة» مع أزرار الاستماع والتفسير)، وقائمة القرّاء متاحة دائماً (وليس أثناء التلاوة فقط). وشارة حالة التلاوة صارت أوضح مع شريط تقدّم وحالة «جارٍ التحميل».' },
+      { icon: '👁️', title: 'تحكّم في أسماء الصلوات والساعة', desc: 'من الإعدادات يمكنك إخفاء الساعة أو أسماء الصلوات ، ويمكنك إخفاء الاثنين لتبقى الأيقونات فقط. وعند تمرير الماوس على أي بطاقة صلاة تظهر التفاصيل كاملة. كما أُصلح خيار «إظهار شريط مواقيت الصلاة» ليعمل.' },
+      { icon: '🪟', title: 'أخفِ الشريط العلوي أو السفلي', desc: 'من الإعدادات يمكنك إخفاء الشريط العلوي (التاريخ) أو السفلي (الصلوات والأزرار) للحصول على صفحة أنظف. عند إخفاء السفلي يظهر زر إعدادات صغير في الزاوية حتى لا تفقد الوصول للإعدادات. وأُزيلت زخرفة الدوائر من الخلفية لمظهر أنقى.' },
+      { icon: '🔲', title: 'روابط سريعة أنيقة وصغيرة', desc: 'صارت الروابط السريعة أيقونات مربعة صغيرة بحواف مستديرة، وعند تمرير الماوس على أي أيقونة يظهر عنوان الموقع (الرابط).' },
       { icon: '👆', title: 'اضغط على أي كلمة في الآية', desc: 'اضغط على أي كلمة من الآية فتنتقل التلاوة بصوت القارئ إلى تلك الكلمة مباشرة، ويتبعها التفسير فيبقى مفتوحاً على نفس الآية ويُظهر الكلمة التي اخترتها. (توقيت الكلمات تقريبي).' },
       { icon: '🎙️', title: 'قائمة قرّاء عائمة بتصميم جديد', desc: 'قائمة القرّاء على بطاقة الآية صارت أنيقة ومنظمة: بحث فوري، مجموعات واضحة، علامة على القارئ الحالي وتنقّل بلوحة المفاتيح. عند اختيار قارئ يعود صوت الآية بصوته ويبقى التفسير على الآية.' },
       { icon: '🤲', title: 'أذكار بعد الصلاة والنوم', desc: 'تبويب جديد لأذكار ما بعد كل صلاة (التسبيح والتحميد والتكبير وآية الكرسي والمعوذات وغيرها) وتبويب لأذكار النوم والاستيقاظ. يفتح الذكر تلقائياً بعد الأذان بـ ٤٠ دقيقة.' },
@@ -5299,9 +5312,10 @@ class AtharApp {
       { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
-      { icon: '🙈', title: 'Hide prayer names or times', desc: 'Show only the times or only the names (never both hidden) with the two buttons beside the prayer row, or from Settings.' },
-      { icon: '🧰', title: 'New verse-card footer', desc: 'The reciter, Save and Share now sit in one tidy bar at the bottom of the card, and the reciter list is always available (not only while playing). The recitation status chip is clearer too, with a progress line and a “Loading” state.' },
-      { icon: '👁️', title: 'Prayer names only, or with times', desc: 'The eye button beside the prayer row (or a Settings option) hides the clock and keeps just the prayer names in a compact layout; the time shows on hover. The “Show prayer times bar” option now works too.' },
+      { icon: '🧰', title: 'New verse-card footer', desc: 'The reciter and the surah picker now sit in one tidy bar at the bottom of the card (Save and Share stay beside Listen and Tafseer), and the reciter list is always available (not only while playing). The recitation status chip is clearer too, with a progress line and a “Loading” state.' },
+      { icon: '👁️', title: 'Control prayer names and times', desc: 'In Settings you can hide the times and/or the prayer names (hide both to keep just the icons), and hovering any prayer card shows the full details. The “Show prayer times bar” option now works too.' },
+      { icon: '🪟', title: 'Hide the top or bottom bar', desc: 'In Settings you can hide the top bar (dates) or the bottom bar (prayers and buttons) for a cleaner page. When the bottom bar is hidden a small settings button appears in the corner so Settings is never out of reach. The circle pattern on the background is gone for a cleaner look.' },
+      { icon: '🔲', title: 'Small, tidy quick links', desc: 'Quick links are now small squared icons with rounded corners; hover any icon to see the site address (URL).' },
       { icon: '👆', title: 'Tap any word in the ayah', desc: 'Tap any word of the verse and the recitation jumps to it in the reciter’s voice. The tafseer follows: it stays open on the same ayah and shows the word you picked. (Word timing is approximate.)' },
       { icon: '🎙️', title: 'New floating reciter list', desc: 'The reciter list on the verse card is now clean and organized: instant search, clear groups, a check on the current reciter and keyboard navigation. Picking a reciter brings the ayah back in their voice and keeps the tafseer on it.' },
       { icon: '🤲', title: 'After-prayer and sleep azkar', desc: 'A new tab for the azkar after every prayer (tasbih, tahmid, takbir, Ayat al-Kursi, the protection surahs and more) and one for sleep and waking. It opens automatically for 40 minutes after each adhan.' },
@@ -6472,21 +6486,33 @@ class AtharApp {
       });
     }
 
-    // Prayer row: show times and/or names (at least one stays visible). Settings switches + eye buttons on the row.
+    // Prayer row: show or hide the times and the names independently (hide both = icons only). Settings only.
     const togglePrayerTimes = document.getElementById('setting-show-prayer-times');
     const togglePrayerNames = document.getElementById('setting-show-prayer-names');
-    const setPrayerParts = async (times, names) => {
-      if (!times && !names) { times = true; names = true; } // never hide both
-      await SettingsModule.setSetting('showPrayerTimes', times);
-      await SettingsModule.setSetting('showPrayerNames', names);
-      this.applyPrayerTimesVisibility();
+    let prayerPartsChain = Promise.resolve(); // saves run in order so rapid changes can't interleave
+    const setPrayerParts = (times, names) => {
+      prayerPartsChain = prayerPartsChain.then(async () => {
+        await SettingsModule.setSetting('showPrayerTimes', times);
+        await SettingsModule.setSetting('showPrayerNames', names);
+        this.applyPrayerTimesVisibility();
+      }).catch(() => {});
+      return prayerPartsChain;
     };
     const curTimes = () => SettingsModule.getSetting('showPrayerTimes') !== false;
     const curNames = () => SettingsModule.getSetting('showPrayerNames') !== false;
-    togglePrayerTimes?.addEventListener('change', (e) => setPrayerParts(e.target.checked, curNames() || !e.target.checked));
-    togglePrayerNames?.addEventListener('change', (e) => setPrayerParts(curTimes() || !e.target.checked, e.target.checked));
-    document.getElementById('btn-prayer-times-toggle')?.addEventListener('click', () => setPrayerParts(!curTimes(), curNames() || curTimes()));
-    document.getElementById('btn-prayer-names-toggle')?.addEventListener('click', () => setPrayerParts(curTimes() || curNames(), !curNames()));
+    [['setting-show-header', 'showHeader'], ['setting-show-footer', 'showFooter']].forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.checked = SettingsModule.getSetting(key) !== false;
+      el.addEventListener('change', async (e) => {
+        await SettingsModule.setSetting(key, e.target.checked);
+        this.applyBarsVisibility();
+      });
+    });
+    document.getElementById('btn-settings-float')?.addEventListener('click', () => this.openPanel('settings-panel'));
+    this.applyBarsVisibility();
+    togglePrayerTimes?.addEventListener('change', (e) => setPrayerParts(e.target.checked, curNames()));
+    togglePrayerNames?.addEventListener('change', (e) => setPrayerParts(curTimes(), e.target.checked));
     this.applyPrayerTimesVisibility();
 
     // Show Bismillah toggle

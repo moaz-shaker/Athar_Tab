@@ -25,6 +25,8 @@ const DEFAULT_SETTINGS = {
   showPrayerBar: true,
   showPrayerTimes: true,
   showPrayerNames: true,
+  showHeader: true,
+  showFooter: true,
   showBismillah: true,
   showWeather: true,
   weatherUnit: 'c', // 'c' or 'f'
