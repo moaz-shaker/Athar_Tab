@@ -2867,6 +2867,7 @@ class AtharApp {
         this.streamPlayer = new SurahStreamPlayer({
           ...this.playerOptions,
           getStreamConfig: () => QuranModule.getStreamConfig(SettingsModule.getSetting('reciter') || 'ar.alafasy'),
+          onBasmalahPhase: (on) => this.setBasmalahPlaying(on),
           getAyahWeights: async (surahNum) => {
             const meta = QuranModule.getSurah(surahNum);
             const total = meta ? meta.totalVerses : 0;
@@ -5308,7 +5309,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.35'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.36'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -5425,6 +5426,7 @@ class AtharApp {
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const latestItems = (lang === 'ar') ? [
+      { icon: '🔊', title: 'البسملة بصوت القارئ في بداية السورة', desc: 'عند عبدالرحمن مسعد وإسلام صبحي صار النص لا يسبق الصوت: تُحسب البسملة المسموعة في أول السورة وتتوهج في الأعلى أثناء نطقها، ثم تنتقل التلاوة إلى الآية الأولى.' },
       { icon: '🎯', title: 'تمييز الكلمات يطابق الصوت فقط', desc: 'القرّاء الذين لا ينشر موقعهم توقيت الآيات (عبدالرحمن مسعد وإسلام صبحي) لا يُميَّز لهم النص كلمةً كلمة حتى لا يختلف التمييز عن الصوت، وتبقى الآية تتبع التلاوة تقريباً.' },
       { icon: '🕌', title: 'مواقيت الصلاة مستقلة عن الشريط السفلي', desc: 'صارت مواقيت الصلاة بطاقة عائمة منفصلة تماماً عن الشريط السفلي، فإذا أخفيت الشريط السفلي تبقى المواقيت ظاهرة (ويمكن إخفاؤها من خيار «إظهار شريط مواقيت الصلاة»).' },
       { icon: '📚', title: 'قائمة السور حسب القارئ', desc: 'عند اختيار قارئ لا تتوفر له كل السور (مثل عبدالرحمن مسعد) تعرض قائمة السور المتاحة له فقط، وأُزيل عدد السور من اسمه.' },
@@ -5452,6 +5454,7 @@ class AtharApp {
       { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
+      { icon: '🔊', title: 'Bismillah in the reciter’s voice at the start of a surah', desc: 'For Abdulrahman Mosad and Islam Sobhi the text no longer runs ahead of the voice: the recited Bismillah at the start of a surah is accounted for and glows on top while it is spoken, then the recitation moves on to ayah 1.' },
       { icon: '🎯', title: 'Word highlight only when it matches the sound', desc: 'Reciters whose source publishes no ayah timings (Abdulrahman Mosad and Islam Sobhi) no longer get the word-by-word highlight, so it never disagrees with the audio; the verse still follows the recitation approximately.' },
       { icon: '🕌', title: 'Prayer times independent of the bottom bar', desc: 'The prayer times are now a separate floating card, fully apart from the bottom bar: hide the bar and the times stay visible (hide them with “Show prayer times bar”).' },
       { icon: '📚', title: 'Surah list follows the reciter', desc: 'When you pick a reciter who doesn’t have every surah (like Abdulrahman Mosad), the surah list shows only the ones available for him, and the surah count is gone from his name.' },

@@ -9,6 +9,10 @@ const TIMING_API = 'https://www.mp3quran.net/api/v3/ayat_timing';
 const TIMING_CACHE_PREFIX = 'athar_timing_';
 const TICK_MS = 120;
 const LOAD_TIMEOUT_MS = 30000;
+// estimated Bismillah lead-in (limited reciters): relative weight and clamp, in ms
+const BASMALAH_WEIGHT = 10.5;
+const BASMALAH_MIN_MS = 2500;
+const BASMALAH_MAX_MS = 8000;
 
 export class SurahStreamPlayer {
   constructor(options = {}) {
@@ -21,6 +25,9 @@ export class SurahStreamPlayer {
     this.onError = options.onError || (() => {});
     // limited reciters: per-ayah text weights (letters) used to estimate ayah positions
     this.getAyahWeights = options.getAyahWeights || (async () => []);
+    // fired when the recited Bismillah (lead-in of ayah 1) starts / ends
+    this.onBasmalahPhase = options.onBasmalahPhase || (() => {});
+    this.inBasmalah = false;
 
     this.audio = new Audio();
     this.audio.preload = 'metadata'; // surah files can be 80MB+: stream on demand
@@ -102,13 +109,22 @@ export class SurahStreamPlayer {
     try { weights = await this.getAyahWeights(surah); } catch (_) { /* fall back to equal parts */ }
     if (!weights.length) throw new Error('No ayah data for timing estimate');
     const sum = weights.reduce((a, b) => a + b, 0) || 1;
+    // The recording opens with the Bismillah (except Al-Fatihah, where it is ayah 1, and At-Tawbah):
+    // reserve its time first so the text does not run ahead of the voice.
+    let lead = 0;
+    if (surah !== 1 && surah !== 9) {
+      lead = Math.round(total * BASMALAH_WEIGHT / (BASMALAH_WEIGHT + sum));
+      lead = Math.min(BASMALAH_MAX_MS, Math.max(BASMALAH_MIN_MS, lead));
+    }
+    const body = Math.max(1, total - lead);
     let acc = 0;
     const timings = weights.map((w, i) => {
-      const start = Math.round((acc / sum) * total);
+      const start = lead + Math.round((acc / sum) * body);
       acc += w;
-      return { ayah: i + 1, start: i === 0 ? 0 : start, end: Math.round((acc / sum) * total) };
+      return { ayah: i + 1, start: i === 0 ? 0 : start, end: lead + Math.round((acc / sum) * body) };
     });
     timings[timings.length - 1].end = total;
+    if (lead) timings[0].lead = lead;
     this.timingMemory.set(key, timings);
     return timings;
   }
@@ -150,12 +166,20 @@ export class SurahStreamPlayer {
   tick() {
     if (!this.cur || !this.isPlaying) return;
     const nowMs = this.audio.currentTime * 1000;
-    const { start, end } = this.cur;
+    const { start, end, lead } = this.cur;
     if (nowMs >= end - 30) {
+      this.setBasmalahPhase(false);
       this.advance();
       return;
     }
+    this.setBasmalahPhase(Boolean(lead) && nowMs < start + lead);
     this.onProgress(Math.max(0, (nowMs - start) / 1000), (end - start) / 1000);
+  }
+
+  setBasmalahPhase(on) {
+    if (on === this.inBasmalah) return;
+    this.inBasmalah = on;
+    this.onBasmalahPhase(on);
   }
 
   /** Current ayah finished: repeat it, move to the next one, or stop. */
@@ -187,7 +211,7 @@ export class SurahStreamPlayer {
       this.finish();
       return;
     }
-    this.cur = { ...info, ayah: next.ayah, globalVerse: next.globalVerse, repeatIndex: 0, start: t.start, end: t.end };
+    this.cur = { ...info, ayah: next.ayah, globalVerse: next.globalVerse, repeatIndex: 0, start: t.start, end: t.end, lead: t.lead || 0 };
     // Recitation is continuous; only seek if the file position drifted from the ayah start
     if (Math.abs(this.audio.currentTime * 1000 - t.start) > 450) this.audio.currentTime = t.start / 1000;
     this.onTrackStart({
@@ -196,6 +220,7 @@ export class SurahStreamPlayer {
   }
 
   finish() {
+    this.setBasmalahPhase(false);
     this.session++;
     this.stopTicking();
     this.audio.pause();
@@ -211,6 +236,7 @@ export class SurahStreamPlayer {
   async play(meta) {
     const sid = ++this.session;
     this.stopTicking();
+    this.setBasmalahPhase(false);
     this.isPaused = false;
     this.isPlaying = false;
     this.onStateChange('loading');
@@ -239,7 +265,7 @@ export class SurahStreamPlayer {
 
       this.cur = {
         surah: meta.surah, ayah: meta.ayah, globalVerse: meta.globalVerse,
-        repeatIndex: meta.repeatIndex || 0, timings, start: t.start, end: t.end
+        repeatIndex: meta.repeatIndex || 0, timings, start: t.start, end: t.end, lead: t.lead || 0
       };
       this.audio.currentTime = t.start / 1000;
       await this.audio.play();
@@ -279,6 +305,7 @@ export class SurahStreamPlayer {
   }
 
   stop() {
+    this.setBasmalahPhase(false);
     this.session++;
     this.stopTicking();
     this.audio.pause();
