@@ -2221,8 +2221,23 @@ class AtharApp {
     this.quranActiveWord = -1;
   }
 
+  /** True for reciters whose ayah positions are only estimated (no published timings): no word highlight for them. */
+  isEstimatedReciter() {
+    const id = SettingsModule.getSetting('reciter') || 'ar.alafasy';
+    if (this._estId !== id) {
+      this._estId = id;
+      this._estVal = Boolean(QuranModule.getStreamConfig?.(id)?.limited);
+    }
+    return this._estVal;
+  }
+
   /** Moves the highlight to the word being recited at progress cur/total (seconds). */
   highlightQuranWord(curSec, totalSec) {
+    // An estimated position would often land on the wrong word, so these reciters get no highlight at all
+    if (this.isEstimatedReciter()) {
+      if (this.quranActiveWord !== -1) this.clearQuranWordHighlight();
+      return;
+    }
     const els = this.quranWordEls;
     if (!els || !els.length || !(totalSec > 0)) return;
     const f = Math.max(0, Math.min(0.9999, curSec / totalSec));
@@ -5293,7 +5308,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.34'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.35'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -5410,7 +5425,8 @@ class AtharApp {
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const latestItems = (lang === 'ar') ? [
-      { icon: '🕌', title: 'مواقيت الصلاة مستقلة عن الشريط السفلي', desc: 'صار شريط مواقيت الصلاة منفصلاً، فإذا أخفيت الشريط السفلي تبقى المواقيت ظاهرة (ويمكن إخفاؤها من خيار «إظهار شريط مواقيت الصلاة»).' },
+      { icon: '🎯', title: 'تمييز الكلمات يطابق الصوت فقط', desc: 'القرّاء الذين لا ينشر موقعهم توقيت الآيات (عبدالرحمن مسعد وإسلام صبحي) لا يُميَّز لهم النص كلمةً كلمة حتى لا يختلف التمييز عن الصوت، وتبقى الآية تتبع التلاوة تقريباً.' },
+      { icon: '🕌', title: 'مواقيت الصلاة مستقلة عن الشريط السفلي', desc: 'صارت مواقيت الصلاة بطاقة عائمة منفصلة تماماً عن الشريط السفلي، فإذا أخفيت الشريط السفلي تبقى المواقيت ظاهرة (ويمكن إخفاؤها من خيار «إظهار شريط مواقيت الصلاة»).' },
       { icon: '📚', title: 'قائمة السور حسب القارئ', desc: 'عند اختيار قارئ لا تتوفر له كل السور (مثل عبدالرحمن مسعد) تعرض قائمة السور المتاحة له فقط، وأُزيل عدد السور من اسمه.' },
       { icon: '🎙️', title: 'القارئ إسلام صبحي', desc: 'أُضيف الشيخ إسلام صبحي بكل السور (١١٤ سورة) من mp3quran وway2quran. ومواضع الآيات أثناء التلاوة تقديرية لأن المصدر لا ينشر توقيت الآيات.' },
       { icon: '📍', title: 'اسم السورة والآية أعلى البطاقة', desc: 'نُقل سطر السورة ورقم الآية (انقر لاختيار سورة أخرى) إلى أعلى بطاقة الآية فوق الزخرفة العلوية.' },
@@ -5436,7 +5452,8 @@ class AtharApp {
       { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
-      { icon: '🕌', title: 'Prayer times independent of the bottom bar', desc: 'The prayer times are now their own strip: hide the bottom bar and the times stay visible (hide them with “Show prayer times bar”).' },
+      { icon: '🎯', title: 'Word highlight only when it matches the sound', desc: 'Reciters whose source publishes no ayah timings (Abdulrahman Mosad and Islam Sobhi) no longer get the word-by-word highlight, so it never disagrees with the audio; the verse still follows the recitation approximately.' },
+      { icon: '🕌', title: 'Prayer times independent of the bottom bar', desc: 'The prayer times are now a separate floating card, fully apart from the bottom bar: hide the bar and the times stay visible (hide them with “Show prayer times bar”).' },
       { icon: '📚', title: 'Surah list follows the reciter', desc: 'When you pick a reciter who doesn’t have every surah (like Abdulrahman Mosad), the surah list shows only the ones available for him, and the surah count is gone from his name.' },
       { icon: '🎙️', title: 'Reciter Islam Sobhi', desc: 'Sheikh Islam Sobhi is added with all 114 surahs, from mp3quran and way2quran. Ayah positions while reciting are estimated, because the source publishes no ayah timings.' },
       { icon: '📍', title: 'Surah and ayah on top of the card', desc: 'The surah and ayah line (click it to pick another surah) moved to the top of the verse card, above the top ornament.' },
@@ -6217,7 +6234,7 @@ class AtharApp {
     document.getElementById('quran-arabic-text')?.addEventListener('click', (e) => {
       // Clicking a word jumps the recitation to it (and syncs the tafseer); elsewhere it toggles play/pause
       const w = e.target.closest?.('.qw');
-      if (w) { this.jumpToQuranWord(w); return; }
+      if (w && !this.isEstimatedReciter()) { this.jumpToQuranWord(w); return; }
       const s = this.currentAudioState;
       if (s === 'playing' || s === 'paused') this.toggleAudio();
     });

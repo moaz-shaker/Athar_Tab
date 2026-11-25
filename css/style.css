@@ -6694,3 +6694,52 @@ body.hide-footer .prayer-strip .prayer-times-row { margin-bottom: 0; }
 }
 @media (max-width: 768px) { .prayer-strip { padding: var(--spacing-sm) var(--spacing-md) 0; } }
 @media print { .prayer-strip { display: none; } }
+
+/* Prayer dock v2: a separate floating card, visually independent of the footer bar */
+.prayer-strip,
+[data-theme-mode="light"] .prayer-strip {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: var(--spacing-md) var(--spacing-xl) var(--spacing-sm);
+  display: flex;
+  justify-content: center;
+}
+.prayer-strip .prayer-times-row {
+  width: fit-content;
+  max-width: min(960px, 100%);
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 26px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.55);
+}
+[data-theme-mode="light"] .prayer-strip .prayer-times-row {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(15, 23, 42, 0.16);
+  box-shadow: 0 14px 34px -14px rgba(15, 23, 42, 0.35);
+}
+.prayer-strip + .bottom-bar { border-top: 1px solid var(--glass-border); padding-top: var(--spacing-md); }
+[data-theme-mode="light"] .prayer-strip + .bottom-bar { border-top-color: rgba(15, 23, 42, 0.12); }
+body.hide-footer .prayer-strip { padding-bottom: var(--spacing-lg); }
+@media (max-width: 768px) {
+  .prayer-strip { padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-xs); }
+  .prayer-strip .prayer-times-row { border-radius: 20px; padding: 8px; }
+}
+
+/* Prayer row: no container background, only the individual cards remain */
+.prayer-strip .prayer-times-row,
+[data-theme-mode="light"] .prayer-strip .prayer-times-row {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0;
+  border-radius: 0;
+}
