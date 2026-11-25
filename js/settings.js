@@ -26,6 +26,8 @@ const DEFAULT_SETTINGS = {
   showPrayerTimes: true,
   showPrayerNames: true,
   showHeader: true,
+  uiFontScale: 1,
+  verseFontScale: 1,
   showFooter: true,
   showBismillah: true,
   showWeather: true,

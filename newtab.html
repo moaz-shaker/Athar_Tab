@@ -1171,9 +1171,9 @@
 
       <!-- Reciter (45 Verified Arabic Reciters) -->
       <div class="settings-group">
-        <h3 class="settings-group-title" id="title-group-audio">القارئ والتلاوة (٨٨ قارئاً)</h3>
+        <h3 class="settings-group-title" id="title-group-audio">القارئ والتلاوة (١٢٦ قارئاً)</h3>
         <div class="settings-item">
-          <label class="settings-label" for="setting-reciter">القارئ الصوتي (تلاوات عالية الجودة - ٨٨ قارئاً)</label>
+          <label class="settings-label" for="setting-reciter">القارئ الصوتي (تلاوات عالية الجودة - ١٢٦ قارئاً)</label>
           <select class="settings-select" id="setting-reciter">
             <option value="ar.alafasy" selected>مشاري بن راشد العفاسي</option>
             <option value="ar.abdurrahmaansudais">عبدالرحمن السديس</option>
@@ -1449,6 +1449,26 @@
               <input type="checkbox" id="setting-show-prayer-bar" checked>
               <span class="switch-slider"></span>
             </label>
+          </div>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label" for="setting-ui-font">حجم خط الواجهة</label>
+          <div class="range-slider-container">
+            <input type="range" class="settings-range" id="setting-ui-font" min="85" max="130" step="5" value="100">
+            <span class="range-val" id="setting-ui-font-val">100%</span>
+            <button type="button" class="range-reset" id="setting-ui-font-reset" title="100%" aria-label="100%">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label" for="setting-verse-font">حجم خط الآية</label>
+          <div class="range-slider-container">
+            <input type="range" class="settings-range" id="setting-verse-font" min="80" max="160" step="5" value="100">
+            <span class="range-val" id="setting-verse-font-val">100%</span>
+            <button type="button" class="range-reset" id="setting-verse-font-reset" title="100%" aria-label="100%">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            </button>
           </div>
         </div>
         <div class="settings-item">
@@ -1784,7 +1804,7 @@
           <h3 class="wn-title" id="whats-new-modal-title">ما الجديد في أثر تاب</h3>
           <p class="wn-sub" id="wn-sub"></p>
         </div>
-        <span class="wn-version" id="wn-version">v1.1.30</span>
+        <span class="wn-version" id="wn-version">v1.1.31</span>
       </div>
       <div class="custom-modal-body whats-new-body" id="whats-new-body"></div>
       <div class="wn-footer">

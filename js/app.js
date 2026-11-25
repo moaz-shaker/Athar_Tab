@@ -119,7 +119,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'اضغط على زر الحفظ في أي آية لإضافتها هنا',
     settingsTitle: 'الإعدادات',
     groupLang: 'اللغات والترجمة',
-    groupAudio: 'القارئ والتلاوة (٨٨ قارئاً)',
+    groupAudio: 'القارئ والتلاوة (١٢٦ قارئاً)',
     groupPrayer: 'مواقيت الصلاة والأذان (١٢ طريقة)',
     groupLocation: 'الموقع الجغرافي',
     groupDisplay: 'تخصيص الواجهة والعرض',
@@ -133,7 +133,7 @@ const UI_TRANSLATIONS = {
     labelBgBlur: 'تغبيش الخلفية (Background Blur)',
     labelBgPreset: 'الثيمات الملكية (عند اختيار التدرجات)',
     btnRefreshBgSettings: 'تغيير الخلفية الآن',
-    labelReciter: 'القارئ الصوتي (تلاوات عالية الجودة - ٨٨ قارئاً)',
+    labelReciter: 'القارئ الصوتي (تلاوات عالية الجودة - ١٢٦ قارئاً)',
     labelAudioRepeat: 'تكرار التلاوة (لحفظ القرآن)',
     labelAzanVoice: 'صوت الأذان للتنبيهات (٤٦ صوتاً)',
     labelCalcMethod: 'طريقة حساب مواقيت الصلاة',
@@ -149,6 +149,8 @@ const UI_TRANSLATIONS = {
     labelShowPrayerTimes: 'إظهار الساعة تحت أسماء الصلوات',
     labelShowPrayerNames: 'إظهار أسماء الصلوات',
     labelShowHeader: 'إظهار الشريط العلوي (التاريخ والمظهر)',
+    labelUiFont: 'حجم خط الواجهة',
+    labelVerseFont: 'حجم خط الآية',
     labelShowFooter: 'إظهار الشريط السفلي (الصلوات والأزرار)',
     labelShowBismillah: 'إظهار البسملة في الآيات',
     labelShowWeather: 'إظهار حالة الطقس (Weather)',
@@ -293,7 +295,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'Click the bookmark icon on any verse to save it here for quick access.',
     settingsTitle: 'Settings',
     groupLang: 'Languages & Translation',
-    groupAudio: 'Reciter & Audio (88 Reciters)',
+    groupAudio: 'Reciter & Audio (126 Reciters)',
     groupPrayer: 'Prayer Times & Azan (12 Methods)',
     groupLocation: 'Geographic Location',
     groupDisplay: 'Display & Interface Customization',
@@ -307,7 +309,7 @@ const UI_TRANSLATIONS = {
     labelBgBlur: 'Background Blur',
     labelBgPreset: 'Royal Themes (Gradients)',
     btnRefreshBgSettings: 'Change Background Now',
-    labelReciter: 'Quran Reciter (88 High-Quality Reciters)',
+    labelReciter: 'Quran Reciter (126 High-Quality Reciters)',
     labelAudioRepeat: 'Audio Recitation Repeat (Memorization)',
     labelAzanVoice: 'Azan Voice for Notifications (46 Voices)',
     labelCalcMethod: 'Prayer Calculation Method',
@@ -323,6 +325,8 @@ const UI_TRANSLATIONS = {
     labelShowPrayerTimes: 'Show times under prayer names',
     labelShowPrayerNames: 'Show prayer names',
     labelShowHeader: 'Show top bar (dates and theme)',
+    labelUiFont: 'Interface text size',
+    labelVerseFont: 'Verse text size',
     labelShowFooter: 'Show bottom bar (prayers and buttons)',
     labelShowBismillah: 'Show Bismillah in Verses',
     labelShowWeather: 'Show Weather Widget',
@@ -468,7 +472,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'Cliquez sur l’icône de favori pour enregistrer un verset.',
     settingsTitle: 'Paramètres',
     groupLang: 'Langues & Traduction',
-    groupAudio: 'Récitateurs & Audio (88 Récitateurs)',
+    groupAudio: 'Récitateurs & Audio (126 Récitateurs)',
     groupPrayer: 'Horaires de Prière & Adhan (12 Méthodes)',
     groupLocation: 'Emplacement Géographique',
     groupDisplay: 'Personnalisation de l’Affichage',
@@ -481,7 +485,7 @@ const UI_TRANSLATIONS = {
     labelBgSource: 'Type et source d’arrière-plan',
     labelBgBlur: 'Flou d’arrière-plan',
     labelBgPreset: 'Thèmes royaux (Dégradés)',
-    labelReciter: 'Récitateur du Coran (88 Récitateurs)',
+    labelReciter: 'Récitateur du Coran (126 Récitateurs)',
     labelAudioRepeat: 'Répétition audio',
     labelAutoPlaySurah: 'Lecture continue de la sourate',
     labelCalcMethod: 'Méthode de calcul',
@@ -495,6 +499,8 @@ const UI_TRANSLATIONS = {
     labelShowPrayerTimes: 'Afficher les heures sous les noms',
     labelShowPrayerNames: 'Afficher les noms des prières',
     labelShowHeader: 'Afficher la barre du haut',
+    labelUiFont: 'Taille du texte de l’interface',
+    labelVerseFont: 'Taille du texte du verset',
     labelShowFooter: 'Afficher la barre du bas',
     labelShowBismillah: 'Afficher la Basmala',
     labelShowWeather: 'Afficher la météo',
@@ -643,7 +649,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'Ayet kartındaki kaydet butonuna basarak ayetleri buraya ekleyebilirsiniz.',
     settingsTitle: 'Ayarlar',
     groupLang: 'Diller ve Çeviri',
-    groupAudio: 'Kari ve Ses (88 Kari)',
+    groupAudio: 'Kari ve Ses (126 Kari)',
     groupPrayer: 'Namaz Vakitleri & Ezan (12 Yöntem)',
     groupLocation: 'Coğrafi Konum',
     groupDisplay: 'Arayüz ve Görünüm Özelleştirme',
@@ -656,7 +662,7 @@ const UI_TRANSLATIONS = {
     labelBgSource: 'Arka Plan Türü ve Kaynağı',
     labelBgBlur: 'Arka Plan Bulanıklığı',
     labelBgPreset: 'Kraliyet Temaları (Gradyanlar)',
-    labelReciter: 'Kuran Karisi (88 Kari)',
+    labelReciter: 'Kuran Karisi (126 Kari)',
     labelAudioRepeat: 'Ses Tekrarı',
     labelAutoPlaySurah: 'Sureyi Kesintisiz Tamamla',
     labelCalcMethod: 'Hesaplama Yöntemi',
@@ -670,6 +676,8 @@ const UI_TRANSLATIONS = {
     labelShowPrayerTimes: 'Vakit saatlerini isimlerin altında göster',
     labelShowPrayerNames: 'Vakit isimlerini göster',
     labelShowHeader: 'Üst çubuğu göster',
+    labelUiFont: 'Arayüz yazı boyutu',
+    labelVerseFont: 'Ayet yazı boyutu',
     labelShowFooter: 'Alt çubuğu göster',
     labelShowBismillah: 'Besmeleyi Göster',
     labelShowWeather: 'Hava Durumunu Göster',
@@ -2336,11 +2344,7 @@ class AtharApp {
     }
 
     // Bismillah display
-    const showBismillah = SettingsModule.getSetting('showBismillah') !== false;
-    if (bismillahEl) {
-      const isTawbah = verse.surah && verse.surah.number === 9;
-      bismillahEl.style.display = (showBismillah && !isTawbah) ? 'block' : 'none';
-    }
+    this.updateBismillahVisibility(verse);
 
     const surahBtnLabel = document.getElementById('btn-select-surah-label');
     if (surahBtnLabel) {
@@ -2591,10 +2595,28 @@ class AtharApp {
       };
     };
 
+    const isStreamed = () => Boolean(QuranModule.getStreamConfig?.(SettingsModule.getSetting('reciter') || 'ar.alafasy'));
+    const needsBasmalah = (s) => s !== 1 && s !== 9;
+    // First track of a surah: the reciter's own Bismillah (1:1) when the surah needs one, then ayah 1
+    const surahStartTrack = (s) => {
+      QuranModule.prefetchSurah?.(s);
+      const first = getUrls(s, 1);
+      if (needsBasmalah(s)) {
+        const b = getUrls(1, 1);
+        return { surah: s, ayah: 1, globalVerse: first.globalVerse, primaryUrl: b.primary, fallbackUrl: b.fallback, repeated: false, repeatIndex: -1 };
+      }
+      return { surah: s, ayah: 1, globalVerse: first.globalVerse, primaryUrl: first.primary, fallbackUrl: first.fallback, repeated: false, repeatIndex: 0 };
+    };
+
     return {
       primaryAudioEl: document.getElementById('quran-audio'),
 
       getNextTrackMeta: (surahNum, ayahNum, repeatIndex) => {
+        // The Bismillah track (repeatIndex -1) hands over to ayah 1 of the same surah
+        if (repeatIndex === -1) {
+          const info = getUrls(surahNum, 1);
+          return { surah: surahNum, ayah: 1, globalVerse: info.globalVerse, primaryUrl: info.primary, fallbackUrl: info.fallback, repeated: false, repeatIndex: 0 };
+        }
         if (this.repeatTarget === 'infinite') {
           const info = getUrls(surahNum, ayahNum);
           return {
@@ -2629,7 +2651,12 @@ class AtharApp {
           ? meta.totalVerses
           : (parseInt(this.currentVerse?.surah?.numberOfAyahs || this.currentVerse?.surah?.totalVerses, 10) || 1);
 
-        if (ayahNum >= maxAyahs) return null;
+        if (ayahNum >= maxAyahs) {
+          // Gapless per-ayah reciters flow straight into the next surah. Streamed reciters
+          // finish the file, then onSurahComplete starts the next surah.
+          if (isStreamed() || surahNum >= 114) return null;
+          return surahStartTrack(surahNum + 1);
+        }
 
         const nextAyah = ayahNum + 1;
         const info = getUrls(surahNum, nextAyah);
@@ -2652,7 +2679,15 @@ class AtharApp {
         const urls = [];
         for (let offset = 1; offset <= count; offset++) {
           const targetAyah = ayahNum + offset;
-          if (targetAyah > maxAyahs) break;
+          if (targetAyah > maxAyahs) {
+            // warm the start of the next surah (Bismillah + ayah 1) so the hand-over stays gapless
+            if (this.autoPlaySurah && !isStreamed() && surahNum < 114) {
+              const st = surahStartTrack(surahNum + 1);
+              urls.push({ primary: st.primaryUrl, fallback: st.fallbackUrl });
+              if (st.repeatIndex === -1) { const f = getUrls(surahNum + 1, 1); urls.push({ primary: f.primary, fallback: f.fallback }); }
+            }
+            break;
+          }
           const info = getUrls(surahNum, targetAyah);
           urls.push({ primary: info.primary, fallback: info.fallback });
         }
@@ -2660,6 +2695,7 @@ class AtharApp {
       },
 
       onTrackStart: ({ surah, ayah, globalVerse, repeated, repeatIndex }) => {
+        this.setBasmalahPlaying(repeatIndex === -1);
         if (repeated) {
           this.repeatCurrent = repeatIndex;
           const count = parseInt(this.repeatTarget, 10) || 1;
@@ -2739,7 +2775,7 @@ class AtharApp {
           btnAudio?.style.setProperty('--audio-progress', `${pct}%`);
           quranCard?.style.setProperty('--audio-progress', `${pct}%`);
         }
-        if (totalSec > 0 && this.currentAudioState !== 'idle') this.highlightQuranWord(curSec, totalSec);
+        if (totalSec > 0 && this.currentAudioState !== 'idle' && !this._basmalahPlaying) this.highlightQuranWord(curSec, totalSec);
         const curKey = Math.floor(curSec || 0);
         if (curKey !== pd.lastCur) { pd.lastCur = curKey; if (curTimeEl) curTimeEl.textContent = formatSec(curSec); }
         const totKey = Math.floor(totalSec || 0);
@@ -2758,6 +2794,11 @@ class AtharApp {
       },
 
       onSurahComplete: (surahNum) => {
+        // Continue with the next surah (streamed reciters, whose file just ended). Deferred so the
+        // player finishes its own cleanup first.
+        if (this.autoPlaySurah !== false && surahNum < 114) {
+          setTimeout(() => this.playNextSurah(surahNum + 1), 80);
+        }
         const meta = QuranModule.getSurah(surahNum);
         const surahName = meta?.nameArabic || this.currentVerse?.surah?.name || '';
         const surahEn = meta?.nameEnglish || '';
@@ -2778,6 +2819,19 @@ class AtharApp {
         this.showNetworkDialog(navigator.onLine ? 'server' : 'offline', () => this.playAudioInternal());
       }
     };
+  }
+
+  /** Loads ayah 1 of a surah and starts its recitation (used when the previous surah finishes). */
+  async playNextSurah(surahNum) {
+    try {
+      const verse = await QuranModule.fetchAyahBySurah(surahNum, 1);
+      if (!verse) return;
+      this.currentVerse = verse;
+      this.renderVerse(verse);
+      await this.playAudioInternal();
+    } catch (err) {
+      console.warn('Athar TAB: could not continue to the next surah:', err);
+    }
   }
 
   /** Picks the per-ayah gapless player or the surah stream player depending on the reciter. */
@@ -2895,13 +2949,18 @@ class AtharApp {
     // (the per-surah stream player does not trigger this prefetch on its own).
     QuranModule.prefetchSurah?.(surahNum);
     const player = this.getQuranPlayer();
+    const streamedReciter = Boolean(QuranModule.getStreamConfig?.(reciterId));
+    const withBasmalah = !streamedReciter && ayahNum === 1 && surahNum !== 1 && surahNum !== 9;
+    let startUrls = audioInfo;
+    if (withBasmalah) startUrls = QuranModule.getVerseAudioUrls(reciterId, 1, 1, 1, uiLang);
+    this.setBasmalahPlaying(withBasmalah);
     await player.play({
       surah: surahNum,
       ayah: ayahNum,
       globalVerse: verseGlobalNum,
-      primaryUrl: audioInfo.primary,
-      fallbackUrl: audioInfo.fallback,
-      repeatIndex: 0
+      primaryUrl: startUrls.primary,
+      fallbackUrl: startUrls.fallback,
+      repeatIndex: withBasmalah ? -1 : 0
     });
   }
 
@@ -3469,6 +3528,40 @@ class AtharApp {
     this.updateAzkarProgress();
   }
 
+  /** Interface and verse text size (Settings). The interface scale rides on rem units; the verse scales on its own. */
+  applyFontScales() {
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Number(v) || 1));
+    const ui = clamp(SettingsModule.getSetting('uiFontScale'), 0.85, 1.3);
+    const verse = clamp(SettingsModule.getSetting('verseFontScale'), 0.8, 1.6);
+    const root = document.documentElement.style;
+    root.setProperty('--ui-scale', String(ui));
+    root.setProperty('--verse-scale', String(verse));
+    [['setting-ui-font', ui], ['setting-verse-font', verse]].forEach(([id, v]) => {
+      const el = document.getElementById(id);
+      const out = document.getElementById(id + '-val');
+      if (el && String(el.value) !== String(Math.round(v * 100))) el.value = Math.round(v * 100);
+      if (out) out.textContent = Math.round(v * 100) + '%';
+    });
+  }
+
+  /** The Bismillah shows only at the start of a surah (ayah 1), never for Al-Fatihah (its ayah 1 is the Bismillah) or At-Tawbah. */
+  updateBismillahVisibility(verse = this.currentVerse) {
+    const el = document.getElementById('quran-bismillah');
+    if (!el) return;
+    const enabled = SettingsModule.getSetting('showBismillah') !== false;
+    const s = verse?.surah?.number;
+    const a = verse?.numberInSurah || verse?.number;
+    el.style.display = (enabled && a === 1 && s !== 1 && s !== 9) ? 'block' : 'none';
+    if (el.style.display === 'none') el.classList.remove('is-reciting');
+  }
+
+  /** Glow on the Bismillah while its recitation (the selected reciter's voice) is playing. */
+  setBasmalahPlaying(on) {
+    this._basmalahPlaying = Boolean(on);
+    document.getElementById('quran-bismillah')?.classList.toggle('is-reciting', this._basmalahPlaying);
+    if (this._basmalahPlaying) this.clearQuranWordHighlight();
+  }
+
   /** Top bar / bottom bar visibility (Settings). A floating gear keeps Settings reachable when the bottom bar is hidden. */
   applyBarsVisibility() {
     const showHeader = SettingsModule.getSetting('showHeader') !== false;
@@ -3861,10 +3954,9 @@ class AtharApp {
     if (prayerBar) prayerBar.style.display = showPrayerBar ? '' : 'none';
     this.applyPrayerTimesVisibility();
     this.applyBarsVisibility();
+    this.applyFontScales();
 
-    const showBismillah = SettingsModule.getSetting('showBismillah') !== false;
-    const bismillahEl = document.getElementById('quran-bismillah');
-    if (bismillahEl) bismillahEl.style.display = showBismillah ? 'block' : 'none';
+    this.updateBismillahVisibility();
 
     const showQuickLinks = SettingsModule.getSetting('showQuickLinks') !== false;
     const quickSection = document.getElementById('quick-links-section');
@@ -4361,6 +4453,8 @@ class AtharApp {
       'setting-language': trans.labelTranslation,
       'setting-bg-source': trans.labelBgSource,
       'setting-bg-blur': trans.labelBgBlur,
+      'setting-ui-font': trans.labelUiFont,
+      'setting-verse-font': trans.labelVerseFont,
       'setting-reciter': trans.labelReciter,
       'setting-audio-repeat': trans.labelAudioRepeat,
       'setting-azan-voice': trans.labelAzanVoice,
@@ -4498,8 +4592,8 @@ class AtharApp {
       const groups = [
         [gt[0], popular],
         [gt[1], rest.filter((r) => !r.id.startsWith('mq.') && !r.id.includes('warsh')).sort(sortFn)],
-        [gt[2], rest.filter((r) => r.id.startsWith('mq.')).sort(sortFn)],
-        [gt[3], rest.filter((r) => r.id.includes('warsh')).sort(sortFn)]
+        [gt[2], rest.filter((r) => r.id.startsWith('mq.') && r.rewaya !== 'warsh').sort(sortFn)],
+        [gt[3], rest.filter((r) => r.id.includes('warsh') || r.rewaya === 'warsh').sort(sortFn)]
       ];
       reciterSelectEl.textContent = '';
       groups.forEach(([title, list]) => {
@@ -5178,7 +5272,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.30'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.31'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -5295,6 +5389,9 @@ class AtharApp {
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const latestItems = (lang === 'ar') ? [
+      { icon: '🎧', title: '٣٨ قارئاً جديداً من mp3quran', desc: 'أُضيف كل قارئ متاح على mp3quran.net بتلاوة كاملة وتوقيت للآيات، فصار العدد ١٢٦ قارئاً، منهم روايات ورش وقالون والدوري والسوسي والبزي وشعبة والمصحف المجوّد. وتظهر الآيات مع التلاوة كالمعتاد.' },
+      { icon: '⏭️', title: 'السورة التالية تلقائياً', desc: 'عند انتهاء السورة تبدأ السورة التي تليها تلقائياً بصوت القارئ نفسه (تعمل مع «إكمال السورة تلقائياً»)، وتظهر البسملة في بداية كل سورة فقط مع تلاوتها بصوت القارئ المختار.' },
+      { icon: '🔠', title: 'تحكّم في حجم الخط', desc: 'من الإعدادات يمكنك تكبير أو تصغير خط الواجهة كلها (٨٥٪ إلى ١٣٠٪) وخط الآية على حدة (٨٠٪ إلى ١٦٠٪)، مع زر لإعادة الحجم الافتراضي.' },
       { icon: '☀️', title: 'وضع نهاري أوضح وأعمق', desc: 'تحسين شامل للوضع الفاتح: تباين أعلى للنصوص، وبطاقات بحواف وظلال واضحة، وأسهم قوائم ومفاتيح تبديل أوضح، وخلفية أكثر حيوية بدل الغشاوة البيضاء، وعدّادات الأذكار وبطاقة الصلاة الحالية أوضح.' },
       { icon: '🧰', title: 'تذييل جديد لبطاقة الآية', desc: 'صار القارئ واختيار السورة في شريط واحد أنيق أسفل البطاقة (وبقي «حفظ» و«مشاركة» مع أزرار الاستماع والتفسير)، وقائمة القرّاء متاحة دائماً (وليس أثناء التلاوة فقط). وشارة حالة التلاوة صارت أوضح مع شريط تقدّم وحالة «جارٍ التحميل».' },
       { icon: '👁️', title: 'تحكّم في أسماء الصلوات والساعة', desc: 'من الإعدادات يمكنك إخفاء الساعة أو أسماء الصلوات ، ويمكنك إخفاء الاثنين لتبقى الأيقونات فقط. وعند تمرير الماوس على أي بطاقة صلاة تظهر التفاصيل كاملة. كما أُصلح خيار «إظهار شريط مواقيت الصلاة» ليعمل.' },
@@ -5313,6 +5410,9 @@ class AtharApp {
       { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
+      { icon: '🎧', title: '38 new reciters from mp3quran', desc: 'Every reciter on mp3quran.net with a complete recitation and ayah timings is now included, bringing the total to 126, with Warsh, Qalun, Ad-Duri, As-Susi, Al-Bazzi, Shu\'bah and Mujawwad recitations. Verses follow the recitation as usual.' },
+      { icon: '⏭️', title: 'Next surah plays automatically', desc: 'When a surah ends, the next one starts on its own in the same reciter’s voice (with “continue the surah” on), and the Bismillah appears only at the start of a surah, recited in the selected reciter’s voice.' },
+      { icon: '🔠', title: 'Adjustable text size', desc: 'In Settings you can enlarge or shrink the whole interface text (85% to 130%) and the verse text on its own (80% to 160%), with a reset button for the default size.' },
       { icon: '☀️', title: 'Clearer, richer light mode', desc: 'A full polish of light mode: higher text contrast, cards with defined edges and shadows, visible dropdown arrows and switches, a livelier background instead of the white haze, and clearer azkar counters and current-prayer card.' },
       { icon: '🧰', title: 'New verse-card footer', desc: 'The reciter and the surah picker now sit in one tidy bar at the bottom of the card (Save and Share stay beside Listen and Tafseer), and the reciter list is always available (not only while playing). The recitation status chip is clearer too, with a progress line and a “Loading” state.' },
       { icon: '👁️', title: 'Control prayer names and times', desc: 'In Settings you can hide the times and/or the prayer names (hide both to keep just the icons), and hovering any prayer card shows the full details. The “Show prayer times bar” option now works too.' },
@@ -5837,6 +5937,7 @@ class AtharApp {
       card.classList.toggle('is-loading', state === 'loading');
       if (state === 'idle') {
         card.style.setProperty('--audio-progress', '0%');
+        this.setBasmalahPlaying(false);
         this.clearQuranWordHighlight();
       }
     }
@@ -6509,6 +6610,27 @@ class AtharApp {
         this.applyBarsVisibility();
       });
     });
+    [['setting-ui-font', 'uiFontScale'], ['setting-verse-font', 'verseFontScale']].forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const live = () => {
+        const v = (parseInt(el.value, 10) || 100) / 100;
+        document.documentElement.style.setProperty(key === 'uiFontScale' ? '--ui-scale' : '--verse-scale', String(v));
+        const out = document.getElementById(id + '-val');
+        if (out) out.textContent = Math.round(v * 100) + '%';
+      };
+      el.addEventListener('input', live);
+      el.addEventListener('change', async () => {
+        await SettingsModule.setSetting(key, (parseInt(el.value, 10) || 100) / 100);
+        this.applyFontScales();
+      });
+      document.getElementById(id + '-reset')?.addEventListener('click', async () => {
+        el.value = 100;
+        await SettingsModule.setSetting(key, 1);
+        this.applyFontScales();
+      });
+    });
+    this.applyFontScales();
     document.getElementById('btn-settings-float')?.addEventListener('click', () => this.openPanel('settings-panel'));
     this.applyBarsVisibility();
     togglePrayerTimes?.addEventListener('change', (e) => setPrayerParts({ times: e.target.checked }));
@@ -6521,8 +6643,7 @@ class AtharApp {
       toggleBismillah.checked = SettingsModule.getSetting('showBismillah') !== false;
       toggleBismillah.addEventListener('change', async (e) => {
         await SettingsModule.setSetting('showBismillah', e.target.checked);
-        const bismEl = document.getElementById('quran-bismillah');
-        if (bismEl) bismEl.style.display = e.target.checked ? 'block' : 'none';
+        this.updateBismillahVisibility();
       });
     }
 

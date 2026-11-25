@@ -144,7 +144,7 @@
 }
 
 html {
-  font-size: 16px;
+  font-size: calc(16px * var(--ui-scale, 1));
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -6644,3 +6644,29 @@ body.hide-footer .settings-float { display: flex; }
   background: radial-gradient(ellipse at 50% 38%, rgba(255, 255, 255, 0.10) 0%, rgba(226, 232, 240, 0.30) 55%, rgba(71, 85, 105, 0.46) 100%);
 }
 [data-theme-mode="light"] .switch-slider::before { background: #ffffff; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.4); }
+
+/* Text size controls */
+.quran-arabic { zoom: var(--verse-scale, 1); }
+.range-reset {
+  display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none;
+  border-radius: 50%; cursor: pointer; color: var(--color-text-muted);
+  background: transparent; border: 1px solid var(--glass-border); transition: color .2s, border-color .2s;
+}
+.range-reset:hover, .range-reset:focus-visible { color: var(--color-accent); border-color: var(--color-accent); outline: none; }
+
+/* Compact footer pill (reciter + surah) */
+.quran-footer { padding: 3px; gap: 2px; margin-top: var(--spacing-sm); }
+.quran-footer .reciter-trigger { min-height: 30px; padding: 2px 10px; gap: 6px; }
+.quran-footer .reciter-mic { width: 15px; height: 15px; }
+.quran-footer .reciter-chevron { width: 11px; height: 11px; }
+.quran-footer .reciter-trigger-text b { font-size: .78rem; max-width: 150px; }
+.quran-footer .btn-footer-action { min-height: 30px; padding: 2px 10px; font-size: .76rem; gap: 6px; }
+.quran-footer .btn-footer-action svg { width: 14px; height: 14px; }
+.quran-footer .btn-surah-select { max-width: 150px; }
+.qf-sep { height: 16px; }
+.reciter-opt { min-height: 34px; padding: 6px 10px; font-size: .84rem; }
+.reciter-search { font-size: .84rem; }
+
+/* Bismillah while it is being recited */
+.quran-bismillah { transition: opacity .3s ease, text-shadow .3s ease; }
+.quran-bismillah.is-reciting { opacity: 1; text-shadow: 0 0 18px var(--theme-glow, rgba(212, 175, 55, .6)); }

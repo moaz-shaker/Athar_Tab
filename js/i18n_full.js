@@ -46,6 +46,8 @@ const EXTRA_FULL = {
   labelShowPrayerNames: ['نماز کے نام دکھائیں', 'Tampilkan nama salat', 'Mostrar nombres de las oraciones', 'Gebetsnamen anzeigen', 'Показывать названия молитв'],
   labelShowHeader: ['اوپر کی پٹی دکھائیں', 'Tampilkan bilah atas', 'Mostrar la barra superior', 'Obere Leiste anzeigen', 'Показывать верхнюю панель'],
   labelShowFooter: ['نیچے کی پٹی دکھائیں', 'Tampilkan bilah bawah', 'Mostrar la barra inferior', 'Untere Leiste anzeigen', 'Показывать нижнюю панель'],
+  labelUiFont: ['انٹرفیس کے متن کا سائز', 'Ukuran teks antarmuka', 'Tamaño del texto de la interfaz', 'Schriftgröße der Oberfläche', 'Размер текста интерфейса'],
+  labelVerseFont: ['آیت کے متن کا سائز', 'Ukuran teks ayat', 'Tamaño del texto de la aleya', 'Schriftgröße des Verses', 'Размер текста аята'],
   labelShowBismillah: ['آیات میں بسم اللہ دکھائیں', 'Tampilkan Basmalah pada ayat', 'Mostrar la Basmala en las aleyas', 'Basmala bei Versen anzeigen', 'Показывать басмалу в аятах'],
   labelWeatherUnit: ['درجہ حرارت کی اکائی', 'Satuan suhu', 'Unidad de temperatura', 'Temperatureinheit', 'Единицы температуры'],
   labelQuickLinksSource: ['فوری روابط کا ماخذ', 'Sumber tautan cepat', 'Origen de accesos rápidos', 'Quelle der Schnellzugriffe', 'Источник быстрых ссылок'],
