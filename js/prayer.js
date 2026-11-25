@@ -574,6 +574,7 @@ export function getPrayerTimes() {
     nameAr: PRAYER_NAMES_AR[name],
     time: prayerTimes[name] ? prayerTimes[name].formatted : '--:--',
     raw: prayerTimes[name] ? prayerTimes[name].time : null,
+    date: prayerTimes[name] ? prayerTimes[name].date : null,
   }));
 
   // Attach named properties so both array and object indexing work (times.Fajr / times.fajr)

@@ -960,24 +960,177 @@ class AtharApp {
   /** Copies the reciter list of Settings into the picker shown on the Quran card while playing. */
   syncQuranReciterSelect() {
     const src = document.getElementById('setting-reciter');
-    const dst = document.getElementById('quran-reciter-select');
-    if (!src || !dst) return;
-    dst.textContent = '';
-    Array.from(src.children).forEach((n) => dst.appendChild(n.cloneNode(true)));
-    dst.value = src.value;
-    dst.setAttribute('aria-label', T('labelReciter'));
-    if (!this._quranReciterBound) {
-      this._quranReciterBound = true;
-      dst.addEventListener('change', () => {
-        // Reuse the Settings handler: it saves the reciter, updates the badge and restarts playback
-        src.value = dst.value;
-        src.dispatchEvent(new Event('change'));
-      });
-      // keep both selects in sync when the reciter changes from Settings
-      src.addEventListener('change', () => { dst.value = src.value; });
-      // clicks inside the picker must not trigger card-level handlers
-      document.getElementById('quran-reciter-picker')?.addEventListener('click', (e) => e.stopPropagation());
+    const trigger = document.getElementById('reciter-trigger');
+    if (!src || !trigger) return;
+    const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
+    const rtl = lang === 'ar' || lang === 'ur';
+
+    // Build the floating panel once (lives on <body>: the card clips overflow and has backdrop-filter)
+    let pop = document.getElementById('reciter-pop');
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.id = 'reciter-pop';
+      pop.className = 'reciter-pop';
+      pop.hidden = true;
+      pop.innerHTML = '<div class="reciter-search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg><input type="search" class="reciter-search" id="reciter-search" autocomplete="off" spellcheck="false"></div><div class="reciter-list" id="reciter-list" role="listbox"></div><div class="reciter-empty" id="reciter-empty" hidden></div>';
+      document.body.appendChild(pop);
     }
+    const list = pop.querySelector('#reciter-list');
+    const search = pop.querySelector('#reciter-search');
+    const empty = pop.querySelector('#reciter-empty');
+    pop.setAttribute('dir', rtl ? 'rtl' : 'ltr');
+    search.placeholder = { ar: 'ابحث عن قارئ…', fr: 'Rechercher un récitateur…', tr: 'Kari ara…' }[lang] || 'Search reciter…';
+    empty.textContent = { ar: 'لا توجد نتائج', fr: 'Aucun résultat', tr: 'Sonuç yok' }[lang] || 'No results';
+    list.setAttribute('aria-label', T('labelReciter'));
+    document.getElementById('reciter-trigger-label').textContent = { ar: 'القارئ', fr: 'Récitateur', tr: 'Kari' }[lang] || 'Reciter';
+
+    // Rebuild the rows from the Settings select (same groups and order)
+    list.textContent = '';
+    Array.from(src.children).forEach((og) => {
+      if (og.tagName !== 'OPTGROUP') return;
+      const g = document.createElement('div');
+      g.className = 'reciter-group';
+      g.setAttribute('role', 'group');
+      const h = document.createElement('div');
+      h.className = 'reciter-group-title';
+      h.textContent = og.label;
+      g.appendChild(h);
+      Array.from(og.children).forEach((o) => {
+        const row = document.createElement('div');
+        row.className = 'reciter-opt';
+        row.setAttribute('role', 'option');
+        row.dataset.value = o.value;
+        row.dataset.q = o.textContent.toLowerCase();
+        const nm = document.createElement('span');
+        nm.textContent = o.textContent;
+        row.appendChild(nm);
+        row.insertAdjacentHTML('beforeend', '<svg class="reciter-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>');
+        g.appendChild(row);
+      });
+      list.appendChild(g);
+    });
+    this._refreshReciterPicker();
+
+    if (this._quranReciterBound) return;
+    this._quranReciterBound = true;
+
+    const visibleOpts = () => Array.from(list.querySelectorAll('.reciter-opt')).filter((r) => !r.hidden);
+    const setActiveRow = (row, scroll = true) => {
+      list.querySelectorAll('.reciter-opt.is-active').forEach((r) => r.classList.remove('is-active'));
+      if (!row) return;
+      row.classList.add('is-active');
+      search.setAttribute('aria-activedescendant', row.id || '');
+      if (scroll) row.scrollIntoView({ block: 'nearest' });
+    };
+    const position = () => {
+      const r = trigger.getBoundingClientRect();
+      const w = Math.min(340, window.innerWidth - 24);
+      const left = Math.max(12, Math.min(window.innerWidth - w - 12, r.left + r.width / 2 - w / 2));
+      const below = window.innerHeight - r.bottom;
+      const h = Math.min(380, Math.max(220, Math.max(below, r.top) - 20));
+      pop.style.width = w + 'px';
+      pop.style.left = left + 'px';
+      pop.style.maxHeight = h + 'px';
+      if (below >= 260 || below >= r.top) { pop.style.top = (r.bottom + 8) + 'px'; pop.style.bottom = 'auto'; }
+      else { pop.style.bottom = (window.innerHeight - r.top + 8) + 'px'; pop.style.top = 'auto'; }
+    };
+    const close = (refocus = true) => {
+      if (pop.hidden) return;
+      pop.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      window.removeEventListener('resize', close);
+      if (refocus) trigger.focus();
+    };
+    const open = () => {
+      search.value = '';
+      list.querySelectorAll('.reciter-opt, .reciter-group').forEach((n) => { n.hidden = false; });
+      empty.hidden = true;
+      position();
+      pop.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      window.addEventListener('resize', close);
+      const cur = list.querySelector(`.reciter-opt[data-value="${CSS.escape(src.value)}"]`);
+      setActiveRow(cur);
+      search.focus({ preventScroll: true });
+    };
+    const choose = async (row) => {
+      if (!row) return;
+      const changed = row.dataset.value !== src.value;
+      close();
+      // 1) keep the tafseer drawer exactly as the user left it
+      const drawer = document.getElementById('quran-tafseer-card');
+      const tafWasOpen = Boolean(drawer && drawer.style.display === 'block');
+      if (changed) {
+        // Reuse the Settings handler: it saves the reciter, updates the badge and restarts the recitation
+        src.value = row.dataset.value;
+        src.dispatchEvent(new Event('change'));
+      }
+      // 2) bring the ayah sound back: re-picking the same reciter also replays the verse
+      if (!changed && this.isPlaying) await this.playAudioInternal();
+      // 3) bring the tafseer back to the current verse
+      if (tafWasOpen && drawer) {
+        drawer.style.display = 'block';
+        document.getElementById('btn-tafseer')?.classList.add('active');
+        this.loadTafseer(this.currentVerse);
+      }
+    };
+
+    trigger.addEventListener('click', (e) => { e.stopPropagation(); pop.hidden ? open() : close(false); });
+    trigger.addEventListener('keydown', (e) => {
+      if (['ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); if (pop.hidden) open(); }
+    });
+    pop.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const row = e.target.closest('.reciter-opt');
+      if (row) choose(row);
+    });
+    pop.addEventListener('mousemove', (e) => {
+      const row = e.target.closest('.reciter-opt');
+      if (row && !row.classList.contains('is-active')) setActiveRow(row, false);
+    });
+    search.addEventListener('input', () => {
+      const q = search.value.trim().toLowerCase();
+      list.querySelectorAll('.reciter-opt').forEach((r) => { r.hidden = Boolean(q) && !r.dataset.q.includes(q); });
+      list.querySelectorAll('.reciter-group').forEach((g) => { g.hidden = !g.querySelector('.reciter-opt:not([hidden])'); });
+      const vis = visibleOpts();
+      empty.hidden = vis.length > 0;
+      setActiveRow(vis[0]);
+    });
+    search.addEventListener('keydown', (e) => {
+      const vis = visibleOpts();
+      const idx = vis.findIndex((r) => r.classList.contains('is-active'));
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActiveRow(vis[Math.min(vis.length - 1, idx + 1)]); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActiveRow(vis[Math.max(0, idx - 1)]); }
+      else if (e.key === 'Enter') { e.preventDefault(); choose(vis[idx] || vis[0]); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === 'Tab') close(false);
+    });
+    document.addEventListener('mousedown', (e) => {
+      if (!pop.hidden && !pop.contains(e.target) && !trigger.contains(e.target)) close(false);
+    });
+    // hide the panel together with the picker when playback stops
+    new MutationObserver(() => {
+      const card = trigger.closest('.quran-card');
+      if (card && !card.classList.contains('is-playing') && !card.classList.contains('is-loading')) close(false);
+    }).observe(trigger.closest('.quran-card') || document.body, { attributes: true, attributeFilter: ['class'] });
+    // keep the label in sync when the reciter changes from Settings
+    src.addEventListener('change', () => this._refreshReciterPicker());
+    document.getElementById('quran-reciter-picker')?.addEventListener('click', (e) => e.stopPropagation());
+  }
+
+  /** Updates the picker's current-reciter name and the check mark in the floating list. */
+  _refreshReciterPicker() {
+    const src = document.getElementById('setting-reciter');
+    const nameEl = document.getElementById('reciter-trigger-name');
+    const list = document.getElementById('reciter-list');
+    if (!src || !nameEl) return;
+    const opt = src.selectedOptions?.[0];
+    nameEl.textContent = opt ? opt.textContent : '';
+    list?.querySelectorAll('.reciter-opt').forEach((r) => {
+      const on = r.dataset.value === src.value;
+      r.classList.toggle('is-selected', on);
+      r.setAttribute('aria-selected', String(on));
+    });
   }
 
   /** Settings panel: search box + sticky section chips with scroll-spy. Settings ids are untouched. */
@@ -2066,6 +2219,38 @@ class AtharApp {
     });
   }
 
+  /** Click a word: recitation continues from that word and the tafseer follows the verse and word. */
+  async jumpToQuranWord(wordEl) {
+    const idx = (this.quranWordEls || []).indexOf(wordEl);
+    if (idx < 0 || !this.currentVerse) return;
+    const verse = this.currentVerse;
+    const fraction = idx === 0 ? 0 : this.quranWordBounds[idx - 1];
+    const token = (this._wordJumpToken = (this._wordJumpToken || 0) + 1);
+
+    // visual feedback right away
+    this.quranActiveWord = -1;
+    this.highlightQuranWord(fraction + 0.0001, 1);
+
+    // tafseer: keep it open on this ayah and show which word was picked
+    this._tafseerWord = wordEl.textContent.replace(/[ۖ-ۜ۟-ۨs]+$/g, '').trim();
+    const drawer = document.getElementById('quran-tafseer-card');
+    if (drawer && drawer.style.display === 'block') this.loadTafseer(verse);
+
+    // sound: start the ayah if idle, then seek; resume if paused
+    const state = this.currentAudioState;
+    if (state !== 'playing' && state !== 'paused') {
+      await this.playAudioInternal();
+      for (let i = 0; i < 40 && this.currentAudioState !== 'playing'; i++) {
+        await new Promise((r) => setTimeout(r, 100));
+        if (token !== this._wordJumpToken) return;
+      }
+    }
+    if (token !== this._wordJumpToken || !this.quranPlayer) return;
+    await this.quranPlayer.seekToFraction(fraction);
+    if (this.isPaused) await this.quranPlayer.resume();
+    this.highlightQuranWord(fraction + 0.0001, 1);
+  }
+
   clearQuranWordHighlight() {
     this.quranActiveWord = -1;
     (this.quranWordEls || []).forEach((el) => el.classList.remove('is-active', 'is-read'));
@@ -2100,6 +2285,7 @@ class AtharApp {
     if (btnTafseer && !drawerWasOpen) btnTafseer.classList.remove('active');
 
     const ayahNum = verse.numberInSurah || verse.number || 1;
+    if (this._tafseerVerseKey !== verse.number) { this._tafseerVerseKey = verse.number; this._tafseerWord = ''; }
 
     if (arabicEl) {
       arabicEl.innerHTML = this.formatQuranArabicWithRosettes(verse.text || '', ayahNum);
@@ -2207,7 +2393,7 @@ class AtharApp {
     const refEl = document.getElementById('tafseer-ref');
     if (refEl) {
       const nm = lang === 'ar' ? (verse.surah?.name || '') : (verse.surah?.englishName || verse.surah?.name || '');
-      refEl.textContent = nm + ' • ' + this.azkarNum(ayahNum);
+      refEl.textContent = nm + ' • ' + this.azkarNum(ayahNum) + (this._tafseerWord ? ' • «' + this._tafseerWord + '»' : '');
     }
     this.updateTafseerBadge();
 
@@ -3252,7 +3438,7 @@ class AtharApp {
       tab.addEventListener('click', () => this.selectAzkarTab(tab.getAttribute('data-tab')));
     });
     // Smart default: morning adhkar until mid-afternoon, evening adhkar afterwards
-    this.selectAzkarTab(new Date().getHours() < 15 ? 'morning' : 'evening');
+    this.selectAzkarTab(this.defaultAzkarTab());
 
     // Reading size
     const scale = Number(SettingsModule.getSetting('azkarFontScale')) || 1;
@@ -3270,6 +3456,20 @@ class AtharApp {
     this.enhanceAzkarItems();
     this.setupAzkarCounters();
     this.updateAzkarProgress();
+  }
+
+  /** Opens the "after prayer" adhkar within 40 minutes after an adhan; otherwise morning/evening by time of day. */
+  defaultAzkarTab() {
+    try {
+      const now = Date.now();
+      const list = PrayerModule.getPrayerTimes() || [];
+      for (const p of list) {
+        if (p.name === 'Sunrise' || !(p.date instanceof Date)) continue;
+        const diffMin = (now - p.date.getTime()) / 60000;
+        if (diffMin >= 0 && diffMin <= 40) return 'salah';
+      }
+    } catch {}
+    return new Date().getHours() < 15 ? 'morning' : 'evening';
   }
 
   applyAzkarFontScale(scale) {
@@ -4062,6 +4262,22 @@ class AtharApp {
     if (tabGeneral) tabGeneral.textContent = trans.quranicTab;
     const tabCustom = document.querySelector('.azkar-tab[data-tab="custom"] .azkar-tab-label');
     if (tabCustom) tabCustom.textContent = trans.customTab;
+    const TAB_EXTRA = {
+      ar: ['أذكار بعد الصلاة', 'النوم والاستيقاظ'],
+      en: ['After Prayer', 'Sleep & Waking'],
+      fr: ['Après la prière', 'Sommeil et réveil'],
+      tr: ['Namaz sonrası', 'Uyku ve uyanış'],
+      ur: ['نماز کے بعد', 'نیند اور بیداری'],
+      id: ['Setelah Shalat', 'Tidur & Bangun'],
+      es: ['Después de la oración', 'Dormir y despertar'],
+      de: ['Nach dem Gebet', 'Schlaf & Erwachen'],
+      ru: ['После молитвы', 'Сон и пробуждение']
+    };
+    const tabExtra = TAB_EXTRA[SettingsModule.getSetting('uiLanguage') || 'ar'] || TAB_EXTRA.en;
+    const tabSalah = document.querySelector('.azkar-tab[data-tab="salah"] .azkar-tab-label');
+    if (tabSalah) tabSalah.textContent = tabExtra[0];
+    const tabSleep = document.querySelector('.azkar-tab[data-tab="sleep"] .azkar-tab-label');
+    if (tabSleep) tabSleep.textContent = tabExtra[1];
     setBtnText('btn-add-custom-zikr', trans.addDuaBtn);
     const btnOpenCustomEmpty = document.getElementById('btn-open-custom-modal-empty');
     if (btnOpenCustomEmpty) btnOpenCustomEmpty.textContent = trans.addFirstDua;
@@ -4473,8 +4689,7 @@ class AtharApp {
     const popTime = document.getElementById('weather-popover-time');
 
     if (popCity) {
-      const parts = [data.cityName, data.country].filter(Boolean);
-      popCity.textContent = parts.join(isAr ? '، ' : ', ') || T('weatherCurrent');
+      popCity.textContent = data.cityName || T('weatherCurrent');
     }
     if (popHeroIcon) popHeroIcon.innerHTML = WeatherModule.iconSvg(data.conditionCode, data.isDay);
     if (popHeroTemp) popHeroTemp.textContent = `${tempVal}°`;
@@ -4917,7 +5132,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.27'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.28'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -5034,6 +5249,10 @@ class AtharApp {
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const latestItems = (lang === 'ar') ? [
+      { icon: '👆', title: 'اضغط على أي كلمة في الآية', desc: 'اضغط على أي كلمة من الآية فتنتقل التلاوة بصوت القارئ إلى تلك الكلمة مباشرة، ويتبعها التفسير فيبقى مفتوحاً على نفس الآية ويُظهر الكلمة التي اخترتها. (توقيت الكلمات تقريبي).' },
+      { icon: '🎙️', title: 'قائمة قرّاء عائمة بتصميم جديد', desc: 'قائمة القرّاء على بطاقة الآية صارت أنيقة ومنظمة: بحث فوري، مجموعات واضحة، علامة على القارئ الحالي وتنقّل بلوحة المفاتيح. عند اختيار قارئ يعود صوت الآية بصوته ويبقى التفسير على الآية.' },
+      { icon: '🤲', title: 'أذكار بعد الصلاة والنوم', desc: 'تبويب جديد لأذكار ما بعد كل صلاة (التسبيح والتحميد والتكبير وآية الكرسي والمعوذات وغيرها) وتبويب لأذكار النوم والاستيقاظ. يفتح الذكر تلقائياً بعد الأذان بـ ٤٠ دقيقة.' },
+      { icon: '🌤️', title: 'اسم المدينة فقط في الطقس', desc: 'بطاقة الطقس تعرض الآن اسم المدينة دون اسم الدولة.' },
       { icon: '🖼️', title: 'خلفيتك الخاصة', desc: 'اختر «خلفيتي الخاصة» من الإعدادات، ثم الصق رابط صورة (https) أو ارفع صورة من جهازك. تُحفظ على جهازك فقط ويمكنك إزالتها في أي وقت.' },
       { icon: '🔎', title: 'إعدادات أسهل', desc: 'بحث فوري داخل الإعدادات وشرائط أقسام ثابتة للانتقال السريع، مع بطاقات أوضح وأزرار أكبر وتصميم يناسب الشاشات الصغيرة.' },
       { icon: '📍', title: 'موقع يدوي لأي مدينة في العالم', desc: 'إن لم يتوفر الـ GPS اختر الدولة ثم المدينة من قائمة تضم أكثر من ٣٤ ألف مدينة تعمل بدون إنترنت، وتُضبط المواقيت والطقس تلقائياً.' },
@@ -5043,6 +5262,10 @@ class AtharApp {
       { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
+      { icon: '👆', title: 'Tap any word in the ayah', desc: 'Tap any word of the verse and the recitation jumps to it in the reciter’s voice. The tafseer follows: it stays open on the same ayah and shows the word you picked. (Word timing is approximate.)' },
+      { icon: '🎙️', title: 'New floating reciter list', desc: 'The reciter list on the verse card is now clean and organized: instant search, clear groups, a check on the current reciter and keyboard navigation. Picking a reciter brings the ayah back in their voice and keeps the tafseer on it.' },
+      { icon: '🤲', title: 'After-prayer and sleep azkar', desc: 'A new tab for the azkar after every prayer (tasbih, tahmid, takbir, Ayat al-Kursi, the protection surahs and more) and one for sleep and waking. It opens automatically for 40 minutes after each adhan.' },
+      { icon: '🌤️', title: 'City name only in weather', desc: 'The weather card now shows just the city, without the country.' },
       { icon: '🖼️', title: 'Your own wallpaper', desc: 'Pick “My own wallpaper” in Settings, then paste an https image link or upload a picture from your device. It stays on your device and you can remove it any time.' },
       { icon: '🔎', title: 'Easier settings', desc: 'Instant search inside Settings and sticky section chips for quick jumps, with clearer cards, bigger touch targets and a layout that fits small screens.' },
       { icon: '📍', title: 'Manual location for any city', desc: 'No GPS? Choose a country, then a city from a list of 34,000+ cities that works offline. Prayer times and weather update automatically.' },
@@ -5785,7 +6008,10 @@ class AtharApp {
     // Quran Action buttons
     document.getElementById('btn-audio')?.addEventListener('click', () => this.toggleAudio());
     document.getElementById('verse-play-toggle')?.addEventListener('click', () => this.toggleAudio());
-    document.getElementById('quran-arabic-text')?.addEventListener('click', () => {
+    document.getElementById('quran-arabic-text')?.addEventListener('click', (e) => {
+      // Clicking a word jumps the recitation to it (and syncs the tafseer); elsewhere it toggles play/pause
+      const w = e.target.closest?.('.qw');
+      if (w) { this.jumpToQuranWord(w); return; }
       const s = this.currentAudioState;
       if (s === 'playing' || s === 'paused') this.toggleAudio();
     });
