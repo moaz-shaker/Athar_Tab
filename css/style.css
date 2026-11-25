@@ -6670,3 +6670,27 @@ body.hide-footer .settings-float { display: flex; }
 /* Bismillah while it is being recited */
 .quran-bismillah { transition: opacity .3s ease, text-shadow .3s ease; }
 .quran-bismillah.is-reciting { opacity: 1; text-shadow: 0 0 18px var(--theme-glow, rgba(212, 175, 55, .6)); }
+
+/* Surah / ayah reference now sits above the top ornament */
+.quran-card > .quran-reference { display: flex; width: fit-content; margin: 0 auto var(--spacing-sm); }
+.quran-card > .quran-ornament-top { margin-bottom: var(--spacing-md); }
+
+/* Prayer times live in their own strip, so hiding the footer keeps them */
+.prayer-strip {
+  padding: var(--spacing-md) var(--spacing-xl) 0;
+  background: rgba(0, 0, 0, 0.15);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-top: 1px solid var(--glass-border);
+}
+.prayer-strip .prayer-times-row { margin-bottom: var(--spacing-sm); }
+.prayer-strip + .bottom-bar { border-top: 0; padding-top: var(--spacing-xs); }
+body.hide-footer .prayer-strip { padding-bottom: var(--spacing-md); }
+body.hide-footer .prayer-strip .prayer-times-row { margin-bottom: 0; }
+[data-theme-mode="light"] .prayer-strip {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+}
+@media (max-width: 768px) { .prayer-strip { padding: var(--spacing-sm) var(--spacing-md) 0; } }
+@media print { .prayer-strip { display: none; } }

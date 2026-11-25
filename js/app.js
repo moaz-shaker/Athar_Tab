@@ -119,7 +119,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'اضغط على زر الحفظ في أي آية لإضافتها هنا',
     settingsTitle: 'الإعدادات',
     groupLang: 'اللغات والترجمة',
-    groupAudio: 'القارئ والتلاوة (١٢٧ قارئاً)',
+    groupAudio: 'القارئ والتلاوة (١٢٨ قارئاً)',
     groupPrayer: 'مواقيت الصلاة والأذان (١٢ طريقة)',
     groupLocation: 'الموقع الجغرافي',
     groupDisplay: 'تخصيص الواجهة والعرض',
@@ -133,7 +133,7 @@ const UI_TRANSLATIONS = {
     labelBgBlur: 'تغبيش الخلفية (Background Blur)',
     labelBgPreset: 'الثيمات الملكية (عند اختيار التدرجات)',
     btnRefreshBgSettings: 'تغيير الخلفية الآن',
-    labelReciter: 'القارئ الصوتي (تلاوات عالية الجودة - ١٢٧ قارئاً)',
+    labelReciter: 'القارئ الصوتي (تلاوات عالية الجودة - ١٢٨ قارئاً)',
     labelAudioRepeat: 'تكرار التلاوة (لحفظ القرآن)',
     labelAzanVoice: 'صوت الأذان للتنبيهات (٤٦ صوتاً)',
     labelCalcMethod: 'طريقة حساب مواقيت الصلاة',
@@ -151,7 +151,7 @@ const UI_TRANSLATIONS = {
     labelShowHeader: 'إظهار الشريط العلوي (التاريخ والمظهر)',
     labelUiFont: 'حجم خط الواجهة',
     labelVerseFont: 'حجم خط الآية',
-    labelShowFooter: 'إظهار الشريط السفلي (الصلوات والأزرار)',
+    labelShowFooter: 'إظهار الشريط السفلي (الأزرار)',
     labelShowBismillah: 'إظهار البسملة في الآيات',
     labelShowWeather: 'إظهار حالة الطقس (Weather)',
     labelWeatherUnit: 'وحدة درجة الحرارة',
@@ -295,7 +295,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'Click the bookmark icon on any verse to save it here for quick access.',
     settingsTitle: 'Settings',
     groupLang: 'Languages & Translation',
-    groupAudio: 'Reciter & Audio (127 Reciters)',
+    groupAudio: 'Reciter & Audio (128 Reciters)',
     groupPrayer: 'Prayer Times & Azan (12 Methods)',
     groupLocation: 'Geographic Location',
     groupDisplay: 'Display & Interface Customization',
@@ -309,7 +309,7 @@ const UI_TRANSLATIONS = {
     labelBgBlur: 'Background Blur',
     labelBgPreset: 'Royal Themes (Gradients)',
     btnRefreshBgSettings: 'Change Background Now',
-    labelReciter: 'Quran Reciter (127 High-Quality Reciters)',
+    labelReciter: 'Quran Reciter (128 High-Quality Reciters)',
     labelAudioRepeat: 'Audio Recitation Repeat (Memorization)',
     labelAzanVoice: 'Azan Voice for Notifications (46 Voices)',
     labelCalcMethod: 'Prayer Calculation Method',
@@ -327,7 +327,7 @@ const UI_TRANSLATIONS = {
     labelShowHeader: 'Show top bar (dates and theme)',
     labelUiFont: 'Interface text size',
     labelVerseFont: 'Verse text size',
-    labelShowFooter: 'Show bottom bar (prayers and buttons)',
+    labelShowFooter: 'Show bottom bar (buttons)',
     labelShowBismillah: 'Show Bismillah in Verses',
     labelShowWeather: 'Show Weather Widget',
     labelWeatherUnit: 'Temperature Unit',
@@ -472,7 +472,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'Cliquez sur l’icône de favori pour enregistrer un verset.',
     settingsTitle: 'Paramètres',
     groupLang: 'Langues & Traduction',
-    groupAudio: 'Récitateurs & Audio (127 Récitateurs)',
+    groupAudio: 'Récitateurs & Audio (128 Récitateurs)',
     groupPrayer: 'Horaires de Prière & Adhan (12 Méthodes)',
     groupLocation: 'Emplacement Géographique',
     groupDisplay: 'Personnalisation de l’Affichage',
@@ -485,7 +485,7 @@ const UI_TRANSLATIONS = {
     labelBgSource: 'Type et source d’arrière-plan',
     labelBgBlur: 'Flou d’arrière-plan',
     labelBgPreset: 'Thèmes royaux (Dégradés)',
-    labelReciter: 'Récitateur du Coran (127 Récitateurs)',
+    labelReciter: 'Récitateur du Coran (128 Récitateurs)',
     labelAudioRepeat: 'Répétition audio',
     labelAutoPlaySurah: 'Lecture continue de la sourate',
     labelCalcMethod: 'Méthode de calcul',
@@ -649,7 +649,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'Ayet kartındaki kaydet butonuna basarak ayetleri buraya ekleyebilirsiniz.',
     settingsTitle: 'Ayarlar',
     groupLang: 'Diller ve Çeviri',
-    groupAudio: 'Kari ve Ses (127 Kari)',
+    groupAudio: 'Kari ve Ses (128 Kari)',
     groupPrayer: 'Namaz Vakitleri & Ezan (12 Yöntem)',
     groupLocation: 'Coğrafi Konum',
     groupDisplay: 'Arayüz ve Görünüm Özelleştirme',
@@ -662,7 +662,7 @@ const UI_TRANSLATIONS = {
     labelBgSource: 'Arka Plan Türü ve Kaynağı',
     labelBgBlur: 'Arka Plan Bulanıklığı',
     labelBgPreset: 'Kraliyet Temaları (Gradyanlar)',
-    labelReciter: 'Kuran Karisi (127 Kari)',
+    labelReciter: 'Kuran Karisi (128 Kari)',
     labelAudioRepeat: 'Ses Tekrarı',
     labelAutoPlaySurah: 'Sureyi Kesintisiz Tamamla',
     labelCalcMethod: 'Hesaplama Yöntemi',
@@ -3971,7 +3971,7 @@ class AtharApp {
     if (countdownSec) countdownSec.style.display = showCountdown ? 'flex' : 'none';
 
     const showPrayerBar = SettingsModule.getSetting('showPrayerBar') !== false;
-    const prayerBar = document.getElementById('prayer-times-row');
+    const prayerBar = document.getElementById('prayer-strip');
     if (prayerBar) prayerBar.style.display = showPrayerBar ? '' : 'none';
     this.applyPrayerTimesVisibility();
     this.applyBarsVisibility();
@@ -5293,7 +5293,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.32'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.34'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -5410,6 +5410,10 @@ class AtharApp {
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const latestItems = (lang === 'ar') ? [
+      { icon: '🕌', title: 'مواقيت الصلاة مستقلة عن الشريط السفلي', desc: 'صار شريط مواقيت الصلاة منفصلاً، فإذا أخفيت الشريط السفلي تبقى المواقيت ظاهرة (ويمكن إخفاؤها من خيار «إظهار شريط مواقيت الصلاة»).' },
+      { icon: '📚', title: 'قائمة السور حسب القارئ', desc: 'عند اختيار قارئ لا تتوفر له كل السور (مثل عبدالرحمن مسعد) تعرض قائمة السور المتاحة له فقط، وأُزيل عدد السور من اسمه.' },
+      { icon: '🎙️', title: 'القارئ إسلام صبحي', desc: 'أُضيف الشيخ إسلام صبحي بكل السور (١١٤ سورة) من mp3quran وway2quran. ومواضع الآيات أثناء التلاوة تقديرية لأن المصدر لا ينشر توقيت الآيات.' },
+      { icon: '📍', title: 'اسم السورة والآية أعلى البطاقة', desc: 'نُقل سطر السورة ورقم الآية (انقر لاختيار سورة أخرى) إلى أعلى بطاقة الآية فوق الزخرفة العلوية.' },
       { icon: '🎙️', title: 'القارئ عبدالرحمن مسعد', desc: 'أُضيف الشيخ عبدالرحمن مسعد (من مصر) بالسور المتاحة له كاملة: العنكبوت والسجدة والحجرات والمزمل والنبأ والأعلى والغاشية والعاديات والماعون. ومواضع الآيات أثناء التلاوة تقديرية لأن الموقع لا ينشر توقيت الآيات.' },
       { icon: '🎧', title: '٣٨ قارئاً جديداً من mp3quran', desc: 'أُضيف كل قارئ متاح على mp3quran.net بتلاوة كاملة وتوقيت للآيات، فصار العدد ١٢٦ قارئاً، منهم روايات ورش وقالون والدوري والسوسي والبزي وشعبة والمصحف المجوّد. وتظهر الآيات مع التلاوة كالمعتاد.' },
       { icon: '⏭️', title: 'السورة التالية تلقائياً', desc: 'عند انتهاء السورة تبدأ السورة التي تليها تلقائياً بصوت القارئ نفسه (تعمل مع «إكمال السورة تلقائياً»)، وتظهر البسملة في بداية كل سورة فقط مع تلاوتها بصوت القارئ المختار.' },
@@ -5417,7 +5421,7 @@ class AtharApp {
       { icon: '☀️', title: 'وضع نهاري أوضح وأعمق', desc: 'تحسين شامل للوضع الفاتح: تباين أعلى للنصوص، وبطاقات بحواف وظلال واضحة، وأسهم قوائم ومفاتيح تبديل أوضح، وخلفية أكثر حيوية بدل الغشاوة البيضاء، وعدّادات الأذكار وبطاقة الصلاة الحالية أوضح.' },
       { icon: '🧰', title: 'تذييل جديد لبطاقة الآية', desc: 'صار القارئ واختيار السورة في شريط واحد أنيق أسفل البطاقة (وبقي «حفظ» و«مشاركة» مع أزرار الاستماع والتفسير)، وقائمة القرّاء متاحة دائماً (وليس أثناء التلاوة فقط). وشارة حالة التلاوة صارت أوضح مع شريط تقدّم وحالة «جارٍ التحميل».' },
       { icon: '👁️', title: 'تحكّم في أسماء الصلوات والساعة', desc: 'من الإعدادات يمكنك إخفاء الساعة أو أسماء الصلوات ، ويمكنك إخفاء الاثنين لتبقى الأيقونات فقط. وعند تمرير الماوس على أي بطاقة صلاة تظهر التفاصيل كاملة. كما أُصلح خيار «إظهار شريط مواقيت الصلاة» ليعمل.' },
-      { icon: '🪟', title: 'أخفِ الشريط العلوي أو السفلي', desc: 'من الإعدادات يمكنك إخفاء الشريط العلوي (التاريخ) أو السفلي (الصلوات والأزرار) للحصول على صفحة أنظف. عند إخفاء السفلي يظهر زر إعدادات صغير في الزاوية حتى لا تفقد الوصول للإعدادات. وأُزيلت زخرفة الدوائر من الخلفية لمظهر أنقى.' },
+      { icon: '🪟', title: 'أخفِ الشريط العلوي أو السفلي', desc: 'من الإعدادات يمكنك إخفاء الشريط العلوي (التاريخ) أو السفلي (الأزرار) للحصول على صفحة أنظف. عند إخفاء السفلي يظهر زر إعدادات صغير في الزاوية حتى لا تفقد الوصول للإعدادات. وأُزيلت زخرفة الدوائر من الخلفية لمظهر أنقى.' },
       { icon: '🔲', title: 'روابط سريعة أنيقة وصغيرة', desc: 'صارت الروابط السريعة أيقونات مربعة صغيرة بحواف مستديرة، وعند تمرير الماوس على أي أيقونة يظهر عنوان الموقع (الرابط).' },
       { icon: '👆', title: 'اضغط على أي كلمة في الآية', desc: 'اضغط على أي كلمة من الآية فتنتقل التلاوة بصوت القارئ إلى تلك الكلمة مباشرة، ويتبعها التفسير فيبقى مفتوحاً على نفس الآية ويُظهر الكلمة التي اخترتها. (توقيت الكلمات تقريبي).' },
       { icon: '🎙️', title: 'قائمة قرّاء عائمة بتصميم جديد', desc: 'قائمة القرّاء على بطاقة الآية صارت أنيقة ومنظمة: بحث فوري، مجموعات واضحة، علامة على القارئ الحالي وتنقّل بلوحة المفاتيح. عند اختيار قارئ يعود صوت الآية بصوته ويبقى التفسير على الآية.' },
@@ -5432,6 +5436,10 @@ class AtharApp {
       { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
+      { icon: '🕌', title: 'Prayer times independent of the bottom bar', desc: 'The prayer times are now their own strip: hide the bottom bar and the times stay visible (hide them with “Show prayer times bar”).' },
+      { icon: '📚', title: 'Surah list follows the reciter', desc: 'When you pick a reciter who doesn’t have every surah (like Abdulrahman Mosad), the surah list shows only the ones available for him, and the surah count is gone from his name.' },
+      { icon: '🎙️', title: 'Reciter Islam Sobhi', desc: 'Sheikh Islam Sobhi is added with all 114 surahs, from mp3quran and way2quran. Ayah positions while reciting are estimated, because the source publishes no ayah timings.' },
+      { icon: '📍', title: 'Surah and ayah on top of the card', desc: 'The surah and ayah line (click it to pick another surah) moved to the top of the verse card, above the top ornament.' },
       { icon: '🎙️', title: 'Reciter Abdulrahman Mosad', desc: 'Sheikh Abdulrahman Mosad (Egypt) is added for the surahs available in full: Al-Ankabut, As-Sajdah, Al-Hujurat, Al-Muzzammil, An-Naba, Al-A\'la, Al-Ghashiyah, Al-Adiyat and Al-Ma\'un. Ayah positions while reciting are estimated, because the source publishes no ayah timings.' },
       { icon: '🎧', title: '38 new reciters from mp3quran', desc: 'Every reciter on mp3quran.net with a complete recitation and ayah timings is now included, bringing the total to 126, with Warsh, Qalun, Ad-Duri, As-Susi, Al-Bazzi, Shu\'bah and Mujawwad recitations. Verses follow the recitation as usual.' },
       { icon: '⏭️', title: 'Next surah plays automatically', desc: 'When a surah ends, the next one starts on its own in the same reciter’s voice (with “continue the surah” on), and the Bismillah appears only at the start of a surah, recited in the selected reciter’s voice.' },
@@ -5439,7 +5447,7 @@ class AtharApp {
       { icon: '☀️', title: 'Clearer, richer light mode', desc: 'A full polish of light mode: higher text contrast, cards with defined edges and shadows, visible dropdown arrows and switches, a livelier background instead of the white haze, and clearer azkar counters and current-prayer card.' },
       { icon: '🧰', title: 'New verse-card footer', desc: 'The reciter and the surah picker now sit in one tidy bar at the bottom of the card (Save and Share stay beside Listen and Tafseer), and the reciter list is always available (not only while playing). The recitation status chip is clearer too, with a progress line and a “Loading” state.' },
       { icon: '👁️', title: 'Control prayer names and times', desc: 'In Settings you can hide the times and/or the prayer names (hide both to keep just the icons), and hovering any prayer card shows the full details. The “Show prayer times bar” option now works too.' },
-      { icon: '🪟', title: 'Hide the top or bottom bar', desc: 'In Settings you can hide the top bar (dates) or the bottom bar (prayers and buttons) for a cleaner page. When the bottom bar is hidden a small settings button appears in the corner so Settings is never out of reach. The circle pattern on the background is gone for a cleaner look.' },
+      { icon: '🪟', title: 'Hide the top or bottom bar', desc: 'In Settings you can hide the top bar (dates) or the bottom bar (buttons) for a cleaner page. When the bottom bar is hidden a small settings button appears in the corner so Settings is never out of reach. The circle pattern on the background is gone for a cleaner look.' },
       { icon: '🔲', title: 'Small, tidy quick links', desc: 'Quick links are now small squared icons with rounded corners; hover any icon to see the site address (URL).' },
       { icon: '👆', title: 'Tap any word in the ayah', desc: 'Tap any word of the verse and the recitation jumps to it in the reciter’s voice. The tafseer follows: it stays open on the same ayah and shows the word you picked. (Word timing is approximate.)' },
       { icon: '🎙️', title: 'New floating reciter list', desc: 'The reciter list on the verse card is now clean and organized: instant search, clear groups, a check on the current reciter and keyboard navigation. Picking a reciter brings the ayah back in their voice and keeps the tafseer on it.' },
@@ -5635,7 +5643,14 @@ class AtharApp {
     document.querySelectorAll('.sp-chip').forEach((c) => c.classList.toggle('active', c.dataset.filter === 'all'));
     this.filterSurahGrid();
 
-    this.setPickerSelection(this.currentVerse?.surah?.number || 1, this.currentVerse?.numberInSurah || 1, true);
+    const allowed = this.limitedSurahSet();
+    const curSurah = this.currentVerse?.surah?.number || 1;
+    if (allowed && !allowed.has(curSurah)) {
+      // the current surah is not available for this reciter: start the picker on his first one
+      this.setPickerSelection(Math.min(...allowed), 1, true);
+    } else {
+      this.setPickerSelection(curSurah, this.currentVerse?.numberInSurah || 1, true);
+    }
 
     modal.style.display = 'flex';
     search?.focus();
@@ -5707,15 +5722,25 @@ class AtharApp {
       .trim();
   }
 
+  /** Set of surah numbers the selected reciter has, or null when the reciter has them all. */
+  limitedSurahSet() {
+    const cfg = QuranModule.getStreamConfig?.(SettingsModule.getSetting('reciter') || 'ar.alafasy');
+    if (!cfg || !cfg.limited) return null;
+    const nums = Object.keys(cfg.surahs).map(Number);
+    return nums.length >= 114 ? null : new Set(nums);
+  }
+
   filterSurahGrid() {
     const rawQ = document.getElementById('picker-search-input')?.value || '';
     const q = this.normalizeSurahQuery(rawQ);
     const qWithoutAl = q.replace(/^ال/, '');
     const type = this.pickerFilter || 'all';
+    const allowed = this.limitedSurahSet();
     let visible = 0;
     document.querySelectorAll('.sp-row').forEach((row) => {
       const s = row.dataset.search || '';
-      const match = (!q || s.includes(q) || (qWithoutAl && s.includes(qWithoutAl))) && (type === 'all' || row.dataset.type === type);
+      const match = (!q || s.includes(q) || (qWithoutAl && s.includes(qWithoutAl))) && (type === 'all' || row.dataset.type === type)
+        && (!allowed || allowed.has(Number(row.dataset.surah)));
       row.style.display = match ? '' : 'none';
       if (match) visible++;
     });
@@ -6607,7 +6632,7 @@ class AtharApp {
       togglePrayerBar.checked = SettingsModule.getSetting('showPrayerBar') !== false;
       togglePrayerBar.addEventListener('change', async (e) => {
         await SettingsModule.setSetting('showPrayerBar', e.target.checked);
-        const bar = document.getElementById('prayer-times-row');
+        const bar = document.getElementById('prayer-strip');
         if (bar) bar.style.display = e.target.checked ? '' : 'none';
       });
     }

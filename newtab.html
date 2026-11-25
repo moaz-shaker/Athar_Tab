@@ -96,6 +96,14 @@
       <!-- Quran Verse Display -->
       <section class="quran-section" id="quran-section">
         <div class="quran-card">
+          <div class="quran-reference" id="quran-reference" title="انقر لاختيار سورة وآية أخرى" role="button" tabindex="0">
+            <span class="surah-badge-revelation" id="surah-revelation">مكية</span>
+            <span class="surah-name" id="surah-name-display">سورة الطلاق</span>
+            <span class="verse-separator">•</span>
+            <span class="verse-number" id="verse-number-display">الآية ٢</span>
+            <svg class="surah-picker-hint-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+
           <!-- Decorative top ornament -->
           <div class="quran-ornament-top">
             <svg viewBox="0 0 200 20" class="ornament-svg">
@@ -137,13 +145,6 @@
           </div>
 
           <!-- Surah Reference -->
-          <div class="quran-reference" id="quran-reference" title="انقر لاختيار سورة وآية أخرى" role="button" tabindex="0">
-            <span class="surah-badge-revelation" id="surah-revelation">مكية</span>
-            <span class="surah-name" id="surah-name-display">سورة الطلاق</span>
-            <span class="verse-separator">•</span>
-            <span class="verse-number" id="verse-number-display">الآية ٢</span>
-            <svg class="surah-picker-hint-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-          </div>
 
           <!-- Card footer: reciter and surah picker -->
           <div class="quran-footer" id="quran-footer" role="group" aria-label="الآية">
@@ -241,6 +242,47 @@
     </main>
 
     <!-- ========== BOTTOM BAR ========== -->
+    <!-- ========== PRAYER TIMES (independent of the footer) ========== -->
+    <section class="prayer-strip" id="prayer-strip" aria-label="مواقيت الصلاة">
+      <div class="prayer-times-row" id="prayer-times-row">
+        <div tabindex="0" class="prayer-time-card" data-prayer="fajr">
+          <div class="prayer-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v1m0 16v1m-9-9h1m16 0h1m-2.636-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707"/><circle cx="12" cy="12" r="4"/></svg>
+          </div>
+          <div class="prayer-name">الفجر</div>
+          <div class="prayer-time" id="fajr-time">٤:٤٥</div>
+        </div>
+        <div tabindex="0" class="prayer-time-card" data-prayer="dhuhr">
+          <div class="prayer-icon">
+            <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          </div>
+          <div class="prayer-name">الظهر</div>
+          <div class="prayer-time" id="dhuhr-time">١٢:١٥</div>
+        </div>
+        <div tabindex="0" class="prayer-time-card" data-prayer="asr">
+          <div class="prayer-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2"/></svg>
+          </div>
+          <div class="prayer-name">العصر</div>
+          <div class="prayer-time" id="asr-time">٣:٣٠</div>
+        </div>
+        <div tabindex="0" class="prayer-time-card active" data-prayer="maghrib">
+          <div class="prayer-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/><polyline points="16 5 12 9 8 5"/></svg>
+          </div>
+          <div class="prayer-name">المغرب</div>
+          <div class="prayer-time" id="maghrib-time">٥:٤٥</div>
+        </div>
+        <div tabindex="0" class="prayer-time-card" data-prayer="isha">
+          <div class="prayer-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </div>
+          <div class="prayer-name">العشاء</div>
+          <div class="prayer-time" id="isha-time">٧:١٥</div>
+        </div>
+      </div>
+    </section>
+
     <footer class="bottom-bar">
       <!-- Footer actions (left side of footer) -->
       <div class="footer-support" id="footer-support">
@@ -302,44 +344,6 @@
         </div>
       </div>
 
-      <!-- Prayer Times Row -->
-      <div class="prayer-times-row" id="prayer-times-row">
-        <div tabindex="0" class="prayer-time-card" data-prayer="fajr">
-          <div class="prayer-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v1m0 16v1m-9-9h1m16 0h1m-2.636-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m11.314 11.314l.707.707"/><circle cx="12" cy="12" r="4"/></svg>
-          </div>
-          <div class="prayer-name">الفجر</div>
-          <div class="prayer-time" id="fajr-time">٤:٤٥</div>
-        </div>
-        <div tabindex="0" class="prayer-time-card" data-prayer="dhuhr">
-          <div class="prayer-icon">
-            <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" fill="none"/></svg>
-          </div>
-          <div class="prayer-name">الظهر</div>
-          <div class="prayer-time" id="dhuhr-time">١٢:١٥</div>
-        </div>
-        <div tabindex="0" class="prayer-time-card" data-prayer="asr">
-          <div class="prayer-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2"/></svg>
-          </div>
-          <div class="prayer-name">العصر</div>
-          <div class="prayer-time" id="asr-time">٣:٣٠</div>
-        </div>
-        <div tabindex="0" class="prayer-time-card active" data-prayer="maghrib">
-          <div class="prayer-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/><polyline points="16 5 12 9 8 5"/></svg>
-          </div>
-          <div class="prayer-name">المغرب</div>
-          <div class="prayer-time" id="maghrib-time">٥:٤٥</div>
-        </div>
-        <div tabindex="0" class="prayer-time-card" data-prayer="isha">
-          <div class="prayer-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          </div>
-          <div class="prayer-name">العشاء</div>
-          <div class="prayer-time" id="isha-time">٧:١٥</div>
-        </div>
-      </div>
 
       <!-- Quick Access Buttons -->
         <div class="quick-access">
@@ -1171,9 +1175,9 @@
 
       <!-- Reciter (45 Verified Arabic Reciters) -->
       <div class="settings-group">
-        <h3 class="settings-group-title" id="title-group-audio">القارئ والتلاوة (١٢٧ قارئاً)</h3>
+        <h3 class="settings-group-title" id="title-group-audio">القارئ والتلاوة (١٢٨ قارئاً)</h3>
         <div class="settings-item">
-          <label class="settings-label" for="setting-reciter">القارئ الصوتي (تلاوات عالية الجودة - ١٢٧ قارئاً)</label>
+          <label class="settings-label" for="setting-reciter">القارئ الصوتي (تلاوات عالية الجودة - ١٢٨ قارئاً)</label>
           <select class="settings-select" id="setting-reciter">
             <option value="ar.alafasy" selected>مشاري بن راشد العفاسي</option>
             <option value="ar.abdurrahmaansudais">عبدالرحمن السديس</option>
@@ -1481,7 +1485,7 @@
           </div>
         </div>
         <div class="settings-item">
-          <label class="settings-label">إظهار الشريط السفلي (الصلوات والأزرار)</label>
+          <label class="settings-label">إظهار الشريط السفلي (الأزرار)</label>
           <div class="switch-container">
             <label class="switch">
               <input type="checkbox" id="setting-show-footer" checked>
@@ -1804,7 +1808,7 @@
           <h3 class="wn-title" id="whats-new-modal-title">ما الجديد في أثر تاب</h3>
           <p class="wn-sub" id="wn-sub"></p>
         </div>
-        <span class="wn-version" id="wn-version">v1.1.32</span>
+        <span class="wn-version" id="wn-version">v1.1.34</span>
       </div>
       <div class="custom-modal-body whats-new-body" id="whats-new-body"></div>
       <div class="wn-footer">

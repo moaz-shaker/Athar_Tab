@@ -94,15 +94,46 @@ export const STREAM_RECITERS = [
  * Al-Mu'minun) are left out on purpose: the verse range inside them is unknown.
  */
 const IA = 'https://archive.org/download/010_20221110/';
+const MQ = 'https://cdn.mp3quran.net/audio/islam-sobhi/r1/';
+const W2 = 'https://media.way2quran.com/islam-sobhi/hafs-an-asim/';
 export const LIMITED_RECITERS = [
   {
     id: 'sq.21',
-    name: 'عبدالرحمن مسعد (٩ سور)',
-    nameEn: 'Abdulrahman Mosad (9 surahs)',
+    name: 'عبدالرحمن مسعد',
+    nameEn: 'Abdulrahman Mosad',
     limited: {
       surahs: {
         29: IA + '029.mp3', 32: IA + '032.mp3', 49: IA + '049.mp3', 73: IA + '073.mp3', 78: IA + '078.mp3',
         87: IA + '087.mp3', 88: IA + '088.mp3', 100: IA + '100.mp3', 107: IA + '107.mp3'
+      }
+    }
+  },
+  {
+    id: 'mq.253',
+    name: 'إسلام صبحي',
+    nameEn: 'Islam Sobhi',
+    // mp3quran.net hosts 109 surahs, way2quran.com the remaining 5 (37, 39, 40, 45, 65); no ayah timings published
+    limited: {
+      surahs: {
+        1: MQ + '001.mp3', 2: MQ + '002.mp3', 3: MQ + '003.mp3', 4: MQ + '004.mp3', 5: MQ + '005.mp3', 6: MQ + '006.mp3',
+        7: MQ + '007.mp3', 8: MQ + '008.mp3', 9: MQ + '009.mp3', 10: MQ + '010.mp3', 11: MQ + '011.mp3', 12: MQ + '012.mp3',
+        13: MQ + '013.mp3', 14: MQ + '014.mp3', 15: MQ + '015.mp3', 16: MQ + '016.mp3', 17: MQ + '017.mp3', 18: MQ + '018.mp3',
+        19: MQ + '019.mp3', 20: MQ + '020.mp3', 21: MQ + '021.mp3', 22: MQ + '022.mp3', 23: MQ + '023.mp3', 24: MQ + '024.mp3',
+        25: MQ + '025.mp3', 26: MQ + '026.mp3', 27: MQ + '027.mp3', 28: MQ + '028.mp3', 29: MQ + '029.mp3', 30: MQ + '030.mp3',
+        31: MQ + '031.mp3', 32: MQ + '032.mp3', 33: MQ + '033.mp3', 34: MQ + '034.mp3', 35: MQ + '035.mp3', 36: MQ + '036.mp3',
+        37: W2 + '037.mp3', 38: MQ + '038.mp3', 39: W2 + '039.mp3', 40: W2 + '040.mp3', 41: MQ + '041.mp3', 42: MQ + '042.mp3',
+        43: MQ + '043.mp3', 44: MQ + '044.mp3', 45: W2 + '045.mp3', 46: MQ + '046.mp3', 47: MQ + '047.mp3', 48: MQ + '048.mp3',
+        49: MQ + '049.mp3', 50: MQ + '050.mp3', 51: MQ + '051.mp3', 52: MQ + '052.mp3', 53: MQ + '053.mp3', 54: MQ + '054.mp3',
+        55: MQ + '055.mp3', 56: MQ + '056.mp3', 57: MQ + '057.mp3', 58: MQ + '058.mp3', 59: MQ + '059.mp3', 60: MQ + '060.mp3',
+        61: MQ + '061.mp3', 62: MQ + '062.mp3', 63: MQ + '063.mp3', 64: MQ + '064.mp3', 65: W2 + '065.mp3', 66: MQ + '066.mp3',
+        67: MQ + '067.mp3', 68: MQ + '068.mp3', 69: MQ + '069.mp3', 70: MQ + '070.mp3', 71: MQ + '071.mp3', 72: MQ + '072.mp3',
+        73: MQ + '073.mp3', 74: MQ + '074.mp3', 75: MQ + '075.mp3', 76: MQ + '076.mp3', 77: MQ + '077.mp3', 78: MQ + '078.mp3',
+        79: MQ + '079.mp3', 80: MQ + '080.mp3', 81: MQ + '081.mp3', 82: MQ + '082.mp3', 83: MQ + '083.mp3', 84: MQ + '084.mp3',
+        85: MQ + '085.mp3', 86: MQ + '086.mp3', 87: MQ + '087.mp3', 88: MQ + '088.mp3', 89: MQ + '089.mp3', 90: MQ + '090.mp3',
+        91: MQ + '091.mp3', 92: MQ + '092.mp3', 93: MQ + '093.mp3', 94: MQ + '094.mp3', 95: MQ + '095.mp3', 96: MQ + '096.mp3',
+        97: MQ + '097.mp3', 98: MQ + '098.mp3', 99: MQ + '099.mp3', 100: MQ + '100.mp3', 101: MQ + '101.mp3', 102: MQ + '102.mp3',
+        103: MQ + '103.mp3', 104: MQ + '104.mp3', 105: MQ + '105.mp3', 106: MQ + '106.mp3', 107: MQ + '107.mp3', 108: MQ + '108.mp3',
+        109: MQ + '109.mp3', 110: MQ + '110.mp3', 111: MQ + '111.mp3', 112: MQ + '112.mp3', 113: MQ + '113.mp3', 114: MQ + '114.mp3'
       }
     }
   }
