@@ -23,6 +23,8 @@ const DEFAULT_SETTINGS = {
   showSeconds: true,
   showCountdown: true,
   showPrayerBar: true,
+  showPrayerTimes: true,
+  showPrayerNames: true,
   showBismillah: true,
   showWeather: true,
   weatherUnit: 'c', // 'c' or 'f'

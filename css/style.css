@@ -6354,10 +6354,6 @@ html[dir="ltr"] .theme-select-wrap .theme-option { text-align: left; }
 .custom-bg-msg-error { color: #f87171 !important; }
 .custom-bg-msg-ok { color: #34d399 !important; }
 
-/* Reciter picker inside the Quran card: visible only while the recitation plays */
-.quran-reciter-picker { display: none; align-items: center; justify-content: center; gap: 8px; margin: 10px auto 0; }
-.quran-card.is-playing .quran-reciter-picker,
-.quran-card.is-loading .quran-reciter-picker { display: flex; animation: fadeIn .3s ease-out both; }
 .reciter-trigger {
   display: inline-flex; align-items: center; gap: 10px; max-width: min(320px, 86vw); min-height: 44px;
   padding: 6px 14px; border-radius: 999px; cursor: pointer;
@@ -6399,3 +6395,61 @@ html[dir="ltr"] .theme-select-wrap .theme-option { text-align: left; }
 /* Tap a word to jump the recitation to it */
 .quran-arabic .qw { cursor: pointer; }
 @media (hover: hover) { .quran-arabic .qw:hover { background: color-mix(in srgb, var(--color-accent) 18%, transparent); } }
+
+/* Prayer row: eye toggle + names-only (compact) mode */
+.prayer-times-toggle {
+  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: none;
+  border-radius: 50%; cursor: pointer; color: var(--color-text-muted);
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  transition: color .2s, border-color .2s, transform .2s, background .2s;
+}
+.prayer-times-toggle:hover { color: var(--color-accent); border-color: var(--color-accent); transform: translateY(-1px); }
+.prayer-times-toggle:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.prayer-times-toggle svg { width: 18px; height: 18px; }
+.prayer-times-toggle .pt-eye-off { display: none; }
+.prayer-times-row.names-only .prayer-times-toggle .pt-eye-on { display: none; }
+.prayer-times-row.names-only .prayer-times-toggle .pt-eye-off { display: block; }
+.prayer-times-row.names-only .prayer-time { display: none; }
+.prayer-times-row.names-only .prayer-time-card { min-width: 84px; padding: var(--spacing-sm) var(--spacing-md); }
+.prayer-times-row.names-only .prayer-name { font-size: .92rem; }
+@media (max-width: 600px) {
+  .prayer-times-row.names-only { gap: var(--spacing-sm); }
+  .prayer-times-row.names-only .prayer-time-card { min-width: 0; flex: 1 1 calc(20% - 8px); padding: var(--spacing-sm) 6px; }
+}
+
+/* Verse-card footer: reciter + save + share */
+.quran-footer {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px;
+  margin: var(--spacing-md) auto 0; padding: 8px; width: fit-content; max-width: 100%;
+  border: 1px solid var(--glass-border); border-radius: 999px;
+  background: color-mix(in srgb, var(--color-text-primary) 4%, transparent);
+}
+.quran-footer .reciter-trigger { min-height: 38px; padding: 4px 12px; background: transparent; border-color: transparent; }
+.quran-footer .reciter-trigger:hover, .quran-footer .reciter-trigger[aria-expanded="true"] { background: var(--glass-bg-hover); border-color: var(--color-accent); }
+.quran-footer .reciter-trigger-text b { max-width: 180px; }
+.qf-sep { width: 1px; height: 22px; background: var(--glass-border); flex: none; }
+.btn-footer-action { min-height: 38px; padding: 4px 14px; border-radius: 999px; box-shadow: none; background: transparent; border-color: transparent; }
+.btn-footer-action:hover { transform: none; box-shadow: none; }
+.btn-footer-action:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.btn-footer-action.bookmarked { color: var(--color-accent); }
+@media (max-width: 520px) {
+  .quran-footer { border-radius: 20px; width: 100%; justify-content: space-between; }
+  .qf-sep { display: none; }
+  .quran-footer .reciter-trigger { flex: 1 1 100%; justify-content: center; }
+  .btn-footer-action { flex: 1 1 0; justify-content: center; }
+}
+
+/* Recitation status chip: loading state + progress line */
+.quran-card.is-loading .verse-state-chip { display: inline-flex; }
+.verse-state-chip { position: relative; overflow: hidden; }
+.verse-state-chip .vs-bar { position: absolute; inset-inline-start: 0; bottom: 0; height: 2px; width: var(--audio-progress, 0%); background: var(--color-accent); transition: width .4s linear; }
+.quran-card.is-loading .verse-state-chip .vs-bar { width: 100%; opacity: .5; animation: vsPulse 1.2s ease-in-out infinite; }
+.verse-state-chip[data-state="paused"] { color: var(--color-text-muted); border-color: var(--glass-border); background: transparent; }
+.verse-state-chip[data-state="paused"] .vs-bar { background: var(--color-text-muted); }
+@keyframes vsPulse { 0%, 100% { opacity: .15; } 50% { opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .quran-card.is-loading .verse-state-chip .vs-bar { animation: none; } .verse-state-chip .vs-bar { transition: none; } }
+
+/* Prayer row: hide the prayer names (times + icons only) */
+.prayer-times-row.times-only .prayer-name { display: none; }
+.prayer-times-toggle .pn-glyph { font-family: var(--font-arabic-ui); font-weight: 700; font-size: 15px; line-height: 1; }
+.prayer-times-row.times-only #btn-prayer-names-toggle { color: var(--color-text-muted); text-decoration: line-through; }

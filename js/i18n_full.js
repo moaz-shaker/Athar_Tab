@@ -42,6 +42,8 @@ const EXTRA_FULL = {
   labelTimeFormat: ['وقت کا انداز', 'Format waktu', 'Formato de hora', 'Zeitformat', 'Формат времени'],
   labelShowCountdown: ['اگلی نماز کا الٹی گنتی دکھائیں', 'Tampilkan hitung mundur salat berikutnya', 'Mostrar cuenta atrás de la próxima oración', 'Countdown zum nächsten Gebet anzeigen', 'Показывать обратный отсчёт до следующего намаза'],
   labelShowPrayerBar: ['اوقاتِ نماز کی پٹی دکھائیں', 'Tampilkan bilah waktu salat', 'Mostrar barra de horarios de oración', 'Gebetszeiten-Leiste anzeigen', 'Показывать панель времени намазов'],
+  labelShowPrayerTimes: ['نماز کے ناموں کے نیچے وقت دکھائیں', 'Tampilkan jam di bawah nama salat', 'Mostrar la hora bajo el nombre de la oración', 'Uhrzeit unter den Gebetsnamen anzeigen', 'Показывать время под названиями молитв'],
+  labelShowPrayerNames: ['نماز کے نام دکھائیں', 'Tampilkan nama salat', 'Mostrar nombres de las oraciones', 'Gebetsnamen anzeigen', 'Показывать названия молитв'],
   labelShowBismillah: ['آیات میں بسم اللہ دکھائیں', 'Tampilkan Basmalah pada ayat', 'Mostrar la Basmala en las aleyas', 'Basmala bei Versen anzeigen', 'Показывать басмалу в аятах'],
   labelWeatherUnit: ['درجہ حرارت کی اکائی', 'Satuan suhu', 'Unidad de temperatura', 'Temperatureinheit', 'Единицы температуры'],
   labelQuickLinksSource: ['فوری روابط کا ماخذ', 'Sumber tautan cepat', 'Origen de accesos rápidos', 'Quelle der Schnellzugriffe', 'Источник быстрых ссылок'],

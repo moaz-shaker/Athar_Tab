@@ -130,16 +130,7 @@
             </span>
           </div>
 
-          <div class="verse-state-chip" id="verse-state-chip" aria-live="polite"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="verse-state-text"></span></div>
-
-          <!-- Reciter picker: shown only while the recitation is playing (same list/style as Settings) -->
-          <div class="quran-reciter-picker" id="quran-reciter-picker">
-            <button type="button" class="reciter-trigger" id="reciter-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="reciter-pop">
-              <svg class="reciter-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
-              <span class="reciter-trigger-text"><small id="reciter-trigger-label">القارئ</small><b id="reciter-trigger-name"></b></span>
-              <svg class="reciter-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-            </button>
-          </div>
+          <div class="verse-state-chip" id="verse-state-chip" aria-live="polite"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="verse-state-text"></span><span class="vs-bar" aria-hidden="true"></span></div>
 
           <!-- Translation -->
           <div class="quran-translation" id="quran-translation-text">
@@ -153,6 +144,24 @@
             <span class="verse-separator">•</span>
             <span class="verse-number" id="verse-number-display">الآية ٢</span>
             <svg class="surah-picker-hint-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+
+          <!-- Card footer: reciter, save and share -->
+          <div class="quran-footer" id="quran-footer" role="group" aria-label="الآية">
+            <button type="button" class="reciter-trigger" id="reciter-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="reciter-pop">
+              <svg class="reciter-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><line x1="12" y1="18" x2="12" y2="22"/></svg>
+              <span class="reciter-trigger-text"><small id="reciter-trigger-label">القارئ</small><b id="reciter-trigger-name"></b></span>
+              <svg class="reciter-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <span class="qf-sep" aria-hidden="true"></span>
+            <button class="btn-quran-action btn-footer-action" id="btn-bookmark" aria-label="حفظ الآية" title="حفظ">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              <span>حفظ</span>
+            </button>
+            <button class="btn-quran-action btn-footer-action" id="btn-share" aria-label="مشاركة الآية" title="مشاركة">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              <span>مشاركة</span>
+            </button>
           </div>
 
           <!-- Decorative bottom ornament -->
@@ -177,14 +186,6 @@
             <button class="btn-quran-action" id="btn-tafseer" aria-label="تفسير الآية" title="التفسير">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
               <span>التفسير</span>
-            </button>
-            <button class="btn-quran-action" id="btn-bookmark" aria-label="حفظ الآية" title="حفظ">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-              <span>حفظ</span>
-            </button>
-            <button class="btn-quran-action" id="btn-share" aria-label="مشاركة الآية" title="مشاركة">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-              <span>مشاركة</span>
             </button>
           </div>
 
@@ -339,6 +340,8 @@
           <div class="prayer-name">العشاء</div>
           <div class="prayer-time" id="isha-time">٧:١٥</div>
         </div>
+        <button type="button" class="prayer-times-toggle" id="btn-prayer-times-toggle" aria-pressed="true" title="إظهار الساعة تحت أسماء الصلوات" aria-label="إظهار الساعة تحت أسماء الصلوات"><svg class="pt-eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="pt-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+        <button type="button" class="prayer-times-toggle" id="btn-prayer-names-toggle" aria-pressed="true" title="إظهار أسماء الصلوات" aria-label="إظهار أسماء الصلوات"><span class="pn-glyph" aria-hidden="true">ص</span></button>
       </div>
 
       <!-- Quick Access Buttons -->
@@ -1448,6 +1451,24 @@
           </div>
         </div>
         <div class="settings-item">
+          <label class="settings-label">إظهار أسماء الصلوات</label>
+          <div class="switch-container">
+            <label class="switch">
+              <input type="checkbox" id="setting-show-prayer-names" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label">إظهار الساعة تحت أسماء الصلوات</label>
+          <div class="switch-container">
+            <label class="switch">
+              <input type="checkbox" id="setting-show-prayer-times" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-item">
           <label class="settings-label">إظهار البسملة في الآيات</label>
           <div class="switch-container">
             <label class="switch">
@@ -1744,7 +1765,7 @@
           <h3 class="wn-title" id="whats-new-modal-title">ما الجديد في أثر تاب</h3>
           <p class="wn-sub" id="wn-sub"></p>
         </div>
-        <span class="wn-version" id="wn-version">v1.1.28</span>
+        <span class="wn-version" id="wn-version">v1.1.29</span>
       </div>
       <div class="custom-modal-body whats-new-body" id="whats-new-body"></div>
       <div class="wn-footer">
