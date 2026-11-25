@@ -5178,7 +5178,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.29'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.30'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -5295,6 +5295,7 @@ class AtharApp {
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const latestItems = (lang === 'ar') ? [
+      { icon: '☀️', title: 'وضع نهاري أوضح وأعمق', desc: 'تحسين شامل للوضع الفاتح: تباين أعلى للنصوص، وبطاقات بحواف وظلال واضحة، وأسهم قوائم ومفاتيح تبديل أوضح، وخلفية أكثر حيوية بدل الغشاوة البيضاء، وعدّادات الأذكار وبطاقة الصلاة الحالية أوضح.' },
       { icon: '🧰', title: 'تذييل جديد لبطاقة الآية', desc: 'صار القارئ واختيار السورة في شريط واحد أنيق أسفل البطاقة (وبقي «حفظ» و«مشاركة» مع أزرار الاستماع والتفسير)، وقائمة القرّاء متاحة دائماً (وليس أثناء التلاوة فقط). وشارة حالة التلاوة صارت أوضح مع شريط تقدّم وحالة «جارٍ التحميل».' },
       { icon: '👁️', title: 'تحكّم في أسماء الصلوات والساعة', desc: 'من الإعدادات يمكنك إخفاء الساعة أو أسماء الصلوات ، ويمكنك إخفاء الاثنين لتبقى الأيقونات فقط. وعند تمرير الماوس على أي بطاقة صلاة تظهر التفاصيل كاملة. كما أُصلح خيار «إظهار شريط مواقيت الصلاة» ليعمل.' },
       { icon: '🪟', title: 'أخفِ الشريط العلوي أو السفلي', desc: 'من الإعدادات يمكنك إخفاء الشريط العلوي (التاريخ) أو السفلي (الصلوات والأزرار) للحصول على صفحة أنظف. عند إخفاء السفلي يظهر زر إعدادات صغير في الزاوية حتى لا تفقد الوصول للإعدادات. وأُزيلت زخرفة الدوائر من الخلفية لمظهر أنقى.' },
@@ -5312,6 +5313,7 @@ class AtharApp {
       { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
+      { icon: '☀️', title: 'Clearer, richer light mode', desc: 'A full polish of light mode: higher text contrast, cards with defined edges and shadows, visible dropdown arrows and switches, a livelier background instead of the white haze, and clearer azkar counters and current-prayer card.' },
       { icon: '🧰', title: 'New verse-card footer', desc: 'The reciter and the surah picker now sit in one tidy bar at the bottom of the card (Save and Share stay beside Listen and Tafseer), and the reciter list is always available (not only while playing). The recitation status chip is clearer too, with a progress line and a “Loading” state.' },
       { icon: '👁️', title: 'Control prayer names and times', desc: 'In Settings you can hide the times and/or the prayer names (hide both to keep just the icons), and hovering any prayer card shows the full details. The “Show prayer times bar” option now works too.' },
       { icon: '🪟', title: 'Hide the top or bottom bar', desc: 'In Settings you can hide the top bar (dates) or the bottom bar (prayers and buttons) for a cleaner page. When the bottom bar is hidden a small settings button appears in the corner so Settings is never out of reach. The circle pattern on the background is gone for a cleaner look.' },
@@ -6490,16 +6492,14 @@ class AtharApp {
     const togglePrayerTimes = document.getElementById('setting-show-prayer-times');
     const togglePrayerNames = document.getElementById('setting-show-prayer-names');
     let prayerPartsChain = Promise.resolve(); // saves run in order so rapid changes can't interleave
-    const setPrayerParts = (times, names) => {
+    const setPrayerParts = (patch) => {
       prayerPartsChain = prayerPartsChain.then(async () => {
-        await SettingsModule.setSetting('showPrayerTimes', times);
-        await SettingsModule.setSetting('showPrayerNames', names);
+        if ('times' in patch) await SettingsModule.setSetting('showPrayerTimes', patch.times);
+        if ('names' in patch) await SettingsModule.setSetting('showPrayerNames', patch.names);
         this.applyPrayerTimesVisibility();
       }).catch(() => {});
       return prayerPartsChain;
     };
-    const curTimes = () => SettingsModule.getSetting('showPrayerTimes') !== false;
-    const curNames = () => SettingsModule.getSetting('showPrayerNames') !== false;
     [['setting-show-header', 'showHeader'], ['setting-show-footer', 'showFooter']].forEach(([id, key]) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -6511,8 +6511,8 @@ class AtharApp {
     });
     document.getElementById('btn-settings-float')?.addEventListener('click', () => this.openPanel('settings-panel'));
     this.applyBarsVisibility();
-    togglePrayerTimes?.addEventListener('change', (e) => setPrayerParts(e.target.checked, curNames()));
-    togglePrayerNames?.addEventListener('change', (e) => setPrayerParts(curTimes(), e.target.checked));
+    togglePrayerTimes?.addEventListener('change', (e) => setPrayerParts({ times: e.target.checked }));
+    togglePrayerNames?.addEventListener('change', (e) => setPrayerParts({ names: e.target.checked }));
     this.applyPrayerTimesVisibility();
 
     // Show Bismillah toggle
