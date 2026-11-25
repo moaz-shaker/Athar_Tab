@@ -15,7 +15,7 @@ import {
 
 // ─── Constants & API Endpoints ───────────────────────────────────────────────
 
-import { STREAM_RECITERS } from './streamReciters.js';
+import { STREAM_RECITERS, LIMITED_RECITERS } from './streamReciters.js';
 
 const TOTAL_VERSES = 6236;
 
@@ -363,12 +363,15 @@ export const RECITERS = [
 ];
 
 // Streamed reciters (one mp3 per surah + ayah timings, played by SurahStreamPlayer)
-RECITERS.push(...STREAM_RECITERS);
+RECITERS.push(...STREAM_RECITERS, ...LIMITED_RECITERS);
 
 /** Returns { read, server } when the reciter is streamed per-surah, otherwise null. */
 export function getStreamConfig(reciterId) {
   const r = RECITERS.find((x) => x.id === reciterId);
-  return r && r.stream ? r.stream : null;
+  if (!r) return null;
+  if (r.stream) return r.stream;
+  // limited reciters play per-surah files too; the config carries the available surahs
+  return r.limited ? { limited: true, surahs: r.limited.surahs } : null;
 }
 
 // Translations mapping (fawazahmed0/quran-api edition keys)
@@ -456,6 +459,18 @@ export function getVerseAudioUrls(reciterId, surahNumber, ayahInSurah, globalVer
 
   const s = String(surahNumber).padStart(3, '0');
   const a = String(ayahInSurah).padStart(3, '0');
+
+  // Limited reciters: only some surahs exist (whole-surah files, played by SurahStreamPlayer)
+  if (reciter.limited) {
+    return {
+      primary: reciter.limited.surahs[surahNumber] || null,
+      fallback: null,
+      reciterName: lang === 'ar' ? reciter.name : (reciter.nameEn || reciter.name),
+      reciterNameAr: reciter.name,
+      reciterNameEn: reciter.nameEn || reciter.name,
+      reciterId: reciter.id
+    };
+  }
 
   // Streamed reciters: the "primary" is the whole-surah file (played by SurahStreamPlayer)
   if (reciter.stream) {

@@ -86,3 +86,24 @@ export const STREAM_RECITERS = [
   { id: 'mq.340', name: 'محمد برهجي', nameEn: 'Muhammad Burhaji', stream: { read: 340, server: 'https://cdn.mp3quran.net/audio/muhammad-burhaji/r1/' } },
   { id: 'mq.10905', name: 'حسن الدغريري', nameEn: 'Hassan Daghriri', stream: { read: 10905, server: 'https://cdn.mp3quran.net/audio/hassan-daghriri/r1/' } }
 ];
+
+/**
+ * Limited reciters: only some surahs are published (one mp3 per surah, no ayah timings).
+ * The player estimates where each ayah is from its text length, so the verse follows approximately.
+ * Source: surahquran.com (files hosted on archive.org). Excerpt-only recordings (Yunus, Maryam,
+ * Al-Mu'minun) are left out on purpose: the verse range inside them is unknown.
+ */
+const IA = 'https://archive.org/download/010_20221110/';
+export const LIMITED_RECITERS = [
+  {
+    id: 'sq.21',
+    name: 'عبدالرحمن مسعد (٩ سور)',
+    nameEn: 'Abdulrahman Mosad (9 surahs)',
+    limited: {
+      surahs: {
+        29: IA + '029.mp3', 32: IA + '032.mp3', 49: IA + '049.mp3', 73: IA + '073.mp3', 78: IA + '078.mp3',
+        87: IA + '087.mp3', 88: IA + '088.mp3', 100: IA + '100.mp3', 107: IA + '107.mp3'
+      }
+    }
+  }
+];

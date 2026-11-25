@@ -119,7 +119,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'اضغط على زر الحفظ في أي آية لإضافتها هنا',
     settingsTitle: 'الإعدادات',
     groupLang: 'اللغات والترجمة',
-    groupAudio: 'القارئ والتلاوة (١٢٦ قارئاً)',
+    groupAudio: 'القارئ والتلاوة (١٢٧ قارئاً)',
     groupPrayer: 'مواقيت الصلاة والأذان (١٢ طريقة)',
     groupLocation: 'الموقع الجغرافي',
     groupDisplay: 'تخصيص الواجهة والعرض',
@@ -133,7 +133,7 @@ const UI_TRANSLATIONS = {
     labelBgBlur: 'تغبيش الخلفية (Background Blur)',
     labelBgPreset: 'الثيمات الملكية (عند اختيار التدرجات)',
     btnRefreshBgSettings: 'تغيير الخلفية الآن',
-    labelReciter: 'القارئ الصوتي (تلاوات عالية الجودة - ١٢٦ قارئاً)',
+    labelReciter: 'القارئ الصوتي (تلاوات عالية الجودة - ١٢٧ قارئاً)',
     labelAudioRepeat: 'تكرار التلاوة (لحفظ القرآن)',
     labelAzanVoice: 'صوت الأذان للتنبيهات (٤٦ صوتاً)',
     labelCalcMethod: 'طريقة حساب مواقيت الصلاة',
@@ -295,7 +295,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'Click the bookmark icon on any verse to save it here for quick access.',
     settingsTitle: 'Settings',
     groupLang: 'Languages & Translation',
-    groupAudio: 'Reciter & Audio (126 Reciters)',
+    groupAudio: 'Reciter & Audio (127 Reciters)',
     groupPrayer: 'Prayer Times & Azan (12 Methods)',
     groupLocation: 'Geographic Location',
     groupDisplay: 'Display & Interface Customization',
@@ -309,7 +309,7 @@ const UI_TRANSLATIONS = {
     labelBgBlur: 'Background Blur',
     labelBgPreset: 'Royal Themes (Gradients)',
     btnRefreshBgSettings: 'Change Background Now',
-    labelReciter: 'Quran Reciter (126 High-Quality Reciters)',
+    labelReciter: 'Quran Reciter (127 High-Quality Reciters)',
     labelAudioRepeat: 'Audio Recitation Repeat (Memorization)',
     labelAzanVoice: 'Azan Voice for Notifications (46 Voices)',
     labelCalcMethod: 'Prayer Calculation Method',
@@ -472,7 +472,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'Cliquez sur l’icône de favori pour enregistrer un verset.',
     settingsTitle: 'Paramètres',
     groupLang: 'Langues & Traduction',
-    groupAudio: 'Récitateurs & Audio (126 Récitateurs)',
+    groupAudio: 'Récitateurs & Audio (127 Récitateurs)',
     groupPrayer: 'Horaires de Prière & Adhan (12 Méthodes)',
     groupLocation: 'Emplacement Géographique',
     groupDisplay: 'Personnalisation de l’Affichage',
@@ -485,7 +485,7 @@ const UI_TRANSLATIONS = {
     labelBgSource: 'Type et source d’arrière-plan',
     labelBgBlur: 'Flou d’arrière-plan',
     labelBgPreset: 'Thèmes royaux (Dégradés)',
-    labelReciter: 'Récitateur du Coran (126 Récitateurs)',
+    labelReciter: 'Récitateur du Coran (127 Récitateurs)',
     labelAudioRepeat: 'Répétition audio',
     labelAutoPlaySurah: 'Lecture continue de la sourate',
     labelCalcMethod: 'Méthode de calcul',
@@ -649,7 +649,7 @@ const UI_TRANSLATIONS = {
     bookmarksEmptyDesc: 'Ayet kartındaki kaydet butonuna basarak ayetleri buraya ekleyebilirsiniz.',
     settingsTitle: 'Ayarlar',
     groupLang: 'Diller ve Çeviri',
-    groupAudio: 'Kari ve Ses (126 Kari)',
+    groupAudio: 'Kari ve Ses (127 Kari)',
     groupPrayer: 'Namaz Vakitleri & Ezan (12 Yöntem)',
     groupLocation: 'Coğrafi Konum',
     groupDisplay: 'Arayüz ve Görünüm Özelleştirme',
@@ -662,7 +662,7 @@ const UI_TRANSLATIONS = {
     labelBgSource: 'Arka Plan Türü ve Kaynağı',
     labelBgBlur: 'Arka Plan Bulanıklığı',
     labelBgPreset: 'Kraliyet Temaları (Gradyanlar)',
-    labelReciter: 'Kuran Karisi (126 Kari)',
+    labelReciter: 'Kuran Karisi (127 Kari)',
     labelAudioRepeat: 'Ses Tekrarı',
     labelAutoPlaySurah: 'Sureyi Kesintisiz Tamamla',
     labelCalcMethod: 'Hesaplama Yöntemi',
@@ -2851,7 +2851,14 @@ class AtharApp {
       if (!this.streamPlayer) {
         this.streamPlayer = new SurahStreamPlayer({
           ...this.playerOptions,
-          getStreamConfig: () => QuranModule.getStreamConfig(SettingsModule.getSetting('reciter') || 'ar.alafasy')
+          getStreamConfig: () => QuranModule.getStreamConfig(SettingsModule.getSetting('reciter') || 'ar.alafasy'),
+          getAyahWeights: async (surahNum) => {
+            const meta = QuranModule.getSurah(surahNum);
+            const total = meta ? meta.totalVerses : 0;
+            const strip = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF\u200B-\u200F\u0640\s]/g;
+            const verses = await Promise.all(Array.from({ length: total }, (_, i) => QuranModule.fetchAyahBySurah(surahNum, i + 1).catch(() => null)));
+            return verses.map((v) => Math.max(3, String(v?.text || '').replace(strip, '').length) + 2);
+          }
         });
       }
       this.quranPlayer = this.streamPlayer;
@@ -2943,6 +2950,20 @@ class AtharApp {
     const audioInfo = QuranModule.getVerseAudioUrls(reciterId, surahNum, ayahNum, verseGlobalNum, uiLang);
     const reciterNameEl = document.getElementById('audio-reciter-name');
     if (reciterNameEl) reciterNameEl.textContent = audioInfo.reciterName;
+
+    const limitedCfg = QuranModule.getStreamConfig?.(reciterId);
+    if (limitedCfg?.limited && !limitedCfg.surahs[surahNum]) {
+      const n = Object.keys(limitedCfg.surahs).length;
+      const MSG = {
+        ar: `هذا القارئ متاح في ${n} سور فقط. اختر سورة أخرى أو قارئاً آخر.`,
+        en: `This reciter is available for ${n} surahs only. Pick another surah or reciter.`,
+        fr: `Ce récitateur n'est disponible que pour ${n} sourates. Choisissez une autre sourate ou un autre récitateur.`,
+        tr: `Bu kari yalnızca ${n} sure için mevcut. Başka bir sure veya kari seçin.`
+      };
+      this.setAudioButtonState('idle');
+      showToast(MSG[uiLang] || MSG.en, 'info', 4500);
+      return;
+    }
 
     this.repeatCurrent = 0;
     // Load the whole surah's text up front so ayah text is ready the instant playback advances
@@ -4591,8 +4612,8 @@ class AtharApp {
       const rest = reciters.filter((r) => !POPULAR.includes(r.id));
       const groups = [
         [gt[0], popular],
-        [gt[1], rest.filter((r) => !r.id.startsWith('mq.') && !r.id.includes('warsh')).sort(sortFn)],
-        [gt[2], rest.filter((r) => r.id.startsWith('mq.') && r.rewaya !== 'warsh').sort(sortFn)],
+        [gt[1], rest.filter((r) => !r.id.startsWith('mq.') && !r.id.startsWith('sq.') && !r.id.includes('warsh')).sort(sortFn)],
+        [gt[2], rest.filter((r) => (r.id.startsWith('mq.') || r.id.startsWith('sq.')) && r.rewaya !== 'warsh').sort(sortFn)],
         [gt[3], rest.filter((r) => r.id.includes('warsh') || r.rewaya === 'warsh').sort(sortFn)]
       ];
       reciterSelectEl.textContent = '';
@@ -5272,7 +5293,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.31'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.32'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -5389,6 +5410,7 @@ class AtharApp {
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const latestItems = (lang === 'ar') ? [
+      { icon: '🎙️', title: 'القارئ عبدالرحمن مسعد', desc: 'أُضيف الشيخ عبدالرحمن مسعد (من مصر) بالسور المتاحة له كاملة: العنكبوت والسجدة والحجرات والمزمل والنبأ والأعلى والغاشية والعاديات والماعون. ومواضع الآيات أثناء التلاوة تقديرية لأن الموقع لا ينشر توقيت الآيات.' },
       { icon: '🎧', title: '٣٨ قارئاً جديداً من mp3quran', desc: 'أُضيف كل قارئ متاح على mp3quran.net بتلاوة كاملة وتوقيت للآيات، فصار العدد ١٢٦ قارئاً، منهم روايات ورش وقالون والدوري والسوسي والبزي وشعبة والمصحف المجوّد. وتظهر الآيات مع التلاوة كالمعتاد.' },
       { icon: '⏭️', title: 'السورة التالية تلقائياً', desc: 'عند انتهاء السورة تبدأ السورة التي تليها تلقائياً بصوت القارئ نفسه (تعمل مع «إكمال السورة تلقائياً»)، وتظهر البسملة في بداية كل سورة فقط مع تلاوتها بصوت القارئ المختار.' },
       { icon: '🔠', title: 'تحكّم في حجم الخط', desc: 'من الإعدادات يمكنك تكبير أو تصغير خط الواجهة كلها (٨٥٪ إلى ١٣٠٪) وخط الآية على حدة (٨٠٪ إلى ١٦٠٪)، مع زر لإعادة الحجم الافتراضي.' },
@@ -5410,6 +5432,7 @@ class AtharApp {
       { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
+      { icon: '🎙️', title: 'Reciter Abdulrahman Mosad', desc: 'Sheikh Abdulrahman Mosad (Egypt) is added for the surahs available in full: Al-Ankabut, As-Sajdah, Al-Hujurat, Al-Muzzammil, An-Naba, Al-A\'la, Al-Ghashiyah, Al-Adiyat and Al-Ma\'un. Ayah positions while reciting are estimated, because the source publishes no ayah timings.' },
       { icon: '🎧', title: '38 new reciters from mp3quran', desc: 'Every reciter on mp3quran.net with a complete recitation and ayah timings is now included, bringing the total to 126, with Warsh, Qalun, Ad-Duri, As-Susi, Al-Bazzi, Shu\'bah and Mujawwad recitations. Verses follow the recitation as usual.' },
       { icon: '⏭️', title: 'Next surah plays automatically', desc: 'When a surah ends, the next one starts on its own in the same reciter’s voice (with “continue the surah” on), and the Bismillah appears only at the start of a surah, recited in the selected reciter’s voice.' },
       { icon: '🔠', title: 'Adjustable text size', desc: 'In Settings you can enlarge or shrink the whole interface text (85% to 130%) and the verse text on its own (80% to 160%), with a reset button for the default size.' },

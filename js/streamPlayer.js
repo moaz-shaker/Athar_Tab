@@ -19,6 +19,8 @@ export class SurahStreamPlayer {
     this.onStateChange = options.onStateChange || (() => {});
     this.onSurahComplete = options.onSurahComplete || (() => {});
     this.onError = options.onError || (() => {});
+    // limited reciters: per-ayah text weights (letters) used to estimate ayah positions
+    this.getAyahWeights = options.getAyahWeights || (async () => []);
 
     this.audio = new Audio();
     this.audio.preload = 'metadata'; // surah files can be 80MB+: stream on demand
@@ -88,6 +90,26 @@ export class SurahStreamPlayer {
 
     this.timingMemory.set(key, timings);
     try { localStorage.setItem(TIMING_CACHE_PREFIX + key, JSON.stringify(timings)); } catch (_) { /* quota */ }
+    return timings;
+  }
+
+  /** Estimated ayah windows for a whole-surah file with no timing data: duration split by text length. */
+  async estimateTimings(surah) {
+    const key = `est:${surah}:${this.loadedUrl}`;
+    if (this.timingMemory.has(key)) return this.timingMemory.get(key);
+    const total = Math.max(1, Math.round((this.audio.duration || 0) * 1000));
+    let weights = [];
+    try { weights = await this.getAyahWeights(surah); } catch (_) { /* fall back to equal parts */ }
+    if (!weights.length) throw new Error('No ayah data for timing estimate');
+    const sum = weights.reduce((a, b) => a + b, 0) || 1;
+    let acc = 0;
+    const timings = weights.map((w, i) => {
+      const start = Math.round((acc / sum) * total);
+      acc += w;
+      return { ayah: i + 1, start: i === 0 ? 0 : start, end: Math.round((acc / sum) * total) };
+    });
+    timings[timings.length - 1].end = total;
+    this.timingMemory.set(key, timings);
     return timings;
   }
 
@@ -197,14 +219,23 @@ export class SurahStreamPlayer {
       const cfg = this.getStreamConfig();
       if (!cfg) throw new Error('Not a streamed reciter');
 
-      const timings = await this.loadTimings(meta.surah, cfg.read);
+      let timings;
+      if (cfg.limited) {
+        // no published timings: attach the file first, then estimate from its duration
+        const limitedUrl = cfg.surahs[meta.surah];
+        if (!limitedUrl) throw new Error('Surah not available for this reciter');
+        await this.attachSource(limitedUrl);
+        if (sid !== this.session) return;
+        timings = await this.estimateTimings(meta.surah);
+      } else {
+        timings = await this.loadTimings(meta.surah, cfg.read);
+        if (sid !== this.session) return;
+        const url = `${cfg.server}${String(meta.surah).padStart(3, '0')}.mp3`;
+        await this.attachSource(url);
+      }
       if (sid !== this.session) return;
       const t = timings.find((x) => x.ayah === meta.ayah);
       if (!t) throw new Error('Ayah timing missing');
-
-      const url = `${cfg.server}${String(meta.surah).padStart(3, '0')}.mp3`;
-      await this.attachSource(url);
-      if (sid !== this.session) return;
 
       this.cur = {
         surah: meta.surah, ayah: meta.ayah, globalVerse: meta.globalVerse,
@@ -273,7 +304,7 @@ export class SurahStreamPlayer {
   /** Warm ayah timings for the surah(s) about to be played (urls are the per-surah mp3 links). */
   prefetchUrls(list = []) {
     const cfg = this.getStreamConfig();
-    if (!cfg) return;
+    if (!cfg || cfg.limited) return;
     const surahs = new Set(list
       .map((u) => parseInt(String((u && u.primary) || '').match(/(\d{3})\.mp3/)?.[1], 10))
       .filter(Boolean));
