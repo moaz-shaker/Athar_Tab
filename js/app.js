@@ -18,6 +18,7 @@
 import SettingsModule, { BG_GRADIENTS, THEMES } from './settings.js';
 import PrayerModule, { PRAYER_NAMES_AR, CALCULATION_METHODS } from './prayer.js';
 import QuranModule from './quran.js';
+import { JUZ_STARTS, juzOf } from '../data/surahs.js';
 import AzkarModule from './azkar.js';
 import PixabayModule from './pixabay.js';
 import WeatherModule from './weather.js';
@@ -176,7 +177,7 @@ const UI_TRANSLATIONS = {
     btnCopyLink: 'نسخ الرابط',
     supportModalTitle: 'ادعم مشروع أثر تاب (Athar TAB)',
     supportModalDesc: 'مشروع أثر تاب هو عمل إسلامي خالص صدقة جارية، مجاني وبدون أي إعلانات. مساهمتك تساعدنا على توفير خوادم سريعة لتلاوات القرآن، وتطوير ميزات جديدة مستمرة.',
-    surahPickerTitle: 'اختر سورة وآية',
+    surahPickerSearch: 'ابحث باسم السورة، أو بآية (٢:٢٥٥ أو البقرة ٢٥٥)، أو بجزء (جزء ٥)...',
     surahPickerSearch: 'ابحث باسم السورة (مثلاً: البقرة، الكهف، يس، الملك)...',
     btnCancel: 'إلغاء',
     btnListenDirect: 'استماع مباشر',
@@ -353,7 +354,7 @@ const UI_TRANSLATIONS = {
     btnCopyLink: 'Copy Link',
     supportModalTitle: 'Support Athar TAB Project',
     supportModalDesc: 'Athar TAB is a completely free, ad-free Islamic project dedicated as continuous charity (Sadaqah Jariyah). Your support helps fund recitation servers and ongoing feature development.',
-    surahPickerTitle: 'Select Surah & Ayah',
+    surahPickerSearch: 'Search a surah, an ayah (2:255 or Al-Baqarah 255), or a juz (juz 5)...',
     surahPickerSearch: 'Search surah by name (e.g. Al-Baqarah, Al-Kahf, Yasin)...',
     btnCancel: 'Cancel',
     btnListenDirect: 'Listen Now',
@@ -4191,6 +4192,56 @@ class AtharApp {
     }
   }
 
+  /** Fills the juz dropdown once (30 entries, each labelled with its first surah). */
+  buildJuzSelect() {
+    const sel = document.getElementById('picker-juz-select');
+    if (!sel) return;
+    const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
+    const label = document.getElementById('picker-juz-label');
+    if (label) label.textContent = lang === 'ar' ? 'الجزء' : 'Juz';
+    const cur = sel.value;
+    sel.replaceChildren(...JUZ_STARTS.map(([s, a], i) => {
+      const meta = QuranModule.getSurah(s);
+      const o = document.createElement('option');
+      o.value = String(i + 1);
+      const nm = lang === 'ar' ? meta.nameArabic : meta.nameEnglish;
+      o.textContent = lang === 'ar' ? `الجزء ${toArabicNumerals(i + 1)} — ${nm} ${toArabicNumerals(a)}` : `Juz ${i + 1} — ${nm} ${a}`;
+      return o;
+    }));
+    if (cur) sel.value = cur;
+  }
+
+  /** Parses 2:255, ٢:٢٥٥, 'البقرة 255', '255 البقرة', 'جزء 5', 'juz 5'. Returns {surah, ayah} or null. */
+  parseAyahQuery(raw) {
+    const q = this.normalizeSurahQuery(raw).replace(/[:/.]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!q) return null;
+    // numeric pair: "2 255" (also from 2:255, ٢:٢٥٥, 2-255)
+    let m = q.match(/^(\d{1,3}) (\d{1,3})$/);
+    if (m && Number(m[1]) >= 1 && Number(m[1]) <= 114) return { surah: Number(m[1]), ayah: Number(m[2]) };
+    // juz: "جزء 5" / "الجزء 5" / "juz 5"
+    m = q.match(/^(?:جزء|الجزء|juz) ?(\d{1,2})$/);
+    if (m && Number(m[1]) >= 1 && Number(m[1]) <= 30) {
+      const [s, a] = JUZ_STARTS[Number(m[1]) - 1];
+      return { surah: s, ayah: a, juz: Number(m[1]) };
+    }
+    // "<surah name> <ayah>" or "<ayah> <surah name>"
+    let name = ''; let ayah = 0;
+    m = q.match(/^(.+) (\d{1,3})$/);
+    if (m) { name = m[1]; ayah = Number(m[2]); } else {
+      m = q.match(/^(\d{1,3}) (.+)$/);
+      if (m) { name = m[2]; ayah = Number(m[1]); }
+    }
+    if (name) {
+      const bare = name.replace(/^ال/, '');
+      const hit = [...document.querySelectorAll('.sp-row')].find((r) => {
+        const s = r.dataset.search || '';
+        return s.includes(name) || (bare && s.includes(bare));
+      });
+      if (hit) return { surah: Number(hit.dataset.surah), ayah };
+    }
+    return null;
+  }
+
   translateAzkarSource(text, lang) {
     if (lang === 'ar') return text;
     const BOOKS = [
@@ -4306,6 +4357,7 @@ class AtharApp {
     const sel = document.querySelector('.sp-row.selected');
     if (sel) this.updatePickerSelectedLabels(QuranModule.getSurah(Number(sel.dataset.surah)));
     if (document.getElementById('surah-grid-count')) this.filterSurahGrid();
+    this.buildJuzSelect?.();
 
     // Azkar: repeat counts + source names (the dua text itself stays Arabic)
     document.querySelectorAll('.azkar-repeat').forEach((el) => {
@@ -5309,7 +5361,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.36'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.37'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -5426,14 +5478,17 @@ class AtharApp {
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const latestItems = (lang === 'ar') ? [
+      { icon: '🕌', title: 'بطاقة الصلاة القادمة عند النقر على الأيقونة', desc: 'النقر على أيقونة الإضافة في شريط المتصفح يفتح الآن بطاقة عائمة أنيقة تعرض الصلاة القادمة بعدّاد حي ومواقيت اليوم كاملة، بدل النص العادي.' },
+      { icon: '🔎', title: 'التصفح بالجزء والبحث بآية محددة', desc: 'في «اختر سورة وآية» صار بإمكانك اختيار الجزء (١–٣٠) للانتقال إلى بدايته، وتظهر علامة على الآية التي يبدأ بها كل جزء. ويمكنك أيضاً كتابة آية معينة في خانة البحث مثل ٢:٢٥٥ أو «البقرة ٢٥٥» أو «جزء ٥» ثم Enter للانتقال مباشرة.' },
+      { icon: '✨', title: 'حالة التلاوة فوق السورة والآية', desc: 'شارة «يُتلى الآن» صارت فوق اسم السورة ورقم الآية في أعلى البطاقة، وانتقل قسم القارئ واختيار السورة تحت الزخرفة السفلية.' },
       { icon: '🔊', title: 'البسملة بصوت القارئ في بداية السورة', desc: 'عند عبدالرحمن مسعد وإسلام صبحي صار النص لا يسبق الصوت: تُحسب البسملة المسموعة في أول السورة وتتوهج في الأعلى أثناء نطقها، ثم تنتقل التلاوة إلى الآية الأولى.' },
       { icon: '🎯', title: 'تمييز الكلمات يطابق الصوت فقط', desc: 'القرّاء الذين لا ينشر موقعهم توقيت الآيات (عبدالرحمن مسعد وإسلام صبحي) لا يُميَّز لهم النص كلمةً كلمة حتى لا يختلف التمييز عن الصوت، وتبقى الآية تتبع التلاوة تقريباً.' },
       { icon: '🕌', title: 'مواقيت الصلاة مستقلة عن الشريط السفلي', desc: 'صارت مواقيت الصلاة بطاقة عائمة منفصلة تماماً عن الشريط السفلي، فإذا أخفيت الشريط السفلي تبقى المواقيت ظاهرة (ويمكن إخفاؤها من خيار «إظهار شريط مواقيت الصلاة»).' },
       { icon: '📚', title: 'قائمة السور حسب القارئ', desc: 'عند اختيار قارئ لا تتوفر له كل السور (مثل عبدالرحمن مسعد) تعرض قائمة السور المتاحة له فقط، وأُزيل عدد السور من اسمه.' },
-      { icon: '🎙️', title: 'القارئ إسلام صبحي', desc: 'أُضيف الشيخ إسلام صبحي بكل السور (١١٤ سورة) من mp3quran وway2quran. ومواضع الآيات أثناء التلاوة تقديرية لأن المصدر لا ينشر توقيت الآيات.' },
+      { icon: '🎙️', title: 'القارئ إسلام صبحي', desc: 'أُضيف الشيخ إسلام صبحي بكل السور (١١٤ سورة). ومواضع الآيات أثناء التلاوة تقديرية لأن المصدر لا ينشر توقيت الآيات.' },
       { icon: '📍', title: 'اسم السورة والآية أعلى البطاقة', desc: 'نُقل سطر السورة ورقم الآية (انقر لاختيار سورة أخرى) إلى أعلى بطاقة الآية فوق الزخرفة العلوية.' },
       { icon: '🎙️', title: 'القارئ عبدالرحمن مسعد', desc: 'أُضيف الشيخ عبدالرحمن مسعد (من مصر) بالسور المتاحة له كاملة: العنكبوت والسجدة والحجرات والمزمل والنبأ والأعلى والغاشية والعاديات والماعون. ومواضع الآيات أثناء التلاوة تقديرية لأن الموقع لا ينشر توقيت الآيات.' },
-      { icon: '🎧', title: '٣٨ قارئاً جديداً من mp3quran', desc: 'أُضيف كل قارئ متاح على mp3quran.net بتلاوة كاملة وتوقيت للآيات، فصار العدد ١٢٦ قارئاً، منهم روايات ورش وقالون والدوري والسوسي والبزي وشعبة والمصحف المجوّد. وتظهر الآيات مع التلاوة كالمعتاد.' },
+      { icon: '🎧', title: '٣٨ قارئاً جديداً', desc: 'أُضيف كل قارئ متاح بتلاوة كاملة وتوقيت للآيات، فصار العدد ١٢٦ قارئاً، منهم روايات ورش وقالون والدوري والسوسي والبزي وشعبة والمصحف المجوّد. وتظهر الآيات مع التلاوة كالمعتاد.' },
       { icon: '⏭️', title: 'السورة التالية تلقائياً', desc: 'عند انتهاء السورة تبدأ السورة التي تليها تلقائياً بصوت القارئ نفسه (تعمل مع «إكمال السورة تلقائياً»)، وتظهر البسملة في بداية كل سورة فقط مع تلاوتها بصوت القارئ المختار.' },
       { icon: '🔠', title: 'تحكّم في حجم الخط', desc: 'من الإعدادات يمكنك تكبير أو تصغير خط الواجهة كلها (٨٥٪ إلى ١٣٠٪) وخط الآية على حدة (٨٠٪ إلى ١٦٠٪)، مع زر لإعادة الحجم الافتراضي.' },
       { icon: '☀️', title: 'وضع نهاري أوضح وأعمق', desc: 'تحسين شامل للوضع الفاتح: تباين أعلى للنصوص، وبطاقات بحواف وظلال واضحة، وأسهم قوائم ومفاتيح تبديل أوضح، وخلفية أكثر حيوية بدل الغشاوة البيضاء، وعدّادات الأذكار وبطاقة الصلاة الحالية أوضح.' },
@@ -5454,14 +5509,17 @@ class AtharApp {
       { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
+      { icon: '🕌', title: 'Next-prayer card on the toolbar icon', desc: 'Clicking the extension icon now opens a polished floating card with the next prayer, a live countdown and all of today’s times, instead of plain text.' },
+      { icon: '🔎', title: 'Browse by juz and jump to a specific ayah', desc: 'In “Select Surah & Ayah” you can now pick a juz (1–30) to jump to its start, and the ayah that opens each juz is marked. You can also type an exact ayah in the search box, such as 2:255, “Al-Baqarah 255” or “juz 5”, then press Enter to go straight there.' },
+      { icon: '✨', title: 'Recitation status above the surah and ayah', desc: 'The “Now reciting” badge now sits above the surah name and ayah number at the top of the card, and the reciter / surah picker moved below the bottom ornament.' },
       { icon: '🔊', title: 'Bismillah in the reciter’s voice at the start of a surah', desc: 'For Abdulrahman Mosad and Islam Sobhi the text no longer runs ahead of the voice: the recited Bismillah at the start of a surah is accounted for and glows on top while it is spoken, then the recitation moves on to ayah 1.' },
       { icon: '🎯', title: 'Word highlight only when it matches the sound', desc: 'Reciters whose source publishes no ayah timings (Abdulrahman Mosad and Islam Sobhi) no longer get the word-by-word highlight, so it never disagrees with the audio; the verse still follows the recitation approximately.' },
       { icon: '🕌', title: 'Prayer times independent of the bottom bar', desc: 'The prayer times are now a separate floating card, fully apart from the bottom bar: hide the bar and the times stay visible (hide them with “Show prayer times bar”).' },
       { icon: '📚', title: 'Surah list follows the reciter', desc: 'When you pick a reciter who doesn’t have every surah (like Abdulrahman Mosad), the surah list shows only the ones available for him, and the surah count is gone from his name.' },
-      { icon: '🎙️', title: 'Reciter Islam Sobhi', desc: 'Sheikh Islam Sobhi is added with all 114 surahs, from mp3quran and way2quran. Ayah positions while reciting are estimated, because the source publishes no ayah timings.' },
+      { icon: '🎙️', title: 'Reciter Islam Sobhi', desc: 'Sheikh Islam Sobhi is added with all 114 surahs. Ayah positions while reciting are estimated, because the source publishes no ayah timings.' },
       { icon: '📍', title: 'Surah and ayah on top of the card', desc: 'The surah and ayah line (click it to pick another surah) moved to the top of the verse card, above the top ornament.' },
       { icon: '🎙️', title: 'Reciter Abdulrahman Mosad', desc: 'Sheikh Abdulrahman Mosad (Egypt) is added for the surahs available in full: Al-Ankabut, As-Sajdah, Al-Hujurat, Al-Muzzammil, An-Naba, Al-A\'la, Al-Ghashiyah, Al-Adiyat and Al-Ma\'un. Ayah positions while reciting are estimated, because the source publishes no ayah timings.' },
-      { icon: '🎧', title: '38 new reciters from mp3quran', desc: 'Every reciter on mp3quran.net with a complete recitation and ayah timings is now included, bringing the total to 126, with Warsh, Qalun, Ad-Duri, As-Susi, Al-Bazzi, Shu\'bah and Mujawwad recitations. Verses follow the recitation as usual.' },
+      { icon: '🎧', title: '38 new reciters', desc: 'Every available reciter with a complete recitation and ayah timings is now included, bringing the total to 126, with Warsh, Qalun, Ad-Duri, As-Susi, Al-Bazzi, Shu\'bah and Mujawwad recitations. Verses follow the recitation as usual.' },
       { icon: '⏭️', title: 'Next surah plays automatically', desc: 'When a surah ends, the next one starts on its own in the same reciter’s voice (with “continue the surah” on), and the Bismillah appears only at the start of a surah, recited in the selected reciter’s voice.' },
       { icon: '🔠', title: 'Adjustable text size', desc: 'In Settings you can enlarge or shrink the whole interface text (85% to 130%) and the verse text on its own (80% to 160%), with a reset button for the default size.' },
       { icon: '☀️', title: 'Clearer, richer light mode', desc: 'A full polish of light mode: higher text contrast, cards with defined edges and shadows, visible dropdown arrows and switches, a livelier background instead of the white haze, and clearer azkar counters and current-prayer card.' },
@@ -5712,6 +5770,10 @@ class AtharApp {
           b.className = 'sp-ayah';
           b.dataset.ayah = String(i);
           b.textContent = toArabicNumerals(i);
+          if (JUZ_STARTS.some(([s, a]) => s === surah.number && a === i)) {
+            b.classList.add('juz-start');
+            b.title = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar' ? 'بداية جزء' : 'Start of a juz';
+          }
           frag.appendChild(b);
         }
         grid.replaceChildren(frag);
@@ -5720,6 +5782,8 @@ class AtharApp {
       if (input) input.max = String(surah.totalVerses);
     }
 
+    const juzSel = document.getElementById('picker-juz-select');
+    if (juzSel) juzSel.value = String(juzOf(surah.number, ayah));
     const input = document.getElementById('picker-ayah-input');
     if (input && Number(input.value) !== ayah) input.value = String(ayah);
     document.querySelectorAll('.sp-ayah').forEach((b) => {
@@ -5752,7 +5816,8 @@ class AtharApp {
 
   filterSurahGrid() {
     const rawQ = document.getElementById('picker-search-input')?.value || '';
-    const q = this.normalizeSurahQuery(rawQ);
+    const ref = this.parseAyahQuery(rawQ);
+    const q = ref ? '' : this.normalizeSurahQuery(rawQ);
     const qWithoutAl = q.replace(/^ال/, '');
     const type = this.pickerFilter || 'all';
     const allowed = this.limitedSurahSet();
@@ -5768,6 +5833,27 @@ class AtharApp {
     if (count) count.textContent = T('surahsCount', { n: visible });
     const clear = document.getElementById('picker-search-clear');
     if (clear) clear.style.display = rawQ.trim() ? 'flex' : 'none';
+    this.updateGotoHint(ref);
+  }
+
+  /** Shows a "go to surah:ayah" hint for reference searches and previews the selection. */
+  updateGotoHint(ref) {
+    const box = document.getElementById('sp-goto');
+    if (!box) return;
+    this.pickerGoto = null;
+    if (!ref) { box.hidden = true; return; }
+    const surah = QuranModule.getSurah(ref.surah);
+    if (!surah || ref.ayah < 1 || ref.ayah > surah.totalVerses) { box.hidden = true; return; }
+    const allowed = this.limitedSurahSet();
+    if (allowed && !allowed.has(surah.number)) { box.hidden = true; return; }
+    const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
+    this.pickerGoto = { surah: surah.number, ayah: ref.ayah };
+    this.setPickerSelection(surah.number, ref.ayah, true);
+    const name = lang === 'ar' ? surah.nameArabic : surah.nameEnglish;
+    box.textContent = lang === 'ar'
+      ? `الانتقال إلى سورة ${name} • الآية ${toArabicNumerals(ref.ayah)}  ↵`
+      : `Go to ${name} • Ayah ${ref.ayah}  ↵`;
+    box.hidden = false;
   }
 
   initSurahPicker() {
@@ -5905,10 +5991,18 @@ class AtharApp {
     document.getElementById('sp-ayah-prev')?.addEventListener('click', () => this.setPickerSelection(this.pickerSurah, this.pickerAyah - 1, true));
     document.getElementById('sp-ayah-next')?.addEventListener('click', () => this.setPickerSelection(this.pickerSurah, this.pickerAyah + 1, true));
 
+    document.getElementById('sp-goto')?.addEventListener('click', () => document.getElementById('btn-apply-surah-picker')?.click());
+    this.buildJuzSelect();
+    document.getElementById('picker-juz-select')?.addEventListener('change', (e) => {
+      const [s, a] = JUZ_STARTS[Number(e.target.value) - 1] || [1, 1];
+      this.setPickerSelection(s, a, true);
+    });
+
     const search = document.getElementById('picker-search-input');
     search?.addEventListener('input', () => this.filterSurahGrid());
     search?.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter') return;
+      if (this.pickerGoto) { document.getElementById('btn-apply-surah-picker')?.click(); return; }
       const first = [...document.querySelectorAll('.sp-row')].find((r) => r.style.display !== 'none');
       if (first) this.setPickerSelection(Number(first.dataset.surah), 1, true);
     });

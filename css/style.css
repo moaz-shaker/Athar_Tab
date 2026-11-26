@@ -6672,7 +6672,9 @@ body.hide-footer .settings-float { display: flex; }
 .quran-bismillah.is-reciting { opacity: 1; text-shadow: 0 0 18px var(--theme-glow, rgba(212, 175, 55, .6)); }
 
 /* Surah / ayah reference now sits above the top ornament */
-.quran-card > .quran-reference { display: flex; width: fit-content; margin: 0 auto var(--spacing-sm); }
+.quran-card > .quran-ref-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--spacing-sm, 10px); margin: 0 auto var(--spacing-sm); }
+.quran-ref-row > .quran-reference { margin: 0; }
+.quran-card > .verse-state-chip { margin: 0 auto var(--spacing-xs, 6px); }
 .quran-card > .quran-ornament-top { margin-bottom: var(--spacing-md); }
 
 /* Prayer times live in their own strip, so hiding the footer keeps them */
@@ -6743,3 +6745,11 @@ body.hide-footer .prayer-strip { padding-bottom: var(--spacing-lg); }
   padding: 0;
   border-radius: 0;
 }
+
+
+/* Surah picker: juz selector + go-to-ayah hint */
+.sp-juz-row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-sm); }
+.sp-juz-select { max-width: 60%; min-height: 36px; padding: 4px 10px; }
+.sp-goto { padding: 8px 12px; border-radius: var(--radius-md); border: 1px dashed var(--color-accent); color: var(--color-accent); font-size: 0.85rem; text-align: center; cursor: pointer; }
+.sp-goto[hidden] { display: none; }
+.sp-ayah.juz-start { box-shadow: inset 0 -3px 0 var(--color-accent); }

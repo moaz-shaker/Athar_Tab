@@ -170,6 +170,40 @@ async function updateActionBadge() {
   }
 }
 
+const SUNRISE_NAME = { ar: 'الشروق', en: 'Sunrise', fr: 'Lever du soleil', tr: 'Güneş', ur: 'طلوع آفتاب', id: 'Terbit', es: 'Amanecer', de: 'Sonnenaufgang', ru: 'Восход' };
+
+/** Data for the toolbar popup: today's prayers, which is next, and display strings. */
+async function buildPrayerSnapshot() {
+  const data = await chrome.storage.local.get(['cachedPrayerTimes', 'cachedPrayerTimings', 'prayerCacheDate', 'savedLocation', 'calculationMethod', 'prayerMadhab', 'dstShiftMinutes', 'dstMode', 'userExplicitlyChoseMethod', 'athar_timings_retry_at']);
+  const timings = (await ensureTodaysTimings(data)) || data.cachedPrayerTimings;
+  if (!timings) return null;
+  const { settings = {} } = await chrome.storage.sync.get(['settings']);
+  const lang = BADGE_TEXT[settings.uiLanguage] ? settings.uiLanguage : 'ar';
+  const names = (PRAYER_NOTIF_TEXT[lang] || PRAYER_NOTIF_TEXT.ar).names;
+  const locale = (lang === 'ar' && settings.numeralStyle === 'latin') ? 'ar-SA-u-nu-latn' : (LOCALE_BY_LANG[lang] || 'en-US');
+  const fmt = (ts) => new Date(ts).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', hour12: settings.timeFormat !== '24' });
+  const today = new Date();
+  const tz = data.savedLocation && data.savedLocation.timezone;
+  const order = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+  const list = order
+    .map((name) => ({ name, at: parsePrayerTime(timings[name], today, tz) }))
+    .filter((p) => p.at !== null)
+    .map((p) => ({ name: p.name, at: p.at, time: fmt(p.at), label: p.name === 'Sunrise' ? SUNRISE_NAME[lang] : names[p.name] }));
+  if (!list.length) return null;
+  const now = Date.now();
+  let next = list.find((p) => p.name !== 'Sunrise' && p.at > now);
+  let nextAt = next && next.at;
+  if (!next) {
+    const fajr = list.find((p) => p.name === 'Fajr') || list[0];
+    next = fajr; nextAt = fajr.at + 24 * 3600 * 1000;
+  }
+  return {
+    lang, rtl: lang === 'ar' || lang === 'ur', title: BADGE_TEXT[lang][0], nowText: BADGE_TEXT[lang][3],
+    units: [BADGE_TEXT[lang][1], BADGE_TEXT[lang][2]], city: (data.savedLocation && (data.savedLocation.city || data.savedLocation.name)) || '',
+    list, nextName: next.name, nextAt, nextLabel: next.label, nextTime: fmt(nextAt), locale
+  };
+}
+
 const PRAYER_NOTIF_TEXT = {
   ar: { title: 'حيّ على الصلاة 🕌', body: (p) => 'حان الآن موعد ' + p, stop: 'إيقاف صوت الأذان ⏹️', names: { Fajr: 'صلاة الفجر', Dhuhr: 'صلاة الظهر', Asr: 'صلاة العصر', Maghrib: 'صلاة المغرب', Isha: 'صلاة العشاء' } },
   en: { title: 'Time for Prayer 🕌', body: (p) => 'It is now time for ' + p, stop: 'Stop Azan ⏹️', names: { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' } },
@@ -719,6 +753,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       priority: 1
     });
     sendResponse({ success: true });
+    return true;
+  }
+
+  if (message.action === 'getPrayerSnapshot') {
+    buildPrayerSnapshot().then((snap) => sendResponse({ success: Boolean(snap), snap })).catch(() => sendResponse({ success: false }));
     return true;
   }
 

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Athar Tab</title>
+  <link rel="stylesheet" href="css/popup.css">
+</head>
+<body>
+  <main class="pp" id="pp" aria-live="polite">
+    <header class="pp-head">
+      <img src="icons/icon32.png" alt="" width="22" height="22">
+      <span class="pp-brand">أثر تاب</span>
+      <span class="pp-city" id="pp-city"></span>
+    </header>
+
+    <section class="pp-next" id="pp-next">
+      <div class="pp-next-label" id="pp-next-label">الصلاة القادمة</div>
+      <div class="pp-next-name" id="pp-next-name">—</div>
+      <div class="pp-count" id="pp-count" dir="ltr">--:--:--</div>
+      <div class="pp-next-time" id="pp-next-time"></div>
+      <div class="pp-bar" aria-hidden="true"><i id="pp-bar-fill"></i></div>
+    </section>
+
+    <ul class="pp-list" id="pp-list"></ul>
+
+    <button type="button" class="pp-open" id="pp-open">فتح أثر تاب</button>
+  </main>
+  <script src="js/popup.js" type="module"></script>
+</body>
+</html>
