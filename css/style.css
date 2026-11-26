@@ -6802,3 +6802,6 @@ body.hide-footer .prayer-strip { padding-bottom: var(--spacing-lg); }
 .ab-count option { background: #14201c; color: #f4efe0; }
 [data-theme-mode="light"] .ab-count { color-scheme: light; }
 [data-theme-mode="light"] .ab-count option { background: #ffffff; color: #0b1220; }
+
+/* Tafseer drawer opens above the bottom ornament */
+.quran-card > .quran-tafseer-card { margin: var(--spacing-md) 0; }
