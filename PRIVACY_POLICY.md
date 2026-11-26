@@ -49,6 +49,8 @@ No personal data, user identifiers, or cookies are shared with these services.
 
 ---
 
+**Update check:** at most once every 12 hours the extension downloads a small public file (`version.json`) from the official GitHub repository to see whether a newer version exists. The request carries no personal data and no identifiers; if you are offline it is silently skipped.
+
 ## 4. Data Security
 
 Because we do not collect or store your personal data on external servers, your data remains safely on your own personal device under your control.

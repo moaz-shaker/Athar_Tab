@@ -19,6 +19,8 @@ import SettingsModule, { BG_GRADIENTS, THEMES } from './settings.js';
 import PrayerModule, { PRAYER_NAMES_AR, CALCULATION_METHODS } from './prayer.js';
 import QuranModule from './quran.js';
 import { JUZ_STARTS, juzOf } from '../data/surahs.js';
+import { ABRepeat } from './abRepeat.js';
+import { checkForUpdate } from './updateChecker.js';
 import AzkarModule from './azkar.js';
 import PixabayModule from './pixabay.js';
 import WeatherModule from './weather.js';
@@ -960,6 +962,11 @@ class AtharApp {
 
     // Memorization Audio Repetition State
     this.repeatTarget = 1; // 1 (off), 3, 5, 10, or 'infinite'
+    this.abRepeat = new ABRepeat({
+      getPlayer: () => this.quranPlayer,
+      getKey: () => `${this.currentVerse?.surah?.number || 0}:${this.currentVerse?.numberInSurah || 0}`,
+      onChange: () => this.renderABPanel()
+    });
     this.repeatCurrent = 0;
 
     // Continuous Surah Recitation (Auto-play Surah)
@@ -1314,6 +1321,7 @@ class AtharApp {
       console.error('Athar TAB: Event binding error:', err);
     }
     try { this.initUpdateBanner(); } catch (e) { console.warn('Athar TAB: update banner', e); }
+    setTimeout(() => checkForUpdate({ lang: SettingsModule.getSetting('uiLanguage') || 'ar' }), 5000);
     try { this.initSettingsToolbar(); } catch (e) { console.warn('Athar TAB: settings toolbar', e); }
 
     // 4. Load Settings & apply UI language & theme
@@ -2557,6 +2565,78 @@ class AtharApp {
     this.quranPlayer?.rescheduleNext();
   }
 
+  // ─── A-B REPEAT PANEL ───────────────────────────────────────────────────────
+
+  initABPanel() {
+    const btn = document.getElementById('audio-ab-btn');
+    const panel = document.getElementById('ab-panel');
+    if (!btn || !panel) return;
+    const setOpen = (open) => {
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) this.renderABPanel(true);
+    };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(panel.hidden); });
+    document.addEventListener('mousedown', (e) => {
+      if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) setOpen(false); });
+    panel.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-ab]');
+      if (!el) return;
+      const ab = this.abRepeat;
+      switch (el.dataset.ab) {
+        case 'set-a': ab.setA(); break;
+        case 'set-b': ab.setB(); break;
+        case 'a-minus': ab.nudge('a', -1); break;
+        case 'a-plus': ab.nudge('a', 1); break;
+        case 'b-minus': ab.nudge('b', -1); break;
+        case 'b-plus': ab.nudge('b', 1); break;
+        case 'go': if (ab.enabled) ab.stop(); else ab.start(); break;
+        case 'clear': ab.clear(); break;
+        default: break;
+      }
+    });
+    panel.addEventListener('change', (e) => {
+      if (e.target.matches('[data-ab-count]')) this.abRepeat.setCount(e.target.value);
+    });
+    this.renderABPanel(true);
+  }
+
+  renderABPanel(force = false) {
+    const ab = this.abRepeat;
+    const btn = document.getElementById('audio-ab-btn');
+    const panel = document.getElementById('ab-panel');
+    if (btn) btn.classList.toggle('active', ab.enabled);
+    if (!panel || (panel.hidden && !force)) return;
+    const ar = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+    const L = ar
+      ? { set: 'تعيين', go: 'تشغيل التكرار', stop: 'إيقاف التكرار', clear: 'مسح', times: 'مرات', inf: 'بلا نهاية', hint: 'حدّد A ثم B أثناء التلاوة (ضمن الآية الحالية)', on: 'يتكرر الآن', left: 'متبقٍ', sec: 'ث' }
+      : { set: 'Set', go: 'Start loop', stop: 'Stop loop', clear: 'Clear', times: 'times', inf: 'Endless', hint: 'Mark A then B while playing (within the current ayah)', on: 'Looping', left: 'left', sec: 's' };
+    const fmt = (v) => (v === null ? '—' : v.toFixed(1) + L.sec);
+    const row = (k, val) => {
+      const K = k.toUpperCase();
+      const dis = val === null ? 'disabled' : '';
+      return '<div class="ab-row"><span class="ab-lbl">' + K + '</span>'
+        + '<button type="button" class="ab-mini" data-ab="' + k + '-minus" ' + dis + ' aria-label="-1">−1</button>'
+        + '<span class="ab-time">' + fmt(val) + '</span>'
+        + '<button type="button" class="ab-mini" data-ab="' + k + '-plus" ' + dis + ' aria-label="+1">+1</button>'
+        + '<button type="button" class="ab-mini ab-set" data-ab="set-' + k + '">' + L.set + ' ' + K + '</button></div>';
+    };
+    const opts = [2, 3, 5, 10, 'infinite'].map((n) => {
+      const sel = (n === 'infinite' ? ab.count === Infinity : ab.count === n) ? ' selected' : '';
+      return '<option value="' + n + '"' + sel + '>' + (n === 'infinite' ? L.inf : n + ' ' + L.times) + '</option>';
+    }).join('');
+    const status = ab.enabled
+      ? L.on + (ab.remaining === Infinity ? '' : ' • ' + L.left + ' ' + ab.remaining)
+      : (ab.ready ? '' : L.hint);
+    panel.innerHTML = row('a', ab.a) + row('b', ab.b)
+      + '<div class="ab-foot"><select class="ab-count" data-ab-count aria-label="' + L.times + '">' + opts + '</select>'
+      + '<button type="button" class="ab-go" data-ab="go" ' + (ab.ready ? '' : 'disabled') + '>' + (ab.enabled ? L.stop : L.go) + '</button>'
+      + '<button type="button" class="ab-mini" data-ab="clear">' + L.clear + '</button></div>'
+      + (status ? '<div class="ab-status">' + status + '</div>' : '');
+  }
+
   cycleRepeatMode() {
     const modes = ['1', '3', '5', '10', 'infinite'];
     const current = String(this.repeatTarget);
@@ -2769,6 +2849,7 @@ class AtharApp {
       },
 
       onProgress: (curSec, totalSec) => {
+        this.abRepeat?.feed(curSec, totalSec);
         const pd = this._pd || (this._pd = {});
         const fill = pd.fill || (pd.fill = document.getElementById('audio-progress-fill'));
         const curTimeEl = pd.cur || (pd.cur = document.getElementById('audio-current-time'));
@@ -5361,7 +5442,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.37'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.38'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -5478,6 +5559,8 @@ class AtharApp {
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const latestItems = (lang === 'ar') ? [
+      { icon: '🔁', title: 'تكرار مقطع A-B للحفظ', desc: 'زر A-B بجانب زر التكرار: حدّد نقطة البداية A والنهاية B بالثواني أثناء التلاوة، واضبطهما بدقة بـ ±١ ثانية، ثم كرّر المقطع عدداً محدداً من المرات أو بلا نهاية لتثبيت الحفظ.' },
+      { icon: '🔔', title: 'فحص التحديثات داخل الإضافة', desc: 'عند بدء التشغيل (مرة كل ١٢ ساعة كحد أقصى) تتحقق الإضافة من وجود إصدار أحدث وتعرض نافذة فيها رقم الإصدار وملاحظاته وزر التحميل، وتتجاهل الأمر بصمت إن لم يتوفر اتصال.' },
       { icon: '🕌', title: 'بطاقة الصلاة القادمة عند النقر على الأيقونة', desc: 'النقر على أيقونة الإضافة في شريط المتصفح يفتح الآن بطاقة عائمة أنيقة تعرض الصلاة القادمة بعدّاد حي ومواقيت اليوم كاملة، بدل النص العادي.' },
       { icon: '🔎', title: 'التصفح بالجزء والبحث بآية محددة', desc: 'في «اختر سورة وآية» صار بإمكانك اختيار الجزء (١–٣٠) للانتقال إلى بدايته، وتظهر علامة على الآية التي يبدأ بها كل جزء. ويمكنك أيضاً كتابة آية معينة في خانة البحث مثل ٢:٢٥٥ أو «البقرة ٢٥٥» أو «جزء ٥» ثم Enter للانتقال مباشرة.' },
       { icon: '✨', title: 'حالة التلاوة فوق السورة والآية', desc: 'شارة «يُتلى الآن» صارت فوق اسم السورة ورقم الآية في أعلى البطاقة، وانتقل قسم القارئ واختيار السورة تحت الزخرفة السفلية.' },
@@ -5509,6 +5592,8 @@ class AtharApp {
       { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
+      { icon: '🔁', title: 'A-B repeat for memorization', desc: 'A new A-B button beside the repeat button: mark a start point A and an end point B in seconds while playing, fine-tune each with ±1 s, then loop that part a set number of times or endlessly.' },
+      { icon: '🔔', title: 'In-app update check', desc: 'On startup (at most once every 12 hours) the extension checks for a newer version and shows a dialog with the version number, its notes and a download button. It stays silent when you are offline.' },
       { icon: '🕌', title: 'Next-prayer card on the toolbar icon', desc: 'Clicking the extension icon now opens a polished floating card with the next prayer, a live countdown and all of today’s times, instead of plain text.' },
       { icon: '🔎', title: 'Browse by juz and jump to a specific ayah', desc: 'In “Select Surah & Ayah” you can now pick a juz (1–30) to jump to its start, and the ayah that opens each juz is marked. You can also type an exact ayah in the search box, such as 2:255, “Al-Baqarah 255” or “juz 5”, then press Enter to go straight there.' },
       { icon: '✨', title: 'Recitation status above the surah and ayah', desc: 'The “Now reciting” badge now sits above the surah name and ayah number at the top of the card, and the reciter / surah picker moved below the bottom ornament.' },
@@ -6339,6 +6424,7 @@ class AtharApp {
     document.getElementById('quran-reference')?.addEventListener('click', () => this.openSurahPicker());
     document.getElementById('audio-autoplay-btn')?.addEventListener('click', () => this.toggleAutoPlaySurah());
     document.getElementById('audio-repeat-btn')?.addEventListener('click', () => this.cycleRepeatMode());
+    this.initABPanel();
     document.getElementById('btn-tafseer')?.addEventListener('click', () => this.toggleTafseer());
     document.getElementById('tafseer-source-select')?.addEventListener('change', async (e) => {
       await SettingsModule.setSetting('tafseerSource', e.target.value);

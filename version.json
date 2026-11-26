@@ -1,0 +1,12 @@
+{
+  "latest_version": "1.1.38",
+  "release_notes_ar": [
+    "تكرار مقطع A-B للحفظ: حدّد البداية والنهاية بالثواني مع ضبط دقيق ±١ ثانية وتكرار بعدد محدد أو بلا نهاية.",
+    "فحص التحديثات داخل الإضافة: نافذة تعرض رقم الإصدار الجديد وملاحظاته وزر التحميل."
+  ],
+  "release_notes_en": [
+    "A-B repeat for memorization: set start and end points in seconds, fine-tune with ±1 s, and loop a set number of times or endlessly.",
+    "In-app update check: a dialog shows the new version number, its notes and a download button."
+  ],
+  "download_url": "https://github.com/moaz-shaker/Athar_Tab"
+}

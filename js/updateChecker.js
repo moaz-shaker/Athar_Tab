@@ -1,0 +1,134 @@
+/**
+ * In-app update checker.
+ * On startup (at most once every 12 hours) it reads a tiny public version.json from the official
+ * repository and, when a newer version exists, shows a dialog with the version number, the release
+ * notes and a download button. Any failure (offline, bad JSON, blocked) is ignored silently.
+ */
+const VERSION_URL = 'https://raw.githubusercontent.com/moaz-shaker/Athar_Tab/master/version.json';
+const STORE_KEY = 'athar_update_check';
+const CHECK_EVERY_MS = 12 * 60 * 60 * 1000;
+const FETCH_TIMEOUT_MS = 6000;
+const ALLOWED_HOSTS = new Set(['github.com', 'raw.githubusercontent.com', 'chromewebstore.google.com', 'chrome.google.com', 'microsoftedge.microsoft.com']);
+
+const TEXT = {
+  ar: { title: 'تحديث جديد متاح', current: 'الإصدار الحالي', latest: 'الإصدار الجديد', notes: 'ما الجديد', download: 'تحميل التحديث', later: 'لاحقاً', skip: 'تجاهل هذا الإصدار' },
+  en: { title: 'A new version is available', current: 'Current version', latest: 'New version', notes: 'What’s new', download: 'Download update', later: 'Later', skip: 'Skip this version' }
+};
+
+/** Compare dotted numeric versions: 1 if a > b, -1 if a < b, 0 if equal. */
+export function compareVersions(a, b) {
+  const pa = String(a).split('.').map((n) => parseInt(n, 10) || 0);
+  const pb = String(b).split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d) return d > 0 ? 1 : -1;
+  }
+  return 0;
+}
+
+function safeUrl(raw) {
+  try {
+    const u = new URL(raw);
+    return u.protocol === 'https:' && ALLOWED_HOSTS.has(u.hostname) ? u.href : null;
+  } catch { return null; }
+}
+
+async function fetchManifest() {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(VERSION_URL, { cache: 'no-store', signal: ctrl.signal, credentials: 'omit' });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data && typeof data.latest_version === 'string' ? data : null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function showDialog(info, current, lang) {
+  const t = TEXT[lang] || TEXT.en;
+  const notesSrc = (lang === 'ar' ? info.release_notes_ar : info.release_notes_en) || info.release_notes_en || info.release_notes_ar || '';
+  const notes = (Array.isArray(notesSrc) ? notesSrc : String(notesSrc).split('\n')).map((s) => String(s).replace(/^[-•\s]+/, '').trim()).filter(Boolean).slice(0, 8);
+  const url = safeUrl(info.download_url);
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'custom-modal-backdrop update-modal';
+  const card = document.createElement('div');
+  card.className = 'custom-modal-card update-card';
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-modal', 'true');
+  card.setAttribute('aria-labelledby', 'update-title');
+  card.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+  const head = document.createElement('div');
+  head.className = 'update-head';
+  const h = document.createElement('h3');
+  h.id = 'update-title';
+  h.textContent = t.title;
+  const ver = document.createElement('div');
+  ver.className = 'update-versions';
+  ver.textContent = `${t.current}: v${current}  →  ${t.latest}: v${info.latest_version}`;
+  head.append(h, ver);
+
+  const body = document.createElement('div');
+  body.className = 'update-body';
+  if (notes.length) {
+    const label = document.createElement('div');
+    label.className = 'update-notes-label';
+    label.textContent = t.notes;
+    const ul = document.createElement('ul');
+    notes.forEach((n) => { const li = document.createElement('li'); li.textContent = n; ul.appendChild(li); });
+    body.append(label, ul);
+  }
+
+  const foot = document.createElement('div');
+  foot.className = 'update-foot';
+  const close = () => backdrop.remove();
+  const mk = (cls, text, fn) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = cls; b.textContent = text; b.addEventListener('click', fn);
+    return b;
+  };
+  if (url) {
+    foot.appendChild(mk('btn-modal-primary update-go', t.download, () => {
+      try { chrome.tabs.create({ url }); } catch { window.open(url, '_blank', 'noopener'); }
+      close();
+    }));
+  }
+  foot.appendChild(mk('update-later', t.later, close));
+  foot.appendChild(mk('update-skip', t.skip, async () => {
+    try { await chrome.storage.local.set({ [STORE_KEY]: { ts: Date.now(), skipped: info.latest_version } }); } catch { /* ignore */ }
+    close();
+  }));
+
+  card.append(head, body, foot);
+  backdrop.appendChild(card);
+  backdrop.addEventListener('mousedown', (e) => { if (e.target === backdrop) close(); });
+  document.addEventListener('keydown', function onKey(e) {
+    if (e.key === 'Escape') { close(); document.removeEventListener('keydown', onKey); }
+  });
+  document.body.appendChild(backdrop);
+  foot.querySelector('button')?.focus();
+}
+
+/**
+ * @param {{lang?: string, current?: string}} opts
+ */
+export async function checkForUpdate({ lang = 'ar', current } = {}) {
+  try {
+    const cur = current || chrome.runtime.getManifest().version;
+    const stored = (await chrome.storage.local.get([STORE_KEY, 'pendingUpdate']));
+    if (stored.pendingUpdate) return; // Chrome already has the update; the update banner handles it
+    const state = stored[STORE_KEY] || {};
+    if (state.ts && Date.now() - state.ts < CHECK_EVERY_MS) return;
+    await chrome.storage.local.set({ [STORE_KEY]: { ...state, ts: Date.now() } });
+
+    const info = await fetchManifest();
+    if (!info || compareVersions(info.latest_version, cur) <= 0) return;
+    if (state.skipped && compareVersions(info.latest_version, state.skipped) <= 0) return;
+    showDialog(info, cur, lang === 'ar' ? 'ar' : 'en');
+  } catch {
+    /* offline or blocked: stay silent */
+  }
+}
