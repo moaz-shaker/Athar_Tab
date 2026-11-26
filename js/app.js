@@ -2643,7 +2643,11 @@ class AtharApp {
     const head = document.getElementById('contrib-head');
     const role = document.getElementById('contrib-role');
     if (head) head.textContent = ar ? 'المساهمون' : 'Contributors';
-    if (role) role.textContent = ar ? 'مطوّر أثر تاب' : 'Athar Tab developer';
+    if (role) role.textContent = ar ? 'المطوّر' : 'Developer';
+    const fb = document.getElementById('support-feedback-name');
+    const rate = document.getElementById('support-rate-name');
+    if (fb) fb.textContent = ar ? 'ملاحظات' : 'Feedback';
+    if (rate) rate.textContent = ar ? 'تقييم' : 'Rate';
   }
 
   cycleRepeatMode() {
@@ -5177,22 +5181,17 @@ class AtharApp {
     this.refreshContributorText();
     bindLink('link-paypal', SUPPORT_CONFIG.paypal);
     bindLink('link-github', SUPPORT_CONFIG.github);
-    bindLink('link-linkedin', SUPPORT_CONFIG.linkedin);
 
-    const emailEl = document.getElementById('link-email');
-    if (emailEl && SUPPORT_CONFIG.email) {
-      emailEl.href = `mailto:${SUPPORT_CONFIG.email}`;
-      const t = document.getElementById('link-email-text');
-      if (t) t.textContent = SUPPORT_CONFIG.email;
+    const fbEl = document.getElementById('link-feedback');
+    if (fbEl && SUPPORT_CONFIG.email) {
+      fbEl.href = `mailto:${SUPPORT_CONFIG.email}?subject=Athar%20Tab%20-%20Feedback%20%26%20Suggestions`;
     }
 
-    [['link-github', SUPPORT_CONFIG.github], ['link-linkedin', SUPPORT_CONFIG.linkedin]].forEach(([id, url]) => {
-      const el = document.getElementById(id);
-      if (el && url) {
-        el.href = url;
-        el.hidden = false;
-      }
-    });
+    const ghEl = document.getElementById('link-github');
+    if (ghEl && SUPPORT_CONFIG.github) {
+      ghEl.href = SUPPORT_CONFIG.github;
+      ghEl.hidden = false;
+    }
 
     const siteEl = document.getElementById('link-website');
     if (siteEl && SUPPORT_CONFIG.website) {
@@ -5453,7 +5452,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.39'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.41'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -5570,7 +5569,8 @@ class AtharApp {
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const latestItems = (lang === 'ar') ? [
-      { icon: '👥', title: 'قسم المساهمين وبطاقة الصلاة بتصميم جديد', desc: 'أُضيف قسم «المساهمين» في نافذة الدعم مع رابط LinkedIn للمطوّر، وصارت بطاقة أيقونة الإضافة بتصميم أخضر عصري: رأس بمسجد ووقت الصلاة القادمة والوقت المتبقي، وشريط الأسبوع، وقائمة الصلوات بأيقوناتها.' },
+      { icon: '🎙️', title: 'ثلاثة قرّاء جدد', desc: 'أُضيف القرّاء باسل مؤنس وعمر ضياء الدين، وسور إضافية للقارئ عبدالرحمن مسعد، من موقع الطريق إلى القرآن.' },
+      { icon: '👥', title: 'قسم المساهمين وبطاقة الصلاة بتصميم جديد', desc: 'أُضيف قسم «المساهمين» في نافذة الدعم مع صورة المطوّر، بصورة المطوّر، وأزرار «تقييم الإضافة» و«إرسال ملاحظات» بدل البريد وLinkedIn، وصارت بطاقة أيقونة الإضافة بتصميم أخضر عصري: رأس بمسجد ووقت الصلاة القادمة والوقت المتبقي، وشريط الأسبوع، وقائمة الصلوات بأيقوناتها.' },
       { icon: '🔁', title: 'تكرار مقطع A-B للحفظ', desc: 'زر A-B بجانب زر التكرار: حدّد نقطة البداية A والنهاية B بالثواني أثناء التلاوة، واضبطهما بدقة بـ ±١ ثانية، ثم كرّر المقطع عدداً محدداً من المرات أو بلا نهاية لتثبيت الحفظ.' },
       { icon: '🔔', title: 'فحص التحديثات داخل الإضافة', desc: 'عند بدء التشغيل (مرة كل ١٢ ساعة كحد أقصى) تتحقق الإضافة من وجود إصدار أحدث وتعرض نافذة فيها رقم الإصدار وملاحظاته وزر التحميل، وتتجاهل الأمر بصمت إن لم يتوفر اتصال.' },
       { icon: '🕌', title: 'بطاقة الصلاة القادمة عند النقر على الأيقونة', desc: 'النقر على أيقونة الإضافة في شريط المتصفح يفتح الآن بطاقة عائمة أنيقة تعرض الصلاة القادمة بعدّاد حي ومواقيت اليوم كاملة، بدل النص العادي.' },
@@ -5604,7 +5604,8 @@ class AtharApp {
       { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
-      { icon: '👥', title: 'Contributors section and a redesigned prayer card', desc: 'The support popover now has a Contributors section with the developer’s LinkedIn link, and the toolbar-icon card has a fresh green design: a mosque header with the next prayer and time left, a week strip and a prayer list with icons.' },
+      { icon: '🎙️', title: 'New reciters', desc: 'Added reciters Basil Mounis and Omar Diaa Al-Din, plus more surahs for Abdulrahman Mosad, from Way2Quran.' },
+      { icon: '👥', title: 'Contributors section and a redesigned prayer card', desc: 'The support popover now has a Contributors section with the developer’s photo, Rate and Send-feedback buttons in place of Email and LinkedIn, and the toolbar-icon card has a fresh green design: a mosque header with the next prayer and time left, a week strip and a prayer list with icons.' },
       { icon: '🔁', title: 'A-B repeat for memorization', desc: 'A new A-B button beside the repeat button: mark a start point A and an end point B in seconds while playing, fine-tune each with ±1 s, then loop that part a set number of times or endlessly.' },
       { icon: '🔔', title: 'In-app update check', desc: 'On startup (at most once every 12 hours) the extension checks for a newer version and shows a dialog with the version number, its notes and a download button. It stays silent when you are offline.' },
       { icon: '🕌', title: 'Next-prayer card on the toolbar icon', desc: 'Clicking the extension icon now opens a polished floating card with the next prayer, a live countdown and all of today’s times, instead of plain text.' },

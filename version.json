@@ -1,13 +1,15 @@
 {
-  "latest_version": "1.1.39",
+  "latest_version": "1.1.41",
   "release_notes_ar": [
+    "قرّاء جدد: باسل مؤنس وعمر ضياء الدين، وسور إضافية لعبدالرحمن مسعد.",
     "بطاقة جديدة عند النقر على أيقونة الإضافة: رأس أخضر بمسجد ووقت الصلاة القادمة والوقت المتبقي، وشريط الأسبوع، وقائمة الصلوات بأيقوناتها.",
-    "قسم «المساهمين» مع رابط LinkedIn للمطوّر في نافذة الدعم.",
+    "قسم «المساهمين» بصورة المطوّر، مع زرّي «تقييم» و«ملاحظات» في نافذة الدعم.",
     "نافذة التفسير تظهر فوق الزخرفة السفلية بتصميم مناسب للوضع الفاتح."
   ],
   "release_notes_en": [
+    "New reciters: Basil Mounis and Omar Diaa Al-Din, plus more surahs for Abdulrahman Mosad.",
     "A new card when you click the extension icon: a green header with a mosque, the next prayer and time left, a week strip and a prayer list with icons.",
-    "A Contributors section with the developer’s LinkedIn link in the support popover.",
+    "A Contributors section with the developer’s photo, plus Rate and Feedback buttons in the support popover.",
     "The tafseer panel opens above the bottom ornament, with proper light-mode styling."
   ],
   "download_url": "https://github.com/moaz-shaker/Athar_Tab"

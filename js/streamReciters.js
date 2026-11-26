@@ -95,6 +95,9 @@ export const STREAM_RECITERS = [
  */
 const IA = 'https://archive.org/download/010_20221110/';
 const MQ = 'https://cdn.mp3quran.net/audio/islam-sobhi/r1/';
+const BM = 'https://media.way2quran.com/basl-mwns/hafs-an-asim/';
+const AM = 'https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/';
+const OD = 'https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/';
 const W2 = 'https://media.way2quran.com/islam-sobhi/hafs-an-asim/';
 export const LIMITED_RECITERS = [
   {
@@ -104,7 +107,8 @@ export const LIMITED_RECITERS = [
     limited: {
       surahs: {
         29: IA + '029.mp3', 32: IA + '032.mp3', 49: IA + '049.mp3', 73: IA + '073.mp3', 78: IA + '078.mp3',
-        87: IA + '087.mp3', 88: IA + '088.mp3', 100: IA + '100.mp3', 107: IA + '107.mp3'
+        87: IA + '087.mp3', 88: IA + '088.mp3', 100: IA + '100.mp3', 107: IA + '107.mp3',
+        11: AM + '011.mp3', 15: AM + '015.mp3', 17: AM + '017.mp3', 25: AM + '025.mp3', 67: AM + '067.mp3', 93: AM + '093.mp3', 94: AM + '094.mp3', 95: AM + '095.mp3', 101: AM + '101.mp3', 112: AM + '112.mp3', 113: AM + '113.mp3', 114: AM + '114.mp3'
       }
     }
   },
@@ -134,6 +138,46 @@ export const LIMITED_RECITERS = [
         97: MQ + '097.mp3', 98: MQ + '098.mp3', 99: MQ + '099.mp3', 100: MQ + '100.mp3', 101: MQ + '101.mp3', 102: MQ + '102.mp3',
         103: MQ + '103.mp3', 104: MQ + '104.mp3', 105: MQ + '105.mp3', 106: MQ + '106.mp3', 107: MQ + '107.mp3', 108: MQ + '108.mp3',
         109: MQ + '109.mp3', 110: MQ + '110.mp3', 111: MQ + '111.mp3', 112: MQ + '112.mp3', 113: MQ + '113.mp3', 114: MQ + '114.mp3'
+      }
+    }
+  },
+  {
+    id: 'w2.basl-mwns',
+    name: 'باسل مؤنس',
+    nameEn: 'Basil Mounis',
+    // way2quran.com (Hafs an Asim): 66 full surahs; no ayah timings published
+    limited: {
+      surahs: {
+        1: BM + '001.mp3', 8: BM + '008.mp3', 9: BM + '009.mp3', 11: BM + '011.mp3', 14: BM + '014.mp3', 15: BM + '015.mp3',
+        18: BM + '018.mp3', 20: BM + '020.mp3', 22: BM + '022.mp3', 23: BM + '023.mp3', 25: BM + '025.mp3', 28: BM + '028.mp3',
+        29: BM + '029.mp3', 30: BM + '030.mp3', 31: BM + '031.mp3', 34: BM + '034.mp3', 35: BM + '035.mp3', 36: BM + '036.mp3',
+        37: BM + '037.mp3', 42: BM + '042.mp3', 43: BM + '043.mp3', 44: BM + '044.mp3', 45: BM + '045.mp3', 46: BM + '046.mp3',
+        47: BM + '047.mp3', 50: BM + '050.mp3', 52: BM + '052.mp3', 53: BM + '053.mp3', 54: BM + '054.mp3', 55: BM + '055.mp3',
+        56: BM + '056.mp3', 57: BM + '057.mp3', 59: BM + '059.mp3', 60: BM + '060.mp3', 61: BM + '061.mp3', 62: BM + '062.mp3',
+        63: BM + '063.mp3', 64: BM + '064.mp3', 67: BM + '067.mp3', 68: BM + '068.mp3', 69: BM + '069.mp3', 73: BM + '073.mp3',
+        74: BM + '074.mp3', 75: BM + '075.mp3', 77: BM + '077.mp3', 78: BM + '078.mp3', 82: BM + '082.mp3', 83: BM + '083.mp3',
+        84: BM + '084.mp3', 85: BM + '085.mp3', 86: BM + '086.mp3', 87: BM + '087.mp3', 88: BM + '088.mp3', 89: BM + '089.mp3',
+        90: BM + '090.mp3', 91: BM + '091.mp3', 92: BM + '092.mp3', 93: BM + '093.mp3', 99: BM + '099.mp3', 103: BM + '103.mp3',
+        106: BM + '106.mp3', 107: BM + '107.mp3', 109: BM + '109.mp3', 112: BM + '112.mp3', 113: BM + '113.mp3', 114: BM + '114.mp3'
+      }
+    }
+  },
+  {
+    id: 'w2.omar-diaa-al-din',
+    name: 'عمر ضياء الدين',
+    nameEn: 'Omar Diaa Al-Din',
+    // way2quran.com (Hafs an Asim): 51 full surahs; no ayah timings published
+    limited: {
+      surahs: {
+        2: OD + '002.mp3', 3: OD + '003.mp3', 4: OD + '004.mp3', 5: OD + '005.mp3', 6: OD + '006.mp3', 8: OD + '008.mp3',
+        9: OD + '009.mp3', 10: OD + '010.mp3', 12: OD + '012.mp3', 15: OD + '015.mp3', 17: OD + '017.mp3', 18: OD + '018.mp3',
+        19: OD + '019.mp3', 20: OD + '020.mp3', 23: OD + '023.mp3', 24: OD + '024.mp3', 25: OD + '025.mp3', 29: OD + '029.mp3',
+        31: OD + '031.mp3', 32: OD + '032.mp3', 33: OD + '033.mp3', 34: OD + '034.mp3', 35: OD + '035.mp3', 40: OD + '040.mp3',
+        44: OD + '044.mp3', 47: OD + '047.mp3', 49: OD + '049.mp3', 50: OD + '050.mp3', 53: OD + '053.mp3', 55: OD + '055.mp3',
+        56: OD + '056.mp3', 57: OD + '057.mp3', 58: OD + '058.mp3', 59: OD + '059.mp3', 60: OD + '060.mp3', 62: OD + '062.mp3',
+        63: OD + '063.mp3', 64: OD + '064.mp3', 66: OD + '066.mp3', 67: OD + '067.mp3', 68: OD + '068.mp3', 69: OD + '069.mp3',
+        70: OD + '070.mp3', 71: OD + '071.mp3', 72: OD + '072.mp3', 73: OD + '073.mp3', 74: OD + '074.mp3', 75: OD + '075.mp3',
+        76: OD + '076.mp3', 77: OD + '077.mp3', 78: OD + '078.mp3'
       }
     }
   }
