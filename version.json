@@ -1,12 +1,14 @@
 {
-  "latest_version": "1.1.38",
+  "latest_version": "1.1.39",
   "release_notes_ar": [
-    "تكرار مقطع A-B للحفظ: حدّد البداية والنهاية بالثواني مع ضبط دقيق ±١ ثانية وتكرار بعدد محدد أو بلا نهاية.",
-    "فحص التحديثات داخل الإضافة: نافذة تعرض رقم الإصدار الجديد وملاحظاته وزر التحميل."
+    "بطاقة جديدة عند النقر على أيقونة الإضافة: رأس أخضر بمسجد ووقت الصلاة القادمة والوقت المتبقي، وشريط الأسبوع، وقائمة الصلوات بأيقوناتها.",
+    "قسم «المساهمين» مع رابط LinkedIn للمطوّر في نافذة الدعم.",
+    "نافذة التفسير تظهر فوق الزخرفة السفلية بتصميم مناسب للوضع الفاتح."
   ],
   "release_notes_en": [
-    "A-B repeat for memorization: set start and end points in seconds, fine-tune with ±1 s, and loop a set number of times or endlessly.",
-    "In-app update check: a dialog shows the new version number, its notes and a download button."
+    "A new card when you click the extension icon: a green header with a mosque, the next prayer and time left, a week strip and a prayer list with icons.",
+    "A Contributors section with the developer’s LinkedIn link in the support popover.",
+    "The tafseer panel opens above the bottom ornament, with proper light-mode styling."
   ],
   "download_url": "https://github.com/moaz-shaker/Athar_Tab"
 }

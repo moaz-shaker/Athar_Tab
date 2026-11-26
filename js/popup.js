@@ -1,19 +1,74 @@
-/** Toolbar popup: floating card with the next prayer, a live countdown and today's times. */
+/** Toolbar popup: today's prayer times in a teal card layout with a live "time left" line. */
 const $ = (id) => document.getElementById(id);
 let snap = null;
 
-function pad(n) { return String(n).padStart(2, '0'); }
+/** Arabic number + noun agreement: 1 / 2 / 3-10 / 11+ */
+function arUnit(n, one, two, few, many, f) {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  return f.format(n) + ' ' + (n >= 3 && n <= 10 ? few : many);
+}
+
+const T = {
+  ar: {
+    today: 'اليوم', open: 'فتح أثر تاب',
+    left: (h, m, name, f) => {
+      const parts = [];
+      if (h) parts.push(arUnit(h, 'ساعة', 'ساعتان', 'ساعات', 'ساعة', f));
+      if (m || !h) parts.push(arUnit(m, 'دقيقة', 'دقيقتان', 'دقائق', 'دقيقة', f));
+      return 'متبقٍّ ' + parts.join(' و ') + ' حتى ' + name;
+    }
+  },
+  en: {
+    today: 'Today', open: 'Open Athar Tab',
+    left: (h, m, name, f) => {
+      const parts = [];
+      if (h) parts.push(f.format(h) + (h === 1 ? ' hour' : ' hours'));
+      if (m || !h) parts.push(f.format(m) + ' min');
+      return parts.join(' ') + ' left until ' + name;
+    }
+  }
+};
+
+const ICON = {
+  Fajr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 0 1 16 0z"/><path d="M12 4v3M4.9 8.9l2 2M19.1 8.9l-2 2M2 17h2M20 17h2"/><path d="M7 20h10"/></svg>',
+  Sunrise: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  Dhuhr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>',
+  Asr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19a7 7 0 0 1 14 0"/><path d="M12 6v2.5M5.2 9.2L7 11M18.8 9.2L17 11M2.5 15H5M19 15h2.5"/></svg>',
+  Maghrib: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 0 1 16 0z"/><path d="M12 5v3M4.9 9.9l2 2M19.1 9.9l-2 2M2 17h2M20 17h2"/><path d="M8 21h8"/></svg>',
+  Isha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M17 4v3M15.5 5.5h3"/></svg>'
+};
+
+const nf = () => new Intl.NumberFormat(snap.locale);
+
+function renderWeek() {
+  const loc = snap.locale;
+  const startDay = (snap.lang === 'ar' || snap.lang === 'ur') ? 6 : 1; // Saturday or Monday
+  const now = new Date();
+  const back = (now.getDay() - startDay + 7) % 7;
+  const first = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back);
+  $('pp-month').textContent = new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric' }).format(now);
+  $('pp-week').replaceChildren(...Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i);
+    const li = document.createElement('li');
+    li.className = 'pp-day' + (d.toDateString() === now.toDateString() ? ' is-today' : '');
+    const num = document.createElement('b'); num.textContent = nf().format(d.getDate());
+    const wd = document.createElement('span'); wd.textContent = new Intl.DateTimeFormat(loc, { weekday: 'short' }).format(d);
+    li.append(num, wd);
+    return li;
+  }));
+}
 
 function tick() {
   if (!snap) return;
   const now = Date.now();
-  let left = Math.max(0, Math.floor((snap.nextAt - now) / 1000));
   if (now >= snap.nextAt) { load(); return; }
-  $('pp-count').textContent = `${pad(Math.floor(left / 3600))}:${pad(Math.floor((left % 3600) / 60))}:${pad(left % 60)}`;
-  const prev = [...snap.list].reverse().find((p) => p.name !== 'Sunrise' && p.at <= now);
-  const start = prev ? prev.at : snap.nextAt - 6 * 3600 * 1000;
-  const pct = Math.min(100, Math.max(0, ((now - start) / (snap.nextAt - start)) * 100));
-  $('pp-bar-fill').style.width = pct + '%';
+  const mins = Math.max(1, Math.ceil((snap.nextAt - now) / 60000));
+  const t = snap.lang === 'ar' ? T.ar : T.en;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  const n = nf();
+  $('pp-next-left').textContent = t.left(h, m, snap.nextLabel.replace(/^صلاة\s*/, ''), n);
   snap.list.forEach((p) => {
     const row = document.querySelector(`[data-name="${p.name}"]`);
     if (row) row.classList.toggle('is-past', p.at <= now && p.name !== snap.nextName);
@@ -21,20 +76,24 @@ function tick() {
 }
 
 function render() {
+  const t = snap.lang === 'ar' ? T.ar : T.en;
   document.documentElement.dir = snap.rtl ? 'rtl' : 'ltr';
   document.documentElement.lang = snap.lang;
+  $('pp-today').textContent = t.today;
   $('pp-next-label').textContent = snap.title;
-  $('pp-next-name').textContent = snap.nextLabel;
   $('pp-next-time').textContent = snap.nextTime;
-  $('pp-city').textContent = snap.city;
-  $('pp-open').textContent = snap.lang === 'ar' ? 'فتح أثر تاب' : 'Open Athar Tab';
+  $('pp-open').textContent = t.open;
+  $('pp-city').hidden = !snap.city;
+  $('pp-city-text').textContent = snap.city;
+  renderWeek();
   $('pp-list').replaceChildren(...snap.list.map((p) => {
     const li = document.createElement('li');
-    li.className = 'pp-row' + (p.name === 'Sunrise' ? ' is-sun' : '') + (p.name === snap.nextName ? ' is-next' : '');
+    li.className = 'pp-row' + (p.name === snap.nextName ? ' is-next' : '');
     li.dataset.name = p.name;
-    const n = document.createElement('span'); n.textContent = p.label;
-    const t = document.createElement('span'); t.className = 't'; t.textContent = p.time;
-    li.append(n, t);
+    li.innerHTML = ICON[p.name] || '';
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = p.label;
+    const tm = document.createElement('span'); tm.className = 't'; tm.textContent = p.time;
+    li.append(n, tm);
     return li;
   }));
   tick();
@@ -44,8 +103,8 @@ async function load() {
   try {
     const res = await chrome.runtime.sendMessage({ action: 'getPrayerSnapshot' });
     if (res && res.success) { snap = res.snap; render(); return; }
-  } catch (_) { /* background asleep or no data */ }
-  $('pp-next-name').textContent = '—';
+  } catch (_) { /* background asleep or no data yet */ }
+  $('pp-next-time').textContent = '—';
 }
 
 $('pp-open').addEventListener('click', async () => {

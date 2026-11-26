@@ -3835,14 +3835,6 @@ body.has-bg-image .background-overlay {
 }
 
 /* Individual Brand Logos */
-.support-link-bmc:hover {
-  border-color: rgba(255, 221, 0, 0.45);
-  background: rgba(255, 221, 0, 0.08);
-}
-.bmc-badge {
-  background: #FFDD00;
-}
-
 .support-link-email:hover {
   border-color: rgba(234, 67, 53, 0.45);
   background: rgba(234, 67, 53, 0.08);
@@ -5412,29 +5404,10 @@ body.has-bg-image .background-overlay {
 .tafseer-source-select option { color: #111; background: #fff; }
 .tafseer-body.is-loading { opacity: 0.7; font-style: italic; }
 
-/* ── Support popover: official Buy Me a Coffee button + brand tiles ───────── */
+/* ── Support popover: contributors + brand tiles ───────── */
 .support-popover { width: 300px; }
 .support-links-list { gap: 12px; }
 
-.support-link.support-bmc-hero {
-  display: block;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 6px 18px -6px rgba(255, 221, 0, 0.45), 0 0 0 1px rgba(255, 221, 0, 0.35);
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
-}
-.support-link.support-bmc-hero img { display: block; width: 100%; height: auto; }
-.support-link.support-bmc-hero:hover,
-[dir="rtl"] .support-link.support-bmc-hero:hover {
-  background: transparent;
-  transform: translateY(-3px) scale(1.015);
-  box-shadow: 0 14px 28px -8px rgba(255, 221, 0, 0.6), 0 0 0 1px rgba(255, 221, 0, 0.7);
-}
-.support-link.support-bmc-hero:active { transform: translateY(-1px) scale(0.99); }
-.support-link.support-bmc-hero:focus-visible,
 .support-tile:focus-visible { outline: 2px solid var(--accent, #d4af37); outline-offset: 3px; }
 
 .support-social-row {
@@ -6833,3 +6806,18 @@ body.hide-footer .prayer-strip { padding-bottom: var(--spacing-lg); }
 [data-theme-mode="light"] .tafseer-error-msg { color: #475569; }
 [data-theme-mode="light"] .tafseer-retry { color: #6b4f08; border-color: rgba(148, 112, 15, 0.5); }
 [data-theme-mode="light"] .tafseer-retry:hover { background: #94700f; color: #ffffff; }
+
+/* Contributors card */
+.contrib-card { padding: 10px; border-radius: 14px; background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 14%, transparent), transparent); border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent); }
+.contrib-head { font-size: .72rem; font-weight: 700; letter-spacing: .06em; color: var(--color-accent); margin: 0 4px 8px; }
+.contrib-person { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; text-decoration: none; color: inherit; background: rgba(255,255,255,.05); border: 1px solid transparent; transition: transform .2s cubic-bezier(.16,1,.3,1), border-color .2s, background .2s; }
+.contrib-person:hover { transform: translateY(-2px); border-color: rgba(10,102,194,.7); background: rgba(10,102,194,.12); }
+.contrib-person:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.contrib-avatar { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; font-weight: 800; font-size: 1.05rem; color: #1a1408; background: linear-gradient(135deg, #f1d36b, var(--color-accent)); box-shadow: 0 4px 12px -4px rgba(212,175,55,.6); }
+.contrib-info { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.contrib-name { font-size: .95rem; color: var(--color-text-primary); }
+.contrib-role { font-size: .72rem; color: var(--color-text-muted); }
+.contrib-in { margin-inline-start: auto; display: inline-flex; }
+[data-theme-mode="light"] .contrib-person { background: rgba(15,23,42,.04); }
+[data-theme-mode="light"] .contrib-person:hover { background: rgba(10,102,194,.08); }
+[data-theme-mode="light"] .contrib-head { color: #6b4f08; }

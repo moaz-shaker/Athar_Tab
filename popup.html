@@ -8,21 +8,42 @@
 </head>
 <body>
   <main class="pp" id="pp" aria-live="polite">
-    <header class="pp-head">
-      <img src="icons/icon32.png" alt="" width="22" height="22">
-      <span class="pp-brand">أثر تاب</span>
-      <span class="pp-city" id="pp-city"></span>
+    <header class="pp-hero">
+      <svg class="pp-mosque" viewBox="0 0 200 120" aria-hidden="true" focusable="false">
+        <g fill="currentColor">
+          <path d="M20 120V52l5-8 5 8v68zM18 52h14v4H18z"/>
+          <path d="M22 44a5 5 0 1 1 6 0 3.5 3.5 0 1 0-6 0z" opacity=".9"/>
+          <path d="M60 120V70c0-22 18-30 40-30s40 8 40 30v50z"/>
+          <path d="M98 40V26h4v14z"/>
+          <path d="M96 22a5 5 0 1 1 8 0 3.6 3.6 0 1 0-8 0z"/>
+          <path d="M150 120V40l6-10 6 10v80zM148 40h16v4h-16z"/>
+          <path d="M152 28a5 5 0 1 1 8 0 3.6 3.6 0 1 0-8 0z"/>
+          <path d="M176 120V74l4-7 4 7v46z"/>
+        </g>
+      </svg>
+      <div class="pp-top">
+        <span class="pp-today" id="pp-today">اليوم</span>
+        <span class="pp-brand"><img src="icons/icon32.png" alt="" width="16" height="16">أثر تاب</span>
+      </div>
+      <div class="pp-city" id="pp-city" hidden>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span id="pp-city-text"></span>
+      </div>
+      <div class="pp-next">
+        <div class="pp-next-label" id="pp-next-label">الصلاة القادمة</div>
+        <div class="pp-next-time" id="pp-next-time">--:--</div>
+        <div class="pp-next-left" id="pp-next-left"></div>
+      </div>
     </header>
 
-    <section class="pp-next" id="pp-next">
-      <div class="pp-next-label" id="pp-next-label">الصلاة القادمة</div>
-      <div class="pp-next-name" id="pp-next-name">—</div>
-      <div class="pp-count" id="pp-count" dir="ltr">--:--:--</div>
-      <div class="pp-next-time" id="pp-next-time"></div>
-      <div class="pp-bar" aria-hidden="true"><i id="pp-bar-fill"></i></div>
+    <section class="pp-cal" aria-label="calendar">
+      <div class="pp-month" id="pp-month"></div>
+      <ol class="pp-week" id="pp-week"></ol>
     </section>
 
-    <ul class="pp-list" id="pp-list"></ul>
+    <section class="pp-card">
+      <ul class="pp-list" id="pp-list"></ul>
+    </section>
 
     <button type="button" class="pp-open" id="pp-open">فتح أثر تاب</button>
   </main>

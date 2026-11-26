@@ -4,8 +4,6 @@
  * "not configured yet" toast, so nothing points to a wrong page.
  */
 export const SUPPORT_CONFIG = {
-  // e.g. 'https://buymeacoffee.com/yourname'
-  buyMeACoffee: 'https://buymeacoffee.com/moazshaker',
   // e.g. 'https://paypal.me/yourname'
   paypal: '',
   // Contact email shown in the support popover

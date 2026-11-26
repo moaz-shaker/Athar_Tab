@@ -2637,6 +2637,15 @@ class AtharApp {
       + (status ? '<div class="ab-status">' + status + '</div>' : '');
   }
 
+  /** Contributors card strings (Arabic / English). */
+  refreshContributorText() {
+    const ar = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+    const head = document.getElementById('contrib-head');
+    const role = document.getElementById('contrib-role');
+    if (head) head.textContent = ar ? 'المساهمون' : 'Contributors';
+    if (role) role.textContent = ar ? 'مطوّر أثر تاب' : 'Athar Tab developer';
+  }
+
   cycleRepeatMode() {
     const modes = ['1', '3', '5', '10', 'infinite'];
     const current = String(this.repeatTarget);
@@ -4439,6 +4448,7 @@ class AtharApp {
     if (sel) this.updatePickerSelectedLabels(QuranModule.getSurah(Number(sel.dataset.surah)));
     if (document.getElementById('surah-grid-count')) this.filterSurahGrid();
     this.buildJuzSelect?.();
+    this.refreshContributorText?.();
 
     // Azkar: repeat counts + source names (the dua text itself stays Arabic)
     document.querySelectorAll('.azkar-repeat').forEach((el) => {
@@ -5163,7 +5173,8 @@ class AtharApp {
       }
     };
 
-    bindLink('link-bmc', SUPPORT_CONFIG.buyMeACoffee);
+    bindLink('link-contributor', SUPPORT_CONFIG.linkedin);
+    this.refreshContributorText();
     bindLink('link-paypal', SUPPORT_CONFIG.paypal);
     bindLink('link-github', SUPPORT_CONFIG.github);
     bindLink('link-linkedin', SUPPORT_CONFIG.linkedin);
@@ -5442,7 +5453,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.38'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.39'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -5499,7 +5510,7 @@ class AtharApp {
       {
         icon: '☕',
         title: 'Share Thawab & Support',
-        desc: 'Share the extension link on WhatsApp, Telegram or X, or support the developer via Buy Me a Coffee, GitHub, LinkedIn and email.'
+        desc: 'Share the extension link on WhatsApp, Telegram or X, or contact the developer via LinkedIn, GitHub and email.'
       },
       {
         icon: '🛠️',
@@ -5545,7 +5556,7 @@ class AtharApp {
       {
         icon: '☕',
         title: 'مشاركة الثواب ودعم المطوّر',
-        desc: 'شارك رابط الإضافة عبر واتساب أو تيليجرام أو إكس، أو ادعم المطوّر عبر منصة Buy Me a Coffee وقنوات التواصل (GitHub, LinkedIn, Email).'
+        desc: 'شارك رابط الإضافة عبر واتساب أو تيليجرام أو إكس، أو تواصل مع المطوّر عبر LinkedIn وGitHub والبريد.'
       },
       {
         icon: '🛠️',
@@ -5559,6 +5570,7 @@ class AtharApp {
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const latestItems = (lang === 'ar') ? [
+      { icon: '👥', title: 'قسم المساهمين وبطاقة الصلاة بتصميم جديد', desc: 'أُضيف قسم «المساهمين» في نافذة الدعم مع رابط LinkedIn للمطوّر، وصارت بطاقة أيقونة الإضافة بتصميم أخضر عصري: رأس بمسجد ووقت الصلاة القادمة والوقت المتبقي، وشريط الأسبوع، وقائمة الصلوات بأيقوناتها.' },
       { icon: '🔁', title: 'تكرار مقطع A-B للحفظ', desc: 'زر A-B بجانب زر التكرار: حدّد نقطة البداية A والنهاية B بالثواني أثناء التلاوة، واضبطهما بدقة بـ ±١ ثانية، ثم كرّر المقطع عدداً محدداً من المرات أو بلا نهاية لتثبيت الحفظ.' },
       { icon: '🔔', title: 'فحص التحديثات داخل الإضافة', desc: 'عند بدء التشغيل (مرة كل ١٢ ساعة كحد أقصى) تتحقق الإضافة من وجود إصدار أحدث وتعرض نافذة فيها رقم الإصدار وملاحظاته وزر التحميل، وتتجاهل الأمر بصمت إن لم يتوفر اتصال.' },
       { icon: '🕌', title: 'بطاقة الصلاة القادمة عند النقر على الأيقونة', desc: 'النقر على أيقونة الإضافة في شريط المتصفح يفتح الآن بطاقة عائمة أنيقة تعرض الصلاة القادمة بعدّاد حي ومواقيت اليوم كاملة، بدل النص العادي.' },
@@ -5592,6 +5604,7 @@ class AtharApp {
       { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
+      { icon: '👥', title: 'Contributors section and a redesigned prayer card', desc: 'The support popover now has a Contributors section with the developer’s LinkedIn link, and the toolbar-icon card has a fresh green design: a mosque header with the next prayer and time left, a week strip and a prayer list with icons.' },
       { icon: '🔁', title: 'A-B repeat for memorization', desc: 'A new A-B button beside the repeat button: mark a start point A and an end point B in seconds while playing, fine-tune each with ±1 s, then loop that part a set number of times or endlessly.' },
       { icon: '🔔', title: 'In-app update check', desc: 'On startup (at most once every 12 hours) the extension checks for a newer version and shows a dialog with the version number, its notes and a download button. It stays silent when you are offline.' },
       { icon: '🕌', title: 'Next-prayer card on the toolbar icon', desc: 'Clicking the extension icon now opens a polished floating card with the next prayer, a live countdown and all of today’s times, instead of plain text.' },
