@@ -98,6 +98,7 @@ const MQ = 'https://cdn.mp3quran.net/audio/islam-sobhi/r1/';
 const BM = 'https://media.way2quran.com/basl-mwns/hafs-an-asim/';
 const AM = 'https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/';
 const OD = 'https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/';
+const MA = 'https://media.way2quran.com/muhammad-abadh/hafs-an-asim/';
 const W2 = 'https://media.way2quran.com/islam-sobhi/hafs-an-asim/';
 export const LIMITED_RECITERS = [
   {
@@ -178,6 +179,35 @@ export const LIMITED_RECITERS = [
         63: OD + '063.mp3', 64: OD + '064.mp3', 66: OD + '066.mp3', 67: OD + '067.mp3', 68: OD + '068.mp3', 69: OD + '069.mp3',
         70: OD + '070.mp3', 71: OD + '071.mp3', 72: OD + '072.mp3', 73: OD + '073.mp3', 74: OD + '074.mp3', 75: OD + '075.mp3',
         76: OD + '076.mp3', 77: OD + '077.mp3', 78: OD + '078.mp3'
+      }
+    }
+  },
+  {
+    id: 'w2.muhammad-abadh',
+    name: 'محمد عبادة',
+    nameEn: 'Muhammad Ibadah',
+    // way2quran.com (Hafs an Asim): 114 full surahs; no ayah timings published
+    limited: {
+      surahs: {
+        1: MA + '001.mp3', 2: MA + '002.mp3', 3: MA + '003.mp3', 4: MA + '004.mp3', 5: MA + '005.mp3', 6: MA + '006.mp3',
+        7: MA + '007.mp3', 8: MA + '008.mp3', 9: MA + '009.mp3', 10: MA + '010.mp3', 11: MA + '011.mp3', 12: MA + '012.mp3',
+        13: MA + '013.mp3', 14: MA + '014.mp3', 15: MA + '015.mp3', 16: MA + '016.mp3', 17: MA + '017.mp3', 18: MA + '018.mp3',
+        19: MA + '019.mp3', 20: MA + '020.mp3', 21: MA + '021.mp3', 22: MA + '022.mp3', 23: MA + '023.mp3', 24: MA + '024.mp3',
+        25: MA + '025.mp3', 26: MA + '026.mp3', 27: MA + '027.mp3', 28: MA + '028.mp3', 29: MA + '029.mp3', 30: MA + '030.mp3',
+        31: MA + '031.mp3', 32: MA + '032.mp3', 33: MA + '033.mp3', 34: MA + '034.mp3', 35: MA + '035.mp3', 36: MA + '036.mp3',
+        37: MA + '037.mp3', 38: MA + '038.mp3', 39: MA + '039.mp3', 40: MA + '040.mp3', 41: MA + '041.mp3', 42: MA + '042.mp3',
+        43: MA + '043.mp3', 44: MA + '044.mp3', 45: MA + '045.mp3', 46: MA + '046.mp3', 47: MA + '047.mp3', 48: MA + '048.mp3',
+        49: MA + '049.mp3', 50: MA + '050.mp3', 51: MA + '051.mp3', 52: MA + '052.mp3', 53: MA + '053.mp3', 54: MA + '054.mp3',
+        55: MA + '055.mp3', 56: MA + '056.mp3', 57: MA + '057.mp3', 58: MA + '058.mp3', 59: MA + '059.mp3', 60: MA + '060.mp3',
+        61: MA + '061.mp3', 62: MA + '062.mp3', 63: MA + '063.mp3', 64: MA + '064.mp3', 65: MA + '065.mp3', 66: MA + '066.mp3',
+        67: MA + '067.mp3', 68: MA + '068.mp3', 69: MA + '069.mp3', 70: MA + '070.mp3', 71: MA + '071.mp3', 72: MA + '072.mp3',
+        73: MA + '073.mp3', 74: MA + '074.mp3', 75: MA + '075.mp3', 76: MA + '076.mp3', 77: MA + '077.mp3', 78: MA + '078.mp3',
+        79: MA + '079.mp3', 80: MA + '080.mp3', 81: MA + '081.mp3', 82: MA + '082.mp3', 83: MA + '083.mp3', 84: MA + '084.mp3',
+        85: MA + '085.mp3', 86: MA + '086.mp3', 87: MA + '087.mp3', 88: MA + '088.mp3', 89: MA + '089.mp3', 90: MA + '090.mp3',
+        91: MA + '091.mp3', 92: MA + '092.mp3', 93: MA + '093.mp3', 94: MA + '094.mp3', 95: MA + '095.mp3', 96: MA + '096.mp3',
+        97: MA + '097.mp3', 98: MA + '098.mp3', 99: MA + '099.mp3', 100: MA + '100.mp3', 101: MA + '101.mp3', 102: MA + '102.mp3',
+        103: MA + '103.mp3', 104: MA + '104.mp3', 105: MA + '105.mp3', 106: MA + '106.mp3', 107: MA + '107.mp3', 108: MA + '108.mp3',
+        109: MA + '109.mp3', 110: MA + '110.mp3', 111: MA + '111.mp3', 112: MA + '112.mp3', 113: MA + '113.mp3', 114: MA + '114.mp3'
       }
     }
   }
