@@ -12,11 +12,12 @@ function arUnit(n, one, two, few, many, f) {
 const T = {
   ar: {
     today: 'اليوم', open: 'فتح أثر تاب',
-    left: (h, m, name, f) => {
+    left: (h, m, name, f, key) => {
       const parts = [];
       if (h) parts.push(arUnit(h, 'ساعة', 'ساعتان', 'ساعات', 'ساعة', f));
       if (m || !h) parts.push(arUnit(m, 'دقيقة', 'دقيقتان', 'دقائق', 'دقيقة', f));
-      return 'متبقٍّ ' + parts.join(' و ') + ' حتى ' + name;
+      // Sunrise is not a prayer, so it keeps "حتى"
+      return 'متبقٍّ ' + parts.join(' و ') + (key === 'Sunrise' ? ' حتى ' : ' لصلاة ') + name;
     }
   },
   en: {
@@ -68,7 +69,7 @@ function tick() {
   const h = Math.floor(mins / 60);
   const m = mins % 60;
   const n = nf();
-  $('pp-next-left').textContent = t.left(h, m, snap.nextLabel.replace(/^صلاة\s*/, ''), n);
+  $('pp-next-left').textContent = t.left(h, m, snap.nextLabel.replace(/^صلاة\s*/, ''), n, snap.nextName);
   snap.list.forEach((p) => {
     const row = document.querySelector(`[data-name="${p.name}"]`);
     if (row) row.classList.toggle('is-past', p.at <= now && p.name !== snap.nextName);

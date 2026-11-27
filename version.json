@@ -1,15 +1,15 @@
 {
-  "latest_version": "1.1.44",
+  "latest_version": "1.1.45",
   "release_notes_ar": [
     "بطاقة أيقونة الإضافة تعرض صورة مسجد حقيقية بدل الرسم، وتتغيّر أجواؤها حسب وقت الصلاة.",
-    "العدّ التنازلي للصلاة يخفي الساعات أو الدقائق عندما تكون ٠٠.",
-    "قرّاء جدد: باسل مؤنس وعمر ضياء الدين ومحمد عبادة، وسور إضافية لعبدالرحمن مسعد.",
+    "العدّ التنازلي للصلاة يخفي الساعات أو الدقائق عندما تكون ٠٠، ونص البطاقة صار «متبقٍّ … لصلاة العصر».",
+    "قرّاء جدد: باسل مؤنس وعمر ضياء الدين ومحمد عبادة وكامل يوسف البهتيمي، وسور إضافية لعبدالرحمن مسعد.",
     "قسم «المساهمين» بصورة المطوّر، مع زرّي «تقييم» و«ملاحظات» في نافذة الدعم."
   ],
   "release_notes_en": [
     "The toolbar-icon card now shows a real mosque photo instead of the drawing, and its mood follows the prayer period.",
     "The prayer countdown hides hours or minutes when they are 00.",
-    "New reciters: Basil Mounis, Omar Diaa Al-Din and Muhammad Ibadah, plus more surahs for Abdulrahman Mosad.",
+    "New reciters: Basil Mounis, Omar Diaa Al-Din and Muhammad Ibadah and Kamel Yousef Al-Bahtimy, plus more surahs for Abdulrahman Mosad.",
     "A Contributors section with the developer’s photo, plus Rate and Feedback buttons in the support popover."
   ],
   "download_url": "https://github.com/moaz-shaker/Athar_Tab"

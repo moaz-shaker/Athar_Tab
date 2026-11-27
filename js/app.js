@@ -5472,7 +5472,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.44'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.45'; }
   }
 
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
@@ -5589,8 +5589,8 @@ class AtharApp {
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const latestItems = (lang === 'ar') ? [
-      { icon: '🕌', title: 'صورة مسجد حقيقية تتغيّر مع وقت الصلاة', desc: 'بطاقة أيقونة الإضافة تعرض الآن صورة مسجد بدل الرسم، وتتبدّل أجواؤها (فجر، صباح، نهار، عصر، غروب، ليل) حسب وقت الصلاة. كما يختفي عدّاد الساعات أو الدقائق من العدّ التنازلي عندما يكون ٠٠.' },
-      { icon: '🎙️', title: 'قرّاء جدد', desc: 'أُضيف القرّاء باسل مؤنس وعمر ضياء الدين ومحمد عبادة، وسور إضافية للقارئ عبدالرحمن مسعد، من موقع الطريق إلى القرآن.' },
+      { icon: '🕌', title: 'صورة مسجد حقيقية تتغيّر مع وقت الصلاة', desc: 'بطاقة أيقونة الإضافة تعرض الآن صورة مسجد بدل الرسم، وتتبدّل أجواؤها (فجر، صباح، نهار، عصر، غروب، ليل) حسب وقت الصلاة. كما يختفي عدّاد الساعات أو الدقائق من العدّ التنازلي عندما يكون ٠٠. وصار نص البطاقة «متبقٍّ … لصلاة العصر».' },
+      { icon: '🎙️', title: 'قرّاء جدد', desc: 'أُضيف القرّاء باسل مؤنس وعمر ضياء الدين ومحمد عبادة وكامل يوسف البهتيمي (٢٢ سورة كاملة من التلاوات النادرة)، وسور إضافية للقارئ عبدالرحمن مسعد.' },
       { icon: '👥', title: 'قسم المساهمين وبطاقة الصلاة بتصميم جديد', desc: 'أُضيف قسم «المساهمين» في نافذة الدعم مع صورة المطوّر، بصورة المطوّر، وأزرار «تقييم الإضافة» و«إرسال ملاحظات» بدل البريد وLinkedIn، وصارت بطاقة أيقونة الإضافة بتصميم أخضر عصري: رأس بمسجد ووقت الصلاة القادمة والوقت المتبقي، وشريط الأسبوع، وقائمة الصلوات بأيقوناتها.' },
       { icon: '🔁', title: 'تكرار مقطع A-B للحفظ', desc: 'زر A-B بجانب زر التكرار: حدّد نقطة البداية A والنهاية B بالثواني أثناء التلاوة، واضبطهما بدقة بـ ±١ ثانية، ثم كرّر المقطع عدداً محدداً من المرات أو بلا نهاية لتثبيت الحفظ.' },
       { icon: '🔔', title: 'فحص التحديثات داخل الإضافة', desc: 'عند بدء التشغيل (مرة كل ١٢ ساعة كحد أقصى) تتحقق الإضافة من وجود إصدار أحدث وتعرض نافذة فيها رقم الإصدار وملاحظاته وزر التحميل، وتتجاهل الأمر بصمت إن لم يتوفر اتصال.' },
@@ -5626,7 +5626,7 @@ class AtharApp {
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
       { icon: '🕌', title: 'A real mosque photo that follows prayer time', desc: 'The toolbar-icon card now shows a real mosque photo instead of the drawing, and its mood changes with the prayer period (dawn, morning, day, afternoon, sunset, night). The countdown also hides hours or minutes when they are 00.' },
-      { icon: '🎙️', title: 'New reciters', desc: 'Added reciters Basil Mounis, Omar Diaa Al-Din and Muhammad Ibadah, plus more surahs for Abdulrahman Mosad, from Way2Quran.' },
+      { icon: '🎙️', title: 'New reciters', desc: 'Added reciters Basil Mounis, Omar Diaa Al-Din and Muhammad Ibadah and Kamel Yousef Al-Bahtimy (22 full surahs from rare recitations), plus more surahs for Abdulrahman Mosad.' },
       { icon: '👥', title: 'Contributors section and a redesigned prayer card', desc: 'The support popover now has a Contributors section with the developer’s photo, Rate and Send-feedback buttons in place of Email and LinkedIn, and the toolbar-icon card has a fresh green design: a mosque header with the next prayer and time left, a week strip and a prayer list with icons.' },
       { icon: '🔁', title: 'A-B repeat for memorization', desc: 'A new A-B button beside the repeat button: mark a start point A and an end point B in seconds while playing, fine-tune each with ±1 s, then loop that part a set number of times or endlessly.' },
       { icon: '🔔', title: 'In-app update check', desc: 'On startup (at most once every 12 hours) the extension checks for a newer version and shows a dialog with the version number, its notes and a download button. It stays silent when you are offline.' },
