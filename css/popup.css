@@ -24,7 +24,17 @@ html, body { margin: 0; background: var(--page); color: var(--page-text); font-f
   background: linear-gradient(135deg, var(--teal-1) 0%, var(--teal-2) 55%, var(--mint) 100%);
   box-shadow: 0 10px 24px rgba(21, 154, 147, .28);
 }
-.pp-mosque { position: absolute; inset-inline-end: -6px; bottom: -2px; width: 150px; height: auto; color: rgba(255,255,255,.88); pointer-events: none; }
+.pp-hero::before { content: ""; position: absolute; inset: 0; background: url(../images/mosque-hero.jpg) 50% 36% / cover no-repeat; filter: var(--sky, none); transition: filter .6s; }
+.pp-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, rgba(8,40,44,.78) 0%, rgba(8,40,44,.45) 55%, rgba(8,40,44,.1) 100%), var(--tint, transparent); }
+[dir="rtl"] .pp-hero::after { background: linear-gradient(to left, rgba(8,40,44,.78) 0%, rgba(8,40,44,.45) 55%, rgba(8,40,44,.1) 100%), var(--tint, transparent); }
+.pp-top, .pp-city, .pp-next { position: relative; z-index: 1; }
+/* sky mood follows the current prayer period (next prayer -> period we are in) */
+.pp-hero[data-sky="fajr"]    { --sky: saturate(.9) brightness(.95) hue-rotate(-8deg); --tint: rgba(120,140,220,.25); }
+.pp-hero[data-sky="morning"] { --sky: brightness(1.25) saturate(1.1); --tint: rgba(255,230,160,.18); }
+.pp-hero[data-sky="day"]     { --sky: brightness(1.45) saturate(1.05) contrast(.95); --tint: rgba(120,200,255,.2); }
+.pp-hero[data-sky="asr"]     { --sky: brightness(1.2) sepia(.35) saturate(1.2); --tint: rgba(255,190,90,.22); }
+.pp-hero[data-sky="sunset"]  { --sky: brightness(1.05) sepia(.5) saturate(1.5) hue-rotate(-12deg); --tint: rgba(255,110,60,.28); }
+.pp-hero[data-sky="night"]   { --sky: brightness(.8) saturate(1.1); --tint: rgba(10,20,70,.3); }
 .pp-top { display: flex; align-items: center; justify-content: space-between; }
 .pp-today { font-size: 1.05rem; font-weight: 700; }
 .pp-brand { display: inline-flex; align-items: center; gap: 5px; font-size: .74rem; font-weight: 600; background: rgba(255,255,255,.18); padding: 3px 9px; border-radius: 999px; }
