@@ -99,7 +99,8 @@ const BM = 'https://media.way2quran.com/basl-mwns/hafs-an-asim/';
 const AM = 'https://media.way2quran.com/abdul-rahman-musaad/hafs-an-asim/';
 const OD = 'https://media.way2quran.com/omar-diaa-al-din/hafs-an-asim/';
 const MA = 'https://media.way2quran.com/muhammad-abadh/hafs-an-asim/';
-const W2 = 'https://media.way2quran.com/islam-sobhi/hafs-an-asim/';
+const KB = 'https://archive.org/download/ALKABBAH.COM-KAMEL-BAHTIMY/Alkabbah.com';
+const W2 ='https://media.way2quran.com/islam-sobhi/hafs-an-asim/';
 export const LIMITED_RECITERS = [
   {
     id: 'sq.21',
@@ -208,6 +209,20 @@ export const LIMITED_RECITERS = [
         97: MA + '097.mp3', 98: MA + '098.mp3', 99: MA + '099.mp3', 100: MA + '100.mp3', 101: MA + '101.mp3', 102: MA + '102.mp3',
         103: MA + '103.mp3', 104: MA + '104.mp3', 105: MA + '105.mp3', 106: MA + '106.mp3', 107: MA + '107.mp3', 108: MA + '108.mp3',
         109: MA + '109.mp3', 110: MA + '110.mp3', 111: MA + '111.mp3', 112: MA + '112.mp3', 113: MA + '113.mp3', 114: MA + '114.mp3'
+      }
+    }
+  },
+  {
+    id: 'ak.kamel-bahtimy',
+    name: 'كامل يوسف البهتيمي',
+    nameEn: 'Kamel Yousef Al-Bahtimy',
+    // alkabbah.com playlist 27520 (rare/khashi'a recitations, Hafs an Asim): only the full-surah files
+    limited: {
+      surahs: {
+        3: KB + '028-.mp3', 5: KB + '232-.mp3', 7: KB + '064-.mp3', 9: KB + '112-.mp3', 10: KB + '359-.mp3', 13: KB + '146-.mp3',
+        14: KB + '012-.mp3', 16: KB + '255-.mp3', 18: KB + '222-.mp3', 19: KB + '346-.mp3', 20: KB + '310-.mp3', 21: KB + '070-.mp3',
+        28: KB + '200-.mp3', 32: KB + '155-.mp3', 33: KB + '040-.mp3', 35: KB + '312-.mp3', 42: KB + '162-.mp3', 47: KB + '333-.mp3',
+        55: KB + '139-.mp3', 56: KB + '287-.mp3', 86: KB + '171-.mp3', 91: KB + '158-.mp3'
       }
     }
   }

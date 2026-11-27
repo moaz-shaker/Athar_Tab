@@ -389,7 +389,7 @@ chrome.runtime.onInstalled.addListener((details) => {
         calcMethod: 4, // Umm Al-Qura
         madhab: 'shafi',
         timeFormat: '12',
-        showSeconds: true,
+        showSeconds: false,
         showBismillah: true,
         bgType: 'image',
         bgSource: 'pixabay_all',
@@ -771,4 +771,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     sendResponse({ success: true });
     return true;
   }
+});
+
+// Refresh the toolbar badge/tooltip immediately when the UI language or time/digit format changes
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'sync' || !changes.settings) return;
+  const o = changes.settings.oldValue || {}, n = changes.settings.newValue || {};
+  if (o.uiLanguage !== n.uiLanguage || o.timeFormat !== n.timeFormat || o.numeralStyle !== n.numeralStyle) updateActionBadge();
 });

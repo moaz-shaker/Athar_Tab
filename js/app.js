@@ -3723,13 +3723,24 @@ class AtharApp {
     row.classList.toggle('times-only', !showNames);
     const stT = document.getElementById('setting-show-prayer-times'); if (stT) stT.checked = showTimes;
     const stN = document.getElementById('setting-show-prayer-names'); if (stN) stN.checked = showNames;
-    // hovering / focusing a card reveals the full details (name + time) when something is hidden
-    row.querySelectorAll('.prayer-time-card').forEach((card) => {
-      const t = card.querySelector('.prayer-time')?.textContent.trim();
-      const n = card.querySelector('.prayer-name')?.textContent.trim();
-      const tip = (!showTimes || !showNames) ? [n, t].filter(Boolean).join(' • ') : '';
-      if (tip) card.dataset.tip = tip; else delete card.dataset.tip;
-    });
+    // hovering / focusing a card reveals the full details (name + time) when something is hidden.
+    // Built lazily on hover so it always uses the currently selected language and digits.
+    const refreshTips = () => {
+      const sT = SettingsModule.getSetting('showPrayerTimes') !== false;
+      const sN = SettingsModule.getSetting('showPrayerNames') !== false;
+      row.querySelectorAll('.prayer-time-card').forEach((card) => {
+        const t = card.querySelector('.prayer-time')?.textContent.trim();
+        const n = card.querySelector('.prayer-name')?.textContent.trim();
+        const tip = (!sT || !sN) ? [n, t].filter(Boolean).join(' • ') : '';
+        if (tip) card.dataset.tip = tip; else delete card.dataset.tip;
+      });
+    };
+    refreshTips();
+    if (!row.dataset.tipBound) {
+      row.dataset.tipBound = '1';
+      row.addEventListener('mouseover', refreshTips);
+      row.addEventListener('focusin', refreshTips);
+    }
   }
 
   /** Opens the "after prayer" adhkar within 40 minutes after an adhan; otherwise morning/evening by time of day. */

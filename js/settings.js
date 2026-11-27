@@ -20,15 +20,15 @@ const DEFAULT_SETTINGS = {
   dstMode: 'auto', // 'auto', 'winter', 'summer', 'plus1', 'minus1'
   cityPreset: 'auto',
   showClock: true,
-  showSeconds: true,
+  showSeconds: false,
   showCountdown: true,
   showPrayerBar: true,
   showPrayerTimes: true,
   showPrayerNames: true,
-  showHeader: true,
+  showHeader: false,
   uiFontScale: 1,
   verseFontScale: 1,
-  showFooter: true,
+  showFooter: false,
   showBismillah: true,
   showWeather: true,
   weatherUnit: 'c', // 'c' or 'f'
@@ -37,7 +37,7 @@ const DEFAULT_SETTINGS = {
   prayerSoonNotification: true,
   autoVerse: true,
   bgSource: 'pixabay_all', // default: Nature & Islamic mix
-  bgBlur: 0, // 0 to 25 px blur
+  bgBlur: 3, // 0 to 25 px blur
   bgType: 'image',
   bgPreset: 'royal_gold',
   prayerNotification: true,
