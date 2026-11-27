@@ -2041,6 +2041,15 @@ class AtharApp {
     if (mEl) mEl.textContent = clockDigits(mStr, lang);
     if (sEl) sEl.textContent = clockDigits(sStr, lang);
 
+    // Hide leading zero units: no "00 hours" and no "00 minutes" (e.g. only seconds in the last minute)
+    const showH = hours > 0;
+    const showM = hours > 0 || minutes > 0;
+    const toggle = (id, show) => { const el = document.getElementById(id); if (el) el.style.display = show ? '' : 'none'; };
+    toggle('countdown-hours-unit', showH);
+    toggle('countdown-hours-sep', showH);
+    toggle('countdown-minutes-unit', showM);
+    toggle('countdown-minutes-sep', showM);
+
     const cdSection = dom.cdSection || document.querySelector('.prayer-countdown');
     if (cdSection) {
       const isSoon = totalSec > 0 && totalSec <= SOON_THRESHOLD_SEC;
