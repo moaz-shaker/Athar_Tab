@@ -2161,10 +2161,6 @@ class AtharApp {
         translationKey = 'eng-abdelhaleem';
         await SettingsModule.setSetting('translation', translationKey);
         await SettingsModule.setSetting('language', 'translated');
-      } else if (uiLang === 'ar') {
-        translationKey = 'ar';
-        await SettingsModule.setSetting('translation', 'ar');
-        await SettingsModule.setSetting('language', 'ar');
       }
       if (translationKey && translationKey !== 'ar') {
         QuranModule.setTranslation(translationKey);
@@ -2175,12 +2171,12 @@ class AtharApp {
       const autoVerse = SettingsModule.getSetting('autoVerse') !== false;
       const verse = await QuranModule.initQuran(autoVerse);
       if (verse) {
-        if (uiLang !== 'ar' && (!verse.translation || verse.translation === '')) {
+        if (translationKey && translationKey !== 'ar' && (!verse.translation || verse.translation === '')) {
           try {
             const transResult = await QuranModule.fetchAyahBySurah(
               verse.surah.number,
               verse.numberInSurah,
-              translationKey || 'eng-abdelhaleem'
+              translationKey
             );
             if (transResult && transResult.translation) {
               verse.translation = transResult.translation;
@@ -2381,14 +2377,13 @@ class AtharApp {
     // Translation Display
     const settingLang = SettingsModule.getSetting('language');
     if (translationEl) {
-      if (uiLang === 'ar' || settingLang === 'ar' || !verse.translation) {
-        translationEl.style.display = (uiLang !== 'ar' && verse.translation) ? 'block' : 'none';
-        if (uiLang !== 'ar' && verse.translation) {
-          translationEl.textContent = verse.translation;
-        }
-      } else {
+      // Show whatever translation the user picked, whatever the interface language is
+      const wantsTranslation = settingLang !== 'ar' && SettingsModule.getSetting('translation') !== 'ar';
+      if (wantsTranslation && verse.translation) {
         translationEl.style.display = 'block';
         translationEl.textContent = verse.translation;
+      } else {
+        translationEl.style.display = 'none';
       }
     }
 
@@ -5581,7 +5576,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.45'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.46'; }
   }
 
   /** Red dot on the What's New button when an update exists. */
@@ -5749,6 +5744,11 @@ class AtharApp {
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const latestItems = (lang === 'ar') ? [
+      { icon: '👋', title: 'دليل ترحيبي عند أول تشغيل', desc: 'عند تثبيت الإضافة لأول مرة تظهر جولة قصيرة من خمس خطوات تشرح الآيات والتلاوة ومواقيت الصلاة وتخصيص الواجهة. يمكنك تخطيها، وإعادة فتحها من الإعدادات › حول الإضافة.' },
+      { icon: '🧭', title: 'إعدادات الواجهة بترتيب أوضح', desc: '«تخصيص الواجهة والعرض» صار مقسّماً إلى بطاقات: الوقت والأرقام، شريط الصلاة، الآيات والخطوط، الشريط العلوي، الشريط السفلي، الروابط السريعة، والطقس.' },
+      { icon: '🎛️', title: 'فعّل أي زر دون إظهار الشريط كاملاً', desc: 'لكل زر في الشريط العلوي والسفلي (التاريخ، المظهر، تغيير الخلفية، القلب، ما الجديد، الدعم، المشاركة، الأذكار، الطقس) مفتاح مستقل. وعند إخفاء الشريطين يبقى زر القلب وزر «ما الجديد» عائمين. وزال خطأ ظهور الطقس مفعّلاً في الإعدادات وهو مخفي.' },
+      { icon: '🔴', title: 'تحديث الإضافة من «ما الجديد»', desc: 'نافذة «ما الجديد» تعرض الآن زر «تحديث» عند وجود إصدار أحدث، أو «أنت على أحدث إصدار» إن كنت محدّثاً، وتظهر نقطة حمراء على زر «ما الجديد» كإشعار بوجود تحديث.' },
+      { icon: '🌐', title: 'ترجمة الآيات تعمل مع الواجهة العربية', desc: 'أُصلح خطأ كان يُخفي ترجمة الآية عندما تكون لغة الواجهة عربية؛ فاختر الترجمة من الإعدادات وستظهر تحت الآية.' },
       { icon: '🕌', title: 'صورة مسجد حقيقية تتغيّر مع وقت الصلاة', desc: 'بطاقة أيقونة الإضافة تعرض الآن صورة مسجد بدل الرسم، وتتبدّل أجواؤها (فجر، صباح، نهار، عصر، غروب، ليل) حسب وقت الصلاة. كما يختفي عدّاد الساعات أو الدقائق من العدّ التنازلي عندما يكون ٠٠. وصار نص البطاقة «متبقٍّ … لصلاة العصر».' },
       { icon: '🎙️', title: 'قرّاء جدد', desc: 'أُضيف القرّاء باسل مؤنس وعمر ضياء الدين ومحمد عبادة وكامل يوسف البهتيمي (٢٢ سورة كاملة من التلاوات النادرة)، وسور إضافية للقارئ عبدالرحمن مسعد.' },
       { icon: '👥', title: 'قسم المساهمين وبطاقة الصلاة بتصميم جديد', desc: 'أُضيف قسم «المساهمين» في نافذة الدعم مع صورة المطوّر، بصورة المطوّر، وأزرار «تقييم الإضافة» و«إرسال ملاحظات» بدل البريد وLinkedIn، وصارت بطاقة أيقونة الإضافة بتصميم أخضر عصري: رأس بمسجد ووقت الصلاة القادمة والوقت المتبقي، وشريط الأسبوع، وقائمة الصلوات بأيقوناتها.' },
@@ -5785,6 +5785,12 @@ class AtharApp {
       { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
+      { icon: '👋', title: 'A welcome guide on first run', desc: 'After installing, a short five-step tour explains verses and recitation, prayer times and how to customize the interface. Skip it any time, and reopen it from Settings › About.' },
+      { icon: '🧭', title: 'Clearer interface settings', desc: '“Display & Interface” is now split into cards: Time & numerals, Prayer bar, Verses & fonts, Top bar, Bottom bar, Quick links and Weather.' },
+      { icon: '🎛️', title: 'Turn on any button without showing the whole bar', desc: 'Every button in the top and bottom bars (dates, theme, change background, heart, What’s New, support, share, azkar, weather) has its own switch. With both bars hidden, the heart and What’s New buttons stay floating. The bug where Weather looked on in Settings while hidden is fixed.' },
+      { icon: '🔴', title: 'Update from What’s New', desc: 'The What’s New dialog now shows an Update button when a newer version exists, or “You’re up to date” when you are current, and a red dot on the What’s New button signals an available update.' },
+      { icon: '🌐', title: 'Verse translation works with the Arabic interface', desc: 'Fixed a bug that hid the verse translation when the interface language was Arabic: choose a translation in Settings and it shows under the verse.' },
+    
       { icon: '🕌', title: 'A real mosque photo that follows prayer time', desc: 'The toolbar-icon card now shows a real mosque photo instead of the drawing, and its mood changes with the prayer period (dawn, morning, day, afternoon, sunset, night). The countdown also hides hours or minutes when they are 00.' },
       { icon: '🎙️', title: 'New reciters', desc: 'Added reciters Basil Mounis, Omar Diaa Al-Din and Muhammad Ibadah and Kamel Yousef Al-Bahtimy (22 full surahs from rare recitations), plus more surahs for Abdulrahman Mosad.' },
       { icon: '👥', title: 'Contributors section and a redesigned prayer card', desc: 'The support popover now has a Contributors section with the developer’s photo, Rate and Send-feedback buttons in place of Email and LinkedIn, and the toolbar-icon card has a fresh green design: a mosque header with the next prayer and time left, a week strip and a prayer list with icons.' },

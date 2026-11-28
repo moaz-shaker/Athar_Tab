@@ -1,16 +1,16 @@
 {
-  "latest_version": "1.1.45",
+  "latest_version": "1.1.46",
   "release_notes_ar": [
-    "بطاقة أيقونة الإضافة تعرض صورة مسجد حقيقية بدل الرسم، وتتغيّر أجواؤها حسب وقت الصلاة.",
-    "العدّ التنازلي للصلاة يخفي الساعات أو الدقائق عندما تكون ٠٠، ونص البطاقة صار «متبقٍّ … لصلاة العصر».",
-    "قرّاء جدد: باسل مؤنس وعمر ضياء الدين ومحمد عبادة وكامل يوسف البهتيمي، وسور إضافية لعبدالرحمن مسعد.",
-    "قسم «المساهمين» بصورة المطوّر، مع زرّي «تقييم» و«ملاحظات» في نافذة الدعم."
+    "دليل ترحيبي من خمس خطوات عند أول تشغيل، ويمكن إعادة فتحه من الإعدادات › حول الإضافة.",
+    "«تخصيص الواجهة والعرض» مقسّم إلى بطاقات أوضح، ولكل زر في الشريطين العلوي والسفلي مفتاح مستقل.",
+    "نافذة «ما الجديد» فيها زر «تحديث» أو «أنت على أحدث إصدار»، ونقطة حمراء عند وجود تحديث.",
+    "أُصلح اختفاء ترجمة الآيات مع الواجهة العربية."
   ],
   "release_notes_en": [
-    "The toolbar-icon card now shows a real mosque photo instead of the drawing, and its mood follows the prayer period.",
-    "The prayer countdown hides hours or minutes when they are 00.",
-    "New reciters: Basil Mounis, Omar Diaa Al-Din and Muhammad Ibadah and Kamel Yousef Al-Bahtimy, plus more surahs for Abdulrahman Mosad.",
-    "A Contributors section with the developer’s photo, plus Rate and Feedback buttons in the support popover."
+    "A five-step welcome guide on first run, reopenable from Settings › About.",
+    "“Display & Interface” is split into clearer cards, and every button in the top and bottom bars has its own switch.",
+    "What’s New now shows an Update button or “You’re up to date”, plus a red dot when an update is available.",
+    "Fixed verse translation not showing with the Arabic interface."
   ],
   "download_url": "https://github.com/moaz-shaker/Athar_Tab"
 }
