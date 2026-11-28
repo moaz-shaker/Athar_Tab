@@ -112,6 +112,48 @@ function showDialog(info, current, lang) {
   foot.querySelector('button')?.focus();
 }
 
+const LATEST_KEY = 'athar_latest_info';
+const STATUS_MAX_AGE_MS = 60 * 60 * 1000;
+
+/**
+ * Current update state for the What's New dialog and the red dot.
+ * Returns { state: 'available' | 'uptodate' | 'unknown', version, url, pending }.
+ * "pending" means Chrome already downloaded it, so a reload applies it.
+ */
+export async function getUpdateStatus() {
+  try {
+    const cur = chrome.runtime.getManifest().version;
+    const stored = await chrome.storage.local.get(['pendingUpdate', LATEST_KEY]);
+    if (stored.pendingUpdate && compareVersions(stored.pendingUpdate, cur) > 0) {
+      return { state: 'available', version: stored.pendingUpdate, pending: true, url: null };
+    }
+    let cache = stored[LATEST_KEY];
+    if (!cache || !cache.ts || Date.now() - cache.ts > STATUS_MAX_AGE_MS) {
+      try {
+        const info = await fetchManifest();
+        if (info) {
+          cache = { ts: Date.now(), latest_version: info.latest_version, download_url: info.download_url };
+          await chrome.storage.local.set({ [LATEST_KEY]: cache });
+        }
+      } catch { /* keep any older cache */ }
+    }
+    if (!cache) return { state: 'unknown', version: cur, url: null };
+    if (compareVersions(cache.latest_version, cur) > 0) {
+      return { state: 'available', version: cache.latest_version, pending: false, url: safeUrl(cache.download_url) };
+    }
+    return { state: 'uptodate', version: cur, url: null };
+  } catch {
+    return { state: 'unknown', version: '', url: null };
+  }
+}
+
+/** Apply a pending update, or open the download page. */
+export function applyUpdate(status) {
+  if (status.pending) { chrome.runtime.reload(); return; }
+  if (!status.url) return;
+  try { chrome.tabs.create({ url: status.url }); } catch { window.open(status.url, '_blank', 'noopener'); }
+}
+
 /**
  * @param {{lang?: string, current?: string}} opts
  */

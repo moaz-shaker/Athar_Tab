@@ -370,6 +370,11 @@ async function scheduleOnce() {
  */
 chrome.runtime.onInstalled.addListener((details) => {
   console.log('Athar TAB installed/updated:', details.reason);
+  if (details.reason === 'install') {
+    // First install: show the welcome guide on the first new tab and open one for the user
+    chrome.storage.local.set({ showWelcome: true });
+    try { chrome.tabs.create({}); } catch (e) { /* ignore */ }
+  }
   if (details.reason === 'update') {
     // Updated: clear pending-update state and flag What's New for the next new tab
     chrome.storage.local.remove('pendingUpdate');

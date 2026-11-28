@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Athar Tab - القرآن الكريم ومواقيت الصلاة | Quran & Prayer Times New Tab</title>
+  <title>New Tab</title>
   <link rel="icon" type="image/png" sizes="32x32" href="icons/icon32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="icons/icon16.png">
   <link rel="icon" type="image/png" sizes="128x128" href="icons/icon128.png">
@@ -46,7 +46,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
           </button>
           <!-- Love & fix the current background photo -->
-          <button class="btn-icon btn-love-bg" id="btn-love-bg" aria-pressed="false" aria-label="Love this photo" title="Love this photo" hidden>
+          <button class="btn-icon btn-love-bg" id="btn-love-bg" aria-pressed="false" aria-label="Love this photo" title="Love this photo">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
           </button>
         </div>
@@ -493,6 +493,12 @@
       </div>
     </footer>
 
+    <button type="button" class="btn-icon btn-love-bg love-float" id="btn-love-float" aria-pressed="false" aria-label="Love this photo" title="Love this photo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    </button>
+    <button type="button" class="settings-float whats-new-float" id="btn-whats-new-float" aria-label="ما الجديد" title="ما الجديد (What's New)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    </button>
     <button type="button" class="settings-float" id="btn-settings-float" aria-label="الإعدادات" title="الإعدادات">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
@@ -1421,6 +1427,8 @@
       <!-- Feature Toggles & Display -->
       <div class="settings-group">
         <h3 class="settings-group-title" id="title-group-display">تخصيص الواجهة والعرض</h3>
+        <section class="settings-sub" id="sub-time">
+          <h4 class="settings-sub-title" data-sub-key="subTime">الوقت والأرقام</h4>
         <div class="settings-item">
           <label class="settings-label" id="lbl-setting-time-format">تنسيق الوقت</label>
           <div class="settings-toggle-group">
@@ -1453,6 +1461,9 @@
             </label>
           </div>
         </div>
+        </section>
+        <section class="settings-sub" id="sub-prayer">
+          <h4 class="settings-sub-title" data-sub-key="subPrayer">شريط الصلاة</h4>
         <div class="settings-item">
           <label class="settings-label">إظهار العد التنازلي للصلاة</label>
           <div class="switch-container">
@@ -1467,6 +1478,45 @@
           <div class="switch-container">
             <label class="switch">
               <input type="checkbox" id="setting-show-prayer-bar" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label">إظهار أسماء الصلوات</label>
+          <div class="switch-container">
+            <label class="switch">
+              <input type="checkbox" id="setting-show-prayer-names" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label">إظهار الساعة تحت أسماء الصلوات</label>
+          <div class="switch-container">
+            <label class="switch">
+              <input type="checkbox" id="setting-show-prayer-times" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+        </section>
+        <section class="settings-sub" id="sub-verse">
+          <h4 class="settings-sub-title" data-sub-key="subVerse">الآيات والخطوط</h4>
+        <div class="settings-item">
+          <label class="settings-label">آية جديدة تلقائياً مع كل تبويب</label>
+          <div class="switch-container">
+            <label class="switch">
+              <input type="checkbox" id="setting-auto-verse" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-item">
+          <label class="settings-label">إظهار البسملة في الآيات</label>
+          <div class="switch-container">
+            <label class="switch">
+              <input type="checkbox" id="setting-show-bismillah" checked>
               <span class="switch-slider"></span>
             </label>
           </div>
@@ -1491,6 +1541,10 @@
             </button>
           </div>
         </div>
+        </section>
+        <section class="settings-sub" id="sub-header">
+          <h4 class="settings-sub-title" data-sub-key="subHeader">الشريط العلوي</h4>
+          <p class="settings-sub-hint" data-sub-key="subHeaderHint">اختر ما يظهر في الأعلى — يمكنك تفعيل زر واحد فقط دون إظهار الشريط كاملاً.</p>
         <div class="settings-item">
           <label class="settings-label">إظهار الشريط العلوي (التاريخ والمظهر)</label>
           <div class="switch-container">
@@ -1500,6 +1554,10 @@
             </label>
           </div>
         </div>
+        </section>
+        <section class="settings-sub" id="sub-footer">
+          <h4 class="settings-sub-title" data-sub-key="subFooter">الشريط السفلي</h4>
+          <p class="settings-sub-hint" data-sub-key="subFooterHint">اختر ما يظهر في الأسفل — مثل الطقس وزر ما الجديد — دون إظهار الشريط كاملاً.</p>
         <div class="settings-item">
           <label class="settings-label">إظهار الشريط السفلي (الأزرار)</label>
           <div class="switch-container">
@@ -1509,49 +1567,9 @@
             </label>
           </div>
         </div>
-        <div class="settings-item">
-          <label class="settings-label">إظهار أسماء الصلوات</label>
-          <div class="switch-container">
-            <label class="switch">
-              <input type="checkbox" id="setting-show-prayer-names" checked>
-              <span class="switch-slider"></span>
-            </label>
-          </div>
-        </div>
-        <div class="settings-item">
-          <label class="settings-label">إظهار الساعة تحت أسماء الصلوات</label>
-          <div class="switch-container">
-            <label class="switch">
-              <input type="checkbox" id="setting-show-prayer-times" checked>
-              <span class="switch-slider"></span>
-            </label>
-          </div>
-        </div>
-        <div class="settings-item">
-          <label class="settings-label">إظهار البسملة في الآيات</label>
-          <div class="switch-container">
-            <label class="switch">
-              <input type="checkbox" id="setting-show-bismillah" checked>
-              <span class="switch-slider"></span>
-            </label>
-          </div>
-        </div>
-        <div class="settings-item">
-          <label class="settings-label">إظهار حالة الطقس (Weather)</label>
-          <div class="switch-container">
-            <label class="switch">
-              <input type="checkbox" id="setting-show-weather" checked>
-              <span class="switch-slider"></span>
-            </label>
-          </div>
-        </div>
-        <div class="settings-item">
-          <label class="settings-label" for="setting-weather-unit">وحدة درجة الحرارة</label>
-          <select class="settings-select" id="setting-weather-unit">
-            <option value="c" selected>درجة مئوية (°C)</option>
-            <option value="f">فهرنهايت (°F)</option>
-          </select>
-        </div>
+        </section>
+        <section class="settings-sub" id="sub-links">
+          <h4 class="settings-sub-title" data-sub-key="subLinks">الروابط السريعة</h4>
         <div class="settings-item">
           <label class="settings-label">إظهار الروابط السريعة (Quick Links)</label>
           <div class="switch-container">
@@ -1569,15 +1587,17 @@
             <option value="top">الأكثر زيارة (Most Visited)</option>
           </select>
         </div>
+        </section>
+        <section class="settings-sub" id="sub-weather">
+          <h4 class="settings-sub-title" data-sub-key="subWeather">الطقس</h4>
         <div class="settings-item">
-          <label class="settings-label">آية جديدة تلقائياً مع كل تبويب</label>
-          <div class="switch-container">
-            <label class="switch">
-              <input type="checkbox" id="setting-auto-verse" checked>
-              <span class="switch-slider"></span>
-            </label>
-          </div>
+          <label class="settings-label" for="setting-weather-unit">وحدة درجة الحرارة</label>
+          <select class="settings-select" id="setting-weather-unit">
+            <option value="c" selected>درجة مئوية (°C)</option>
+            <option value="f">فهرنهايت (°F)</option>
+          </select>
         </div>
+        </section>
       </div>
 
       <!-- Appearance & Backgrounds (Themes) -->
@@ -1736,6 +1756,10 @@
         </div>
         <!-- Rate & Feedback Actions -->
         <div class="about-actions">
+          <button type="button" class="btn-about-action btn-guide-ext" id="btn-welcome-guide">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span id="lbl-welcome-guide">دليل البداية</span>
+          </button>
           <a href="https://chromewebstore.google.com/detail/odjmepdgmofkhlehcmempjaiipoaknkh/reviews" target="_blank" rel="noopener noreferrer" class="btn-about-action btn-rate-ext" id="btn-rate-extension" title="تقييم الإضافة بـ 5 نجوم على متجر كروم">
             <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true">
               <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
@@ -1824,12 +1848,10 @@
           <h3 class="wn-title" id="whats-new-modal-title">ما الجديد في أثر تاب</h3>
           <p class="wn-sub" id="wn-sub"></p>
         </div>
-        <span class="wn-version" id="wn-version">v1.1.45</span>
+        <span class="wn-version" id="wn-version">v1.1.44</span>
       </div>
       <div class="custom-modal-body whats-new-body" id="whats-new-body"></div>
-      <div class="wn-footer">
-        <button class="wn-ok" id="btn-wn-ok" type="button">حسناً، فهمت</button>
-      </div>
+      <div class="wn-footer" id="wn-footer" aria-live="polite"></div>
     </div>
   </div>
 

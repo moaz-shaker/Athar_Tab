@@ -20,7 +20,8 @@ import PrayerModule, { PRAYER_NAMES_AR, CALCULATION_METHODS } from './prayer.js'
 import QuranModule from './quran.js';
 import { JUZ_STARTS, juzOf } from '../data/surahs.js';
 import { ABRepeat } from './abRepeat.js';
-import { checkForUpdate } from './updateChecker.js';
+import { checkForUpdate, getUpdateStatus, applyUpdate } from './updateChecker.js';
+import { shouldShowWelcome, showWelcomeGuide } from './welcome.js';
 import AzkarModule from './azkar.js';
 import PixabayModule from './pixabay.js';
 import WeatherModule from './weather.js';
@@ -33,6 +34,23 @@ import { RUNTIME_LOCALES } from './i18n_full.js';
 const SOON_THRESHOLD_SEC = 15 * 60;
 const URGENT_THRESHOLD_SEC = 5 * 60;
 const QUICK_LINKS_LIMIT = 8;
+
+/** Header / footer items the user can switch on individually (no need to show the whole bar). */
+const BAR_ITEMS = {
+  header: [
+    { key: 'hdrDates', ids: ['hijri-date', 'gregorian-date'], label: 'barItemDates' },
+    { key: 'hdrTheme', ids: ['btn-theme-mode'], label: 'barItemTheme' },
+    { key: 'hdrRefresh', ids: ['btn-refresh-bg'], label: 'barItemRefresh' },
+    { key: 'hdrLove', ids: ['btn-love-bg'], label: 'barItemLove' }
+  ],
+  footer: [
+    { key: 'ftrWhatsNew', ids: ['btn-whats-new-top'], label: 'barItemWhatsNew' },
+    { key: 'ftrSupport', ids: ['btn-support-toggle'], label: 'barItemSupport' },
+    { key: 'ftrShare', ids: ['btn-share-thawab'], label: 'barItemShare' },
+    { key: 'ftrQuick', ids: ['btn-azkar', 'btn-bookmarks'], label: 'barItemQuick' },
+    { key: 'ftrWeather', ids: ['footer-weather'], label: 'barItemWeather' }
+  ]
+};
 
 // Eastern Arabic numerals mapping
 const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -1243,6 +1261,9 @@ class AtharApp {
         const title = (g.querySelector('.settings-group-title')?.textContent || '').toLowerCase();
         const showAll = q && title.includes(q);
         if (showAll) g.querySelectorAll('.settings-item').forEach((it) => it.classList.remove('is-filtered'));
+        g.querySelectorAll('.settings-sub').forEach((sub) => {
+          sub.classList.toggle('is-filtered', !!q && !sub.querySelector('.settings-item:not(.is-filtered)'));
+        });
         const show = !q || visible > 0 || showAll;
         g.classList.toggle('is-filtered', !show);
         if (show) any = true;
@@ -1276,7 +1297,13 @@ class AtharApp {
     const { pendingUpdate, showWhatsNew } = await chrome.storage.local.get(['pendingUpdate', 'showWhatsNew']);
     const current = chrome.runtime.getManifest().version;
 
-    if (showWhatsNew) {
+    if (await shouldShowWelcome()) {
+      await chrome.storage.local.remove('showWhatsNew');
+      setTimeout(() => showWelcomeGuide({
+        lang: SettingsModule.getSetting('uiLanguage') || 'ar',
+        onOpenSettings: () => this.openPanel('settings-panel')
+      }), 700);
+    } else if (showWhatsNew) {
       await chrome.storage.local.remove('showWhatsNew');
       setTimeout(() => document.getElementById('btn-whats-new-top')?.click(), 800);
     }
@@ -1321,6 +1348,7 @@ class AtharApp {
       console.error('Athar TAB: Event binding error:', err);
     }
     try { this.initUpdateBanner(); } catch (e) { console.warn('Athar TAB: update banner', e); }
+    this.refreshUpdateDot().catch(() => {});
     setTimeout(() => checkForUpdate({ lang: SettingsModule.getSetting('uiLanguage') || 'ar' }), 5000);
     try { this.initSettingsToolbar(); } catch (e) { console.warn('Athar TAB: settings toolbar', e); }
 
@@ -1708,20 +1736,27 @@ class AtharApp {
   }
 
   async updateLoveButton() {
-    const btn = document.getElementById('btn-love-bg');
-    if (!btn) return;
+    const btns = ['btn-love-bg', 'btn-love-float'].map((id) => document.getElementById(id)).filter(Boolean);
+    if (!btns.length) return;
     const source = SettingsModule.getSetting('bgSource') || 'pixabay_all';
     const isPhoto = source.startsWith('pixabay_');
-    btn.hidden = !isPhoto || !this.currentBgPhoto;
-    if (btn.hidden) { this.renderBgFavorites(); return; }
-    const favs = await this.getBgFavorites();
-    const loved = favs.some((p) => p.url === this.currentBgPhoto.url);
-    btn.classList.toggle('loved', loved);
-    btn.classList.toggle('pinned', this.isBgPinned(this.currentBgPhoto));
-    btn.setAttribute('aria-pressed', String(loved));
+    const usable = Boolean(isPhoto && this.currentBgPhoto);
+    let loved = false;
+    if (usable) {
+      const favs = await this.getBgFavorites();
+      loved = favs.some((p) => p.url === this.currentBgPhoto.url);
+    }
+    const pinned = usable && this.isBgPinned(this.currentBgPhoto);
     const tip = T(loved ? 'bgUnloveTip' : 'bgLoveTip');
-    btn.title = tip;
-    btn.setAttribute('aria-label', tip);
+    btns.forEach((btn) => {
+      btn.hidden = false; // always visible (header, or floating when the header is hidden)
+      btn.classList.toggle('is-idle', !usable);
+      btn.classList.toggle('loved', loved);
+      btn.classList.toggle('pinned', pinned);
+      btn.setAttribute('aria-pressed', String(loved));
+      btn.title = tip;
+      btn.setAttribute('aria-label', tip);
+    });
     this.renderBgFavorites();
   }
 
@@ -1730,12 +1765,12 @@ class AtharApp {
     if (!photo || !photo.url) return;
     const favs = await this.getBgFavorites();
     const loved = favs.some((p) => p.url === photo.url);
-    const btn = document.getElementById('btn-love-bg');
+    const btns = ['btn-love-bg', 'btn-love-float'].map((id) => document.getElementById(id)).filter(Boolean);
     if (!loved) {
       await this.saveBgFavorites([{ id: photo.id, url: photo.url, thumb: photo.thumb || photo.url }].concat(favs));
       await SettingsModule.setSetting('bgPinned', { id: photo.id, url: photo.url, thumb: photo.thumb || photo.url });
       showToast(T('bgLovedFixed'), 'success', 3200);
-      if (btn) { btn.classList.remove('love-pop'); void btn.offsetWidth; btn.classList.add('love-pop'); }
+      btns.forEach((btn) => { btn.classList.remove('love-pop'); void btn.offsetWidth; btn.classList.add('love-pop'); });
     } else {
       await this.saveBgFavorites(favs.filter((p) => p.url !== photo.url));
       if (this.isBgPinned(photo)) await SettingsModule.setSetting('bgPinned', null);
@@ -3703,14 +3738,82 @@ class AtharApp {
     if (this._basmalahPlaying) this.clearQuranWordHighlight();
   }
 
-  /** Top bar / bottom bar visibility (Settings). A floating gear keeps Settings reachable when the bottom bar is hidden. */
+  /** Is one header/footer item on? Falls back to the old whole-bar setting until the user touches it. */
+  isBarItemOn(group, key) {
+    const map = SettingsModule.getSetting('barItems') || {};
+    if (typeof map[key] === 'boolean') return map[key];
+    const bar = SettingsModule.getSetting(group === 'header' ? 'showHeader' : 'showFooter') === true;
+    return key === 'ftrWeather' ? bar && SettingsModule.getSetting('showWeather') !== false : bar;
+  }
+
+  async setBarItems(group, patch) {
+    const map = { ...(SettingsModule.getSetting('barItems') || {}) };
+    BAR_ITEMS[group].forEach((it) => { map[it.key] = this.isBarItemOn(group, it.key); });
+    Object.assign(map, patch);
+    const any = BAR_ITEMS[group].some((it) => map[it.key]);
+    await SettingsModule.setSetting('barItems', map);
+    await SettingsModule.setSetting(group === 'header' ? 'showHeader' : 'showFooter', any);
+    this.applyBarsVisibility();
+  }
+
+  /** Per-item switches under the header / footer switches; built once. */
+  buildBarItemToggles() {
+    [['header', 'setting-show-header'], ['footer', 'setting-show-footer']].forEach(([group, masterId]) => {
+      const masterRow = document.getElementById(masterId)?.closest('.settings-item');
+      if (!masterRow || document.getElementById('bar-items-' + group)) return;
+      const wrap = document.createElement('div');
+      wrap.id = 'bar-items-' + group;
+      wrap.className = 'bar-items';
+      BAR_ITEMS[group].forEach((it) => {
+        const row = document.createElement('div');
+        row.className = 'settings-item bar-subitem';
+        const label = document.createElement('label');
+        label.className = 'settings-label';
+        const sw = document.createElement('div');
+        sw.className = 'switch-container';
+        const lab = document.createElement('label');
+        lab.className = 'switch';
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.id = 'setting-bar-' + it.key;
+        input.addEventListener('change', async () => {
+          await this.setBarItems(group, { [it.key]: input.checked });
+          if (it.key === 'ftrWeather' && input.checked) this.initWeather();
+        });
+        const slider = document.createElement('span');
+        slider.className = 'switch-slider';
+        lab.append(input, slider);
+        sw.appendChild(lab);
+        row.append(label, sw);
+        wrap.appendChild(row);
+      });
+      masterRow.after(wrap);
+    });
+  }
+
+  /** Header / footer: each item shows on its own; the bar frame only appears when every item is on. */
   applyBarsVisibility() {
-    const showHeader = SettingsModule.getSetting('showHeader') !== false;
-    const showFooter = SettingsModule.getSetting('showFooter') !== false;
-    document.body.classList.toggle('hide-header', !showHeader);
-    document.body.classList.toggle('hide-footer', !showFooter);
-    const h = document.getElementById('setting-show-header'); if (h) h.checked = showHeader;
-    const f = document.getElementById('setting-show-footer'); if (f) f.checked = showFooter;
+    this.buildBarItemToggles();
+    document.querySelectorAll('[data-sub-key]').forEach((el) => { el.textContent = T(el.dataset.subKey); });
+    const guideLbl = document.getElementById('lbl-welcome-guide');
+    if (guideLbl) guideLbl.textContent = T('welcomeGuideBtn');
+    ['header', 'footer'].forEach((group) => {
+      const items = BAR_ITEMS[group];
+      const states = items.map((it) => this.isBarItemOn(group, it.key));
+      const any = states.some(Boolean);
+      const all = states.every(Boolean);
+      items.forEach((it, i) => {
+        it.ids.forEach((id) => document.getElementById(id)?.classList.toggle('bar-item-off', !states[i]));
+        const box = document.getElementById('setting-bar-' + it.key);
+        if (box) box.checked = states[i];
+        const lbl = box?.closest('.settings-item')?.querySelector('.settings-label');
+        if (lbl) lbl.textContent = T(it.label);
+      });
+      document.body.classList.toggle('hide-' + group, !any);
+      document.body.classList.toggle(group + '-frameless', any && !all);
+      const master = document.getElementById('setting-show-' + group);
+      if (master) master.checked = any;
+    });
   }
 
   /** Names-only (compact) vs names + clock for the prayer row; the time stays available as a tooltip. */
@@ -4114,9 +4217,8 @@ class AtharApp {
     const quickSection = document.getElementById('quick-links-section');
     if (quickSection) quickSection.style.display = showQuickLinks ? 'flex' : 'none';
 
-    const showWeather = SettingsModule.getSetting('showWeather') !== false;
     const weatherWidget = document.getElementById('weather-widget');
-    if (weatherWidget) weatherWidget.style.display = showWeather ? 'inline-flex' : 'none';
+    if (weatherWidget) weatherWidget.style.display = this.isBarItemOn('footer', 'ftrWeather') ? 'inline-flex' : 'none';
   }
 
   /** Manual location: pick a country, then a city from that country's list (bundled offline dataset). */
@@ -4975,7 +5077,7 @@ class AtharApp {
   // ─── WEATHER SYSTEM (WEATHERAPI) ──────────────────────────────────────────
 
   async initWeather() {
-    const showWeather = SettingsModule.getSetting('showWeather') !== false;
+    const showWeather = this.isBarItemOn('footer', 'ftrWeather');
     const widget = document.getElementById('weather-widget');
     if (widget) {
       widget.style.display = showWeather ? 'inline-flex' : 'none';
@@ -5126,7 +5228,7 @@ class AtharApp {
         : T('weatherNight');
     }
 
-    if (widget && SettingsModule.getSetting('showWeather') !== false) {
+    if (widget && this.isBarItemOn('footer', 'ftrWeather')) {
       widget.style.display = 'inline-flex';
     }
   }
@@ -5372,9 +5474,16 @@ class AtharApp {
 
     openWhatsNewSettings?.addEventListener('click', openWhatsNew);
     openWhatsNewTop?.addEventListener('click', openWhatsNew);
+    document.getElementById('btn-welcome-guide')?.addEventListener('click', () => {
+      this.closeAllPanels();
+      showWelcomeGuide({
+        lang: SettingsModule.getSetting('uiLanguage') || 'ar',
+        onOpenSettings: () => this.openPanel('settings-panel')
+      });
+    });
+    document.getElementById('btn-whats-new-float')?.addEventListener('click', openWhatsNew);
     openWhatsNewBrand?.addEventListener('click', openWhatsNew);
     closeWhatsNewBtn?.addEventListener('click', closeWhatsNew);
-    document.getElementById('btn-wn-ok')?.addEventListener('click', closeWhatsNew);
     whatsNewModal?.addEventListener('click', (e) => {
       if (e.target === whatsNewModal) closeWhatsNew();
     });
@@ -5475,6 +5584,58 @@ class AtharApp {
     try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.45'; }
   }
 
+  /** Red dot on the What's New button when an update exists. */
+  async refreshUpdateDot() {
+    const st = await getUpdateStatus();
+    ['btn-whats-new-top', 'btn-whats-new-float'].forEach((id) => document.getElementById(id)?.classList.toggle('has-update', st.state === 'available'));
+    return st;
+  }
+
+  /** Footer of the What's New dialog: Update button, or "You're up to date". */
+  async renderWhatsNewUpdateState(lang) {
+    const L = {
+      ar: ['أنت على أحدث إصدار', 'تحديث', 'جارٍ التحقق من التحديثات…', 'إصدار جديد'],
+      en: ["You're up to date", 'Update', 'Checking for updates…', 'New version'],
+      fr: ['Vous êtes à jour', 'Mettre à jour', 'Recherche de mises à jour…', 'Nouvelle version'],
+      tr: ['Güncelsiniz', 'Güncelle', 'Güncellemeler denetleniyor…', 'Yeni sürüm'],
+      ur: ['آپ تازہ ترین ورژن پر ہیں', 'اپ ڈیٹ', 'اپ ڈیٹ چیک ہو رہی ہے…', 'نیا ورژن'],
+      id: ['Anda sudah terbaru', 'Perbarui', 'Memeriksa pembaruan…', 'Versi baru'],
+      es: ['Estás al día', 'Actualizar', 'Buscando actualizaciones…', 'Nueva versión'],
+      de: ['Sie sind auf dem neuesten Stand', 'Aktualisieren', 'Suche nach Updates…', 'Neue Version'],
+      ru: ['У вас последняя версия', 'Обновить', 'Проверка обновлений…', 'Новая версия']
+    };
+    const [upToDate, updateTxt, checking, newVer] = L[lang] || L.en;
+    const footer = document.getElementById('wn-footer');
+    if (!footer) return;
+    const token = (this._wnToken = (this._wnToken || 0) + 1);
+    footer.replaceChildren();
+    const status = document.createElement('span');
+    status.className = 'wn-status';
+    status.textContent = checking;
+    footer.appendChild(status);
+
+    const st = await this.refreshUpdateDot();
+    if (token !== this._wnToken) return; // dialog re-rendered meanwhile
+    footer.replaceChildren();
+    if (st.state === 'available') {
+      const info = document.createElement('span');
+      info.className = 'wn-status wn-status-new';
+      info.textContent = `${newVer}: v${st.version}`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wn-ok';
+      btn.id = 'btn-wn-ok';
+      btn.textContent = updateTxt;
+      btn.addEventListener('click', () => applyUpdate(st));
+      footer.append(info, btn);
+    } else if (st.state === 'uptodate') {
+      const ok = document.createElement('span');
+      ok.className = 'wn-status wn-status-ok';
+      ok.textContent = `✓ ${upToDate} (v${st.version})`;
+      footer.appendChild(ok);
+    }
+  }
+
   renderWhatsNew(lang = (SettingsModule.getSetting('uiLanguage') || 'ar')) {
     const titleEl = document.getElementById('whats-new-modal-title');
     const bodyEl = document.getElementById('whats-new-body');
@@ -5487,8 +5648,7 @@ class AtharApp {
     if (verEl) verEl.textContent = 'v' + appVer;
     const subEl = document.getElementById('wn-sub');
     if (subEl) subEl.textContent = T('wnSub', {}, lang);
-    const okBtn = document.getElementById('btn-wn-ok');
-    if (okBtn) okBtn.textContent = T('wnGotIt', {}, lang);
+    this.renderWhatsNewUpdateState(lang);
 
     const olderItems = isEn ? [
       {
@@ -6421,7 +6581,7 @@ class AtharApp {
 
     // Refresh Pixabay Background
     document.getElementById('btn-refresh-bg')?.addEventListener('click', () => this.refreshPixabayBackground());
-    document.getElementById('btn-love-bg')?.addEventListener('click', () => this.toggleLoveBackground());
+    ['btn-love-bg', 'btn-love-float'].forEach((id) => document.getElementById(id)?.addEventListener('click', () => this.toggleLoveBackground()));
     document.getElementById('btn-bg-unfix')?.addEventListener('click', () => this.unpinBackground());
     this.initThemeDropdown();
     this.renderBgFavorites();
@@ -6888,10 +7048,13 @@ class AtharApp {
     [['setting-show-header', 'showHeader'], ['setting-show-footer', 'showFooter']].forEach(([id, key]) => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.checked = SettingsModule.getSetting(key) !== false;
+      const group = key === 'showHeader' ? 'header' : 'footer';
+      el.checked = BAR_ITEMS[group].some((it) => this.isBarItemOn(group, it.key));
       el.addEventListener('change', async (e) => {
-        await SettingsModule.setSetting(key, e.target.checked);
-        this.applyBarsVisibility();
+        const patch = {};
+        BAR_ITEMS[group].forEach((it) => { patch[it.key] = e.target.checked; });
+        await this.setBarItems(group, patch);
+        if (group === 'footer' && e.target.checked) this.initWeather();
       });
     });
     [['setting-ui-font', 'uiFontScale'], ['setting-verse-font', 'verseFontScale']].forEach(([id, key]) => {
@@ -6932,19 +7095,7 @@ class AtharApp {
     }
 
     // Show Quick Links toggle
-        // Show Weather toggle
-    const toggleWeather = document.getElementById('setting-show-weather');
-    if (toggleWeather) {
-      toggleWeather.checked = SettingsModule.getSetting('showWeather') !== false;
-      toggleWeather.addEventListener('change', async (e) => {
-        await SettingsModule.setSetting('showWeather', e.target.checked);
-        const widget = document.getElementById('weather-widget');
-        if (widget) widget.style.display = e.target.checked ? 'inline-flex' : 'none';
-        if (e.target.checked) this.initWeather();
-      });
-    }
-
-    // Weather Unit select
+        // Weather Unit select
     const selectWeatherUnit = document.getElementById('setting-weather-unit');
     if (selectWeatherUnit) {
       selectWeatherUnit.value = SettingsModule.getSetting('weatherUnit') || 'c';

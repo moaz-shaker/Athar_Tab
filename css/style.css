@@ -6023,6 +6023,29 @@ body.has-bg-image .background-overlay {
   box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--color-accent) 85%, transparent);
   transition: transform 0.2s ease, filter 0.2s ease;
 }
+.wn-footer { align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+.wn-status { font-size: 0.88rem; font-weight: 700; color: var(--color-text-muted); font-family: var(--font-arabic-ui); }
+.wn-status-ok { color: #3ecf8e; }
+.wn-status-new { color: var(--color-accent); }
+#btn-whats-new-top { position: relative; }
+#btn-whats-new-top.has-update::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6);
+  animation: wn-dot-pulse 1.8s ease-out infinite;
+}
+@keyframes wn-dot-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+  70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
 .wn-ok:hover { transform: translateY(-2px); filter: brightness(1.06); }
 .wn-ok:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 [data-theme-mode="light"] .wn-hero { background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 40%, #fff7dc), #fffdf4 70%); }
@@ -6112,6 +6135,9 @@ html[dir="ltr"] .azkar-index { inset-inline-start: auto; inset-inline-end: 12px;
 
 /* Heart: love a background photo and fix it */
 .btn-love-bg[hidden] { display: none !important; }
+.btn-love-bg.is-idle { opacity: 0.55; }
+.btn-love-bg.love-float { display: none; position: fixed; z-index: var(--z-topbar); top: 16px; inset-inline-end: 16px; }
+body.hide-header .btn-love-bg.love-float { display: flex; }
 .btn-love-bg svg { transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), fill 0.2s ease, color 0.2s ease; }
 .btn-love-bg:hover svg { transform: scale(1.18); }
 .btn-love-bg.loved { color: #f43f5e; }
@@ -6446,6 +6472,10 @@ body.hide-footer .bottom-bar { display: none; }
 .settings-float:hover, .settings-float:focus-visible { opacity: 1; color: var(--color-accent); border-color: var(--color-accent); transform: rotate(30deg); }
 .settings-float:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 body.hide-footer .settings-float { display: flex; }
+.settings-float.whats-new-float { left: 68px; }
+.settings-float.whats-new-float:hover, .settings-float.whats-new-float:focus-visible { transform: none; }
+.whats-new-float.has-update { opacity: 1; }
+.whats-new-float.has-update::after { content: ""; position: absolute; top: 5px; inset-inline-end: 5px; width: 11px; height: 11px; border-radius: 50%; background: #ef4444; border: 2px solid #fff; }
 
 /* Quick links v2: small icon-only tiles, address on hover */
 .quick-links-container { gap: 8px; }
@@ -6824,3 +6854,91 @@ body.hide-footer .prayer-strip { padding-bottom: var(--spacing-lg); }
 [data-theme-mode="light"] .contrib-head { color: #6b4f08; }
 
 .contrib-in { margin-inline-start: auto; display: inline-flex; flex: none; }
+
+/* Header / footer: items switch on individually */
+.bar-item-off { display: none !important; }
+body.header-frameless .top-bar,
+body.footer-frameless .bottom-bar { background: none; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.top-bar-left { margin-inline-start: auto; }
+.bar-items { display: flex; flex-direction: column; }
+.bar-subitem { padding-inline-start: 22px; border-inline-start: 2px solid var(--glass-border); margin-inline-start: 8px; }
+.bar-subitem .settings-label { font-size: 0.86rem; opacity: 0.9; }
+
+/* ===== Settings: organized sub-sections ===== */
+.settings-sub {
+  margin: 0 0 14px;
+  padding: 6px 14px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--glass-border);
+}
+.settings-sub.is-filtered { display: none !important; }
+.settings-sub-title {
+  margin: 8px 0 2px;
+  font-family: var(--font-arabic-ui);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--color-accent);
+}
+.settings-sub-hint {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+  font-family: var(--font-arabic-ui);
+}
+.settings-sub .settings-item { padding: 9px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); }
+.settings-sub .settings-sub-title + .settings-item,
+.settings-sub .settings-sub-hint + .settings-item { border-top: 0; }
+.settings-sub .bar-items .settings-item { border-top: 0; padding: 6px 0; }
+[data-theme-mode="light"] .settings-sub { background: rgba(0, 0, 0, 0.03); }
+[data-theme-mode="light"] .settings-sub .settings-item { border-top-color: rgba(0, 0, 0, 0.06); }
+
+/* ===== Welcome guide ===== */
+.wg-backdrop {
+  position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(6, 10, 18, 0.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  animation: wgFade 0.25s ease;
+}
+.wg-backdrop.wg-out { opacity: 0; transition: opacity 0.2s ease; }
+@keyframes wgFade { from { opacity: 0; } to { opacity: 1; } }
+.wg-card {
+  position: relative; width: min(460px, 100%); padding: 34px 28px 22px; text-align: center; border-radius: 24px;
+  color: var(--color-text-primary, #fff); font-family: var(--font-arabic-ui);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--color-accent) 16%, #141a26), #0f1420 70%);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7);
+}
+.wg-card.wg-swap .wg-art, .wg-card.wg-swap .wg-title, .wg-card.wg-swap .wg-body { animation: wgRise 0.35s ease both; }
+@keyframes wgRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.wg-x {
+  position: absolute; top: 10px; inset-inline-end: 14px; width: 34px; height: 34px; border: 0; border-radius: 50%;
+  background: transparent; color: inherit; font-size: 1.6rem; line-height: 1; cursor: pointer; opacity: 0.6;
+}
+.wg-x:hover { opacity: 1; background: rgba(255, 255, 255, 0.08); }
+.wg-art {
+  width: 84px; height: 84px; margin: 0 auto 14px; border-radius: 26px; display: flex; align-items: center; justify-content: center;
+  color: #1a1408; background: var(--gradient-accent); box-shadow: 0 16px 34px -14px color-mix(in srgb, var(--color-accent) 80%, transparent);
+}
+.wg-art svg { width: 42px; height: 42px; }
+.wg-count { font-size: 0.75rem; letter-spacing: 0.06em; opacity: 0.6; margin-bottom: 6px; }
+.wg-title { margin: 0 0 10px; font-size: 1.4rem; font-weight: 800; }
+.wg-body { margin: 0 auto; max-width: 38ch; font-size: 0.95rem; line-height: 1.85; opacity: 0.86; min-height: 8.5em; }
+.wg-dots { display: flex; justify-content: center; gap: 7px; margin: 16px 0 18px; }
+.wg-dots i { width: 7px; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); transition: all 0.25s ease; }
+.wg-dots i.on { width: 22px; background: var(--color-accent); }
+.wg-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wg-spacer { flex: 1; }
+.wg-actions button {
+  font: inherit; font-size: 0.9rem; font-weight: 700; border-radius: 12px; padding: 10px 18px; cursor: pointer;
+  border: 1px solid transparent; transition: transform 0.15s ease, filter 0.15s ease;
+}
+.wg-skip { background: transparent; color: inherit; opacity: 0.65; }
+.wg-skip:hover { opacity: 1; }
+.wg-back, .wg-more { background: rgba(255, 255, 255, 0.08); color: inherit; border-color: rgba(255, 255, 255, 0.12) !important; }
+.wg-next { color: #1a1408; background: var(--gradient-accent); font-weight: 800 !important; }
+.wg-actions button:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.wg-actions button:focus-visible, .wg-x:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+@media (max-width: 480px) { .wg-card { padding: 28px 18px 18px; } .wg-actions { justify-content: center; } .wg-spacer { display: none; } }
+@media (prefers-reduced-motion: reduce) { .wg-backdrop, .wg-card.wg-swap * { animation: none !important; } }

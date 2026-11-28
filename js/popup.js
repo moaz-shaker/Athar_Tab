@@ -83,7 +83,6 @@ function render() {
   // Hero photo mood follows the current prayer period (next prayer -> period we are in)
   const SKY = { Fajr: 'night', Sunrise: 'fajr', Dhuhr: 'morning', Asr: 'day', Maghrib: 'asr', Isha: 'sunset' };
   document.querySelector('.pp-hero').dataset.sky = SKY[snap.nextName] || 'night';
-  $('pp-today').textContent = t.today;
   $('pp-next-label').textContent = snap.title;
   $('pp-next-time').textContent = snap.nextTime;
   $('pp-open').textContent = t.open;
