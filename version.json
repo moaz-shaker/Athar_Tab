@@ -1,16 +1,16 @@
 {
-  "latest_version": "1.1.46",
+  "latest_version": "1.1.47",
   "release_notes_ar": [
-    "دليل ترحيبي من خمس خطوات عند أول تشغيل، ويمكن إعادة فتحه من الإعدادات › حول الإضافة.",
-    "«تخصيص الواجهة والعرض» مقسّم إلى بطاقات أوضح، ولكل زر في الشريطين العلوي والسفلي مفتاح مستقل.",
-    "نافذة «ما الجديد» فيها زر «تحديث» أو «أنت على أحدث إصدار»، ونقطة حمراء عند وجود تحديث.",
-    "أُصلح اختفاء ترجمة الآيات مع الواجهة العربية."
+    "زرّا التكرار وA-B عادا إلى بطاقة الآية، ويمكن اختيار أي عدد تكرار من ١ إلى ٩٩٩.",
+    "إشعارات أوضح تظهر أعلى الصفحة واحداً في كل مرة.",
+    "أُضيفت اللغة الهندية (हिन्दी).",
+    "تحسين ألوان لوحة A-B في الوضعين الليلي والنهاري."
   ],
   "release_notes_en": [
-    "A five-step welcome guide on first run, reopenable from Settings › About.",
-    "“Display & Interface” is split into clearer cards, and every button in the top and bottom bars has its own switch.",
-    "What’s New now shows an Update button or “You’re up to date”, plus a red dot when an update is available.",
-    "Fixed verse translation not showing with the Arabic interface."
+    "The Repeat and A-B buttons are back on the verse card, and you can pick any repeat count from 1 to 999.",
+    "Clearer notifications that appear at the top, one at a time.",
+    "Added the Hindi language (हिन्दी).",
+    "Better A-B panel colors in dark and light modes."
   ],
   "download_url": "https://github.com/moaz-shaker/Athar_Tab"
 }

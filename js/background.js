@@ -86,7 +86,7 @@ function notify(id, options) {
   });
 }
 
-const LOCALE_BY_LANG = { ar: 'ar-SA-u-nu-arab', en: 'en-US', fr: 'fr-FR', tr: 'tr-TR', ur: 'ur-PK', id: 'id-ID', es: 'es-ES', de: 'de-DE', ru: 'ru-RU' };
+const LOCALE_BY_LANG = { ar: 'ar-SA-u-nu-arab', en: 'en-US', fr: 'fr-FR', tr: 'tr-TR', ur: 'ur-PK', hi: 'hi-IN', id: 'id-ID', es: 'es-ES', de: 'de-DE', ru: 'ru-RU' };
 const PRAYER_ORDER = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
 // Toolbar badge / tooltip strings: [next prayer label, hour unit, minute unit, "now" badge]
@@ -96,6 +96,7 @@ const BADGE_TEXT = {
   fr: ['Prochaine prière', 'h', 'min', 'MAINT'],
   tr: ['Sonraki vakit', 'sa', 'dk', 'ŞİMDİ'],
   ur: ['اگلی نماز', 'گ', 'م', 'اب'],
+  hi: ['अगली नमाज़', 'घं', 'मि', 'अभी'],
   id: ['Shalat berikutnya', 'j', 'm', 'KINI'],
   es: ['Próxima oración', 'h', 'min', 'AHORA'],
   de: ['Nächstes Gebet', 'Std', 'Min', 'JETZT'],
@@ -170,7 +171,7 @@ async function updateActionBadge() {
   }
 }
 
-const SUNRISE_NAME = { ar: 'الشروق', en: 'Sunrise', fr: 'Lever du soleil', tr: 'Güneş', ur: 'طلوع آفتاب', id: 'Terbit', es: 'Amanecer', de: 'Sonnenaufgang', ru: 'Восход' };
+const SUNRISE_NAME = { ar: 'الشروق', en: 'Sunrise', fr: 'Lever du soleil', tr: 'Güneş', ur: 'طلوع آفتاب', hi: 'सूर्योदय', id: 'Terbit', es: 'Amanecer', de: 'Sonnenaufgang', ru: 'Восход' };
 
 /** Data for the toolbar popup: today's prayers, which is next, and display strings. */
 async function buildPrayerSnapshot() {
@@ -210,6 +211,7 @@ const PRAYER_NOTIF_TEXT = {
   fr: { title: 'Heure de la prière 🕌', body: (p) => 'Il est l’heure de ' + p, stop: 'Arrêter l’Adhan ⏹️', names: { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' } },
   tr: { title: 'Namaz Vakti 🕌', body: (p) => p + ' vakti girdi', stop: 'Ezanı Durdur ⏹️', names: { Fajr: 'Sabah', Dhuhr: 'Öğle', Asr: 'İkindi', Maghrib: 'Akşam', Isha: 'Yatsı' } },
   ur: { title: 'نماز کا وقت 🕌', body: (p) => p + ' کا وقت ہو گیا', stop: 'اذان بند کریں ⏹️', names: { Fajr: 'فجر', Dhuhr: 'ظہر', Asr: 'عصر', Maghrib: 'مغرب', Isha: 'عشاء' } },
+  hi: { title: 'नमाज़ का समय 🕌', body: (p) => p + ' का समय हो गया', stop: 'अज़ान बंद करें ⏹️', names: { Fajr: 'फ़ज्र', Dhuhr: 'ज़ुहर', Asr: 'अस्र', Maghrib: 'मग़रिब', Isha: 'इशा' } },
   id: { title: 'Waktu Shalat 🕌', body: (p) => 'Sekarang waktu ' + p, stop: 'Hentikan Adzan ⏹️', names: { Fajr: 'Subuh', Dhuhr: 'Zuhur', Asr: 'Asar', Maghrib: 'Magrib', Isha: 'Isya' } },
   es: { title: 'Hora de la oración 🕌', body: (p) => 'Es hora de ' + p, stop: 'Detener el Azan ⏹️', names: { Fajr: 'Fayr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Magrib', Isha: 'Isha' } },
   de: { title: 'Gebetszeit 🕌', body: (p) => 'Es ist Zeit für ' + p, stop: 'Adhan stoppen ⏹️', names: { Fajr: 'Fadschr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Ischa' } },
@@ -223,6 +225,7 @@ const SOON_TEXT = {
   fr: (m, p) => ['La prière approche (' + m + ' min)', m + ' minutes avant ' + p + ' — préparez-vous aux ablutions 🕌'],
   tr: (m, p) => ['Namaz vakti yaklaşıyor (' + m + ' dk)', p + ' vaktine ' + m + ' dakika kaldı — abdest için hazırlanın 🕌'],
   ur: (m, p) => ['نماز کا وقت قریب (' + m + ' منٹ)', p + ' میں ' + m + ' منٹ باقی ہیں — وضو کی تیاری کریں 🕌'],
+  hi: (m, p) => ['नमाज़ का समय क़रीब (' + m + ' मिनट)', p + ' में ' + m + ' मिनट बाक़ी हैं — वुज़ू की तैयारी करें 🕌'],
   id: (m, p) => ['Waktu shalat hampir tiba (' + m + ' mnt)', m + ' menit lagi ' + p + ' — bersiaplah berwudhu 🕌'],
   es: (m, p) => ['La oración se acerca (' + m + ' min)', 'Faltan ' + m + ' minutos para ' + p + ' — prepárate para el wudu 🕌'],
   de: (m, p) => ['Gebetszeit naht (' + m + ' Min.)', 'Noch ' + m + ' Minuten bis ' + p + ' — bereite dich auf Wudu vor 🕌'],
@@ -246,6 +249,7 @@ const AZKAR_TEXT = {
   fr: { m: ['Adhkar du matin 🌅', 'Commencez la journée sous la protection d’Allah'], e: ['Adhkar du soir 🌇', 'Protégez votre soirée par les adhkar du soir'], open: 'Ouvrir les adhkar' },
   tr: { m: ['Sabah Zikirleri 🌅', 'Güne Allah’ın korumasında, sabah zikirleriyle başlayın'], e: ['Akşam Zikirleri 🌇', 'Akşamınızı akşam zikirleriyle koruyun'], open: 'Zikirleri aç' },
   ur: { m: ['صبح کے اذکار 🌅', 'دن کا آغاز اللہ کی حفاظت اور ذکر سے کریں'], e: ['شام کے اذکار 🌇', 'شام کے اذکار سے اپنی حفاظت کریں'], open: 'اذکار کھولیں' },
+  hi: { m: ['सुबह के अज़कार 🌅', 'दिन की शुरुआत अल्लाह की हिफ़ाज़त और ज़िक्र से करें'], e: ['शाम के अज़कार 🌇', 'शाम के अज़कार से अपनी हिफ़ाज़त करें'], open: 'अज़कार खोलें' },
   id: { m: ['Zikir Pagi 🌅', 'Mulai hari dengan zikir pagi dalam lindungan Allah'], e: ['Zikir Petang 🌇', 'Lindungi sore Anda dengan zikir petang'], open: 'Buka zikir' },
   es: { m: ['Adhkar de la mañana 🌅', 'Empieza el día bajo la protección de Alá'], e: ['Adhkar de la tarde 🌇', 'Protege tu tarde con los adhkar vespertinos'], open: 'Abrir adhkar' },
   de: { m: ['Morgen-Adhkar 🌅', 'Beginne den Tag unter Allahs Schutz'], e: ['Abend-Adhkar 🌇', 'Schütze deinen Abend mit den Abend-Adhkar'], open: 'Adhkar öffnen' },

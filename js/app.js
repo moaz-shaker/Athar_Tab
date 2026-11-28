@@ -836,35 +836,39 @@ function dismissToast(entry) {
   setTimeout(() => entry.el.remove(), 450);
 }
 
-function showToast(message, type = 'info', duration = 3000) {
+function showToast(message, type = 'info', duration = 2600) {
   try {
     const container = document.getElementById('toast-container');
     if (!container || !message) return;
     if (!TOAST_ICONS[type]) type = 'info';
     const key = type + '|' + message;
 
-    // Same message already on screen: bump a counter and restart its timer instead of stacking
-    const existing = activeToasts.get(key);
-    if (existing && !existing.closing) {
-      existing.count++;
-      const badge = existing.el.querySelector('.toast-count');
-      badge.textContent = '×' + existing.count;
-      badge.hidden = false;
-      existing.el.classList.remove('toast-bump');
-      void existing.el.offsetWidth;
-      existing.el.classList.add('toast-bump');
-      const bar = existing.el.querySelector('.toast-progress');
+    // One toast at a time: a new message replaces the current one in place (no stacking, no counters)
+    const current = Array.from(activeToasts.values()).find((t) => !t.closing);
+    if (current) {
+      const same = current.key === key;
+      current.el.style.setProperty('--toast-dur', duration + 'ms');
+      if (!same) {
+        activeToasts.delete(current.key);
+        current.key = key;
+        activeToasts.set(key, current);
+        current.el.className = 'toast ' + type;
+        current.el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+        current.el.querySelector('.toast-icon-wrap').innerHTML = TOAST_ICONS[type];
+        current.el.querySelector('.toast-msg').textContent = message;
+      }
+      // restart the progress line and give a soft pulse so the user sees it was acknowledged
+      const bar = current.el.querySelector('.toast-progress');
       bar.style.animation = 'none';
       void bar.offsetWidth;
       bar.style.animation = '';
-      clearTimeout(existing.timer);
-      existing.timer = setTimeout(() => dismissToast(existing), duration);
+      current.el.classList.remove('toast-bump');
+      void current.el.offsetWidth;
+      current.el.classList.add('toast-bump');
+      clearTimeout(current.timer);
+      current.timer = setTimeout(() => dismissToast(current), duration);
       return;
     }
-
-    // Cap the number of visible toasts: drop the oldest ones
-    const visible = Array.from(activeToasts.values()).filter((t) => !t.closing);
-    while (visible.length >= MAX_TOASTS) dismissToast(visible.shift());
 
     const el = document.createElement('div');
     el.className = 'toast ' + type;
@@ -873,17 +877,16 @@ function showToast(message, type = 'info', duration = 3000) {
     el.innerHTML =
       '<span class="toast-icon-wrap">' + TOAST_ICONS[type] + '</span>' +
       '<span class="toast-msg"></span>' +
-      '<span class="toast-count" hidden></span>' +
       '<button type="button" class="toast-close" aria-label="Close">&times;</button>' +
       '<span class="toast-progress"></span>';
     el.querySelector('.toast-msg').textContent = message;
     container.appendChild(el);
 
-    const entry = { key, el, count: 1, closing: false, timer: null };
+    const entry = { key, el, closing: false, timer: null };
     entry.timer = setTimeout(() => dismissToast(entry), duration);
     el.querySelector('.toast-close').addEventListener('click', () => dismissToast(entry));
     el.addEventListener('mouseenter', () => clearTimeout(entry.timer));
-    el.addEventListener('mouseleave', () => { entry.timer = setTimeout(() => dismissToast(entry), 1500); });
+    el.addEventListener('mouseleave', () => { entry.timer = setTimeout(() => dismissToast(entry), 1200); });
     activeToasts.set(key, entry);
   } catch (err) {
     console.warn('showToast error:', err);
@@ -2576,8 +2579,17 @@ class AtharApp {
     const select = document.getElementById('setting-audio-repeat');
     const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
 
-    if (select && select.value !== String(target)) {
-      select.value = String(target);
+    if (select) {
+      const val = String(this.repeatTarget);
+      if (!Array.from(select.options).some((o) => o.value === val)) {
+        select.querySelectorAll('option[data-custom]').forEach((o) => o.remove());
+        const o = document.createElement('option');
+        o.value = val;
+        o.dataset.custom = '1';
+        o.textContent = val + (isAr ? ' مرة (مخصص)' : '× (custom)');
+        select.appendChild(o);
+      }
+      if (select.value !== val) select.value = val;
     }
 
     if (this.repeatTarget === 'infinite') {
@@ -2600,8 +2612,72 @@ class AtharApp {
       if (showNotification) showToast(T('toastRepeatOff'), 'info');
     }
 
-    SettingsModule.setSetting('audioRepeat', String(target));
+    SettingsModule.setSetting('audioRepeat', String(this.repeatTarget));
     this.quranPlayer?.rescheduleNext();
+    this.renderRepeatPanel();
+  }
+
+  // ─── VERSE REPEAT PANEL (presets + any custom number) ───────────────────────
+
+  initRepeatPanel() {
+    const btn = document.getElementById('audio-repeat-btn');
+    const panel = document.getElementById('repeat-panel');
+    if (!btn || !panel) return;
+    const setOpen = (open) => {
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) this.renderRepeatPanel(true);
+    };
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(panel.hidden); });
+    document.addEventListener('mousedown', (e) => {
+      if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) setOpen(false); });
+    const apply = (v) => this.setRepeatTarget(v, false);
+    const current = () => (this.repeatTarget === 'infinite' ? 1 : (parseInt(this.repeatTarget, 10) || 1));
+    panel.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-rp]');
+      if (!el) return;
+      const k = el.dataset.rp;
+      if (k === 'minus') apply(Math.max(1, current() - 1));
+      else if (k === 'plus') apply(Math.min(999, current() + 1));
+      else if (k === 'inf') apply('infinite');
+      else apply(k);
+    });
+    panel.addEventListener('change', (e) => {
+      if (!e.target.matches('[data-rp-input]')) return;
+      const n = Math.max(1, Math.min(999, parseInt(e.target.value, 10) || 1));
+      apply(n);
+    });
+    panel.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.matches('[data-rp-input]')) { e.preventDefault(); e.target.blur(); }
+    });
+    this.renderRepeatPanel(true);
+  }
+
+  renderRepeatPanel(force = false) {
+    const panel = document.getElementById('repeat-panel');
+    if (!panel || (panel.hidden && !force)) return;
+    if (panel.contains(document.activeElement) && document.activeElement.matches('[data-rp-input]')) return;
+    const ar = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+    const L = ar
+      ? { title: 'تكرار الآية', off: 'إيقاف', times: 'مرات', custom: 'عدد مخصص', hint: 'اختر عدداً جاهزاً أو اكتب أي رقم من ١ إلى ٩٩٩' }
+      : { title: 'Repeat verse', off: 'Off', times: 'times', custom: 'Custom number', hint: 'Pick a preset or type any number from 1 to 999' };
+    const inf = this.repeatTarget === 'infinite';
+    const n = inf ? 1 : (parseInt(this.repeatTarget, 10) || 1);
+    const chip = (key, label, on) => '<button type="button" class="rp-chip' + (on ? ' on' : '') + '" data-rp="' + key + '" aria-pressed="' + on + '">' + label + '</button>';
+    panel.innerHTML =
+      '<div class="rp-title">' + L.title + '</div>'
+      + '<div class="rp-chips">' + chip('1', L.off, !inf && n === 1) + chip('3', '3', !inf && n === 3) + chip('5', '5', !inf && n === 5)
+      + chip('10', '10', !inf && n === 10) + chip('inf', '∞', inf) + '</div>'
+      + '<div class="rp-custom"><span class="rp-custom-lbl">' + L.custom + '</span>'
+      + '<button type="button" class="ab-mini" data-rp="minus" aria-label="-1">−</button>'
+      + '<input type="number" class="rp-input" data-rp-input min="1" max="999" inputmode="numeric" value="' + (inf ? '' : n) + '" placeholder="∞" aria-label="' + L.custom + '">'
+      + '<button type="button" class="ab-mini" data-rp="plus" aria-label="+1">+</button>'
+      + '<span class="rp-unit">' + L.times + '</span></div>'
+      + '<div class="ab-status">' + L.hint + '</div>';
   }
 
   // ─── A-B REPEAT PANEL ───────────────────────────────────────────────────────
@@ -2633,11 +2709,17 @@ class AtharApp {
         case 'b-plus': ab.nudge('b', 1); break;
         case 'go': if (ab.enabled) ab.stop(); else ab.start(); break;
         case 'clear': ab.clear(); break;
+        case 'count-minus': ab.setCount(Math.max(1, (ab.count === Infinity ? 1 : ab.count) - 1)); this.renderABPanel(true); break;
+        case 'count-plus': ab.setCount(Math.min(999, (ab.count === Infinity ? 1 : ab.count) + 1)); this.renderABPanel(true); break;
+        case 'count-inf': ab.setCount(ab.count === Infinity ? 3 : 'infinite'); this.renderABPanel(true); break;
         default: break;
       }
     });
     panel.addEventListener('change', (e) => {
-      if (e.target.matches('[data-ab-count]')) this.abRepeat.setCount(e.target.value);
+      if (e.target.matches('[data-ab-count]')) {
+        this.abRepeat.setCount(Math.max(1, Math.min(999, parseInt(e.target.value, 10) || 1)));
+        this.renderABPanel(true);
+      }
     });
     this.renderABPanel(true);
   }
@@ -2648,6 +2730,7 @@ class AtharApp {
     const panel = document.getElementById('ab-panel');
     if (btn) btn.classList.toggle('active', ab.enabled);
     if (!panel || (panel.hidden && !force)) return;
+    if (panel.contains(document.activeElement) && document.activeElement.matches('[data-ab-count]')) return;
     const ar = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
     const L = ar
       ? { set: 'تعيين', go: 'تشغيل التكرار', stop: 'إيقاف التكرار', clear: 'مسح', times: 'مرات', inf: 'بلا نهاية', hint: 'حدّد A ثم B أثناء التلاوة (ضمن الآية الحالية)', on: 'يتكرر الآن', left: 'متبقٍ', sec: 'ث' }
@@ -2662,16 +2745,15 @@ class AtharApp {
         + '<button type="button" class="ab-mini" data-ab="' + k + '-plus" ' + dis + ' aria-label="+1">+1</button>'
         + '<button type="button" class="ab-mini ab-set" data-ab="set-' + k + '">' + L.set + ' ' + K + '</button></div>';
     };
-    const opts = [2, 3, 5, 10, 'infinite'].map((n) => {
-      const sel = (n === 'infinite' ? ab.count === Infinity : ab.count === n) ? ' selected' : '';
-      return '<option value="' + n + '"' + sel + '>' + (n === 'infinite' ? L.inf : n + ' ' + L.times) + '</option>';
-    }).join('');
     const status = ab.enabled
       ? L.on + (ab.remaining === Infinity ? '' : ' • ' + L.left + ' ' + ab.remaining)
       : (ab.ready ? '' : L.hint);
     panel.innerHTML = row('a', ab.a) + row('b', ab.b)
-      + '<div class="ab-foot"><select class="ab-count" data-ab-count aria-label="' + L.times + '">' + opts + '</select>'
-      + '<button type="button" class="ab-go" data-ab="go" ' + (ab.ready ? '' : 'disabled') + '>' + (ab.enabled ? L.stop : L.go) + '</button>'
+      + '<div class="ab-foot ab-count-row"><button type="button" class="ab-mini" data-ab="count-minus" aria-label="-1">−</button>'
+      + '<input type="number" class="rp-input ab-count-input" data-ab-count min="1" max="999" inputmode="numeric" value="' + (ab.count === Infinity ? '' : ab.count) + '" placeholder="∞" aria-label="' + L.times + '">'
+      + '<button type="button" class="ab-mini" data-ab="count-plus" aria-label="+1">+</button>'
+      + '<button type="button" class="ab-mini' + (ab.count === Infinity ? ' on' : '') + '" data-ab="count-inf" aria-label="' + L.inf + '" title="' + L.inf + '">∞</button></div>'
+      + '<div class="ab-foot"><button type="button" class="ab-go" data-ab="go" ' + (ab.ready ? '' : 'disabled') + '>' + (ab.enabled ? L.stop : L.go) + '</button>'
       + '<button type="button" class="ab-mini" data-ab="clear">' + L.clear + '</button></div>'
       + (status ? '<div class="ab-status">' + status + '</div>' : '');
   }
@@ -5576,7 +5658,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.46'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.47'; }
   }
 
   /** Red dot on the What's New button when an update exists. */
@@ -5744,6 +5826,9 @@ class AtharApp {
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const latestItems = (lang === 'ar') ? [
+      { icon: '🔁', title: 'ظهور زرّي التكرار وA-B وتحديد أي عدد', desc: 'عاد زرّا «تكرار الآية» و«A-B» إلى بطاقة الآية بجوار زر الاستماع ثم التفسير. والآن يمكنك اختيار أي عدد تكرار من ١ إلى ٩٩٩ (أو بلا نهاية) للآية ولمقطع A-B، مع ألوان واضحة في الوضعين الليلي والنهاري.' },
+      { icon: '💬', title: 'إشعارات أوضح', desc: 'تظهر الإشعارات الآن أعلى الصفحة، واحداً في كل مرة، ويحلّ الجديد محلّ القديم بدل التكدّس أو عدّاد التكرار.' },
+      { icon: '🇮🇳', title: 'اللغة الهندية', desc: 'أُضيفت واجهة بالهندية (हिन्दी) مع ترجمة معاني القرآن، وتنبيهات الصلاة والأذكار بها. (الأردية متوفرة سابقاً.)' },
       { icon: '👋', title: 'دليل ترحيبي عند أول تشغيل', desc: 'عند تثبيت الإضافة لأول مرة تظهر جولة قصيرة من خمس خطوات تشرح الآيات والتلاوة ومواقيت الصلاة وتخصيص الواجهة. يمكنك تخطيها، وإعادة فتحها من الإعدادات › حول الإضافة.' },
       { icon: '🧭', title: 'إعدادات الواجهة بترتيب أوضح', desc: '«تخصيص الواجهة والعرض» صار مقسّماً إلى بطاقات: الوقت والأرقام، شريط الصلاة، الآيات والخطوط، الشريط العلوي، الشريط السفلي، الروابط السريعة، والطقس.' },
       { icon: '🎛️', title: 'فعّل أي زر دون إظهار الشريط كاملاً', desc: 'لكل زر في الشريط العلوي والسفلي (التاريخ، المظهر، تغيير الخلفية، القلب، ما الجديد، الدعم، المشاركة، الأذكار، الطقس) مفتاح مستقل. وعند إخفاء الشريطين يبقى زر القلب وزر «ما الجديد» عائمين. وزال خطأ ظهور الطقس مفعّلاً في الإعدادات وهو مخفي.' },
@@ -5785,6 +5870,9 @@ class AtharApp {
       { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
+      { icon: '🔁', title: 'Repeat and A-B buttons are back, with any count', desc: 'The “Repeat verse” and “A-B” buttons are back on the verse card beside Listen and Tafseer. You can now pick any repeat count from 1 to 999 (or endless) for the verse and for the A-B part, with readable colors in both dark and light modes.' },
+      { icon: '💬', title: 'Clearer notifications', desc: 'Notifications now appear at the top of the page, one at a time; a new one replaces the old instead of stacking or showing a counter.' },
+      { icon: '🇮🇳', title: 'Hindi language', desc: 'Added a Hindi (हिन्दी) interface with the Hindi Quran translation, plus prayer and azkar alerts in Hindi. (Urdu was already available.)' },
       { icon: '👋', title: 'A welcome guide on first run', desc: 'After installing, a short five-step tour explains verses and recitation, prayer times and how to customize the interface. Skip it any time, and reopen it from Settings › About.' },
       { icon: '🧭', title: 'Clearer interface settings', desc: '“Display & Interface” is now split into cards: Time & numerals, Prayer bar, Verses & fonts, Top bar, Bottom bar, Quick links and Weather.' },
       { icon: '🎛️', title: 'Turn on any button without showing the whole bar', desc: 'Every button in the top and bottom bars (dates, theme, change background, heart, What’s New, support, share, azkar, weather) has its own switch. With both bars hidden, the heart and What’s New buttons stay floating. The bug where Weather looked on in Settings while hidden is fixed.' },
@@ -6625,7 +6713,7 @@ class AtharApp {
     document.getElementById('btn-select-surah')?.addEventListener('click', () => this.openSurahPicker());
     document.getElementById('quran-reference')?.addEventListener('click', () => this.openSurahPicker());
     document.getElementById('audio-autoplay-btn')?.addEventListener('click', () => this.toggleAutoPlaySurah());
-    document.getElementById('audio-repeat-btn')?.addEventListener('click', () => this.cycleRepeatMode());
+    this.initRepeatPanel();
     this.initABPanel();
     document.getElementById('btn-tafseer')?.addEventListener('click', () => this.toggleTafseer());
     document.getElementById('tafseer-source-select')?.addEventListener('change', async (e) => {
@@ -6886,7 +6974,7 @@ class AtharApp {
     // Memorization Audio Repeat Selector
     const repeatSelect = document.getElementById('setting-audio-repeat');
     if (repeatSelect) {
-      repeatSelect.value = SettingsModule.getSetting('audioRepeat') || '1';
+      this.setRepeatTarget(SettingsModule.getSetting('audioRepeat') || '1', false);
       repeatSelect.addEventListener('change', (e) => {
         this.setRepeatTarget(e.target.value, true);
       });
