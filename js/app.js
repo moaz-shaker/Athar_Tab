@@ -5915,8 +5915,11 @@ class AtharApp {
       { icon: '🕋', title: 'Correct times in any timezone', desc: 'The countdown, alerts and toolbar icon now use the chosen city’s own clock, even outside your timezone.' },
       { icon: '⚡', title: 'Faster and safer', desc: 'The timer pauses in background tabs, fewer storage writes, loading race fixes, safer links and images, and better privacy for quick-link icons.' }
     ];
-    const newItems = latestItems;
-    const earlier = oldNew.concat(prevItems, (lang === 'ar' || lang === 'en') ? olderItems : []);
+    // Only this release's entries (the first CURRENT_RELEASE_ITEMS of latestItems) carry the "New" badge;
+    // everything from older releases goes into the collapsed "Earlier updates" list.
+    const CURRENT_RELEASE_ITEMS = 3;
+    const newItems = latestItems.slice(0, CURRENT_RELEASE_ITEMS);
+    const earlier = latestItems.slice(CURRENT_RELEASE_ITEMS).concat(oldNew, prevItems, (lang === 'ar' || lang === 'en') ? olderItems : []);
 
     const card = (it, idx, isNew) => `
       <div class="wn-card${isNew ? ' is-new' : ''}" style="--i:${idx}">
