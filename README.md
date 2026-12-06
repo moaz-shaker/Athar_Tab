@@ -13,7 +13,7 @@
 - **آية جديدة ملهمة مع كل تبويب:** عرض آيات من الذكر الحكيم بالرسم العثماني الأصيل مع ترجمة المعاني والتفسير الميسر.
 - **ترجمات بأكثر من 40 لغة عالمية:** دعم كامل لترجمات معاني القرآن (الإنجليزية، الفرنسية، الأردية، التركية، الإندونيسية، الإسبانية، الألمانية، وغيرها) عبر مكتبة `fawazahmed0/quran-api` وموسوعة القرآن الكريم.
 - **تلاوات خاشعة لأكثر من 130 قارئاً معتمداً:** استمع إلى كبار القراء (مشاري العفاسي، عبدالرحمن السديس، سعود الشريم، عبدالباسط عبدالصمد، محمد صديق المنشاوي، محمود خليل الحصري، ماهر المعيقلي، وغيرهم) عبر مكتبة ترتيل QUL و Islamic Network.
-- **خاصية تكرار التلاوة لحفظ القرآن (Memorization Mode):** تكرار الآية (1، 3، 5، 10 مرات، أو تكرار لانهائي) لمساعدة القارئ في تثبيت وحفظ آيات القرآن الكريم.
+- **خاصية تكرار التلاوة لحفظ القرآن (Memorization Mode):** تكرار الآية بأي عدد تختاره (مع اختصارات جاهزة أو تكرار لانهائي)، وتكرار مقطع من آية إلى آية (A-B) لمساعدة القارئ في تثبيت وحفظ آيات القرآن الكريم.
 - **تفسير السراج والميسر ومعاني الكلمات:** درج تفسير مدمج وسلس يعرض شرح الآيات وغريب كلماتها بضغطة زر.
 - **المحفوظات والمشاركة:** حفظ الآيات المفضلة ومشاركتها مع تخريج السورة ورقم الآية.
 
@@ -30,13 +30,13 @@
 - **العد التنازلي وإشعارات الصلاة:** عداد لحظي دقيق للصلاة القادمة وتنبيهات مكتبية عند دخول الوقت.
 - **التقويم الهجري والميلادي:** عرض التاريخين بتنسيق أنيق.
 
-### 4. 🌐 واجهة مستخدم بتسع لغات (9 UI Languages)
-- التبديل الفوري بين 9 لغات لواجهة الامتداد:
+### 4. 🌐 واجهة مستخدم بعشر لغات (10 UI Languages)
+- التبديل الفوري بين 10 لغات لواجهة الامتداد:
   - 🇸🇦 **العربية (Arabic)** - اتجاه كامل من اليمين لليسار (RTL).
   - 🇬🇧 **English (الإنجليزية)**.
   - 🇫🇷 **Français (الفرنسية)**.
   - 🇹🇷 **Türkçe (التركية)**.
-  - 🇵🇰 **اردو (الأردية)** - RTL، 🇮🇩 **Bahasa Indonesia**، 🇪🇸 **Español**، 🇩🇪 **Deutsch**، 🇷🇺 **Русский**.
+  - 🇵🇰 **اردو (الأردية)** - RTL، 🇮🇩 **Bahasa Indonesia**، 🇪🇸 **Español**، 🇩🇪 **Deutsch**، 🇷🇺 **Русский**، 🇮🇳 **हिन्दी (الهندية)**.
 
 ### 5. 🎨 التصميم الفاخر والثيمات الملكية (Design & Luxury Themes)
 - **زخارف إسلامية هندسية (Arabesque Vector):** خلفية أرابيسك مدمجة بنمط إسلامي هندسي راقٍ.
@@ -59,10 +59,7 @@
 2. في شريط العنوان، اكتب: `chrome://extensions` واضغط **Enter**.
 3. قم بتفعيل **وضع مطور البرامج (Developer mode)** في الزاوية العلوية.
 4. اضغط على زر **تحميل حزمة غير مضغوطة (Load unpacked)**.
-5. اختر مجلد المشروع:
-   ```text
-   c:\Users\EXTRA\Desktop\Athar_Tab
-   ```
+5. اختر مجلد المشروع `Athar_Tab` (الذي يحتوي على `manifest.json`).
 6. افتح تبويباً جديداً (`Ctrl + T`)، وستظهر لك لوحة **أثر تاب** بكامل ميزاتها!
 
 ---
@@ -71,6 +68,7 @@
 
 ```text
 Athar_Tab/
+├── LICENSE               # رخصة MIT
 ├── manifest.json         # ملف تعريف الامتداد (Manifest V3)
 ├── newtab.html           # الصفحة الرئيسية للتبويب الجديد
 ├── offscreen.html        # صفحة تشغيل الأذان في الخلفية (Offscreen Document)
@@ -87,11 +85,12 @@ Athar_Tab/
 │   ├── readexpro-semibold.ttf
 │   └── readexpro-bold.ttf
 ├── js/
-│   ├── app.js            # المشغل الرئيسي، إدارة اللغات التسع، المودالات، وحفظ القرآن
+│   ├── app.js            # المشغل الرئيسي، إدارة اللغات العشر، المودالات، وحفظ القرآن
 │   ├── quran.js          # وحدة نصوص وترجمات القرآن والتفاسير والمكتبة الصوتية
 │   ├── prayer.js         # وحدة حساب مواقيت الصلاة، المذاهب، والتاريخ الهجري
 │   ├── azkar.js          # قاعدة بيانات الأذكار والمسبحة والأدعية المخصصة
 │   ├── settings.js       # إدارة وتخزين تفضيلات المستخدم والثيمات الستة
+│   ├── welcome.js        # الجولة التعريفية عند أول تشغيل
 │   └── background.js     # مشغل الخلفية (Service Worker) لإشعارات الأذان والمهام المجدولة
 ├── data/
 │   └── offline_verses.js # قاعدة بيانات مدمجة لآيات وتفاسير مختارة للعمل بدون إنترنت
@@ -139,7 +138,7 @@ Athar_Tab/
 Athar Tab is a free, ad-free Chrome (Manifest V3) extension that turns the new tab page into an Islamic dashboard: a daily Quran verse with audio from 130+ reciters, accurate prayer times, Azan notifications (46 voices), Azkar with a counter, weather and quick links.
 
 **Which languages are supported?**
-The interface is available in Arabic (RTL), English, French, Turkish, Urdu (RTL), Indonesian, Spanish, German and Russian. Quran translations cover 40+ languages.
+The interface is available in Arabic (RTL), English, French, Turkish, Urdu (RTL), Indonesian, Spanish, German, Russian and Hindi. Quran translations cover 40+ languages.
 
 **Does it collect my data?**
 No account, no analytics, no tracking. Settings stay in your browser storage; location is used only to compute prayer times. See [PRIVACY_POLICY.md](PRIVACY_POLICY.md) and [SECURITY.md](SECURITY.md).
@@ -148,3 +147,11 @@ No account, no analytics, no tracking. Settings stay in your browser storage; lo
 Via the Aladhan API with 12 calculation methods and Shafi/Hanafi Asr options, with an offline fallback.
 
 **Keywords:** Quran new tab, prayer times Chrome extension, Azan notification, Azkar, Islamic extension, Muslim productivity, أذان, مواقيت الصلاة, القرآن الكريم, أذكار.
+
+---
+
+## 📄 الرخصة (License)
+
+شيفرة المشروع مرخّصة بموجب [رخصة MIT](LICENSE). The source code is released under the [MIT License](LICENSE).
+
+لا تشمل هذه الرخصة مواد الأطراف الأخرى، فهي تبقى خاضعة لشروط أصحابها. Third-party material is not covered and keeps its own terms: the Amiri and Readex Pro fonts in `fonts/` (SIL Open Font License 1.1), and the recitations, translations, tafsir, images and API data used by the extension.
