@@ -11,7 +11,7 @@ function arUnit(n, one, two, few, many, f) {
 
 const T = {
   ar: {
-    today: 'اليوم', open: 'فتح أثر تاب',
+    today: 'اليوم', open: 'فتح أثر تاب', azan: 'الأذان يُرفع الآن', stop: 'إيقاف',
     left: (h, m, name, f, key) => {
       const parts = [];
       if (h) parts.push(arUnit(h, 'ساعة', 'ساعتان', 'ساعات', 'ساعة', f));
@@ -21,7 +21,7 @@ const T = {
     }
   },
   en: {
-    today: 'Today', open: 'Open Athar Tab',
+    today: 'Today', open: 'Open Athar Tab', azan: 'Azan playing', stop: 'Stop',
     left: (h, m, name, f) => {
       const parts = [];
       if (h) parts.push(f.format(h) + (h === 1 ? ' hour' : ' hours'));
@@ -115,5 +115,22 @@ $('pp-open').addEventListener('click', async () => {
   window.close();
 });
 
-load();
+/** Azan banner: background.js sets session.azanPlaying while the offscreen audio runs. */
+function showAzan(a) {
+  const t = snap?.lang === 'ar' || (!snap && navigator.language.startsWith('ar')) ? T.ar : T.en;
+  $('pp-azan').hidden = !a;
+  if (!a) return;
+  $('pp-azan-text').textContent = t.azan + (a.prayer ? ' · ' + a.prayer : '');
+  $('pp-azan-stop').textContent = t.stop;
+}
+$('pp-azan-stop').addEventListener('click', () => {
+  $('pp-azan').hidden = true;
+  chrome.runtime.sendMessage({ action: 'stopAzanBackground' }).catch(() => {});
+});
+chrome.storage.onChanged.addListener((ch, area) => {
+  if (area === 'session' && ch.azanPlaying) showAzan(ch.azanPlaying.newValue);
+});
+const azanState = () => chrome.storage.session.get('azanPlaying').then((r) => showAzan(r.azanPlaying)).catch(() => {});
+
+load().then(azanState);
 setInterval(tick, 1000);

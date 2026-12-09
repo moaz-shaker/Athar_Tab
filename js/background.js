@@ -288,19 +288,25 @@ function scheduleAzkarAlarms(settings) {
   chrome.alarms.create('athar_azkar_evening', { when: nextOccurrence(17) });
 }
 
-async function playAzanInBackground(voice) {
+// Bumped by every stop, so a play still retrying can see it was cancelled.
+let azanRun = 0;
+
+async function playAzanInBackground(voice, prayer) {
+  const run = ++azanRun;
   try {
     const voiceKey = voice || 'qatami';
     const voiceUrl = AZAN_AUDIO_URLS[voiceKey] || AZAN_AUDIO_URLS.makkah;
     if (!voiceUrl) return;
 
+    chrome.storage.session.set({ azanPlaying: { prayer: prayer || '', at: Date.now() } }).catch(() => {});
     const ready = await setupOffscreenDocument();
     if (ready) {
       // The offscreen page may still be booting; retry until its listener answers.
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 6 && run === azanRun; i++) {
         try {
           const res = await chrome.runtime.sendMessage({ action: 'playAzanAudio', url: voiceUrl });
-          if (res) break;
+          if (run !== azanRun) { stopAzanInBackground(); return; } // stopped while starting
+          if (res?.success) return;
         } catch (_) { /* listener not ready yet */ }
         await new Promise((r) => setTimeout(r, 400));
       }
@@ -308,9 +314,13 @@ async function playAzanInBackground(voice) {
   } catch (err) {
     console.error('Athar TAB: playAzanInBackground failed:', err);
   }
+  // Only reached when playback never started
+  if (run === azanRun) chrome.storage.session.remove('azanPlaying').catch(() => {});
 }
 
 function stopAzanInBackground() {
+  azanRun++;
+  chrome.storage.session.remove('azanPlaying').catch(() => {});
   try {
     chrome.runtime.sendMessage({ action: 'stopAzanAudio' }).catch(() => {});
   } catch (_) {}
@@ -698,7 +708,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 
     // 3. Play Azan Audio in the background (even if Athar Tab is closed!)
     if (settings.azanSoundNotification !== false) {
-      playAzanInBackground(settings.azanVoice || 'qatami');
+      playAzanInBackground(settings.azanVoice || 'qatami', prayerName);
     }
   }
 });
@@ -724,8 +734,9 @@ chrome.notifications.onClicked?.addListener((notificationId) => {
   chrome.notifications.clear(notificationId);
 });
 
-chrome.notifications.onClosed?.addListener((notificationId, byUser) => {
-  if (!notificationId?.startsWith('prayer_') || !byUser) return;
+chrome.notifications.onClosed?.addListener((notificationId) => {
+  // Any close stops the Azan: Windows/macOS native toasts do not always report byUser for the X button.
+  if (!notificationId?.startsWith('prayer_')) return;
   stopAzanInBackground();
   closeOffscreenDocument();
 });
@@ -741,6 +752,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.action === 'azanAudioEnded') {
+    chrome.storage.session.remove('azanPlaying').catch(() => {});
     closeOffscreenDocument();
     return;
   }

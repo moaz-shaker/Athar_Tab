@@ -1,16 +1,12 @@
 {
-  "latest_version": "1.1.47",
+  "latest_version": "1.1.48",
   "release_notes_ar": [
-    "زرّا التكرار وA-B عادا إلى بطاقة الآية، ويمكن اختيار أي عدد تكرار من ١ إلى ٩٩٩.",
-    "إشعارات أوضح تظهر أعلى الصفحة واحداً في كل مرة.",
-    "أُضيفت اللغة الهندية (हिन्दी).",
-    "تحسين ألوان لوحة A-B في الوضعين الليلي والنهاري."
+    "إغلاق إشعار الأذان بزر X يوقف الأذان فوراً.",
+    "نافذة أيقونة الإضافة تعرض شريط «الأذان يُرفع الآن» مع زر إيقاف."
   ],
   "release_notes_en": [
-    "The Repeat and A-B buttons are back on the verse card, and you can pick any repeat count from 1 to 999.",
-    "Clearer notifications that appear at the top, one at a time.",
-    "Added the Hindi language (हिन्दी).",
-    "Better A-B panel colors in dark and light modes."
+    "Closing the Azan notification with X now stops the Azan right away.",
+    "The toolbar popup shows an “Azan playing” banner with a Stop button."
   ],
   "download_url": "https://github.com/moaz-shaker/Athar_Tab"
 }
