@@ -68,6 +68,7 @@ async function closeOffscreenDocument() {
  * chrome-extension:// URL, surface errors, and retry with a minimal payload.
  */
 const ICON_URL = chrome.runtime.getURL('icons/icon128.png');
+const AZAN_ICON_URL = chrome.runtime.getURL('icons/azan-notif.png');
 
 function notify(id, options) {
   const full = { type: 'basic', iconUrl: ICON_URL, contextMessage: 'Athar Tab • أثر تاب', ...options };
@@ -206,16 +207,16 @@ async function buildPrayerSnapshot() {
 }
 
 const PRAYER_NOTIF_TEXT = {
-  ar: { title: 'حيّ على الصلاة 🕌', body: (p) => 'حان الآن موعد ' + p, stop: 'إيقاف صوت الأذان ⏹️', names: { Fajr: 'صلاة الفجر', Dhuhr: 'صلاة الظهر', Asr: 'صلاة العصر', Maghrib: 'صلاة المغرب', Isha: 'صلاة العشاء' } },
-  en: { title: 'Time for Prayer 🕌', body: (p) => 'It is now time for ' + p, stop: 'Stop Azan ⏹️', names: { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' } },
-  fr: { title: 'Heure de la prière 🕌', body: (p) => 'Il est l’heure de ' + p, stop: 'Arrêter l’Adhan ⏹️', names: { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' } },
-  tr: { title: 'Namaz Vakti 🕌', body: (p) => p + ' vakti girdi', stop: 'Ezanı Durdur ⏹️', names: { Fajr: 'Sabah', Dhuhr: 'Öğle', Asr: 'İkindi', Maghrib: 'Akşam', Isha: 'Yatsı' } },
-  ur: { title: 'نماز کا وقت 🕌', body: (p) => p + ' کا وقت ہو گیا', stop: 'اذان بند کریں ⏹️', names: { Fajr: 'فجر', Dhuhr: 'ظہر', Asr: 'عصر', Maghrib: 'مغرب', Isha: 'عشاء' } },
-  hi: { title: 'नमाज़ का समय 🕌', body: (p) => p + ' का समय हो गया', stop: 'अज़ान बंद करें ⏹️', names: { Fajr: 'फ़ज्र', Dhuhr: 'ज़ुहर', Asr: 'अस्र', Maghrib: 'मग़रिब', Isha: 'इशा' } },
-  id: { title: 'Waktu Shalat 🕌', body: (p) => 'Sekarang waktu ' + p, stop: 'Hentikan Adzan ⏹️', names: { Fajr: 'Subuh', Dhuhr: 'Zuhur', Asr: 'Asar', Maghrib: 'Magrib', Isha: 'Isya' } },
-  es: { title: 'Hora de la oración 🕌', body: (p) => 'Es hora de ' + p, stop: 'Detener el Azan ⏹️', names: { Fajr: 'Fayr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Magrib', Isha: 'Isha' } },
-  de: { title: 'Gebetszeit 🕌', body: (p) => 'Es ist Zeit für ' + p, stop: 'Adhan stoppen ⏹️', names: { Fajr: 'Fadschr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Ischa' } },
-  ru: { title: 'Время намаза 🕌', body: (p) => 'Наступило время: ' + p, stop: 'Остановить азан ⏹️', names: { Fajr: 'Фаджр', Dhuhr: 'Зухр', Asr: 'Аср', Maghrib: 'Магриб', Isha: 'Иша' } }
+  ar: { title: 'حيّ على الصلاة', body: (p) => 'حان الآن موعد ' + p, stop: 'إيقاف الأذان', names: { Fajr: 'صلاة الفجر', Dhuhr: 'صلاة الظهر', Asr: 'صلاة العصر', Maghrib: 'صلاة المغرب', Isha: 'صلاة العشاء' } },
+  en: { title: 'Time for Prayer', body: (p) => 'It is now time for ' + p, stop: 'Stop Azan', names: { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' } },
+  fr: { title: 'Heure de la prière', body: (p) => 'Il est l’heure de ' + p, stop: 'Arrêter l’Adhan', names: { Fajr: 'Fajr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Isha' } },
+  tr: { title: 'Namaz Vakti', body: (p) => p + ' vakti girdi', stop: 'Ezanı Durdur', names: { Fajr: 'Sabah', Dhuhr: 'Öğle', Asr: 'İkindi', Maghrib: 'Akşam', Isha: 'Yatsı' } },
+  ur: { title: 'نماز کا وقت', body: (p) => p + ' کا وقت ہو گیا', stop: 'اذان بند کریں', names: { Fajr: 'فجر', Dhuhr: 'ظہر', Asr: 'عصر', Maghrib: 'مغرب', Isha: 'عشاء' } },
+  hi: { title: 'नमाज़ का समय', body: (p) => p + ' का समय हो गया', stop: 'अज़ान बंद करें', names: { Fajr: 'फ़ज्र', Dhuhr: 'ज़ुहर', Asr: 'अस्र', Maghrib: 'मग़रिब', Isha: 'इशा' } },
+  id: { title: 'Waktu Shalat', body: (p) => 'Sekarang waktu ' + p, stop: 'Hentikan Adzan', names: { Fajr: 'Subuh', Dhuhr: 'Zuhur', Asr: 'Asar', Maghrib: 'Magrib', Isha: 'Isya' } },
+  es: { title: 'Hora de la oración', body: (p) => 'Es hora de ' + p, stop: 'Detener el Azan', names: { Fajr: 'Fayr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Magrib', Isha: 'Isha' } },
+  de: { title: 'Gebetszeit', body: (p) => 'Es ist Zeit für ' + p, stop: 'Adhan stoppen', names: { Fajr: 'Fadschr', Dhuhr: 'Dhuhr', Asr: 'Asr', Maghrib: 'Maghrib', Isha: 'Ischa' } },
+  ru: { title: 'Время намаза', body: (p) => 'Наступило время: ' + p, stop: 'Остановить азан', names: { Fajr: 'Фаджр', Dhuhr: 'Зухр', Asr: 'Аср', Maghrib: 'Магриб', Isha: 'Иша' } }
 };
 
 
@@ -695,6 +696,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     if (settings.prayerNotification !== false || azanOn) {
       notify(`prayer_${prayer}_${todayKey()}`, {
         title: T.title,
+        iconUrl: AZAN_ICON_URL,
         message: T.body(prayerName),
         buttons: azanOn ? [{ title: T.stop }] : [],
         priority: 2,
