@@ -967,11 +967,19 @@ input[type="checkbox"] {
   color: var(--color-accent-red);
 }
 
+/* Commentary in a clean sans so it reads as prose, distinct from the Quran's naskh. */
 .tafseer-body {
-  font-family: var(--font-arabic);
-  font-size: 1.12rem;
-  line-height: 2.1;
+  font-family: var(--font-arabic-ui);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.95;
+  letter-spacing: 0;
+  word-spacing: 1px;
   color: var(--color-text-secondary);
+  text-align: start;
+  text-wrap: pretty;
+  max-width: 68ch;
+  margin-inline: auto;
 }
 
 /* =========================================
@@ -2006,14 +2014,6 @@ input[type="checkbox"] {
   color: #38bdf8;
 }
 
-@keyframes toastIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
 .toast.light .toast-icon {
   color: #fbbf24;
 }
@@ -2030,6 +2030,14 @@ input[type="checkbox"] {
   color: #f59e0b;
 }
 
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -5687,6 +5695,10 @@ body.has-bg-image .background-overlay {
 .toast.error { --toast-accent: #f87171; }
 .toast.info { --toast-accent: var(--color-accent); }
 .toast.wallpaper { --toast-accent: #38bdf8; }
+.toast.light { --toast-accent: #fbbf24; }
+.toast.dark { --toast-accent: #a5b4fc; }
+.toast.saved { --toast-accent: #fb7185; }
+.toast.pin { --toast-accent: #f59e0b; }
 .toast-icon-wrap {
   flex: none;
   width: 32px;
@@ -5695,10 +5707,6 @@ body.has-bg-image .background-overlay {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-.toast.light { --toast-accent: #fbbf24; }
-.toast.dark { --toast-accent: #a5b4fc; }
-.toast.saved { --toast-accent: #fb7185; }
-.toast.pin { --toast-accent: #f59e0b; }
   color: var(--toast-accent);
   background: color-mix(in srgb, var(--toast-accent) 16%, transparent);
 }
@@ -5874,6 +5882,8 @@ body.has-bg-image .background-overlay {
 }
 .tafseer-ref:empty { display: none; }
 .tafseer-body { transition: opacity 0.25s ease; }
+/* Quran passages quoted inside the commentary keep the Mushaf font, in the accent colour */
+.tafseer-quote { font-family: var(--font-quran); font-size: 1.12em; color: var(--color-accent); }
 .tafseer-body.is-loading { opacity: 0.45; font-style: normal; }
 .tafseer-body.tafseer-swap { animation: tafseerSwap 0.4s ease; }
 @keyframes tafseerSwap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -6849,6 +6859,7 @@ body.hide-footer .prayer-strip { padding-bottom: var(--spacing-lg); }
 [data-theme-mode="light"] .tafseer-header { border-bottom-color: rgba(148, 112, 15, 0.22); }
 [data-theme-mode="light"] .tafseer-badge { color: #6b4f08; }
 [data-theme-mode="light"] .tafseer-body { color: #1e293b; }
+[data-theme-mode="light"] .tafseer-quote { color: #7a5a0a; }
 [data-theme-mode="light"] .tafseer-ref {
   color: #6b4f08;
   background: rgba(148, 112, 15, 0.12);
@@ -7354,4 +7365,38 @@ textarea:focus-visible {
 [data-theme-mode="light"] .fd-btn:focus-visible {
   outline-color: #a07a10;
   box-shadow: 0 0 0 4px rgba(160, 122, 16, 0.18);
+}
+
+/* =========================================
+   Two-ayah reading + refined rosette
+   ========================================= */
+.quran-arabic { line-height: 2.25; word-spacing: 3px; }
+/* Mushaf flow: the pair reads as one paragraph, rosette between ayahs, no forced break. */
+.quran-card .quran-companion,
+.quran-card .quran-companion-text { display: inline; }
+
+.ayah-rosette-svg { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)) drop-shadow(0 0 6px color-mix(in srgb, var(--color-accent) 30%, transparent)); }
+.ayah-rosette-disc { fill: color-mix(in srgb, var(--color-accent) 14%, rgba(15, 23, 42, 0.9)); }
+.ayah-marker-number { font-feature-settings: "lnum"; }
+.quran-ayah-marker:hover { transform: none; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-accent) 45%, transparent)); }
+
+/* paired ayah, inline in the same paragraph (mushaf flow); click to jump */
+.quran-card .quran-companion {
+  opacity: 0.5;
+  cursor: pointer;
+  color: var(--color-text-primary);
+  text-shadow: none;
+  border-radius: 8px;
+  transition: opacity 0.25s ease;
+}
+.quran-card .quran-companion.is-done { opacity: 0.38; }
+.quran-card.is-playing .quran-arabic .quran-companion { color: var(--color-text-primary); }
+.quran-card .quran-companion:hover,
+.quran-card .quran-companion:focus-visible { opacity: 0.9; }
+.quran-card .quran-companion:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+[data-theme-mode="light"] .quran-card .quran-companion { opacity: 0.55; color: #0f172a; }
+[data-theme-mode="light"] .quran-card .quran-companion.is-done { opacity: 0.42; }
+[data-theme-mode="light"] .ayah-rosette-svg { filter: drop-shadow(0 1px 2px rgba(120, 90, 20, 0.25)); }
+@media (prefers-reduced-motion: reduce) {
+  .quran-card .quran-companion { transition: none; }
 }

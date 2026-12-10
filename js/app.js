@@ -2475,6 +2475,65 @@ class AtharApp {
     if (!this.isPlaying && !this.isPaused) {
       this.preloadNextAyah();
     }
+    this.renderNextAyah(verse);
+  }
+
+  // Mushaf-style pair: ayah N and N+1 flow inline in one paragraph. While N+1 recites, the
+  // pair stays (N shown before it, dimmed) so the second ayah never jumps away mid-pair.
+  async renderNextAyah(verse = this.currentVerse) {
+    const arabicEl = document.getElementById('quran-arabic-text');
+    if (!arabicEl || !verse) return;
+    arabicEl.querySelector('.quran-companion')?.remove();
+    if (!this._nextAyahMq) {
+      this._nextAyahMq = window.matchMedia('(min-width: 900px) and (min-height: 720px)');
+      this._nextAyahMq.addEventListener('change', () => this.renderNextAyah());
+    }
+
+    const surahNum = parseInt(verse.surah?.number, 10);
+    const ayahNum = parseInt(verse.numberInSurah, 10);
+    const total = QuranModule.getSurah(surahNum)?.totalVerses || 0;
+    const pair = this._ayahPair;
+    const isSecond = !!pair && pair.surah === surahNum && ayahNum === pair.first + 1;
+    if (!isSecond) this._ayahPair = null;
+    const otherNum = isSecond ? ayahNum - 1 : ayahNum + 1;
+    const section = document.getElementById('quran-section');
+    const roomy = this._nextAyahMq.matches && (!section || section.clientHeight === 0 || section.clientHeight >= 260);
+    if (!roomy || !surahNum || !ayahNum || otherNum < 1 || otherNum > total) return;
+
+    // Cached text renders the pair synchronously, so the companion never blinks out and back in.
+    this._ayahTextCache = this._ayahTextCache || new Map();
+    if (verse.text) this._ayahTextCache.set(`${surahNum}:${ayahNum}`, String(verse.text)); // ready when N+1 shows N before it
+    const key = `${surahNum}:${otherNum}`;
+    let otherText = this._ayahTextCache.get(key);
+    if (!otherText) {
+      try {
+        const other = await QuranModule.fetchAyahBySurah(surahNum, otherNum);
+        if (this.currentVerse !== verse || !other?.text) return;
+        otherText = String(other.text);
+        if (this._ayahTextCache.size > 40) this._ayahTextCache.clear();
+        this._ayahTextCache.set(key, otherText);
+      } catch (_) { return; /* offline or not cached: stay single-ayah */ }
+    }
+    // Room check only when opening a pair; once open, the second ayah always completes it.
+    if (!isSecond && String(verse.text || '').length + otherText.length > 420) { this._ayahPair = null; return; }
+    arabicEl.querySelector('.quran-companion')?.remove();
+    const span = document.createElement('span');
+    span.className = 'quran-companion' + (isSecond ? ' is-done' : '');
+    span.setAttribute('role', 'button');
+    span.tabIndex = 0;
+    span.setAttribute('aria-label', T('verseWord', { n: otherNum }));
+    // No .qw word spans here: word highlighting must only index the active ayah.
+    const text = `<span class="quran-companion-text">${escapeHtml(otherText.replace(/[\s\u200b]*[\u06DD\u06DE][\s\u200b]*[\u0660-\u06690-9]*/g, '').trim())}</span>`;
+    const marker = this.buildAyahMarkerHtml(otherNum);
+    span.innerHTML = isSecond ? `${text} ${marker} ` : ` ${text} ${marker}`;
+    const jump = (e) => {
+      e.stopPropagation(); // the verse box itself toggles playback on click
+      this.loadSpecificAyah(surahNum, otherNum, { keepPlaying: this.isPlaying });
+    };
+    span.addEventListener('click', jump);
+    span.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jump(e); } });
+    if (isSecond) arabicEl.prepend(span); else arabicEl.append(span);
+    if (!isSecond) this._ayahPair = { surah: surahNum, first: ayahNum };
   }
 
   tafseerText(key) {
@@ -2539,7 +2598,13 @@ class AtharApp {
     bodyText.setAttribute('lang', 'ar');
 
     if (taf) {
-      bodyText.textContent = taf;
+      // Escape first, then mark Quran quotes so they render in the Mushaf font. Each source marks them differently:
+      // «…» jalalayn, ﴿…﴾ / {…} baghawi, "( … )" with inner spaces waseet/qurtubi, leading Uthmani-script ayah in siraj.
+      // shortcut: unmarked Quran text (muyassar, parts of qurtubi) stays plain; tight "(…)" asides are left alone.
+      const q = '<span class="tafseer-quote">$&</span>';
+      bodyText.innerHTML = escapeHtml(String(taf))
+        .replace(/^[^(]*[ۖ-ۭ][^(]*/, q)
+        .replace(/«[^»]+»|﴿[^﴾]+﴾|\{[^}]+\}|\(\s[^()]+?\s\)/g, q);
       bodyText.dataset.loaded = '1';
       bodyText.classList.remove('is-error');
       bodyText.classList.remove('tafseer-swap');
