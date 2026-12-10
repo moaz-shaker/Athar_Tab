@@ -3469,7 +3469,7 @@ class AtharApp {
       // Jump to the already-open tab instead of opening a duplicate
       tile.addEventListener('click', (e) => {
         e.preventDefault();
-        chrome.tabs.update(link.tabId, { active: true }).catch(() => window.open(link.url, '_blank'));
+        chrome.tabs.update(link.tabId, { active: true }).catch(() => window.open(link.url, '_blank', 'noopener'));
         if (link.windowId !== undefined) chrome.windows.update(link.windowId, { focused: true }).catch(() => {});
       });
     } else {

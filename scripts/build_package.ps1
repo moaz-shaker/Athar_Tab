@@ -19,7 +19,7 @@ if (-not (Test-Path (Join-Path $scriptDir 'js/secrets.local.js'))) {
 }
 
 # Not referenced by the extension: keep them out of the package
-foreach ($unused in @('images/logo.png', 'js/secrets.example.js')) {
+foreach ($unused in @('js/secrets.example.js')) {
     Remove-Item -Path (Join-Path $buildDir $unused) -Force -ErrorAction SilentlyContinue
 }
 

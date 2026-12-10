@@ -12,7 +12,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('../fonts/amiri-quran.ttf') format('truetype');
+  src: url('../fonts/amiri-quran.woff2') format('woff2');
 }
 
 @font-face {
@@ -20,7 +20,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('../fonts/amiri-regular.ttf') format('truetype');
+  src: url('../fonts/amiri-regular.woff2') format('woff2');
 }
 
 @font-face {
@@ -28,7 +28,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('../fonts/amiri-bold.ttf') format('truetype');
+  src: url('../fonts/amiri-bold.woff2') format('woff2');
 }
 
 @font-face {
@@ -36,7 +36,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('../fonts/readexpro-regular.ttf') format('truetype');
+  src: url('../fonts/readexpro-regular.woff2') format('woff2');
 }
 
 @font-face {
@@ -44,7 +44,7 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('../fonts/readexpro-semibold.ttf') format('truetype');
+  src: url('../fonts/readexpro-semibold.woff2') format('woff2');
 }
 
 @font-face {
@@ -52,7 +52,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('../fonts/readexpro-bold.ttf') format('truetype');
+  src: url('../fonts/readexpro-bold.woff2') format('woff2');
 }
 
 /* =========================================
