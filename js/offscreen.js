@@ -57,8 +57,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === 'stopAzanAudio') {
     const audio = getAudio();
     if (audio) {
+      audio.onended = null;
       audio.pause();
-      audio.currentTime = 0;
+      // Drop the source so a play() still loading cannot resume after the stop.
+      audio.removeAttribute('src');
+      audio.load();
     }
     sendResponse({ success: true, stopped: true });
   }

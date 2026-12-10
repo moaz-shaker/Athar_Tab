@@ -69,6 +69,10 @@ async function closeOffscreenDocument() {
  */
 const ICON_URL = chrome.runtime.getURL('icons/icon128.png');
 const AZAN_ICON_URL = chrome.runtime.getURL('icons/azan-notif.png');
+const REMINDER_ICON_URL = chrome.runtime.getURL('icons/reminder-notif.png');
+const AZKAR_ICON_URL = chrome.runtime.getURL('icons/azkar-notif.png');
+const UPDATE_ICON_URL = chrome.runtime.getURL('icons/update-notif.png');
+const TEST_ICON_URL = chrome.runtime.getURL('icons/test-notif.png');
 
 function notify(id, options) {
   const full = { type: 'basic', iconUrl: ICON_URL, contextMessage: 'Athar Tab • أثر تاب', ...options };
@@ -240,7 +244,7 @@ async function showSoonNotification(prayer, minutes) {
   const lang = SOON_TEXT[settings.uiLanguage] ? settings.uiLanguage : 'ar';
   const names = (PRAYER_NOTIF_TEXT[lang] || PRAYER_NOTIF_TEXT.ar).names;
   const [title, message] = SOON_TEXT[lang](minutes, names[prayer] || prayer);
-  notify(key, { title, message, priority: minutes <= 5 ? 2 : 1 });
+  notify(key, { title, message, iconUrl: REMINDER_ICON_URL, priority: minutes <= 5 ? 2 : 1 });
 }
 
 
@@ -272,7 +276,7 @@ async function showAzkarNotification(kind) {
   if (settings.azkarNotification !== true) return;
   const T = AZKAR_TEXT[settings.uiLanguage] || AZKAR_TEXT.ar;
   const [title, message] = T[kind];
-  notify(key, { title, message, priority: 1, buttons: [{ title: T.open }] });
+  notify(key, { title, message, iconUrl: AZKAR_ICON_URL, priority: 1, buttons: [{ title: T.open }] });
 }
 
 /** Deliver a reminder that was missed (browser was closed at 7:00 / 17:00) as soon as the browser is back, within its window. */
@@ -301,13 +305,14 @@ async function playAzanInBackground(voice, prayer) {
 
     chrome.storage.session.set({ azanPlaying: { prayer: prayer || '', at: Date.now() } }).catch(() => {});
     const ready = await setupOffscreenDocument();
+    if (run !== azanRun) { await closeOffscreenDocument(); return; } // stopped while booting
     if (ready) {
       // The offscreen page may still be booting; retry until its listener answers.
       for (let i = 0; i < 6 && run === azanRun; i++) {
         try {
           const res = await chrome.runtime.sendMessage({ action: 'playAzanAudio', url: voiceUrl });
           if (run !== azanRun) { stopAzanInBackground(); return; } // stopped while starting
-          if (res?.success) return;
+          if (res?.success) { startAzanWatchdog(run); return; }
         } catch (_) { /* listener not ready yet */ }
         await new Promise((r) => setTimeout(r, 400));
       }
@@ -319,12 +324,27 @@ async function playAzanInBackground(voice, prayer) {
   if (run === azanRun) chrome.storage.session.remove('azanPlaying').catch(() => {});
 }
 
-function stopAzanInBackground() {
+async function stopAzanInBackground() {
   azanRun++;
+  clearInterval(azanWatchdog);
   chrome.storage.session.remove('azanPlaying').catch(() => {});
-  try {
-    chrome.runtime.sendMessage({ action: 'stopAzanAudio' }).catch(() => {});
-  } catch (_) {}
+  // Stop first, then tear the offscreen page down, so the audio dies even if closing fails.
+  try { await chrome.runtime.sendMessage({ action: 'stopAzanAudio' }); } catch (_) {}
+  await closeOffscreenDocument();
+}
+
+// Windows/macOS can dismiss a toast (X button, swipe, Action Center "clear") without
+// firing onClosed. While the azan plays, poll: once no prayer notification is left, stop.
+let azanWatchdog = 0;
+function startAzanWatchdog(run) {
+  clearInterval(azanWatchdog);
+  azanWatchdog = setInterval(async () => {
+    if (run !== azanRun) { clearInterval(azanWatchdog); return; }
+    try {
+      const all = await chrome.notifications.getAll();
+      if (!Object.keys(all || {}).some((id) => id.startsWith('prayer_'))) stopAzanInBackground();
+    } catch (_) {}
+  }, 2000);
 }
 
 /**
@@ -442,6 +462,7 @@ async function announceUpdate(version) {
   chrome.action.setBadgeText({ text: 'NEW' });
   chrome.action.setBadgeBackgroundColor({ color: '#d4af37' });
   notify('update_available', {
+    iconUrl: UPDATE_ICON_URL,
     title: 'Athar Tab – تحديث جديد / Update available',
     message: `v${version} — انقر للتحديث الآن / Click to update now`,
     requireInteraction: true
@@ -699,8 +720,9 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
         iconUrl: AZAN_ICON_URL,
         message: T.body(prayerName),
         buttons: azanOn ? [{ title: T.stop }] : [],
-        priority: 2,
-        requireInteraction: true
+        priority: 2
+        // No requireInteraction: on Windows a "sticky" toast closed with X goes to Action
+        // Center without onClosed, so the azan kept playing. A normal toast reports the close.
       });
     }
 
@@ -723,7 +745,6 @@ chrome.notifications.onButtonClicked?.addListener((notificationId) => {
   if (notificationId.startsWith('azkar_')) { chrome.tabs.create({}); chrome.notifications.clear(notificationId); return; }
   if (!notificationId.startsWith('prayer_')) { chrome.notifications.clear(notificationId); return; }
   stopAzanInBackground();
-  closeOffscreenDocument();
   chrome.notifications.clear(notificationId);
 });
 
@@ -732,7 +753,6 @@ chrome.notifications.onClicked?.addListener((notificationId) => {
   if (notificationId.startsWith('azkar_')) { chrome.tabs.create({}); chrome.notifications.clear(notificationId); return; }
   if (!notificationId.startsWith('prayer_')) { chrome.notifications.clear(notificationId); return; }
   stopAzanInBackground();
-  closeOffscreenDocument();
   chrome.notifications.clear(notificationId);
 });
 
@@ -740,7 +760,6 @@ chrome.notifications.onClosed?.addListener((notificationId) => {
   // Any close stops the Azan: Windows/macOS native toasts do not always report byUser for the X button.
   if (!notificationId?.startsWith('prayer_')) return;
   stopAzanInBackground();
-  closeOffscreenDocument();
 });
 
 /**
@@ -754,16 +773,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.action === 'azanAudioEnded') {
+    azanRun++;
+    clearInterval(azanWatchdog);
     chrome.storage.session.remove('azanPlaying').catch(() => {});
     closeOffscreenDocument();
     return;
   }
 
   if (message.action === 'stopAzanBackground') {
-    stopAzanInBackground();
-    closeOffscreenDocument();
-    sendResponse({ success: true });
-    return;
+    stopAzanInBackground().then(() => sendResponse({ success: true }));
+    return true;
   }
 
   if (message.action === 'testNotification') {
@@ -771,6 +790,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (Date.now() - (globalThis.__lastTestNotif || 0) < 4000) { sendResponse({ success: true, throttled: true }); return true; }
     globalThis.__lastTestNotif = Date.now();
     notify('test_notification', {
+      iconUrl: TEST_ICON_URL,
       title: 'أثر تاب - تجربة الإشعار',
       message: 'إشعارات مواقيت الصلاة تعمل بنجاح',
       priority: 1
