@@ -121,7 +121,7 @@ function showAzan(a) {
   $('pp-azan').hidden = !a;
   if (!a) return;
   $('pp-azan-text').textContent = t.azan + (a.prayer ? ' · ' + a.prayer : '');
-  $('pp-azan-stop').textContent = t.stop;
+  $('pp-azan-stop-text').textContent = t.stop;
 }
 $('pp-azan-stop').addEventListener('click', () => {
   $('pp-azan').hidden = true;

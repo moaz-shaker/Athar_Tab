@@ -898,10 +898,55 @@ function showToast(message, type = 'info', duration = 2600) {
  * actions: [{ label, primary, onClick }]. Returns { close, update }.
  */
 let activeDialog = null;
+// Duotone icon set: soft accent fill (DUO) under a crisp 1.8 stroke, all currentColor.
+const DUO = ' fill="currentColor" fill-opacity=".22"';
+const svgDuo = inner => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + inner + '</svg>';
+const GLYPHS = {
+  book: svgDuo('<path' + DUO + ' d="M12 6.5C9 4.6 5.5 4.5 3 5.5v13c2.5-1 6-.9 9 1z"/><path d="M12 6.5c3-1.9 6.5-2 9-1v13c-2.5-1-6-.9-9 1M12 6.5C9 4.6 5.5 4.5 3 5.5v13c2.5-1 6-.9 9 1M12 6.5v13"/>'),
+  mic: svgDuo('<rect' + DUO + ' x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/>'),
+  globe: svgDuo('<circle' + DUO + ' cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.6 4 6 4 9.5s-1.4 6.9-4 9.5c-2.6-2.6-4-6-4-9.5s1.4-6.9 4-9.5z"/>'),
+  weather: svgDuo('<path d="M9 1.8v1.6M1.8 9h1.6M3.9 3.9 5 5M14.1 3.9 13 5"/><path d="M5.4 12A4.5 4.5 0 1 1 13.3 7.4"/><path' + DUO + ' d="M17.5 20.5h-9a3.75 3.75 0 1 1 1-7.37A5 5 0 0 1 19 13a3.75 3.75 0 0 1-1.5 7.5z"/>'),
+  bell: svgDuo('<path' + DUO + ' d="M6 16v-5a6 6 0 0 1 12 0v5l1.8 2.2H4.2z"/><path d="M10 21a2.2 2.2 0 0 0 4 0M12 3v2"/>'),
+  image: svgDuo('<rect' + DUO + ' x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="m3.5 17 5-5 4 4 2.5-2.5 5.5 5"/>'),
+  sound: svgDuo('<path' + DUO + ' d="M3 9.5h3.5L11 5.5v13l-4.5-4H3z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>'),
+  mute: svgDuo('<path' + DUO + ' d="M3 9.5h3.5L11 5.5v13l-4.5-4H3z"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/>'),
+  repeat: svgDuo('<circle' + DUO + ' stroke="none" cx="12" cy="12" r="4"/><path d="M17 2.5 20.5 6 17 9.5M3.5 11.5V10a4 4 0 0 1 4-4h13M7 21.5 3.5 18 7 14.5M20.5 12.5V14a4 4 0 0 1-4 4h-13"/>'),
+  crescent: svgDuo('<path' + DUO + ' d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/><path d="m17 3 .7 1.6 1.8.2-1.3 1.2.4 1.8-1.6-.9-1.6.9.4-1.8-1.3-1.2 1.8-.2z"/>'),
+  kaaba: svgDuo('<path' + DUO + ' d="M12 2.5 21 7v10l-9 4.5L3 17V7z"/><path d="m3 7 9 4.5L21 7M12 11.5v10M3 10.5 12 15l9-4.5"/>'),
+  pin: svgDuo('<path' + DUO + ' d="M12 21.5s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+  compass: svgDuo('<circle' + DUO + ' cx="12" cy="12" r="9.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'),
+  gear: svgDuo('<circle' + DUO + ' cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'),
+  user: svgDuo('<circle' + DUO + ' cx="9.5" cy="7.5" r="4"/><path' + DUO + ' d="M2.5 20.5a7 7 0 0 1 11.5-5.4"/><circle cx="18" cy="17" r="2.2"/><path d="M18 13v1.3M18 19.7V21M14 17h1.3M20.7 17H22"/>'),
+  search: svgDuo('<circle' + DUO + ' cx="10.5" cy="10.5" r="7"/><path d="m21 21-5.5-5.5"/>'),
+  eye: svgDuo('<path' + DUO + ' d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  sparkle: svgDuo('<path' + DUO + ' d="M11 3 13 9l6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M19 2.5v4M17 4.5h4M19 17v4M17 19h4"/>'),
+  bolt: svgDuo('<path' + DUO + ' d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z"/>'),
+  target: svgDuo('<circle' + DUO + ' cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.5"/>'),
+  record: svgDuo('<circle' + DUO + ' cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="4.5" fill="currentColor"/>'),
+  pointer: svgDuo('<path' + DUO + ' d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10l5.2 1a2.5 2.5 0 0 1 2 2.9L18.5 18a4 4 0 0 1-4 3.5h-2.7a4 4 0 0 1-3.2-1.6L5 15.5a1.6 1.6 0 0 1 2.4-2.1L9 15z"/>'),
+  hash: svgDuo('<rect' + DUO + ' x="3" y="3" width="18" height="18" rx="4"/><path d="M10 7 8.5 17M15.5 7 14 17M7 10h11M6 14h11"/>'),
+  heart: svgDuo('<path' + DUO + ' d="M12 20.5s-8.5-5-8.5-11A4.75 4.75 0 0 1 12 6.6a4.75 4.75 0 0 1 8.5 2.9c0 6-8.5 11-8.5 11z"/>'),
+  chat: svgDuo('<path' + DUO + ' d="M4 4.5h16A1.5 1.5 0 0 1 21.5 6v10a1.5 1.5 0 0 1-1.5 1.5H9l-5 4v-4A1.5 1.5 0 0 1 2.5 16V6A1.5 1.5 0 0 1 4 4.5z"/><path d="M7.5 9.5h9M7.5 13h6"/>'),
+  sliders: svgDuo('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle' + DUO + ' cx="16" cy="6" r="2"/><circle' + DUO + ' cx="10" cy="12" r="2"/><circle' + DUO + ' cx="18" cy="18" r="2"/>'),
+  headphones: svgDuo('<path d="M3.5 17v-4a8.5 8.5 0 0 1 17 0v4"/><rect' + DUO + ' x="3" y="14" width="5" height="7" rx="2"/><rect' + DUO + ' x="16" y="14" width="5" height="7" rx="2"/>'),
+  skip: svgDuo('<path' + DUO + ' d="M4 5.5v13l8.5-6.5zM11.5 5.5v13l8.5-6.5z"/><path d="M20.5 5.5v13"/>')
+};
+// What's New data keeps its emoji; each one renders as the matching duotone glyph.
+const WN_ICON_MAP = {
+  book: '📖📚', mic: '🎙', globe: '🌍🌐🇮🇳🔠', weather: '🌤☀', bell: '🔔📢', image: '🖼🪟🔲',
+  sound: '🔊', mute: '🔕', repeat: '🔁', crescent: '🕌🤲', kaaba: '🕋', pin: '📍', compass: '🧭',
+  gear: '⚙🛠🧰', user: '👥👋', search: '🔎', eye: '👁', sparkle: '✨', bolt: '⚡', target: '🎯',
+  record: '🔴', pointer: '👆', hash: '🔢', heart: '☕', chat: '💬', sliders: '🎛', headphones: '🎧', skip: '⏭'
+};
+const wnIcon = (emoji = '') => {
+  const e = String(emoji).replace(/\uFE0F/g, '');
+  const key = Object.keys(WN_ICON_MAP).find(k => e && WN_ICON_MAP[k].includes(e));
+  return GLYPHS[key] || GLYPHS.sparkle;
+};
 const DIALOG_ICONS = {
-  offline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="2" x2="22" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>',
-  error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
-  success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+  offline: svgDuo('<path' + DUO + ' stroke="none" d="M2 8.8a15 15 0 0 1 20 0L12 20z"/><path d="M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M16.9 11.3a10 10 0 0 1 2.2 1.6M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5c4-.4 8.1.9 11.3 3.8M2 2l20 20M12 20h.01"/>'),
+  error: svgDuo('<path' + DUO + ' d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'),
+  success: svgDuo('<circle' + DUO + ' cx="12" cy="12" r="9.5"/><path d="m7.5 12.5 3 3 6-6.5"/>')
 };
 
 function showFloatingDialog({ tone = 'error', icon = 'error', title = '', message = '', status = '', actions = [], onClose } = {}) {
@@ -5658,7 +5703,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.49'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.50'; }
   }
 
   /** Red dot on the What's New button when an update exists. */
@@ -5826,6 +5871,9 @@ class AtharApp {
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const latestItems = (lang === 'ar') ? [
+      { icon: '✨', title: 'أيقونات مصوّرة بنمط موحّد', desc: 'أيقونات «ما الجديد» ونوافذ التأكيد وشريط الأذان صارت رسومات احترافية بنمط واحد متناسق بدل الرموز التعبيرية.' },
+      { icon: '🎛️', title: 'زر التأكيد واضح في الوضع الفاتح', desc: 'أُصلح زر التأكيد الرئيسي في النوافذ ليظهر بلون واضح ونص مقروء في الوضع الفاتح.' },
+      { icon: '🔕', title: 'زر إيقاف الأذان بأيقونة', desc: 'زر «إيقاف» في نافذة الإضافة أثناء الأذان صار بأيقونة واضحة وحجم أنسب للضغط.' },
       { icon: '⚙️', title: 'إعدادات بتصميم احترافي جديد', desc: 'أُعيد تصميم لوحة الإعدادات: أقسام أوضح، مفاتيح وأشرطة تمرير حديثة، وتباين أفضل في الوضعين الفاتح والداكن.' },
       { icon: '🪟', title: 'نوافذ تأكيد أوضح وأسهل', desc: 'نوافذ التأكيد والحوار أصبحت مصوّرة بأيقونات، بأزرار أكبر، ودعم كامل للوحة المفاتيح وقارئ الشاشة.' },
       { icon: '🔁', title: 'إصلاح تكرار مقطع A-B', desc: 'المقطع يعود الآن إلى A بدقة عند الوصول إلى B دون تجاوزه إلى الآية التالية.' },
@@ -5875,6 +5923,9 @@ class AtharApp {
       { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
+      { icon: '✨', title: 'Illustrated icons in one style', desc: 'What’s New, dialogs and the Azan banner now use professional illustrated icons in one consistent style instead of emoji.' },
+      { icon: '🎛️', title: 'Readable dialog button in light theme', desc: 'Fixed the main dialog button so it shows a clear color and readable text in the light theme.' },
+      { icon: '🔕', title: 'Azan Stop button with an icon', desc: 'The popup’s Stop button during the Azan now has a clear icon and a larger tap area.' },
       { icon: '⚙️', title: 'Redesigned, more professional Settings', desc: 'The Settings panel was redesigned: clearer sections, modern switches and sliders, and better contrast in light and dark themes.' },
       { icon: '🪟', title: 'Clearer, illustrated dialogs', desc: 'Confirmation and modal dialogs now have icons, larger buttons, and full keyboard and screen-reader support.' },
       { icon: '🔁', title: 'A-B repeat fix', desc: 'The A-B loop now jumps back to A exactly at B, without spilling into the next ayah.' },
@@ -5933,7 +5984,7 @@ class AtharApp {
 
     const card = (it, idx, isNew) => `
       <div class="wn-card${isNew ? ' is-new' : ''}" style="--i:${idx}">
-        <div class="wn-icon">${it.icon}</div>
+        <div class="wn-icon">${wnIcon(it.icon)}</div>
         <div class="wn-info">
           <h4>${escapeHtml(it.title)}${isNew ? '<span class="wn-new">' + escapeHtml(T('wnNew', {}, lang)) + '</span>' : ''}</h4>
           <p>${escapeHtml(it.desc)}</p>

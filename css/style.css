@@ -5826,14 +5826,14 @@ body.has-bg-image .background-overlay {
   transition: all 0.2s ease;
 }
 .fd-btn:hover { background: rgba(255, 255, 255, 0.1); transform: translateY(-1px); }
-.fd-btn-primary { color: #1a1408; background: var(--gradient-accent); border-color: transparent; box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--color-accent) 80%, transparent); }
-.fd-btn-primary:hover { background: var(--gradient-accent); filter: brightness(1.06); }
+.fd-btn-primary { color: #0b0f19; background: var(--color-accent); border-color: transparent; box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--color-accent) 80%, transparent); }
+.fd-btn-primary:hover { background: var(--color-accent-hover, var(--color-accent)); filter: brightness(1.06); }
 .fd-btn:focus-visible, .fd-x:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 [data-theme-mode="light"] .fd-card { background: linear-gradient(160deg, #ffffff, #f4f6fb); border-color: rgba(15, 23, 42, 0.1); color: #0f172a; box-shadow: 0 26px 54px -18px rgba(15, 23, 42, 0.4); }
 [data-theme-mode="light"] .fd-msg { color: #475569; }
 [data-theme-mode="light"] .fd-status { background: rgba(15, 23, 42, 0.05); color: #475569; }
 [data-theme-mode="light"] .fd-btn { background: rgba(15, 23, 42, 0.04); border-color: rgba(15, 23, 42, 0.14); color: #0f172a; }
-[data-theme-mode="light"] .fd-btn-primary { background: var(--gradient-accent); color: #1a1408; }
+[data-theme-mode="light"] .fd-btn-primary { background: var(--color-accent); color: #0b0f19; border-color: transparent; }
 [data-theme-mode="light"] .fd-x { color: rgba(15, 23, 42, 0.45); }
 
 /* ── Tafseer drawer states ──────────────────────────────────────────────── */
@@ -5973,9 +5973,11 @@ body.has-bg-image .background-overlay {
   align-items: center;
   justify-content: center;
   font-size: 1.4rem;
+  color: var(--color-accent);
   background: color-mix(in srgb, var(--color-accent) 16%, transparent);
   border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
 }
+.wn-icon svg { width: 24px; height: 24px; }
 .wn-info { min-width: 0; }
 .wn-info h4 { margin: 0 0 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.98rem; font-weight: 700; color: var(--color-text-primary); font-family: var(--font-arabic-ui); }
 .wn-info p { margin: 0; font-size: 0.86rem; line-height: 1.65; color: var(--color-text-secondary); font-family: var(--font-arabic-ui); }

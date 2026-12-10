@@ -78,8 +78,9 @@ html, body { margin: 0; background: var(--page); color: var(--page-text); font-f
 /* ── azan playing banner ──────────────── */
 .pp-azan { display: flex; align-items: center; gap: 10px; margin: 12px 14px 0; padding: 10px 12px; border-radius: 14px; background: var(--accent); color: #fff; font-weight: 700; font-size: .9rem; }
 .pp-azan[hidden] { display: none; }
-.pp-azan svg { flex: none; animation: pp-pulse 1.2s ease-in-out infinite; }
-.pp-azan button { margin-inline-start: auto; padding: 6px 14px; border-radius: 999px; border: 0; background: #fff; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
+.pp-azan > svg { flex: none; animation: pp-pulse 1.2s ease-in-out infinite; }
+.pp-azan button svg { flex: none; }
+.pp-azan button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; margin-inline-start: auto; padding: 6px 14px; border-radius: 999px; border: 0; background: #fff; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
 .pp-azan button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @keyframes pp-pulse { 50% { opacity: .4; } }
-@media (prefers-reduced-motion: reduce) { .pp-azan svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pp-azan > svg { animation: none; } }
