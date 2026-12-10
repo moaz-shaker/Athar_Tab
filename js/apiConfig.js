@@ -2,9 +2,9 @@
  * Athar TAB - API configuration.
  *
  * No third-party API key lives in tracked source code. Keys come from an
- * optional, git-ignored file (js/secrets.local.js) that is bundled only into
- * the packaged build, or - the recommended production setup - every keyed
- * request goes through your own proxy (see proxy/README.md) so that no key is
+ * optional, git-ignored file (js/secrets.local.js). The package build strips
+ * the keys from it and keeps only API_PROXY_BASE, so in a release every keyed
+ * request goes through your own proxy (see proxy/README.md) and no key is
  * shipped inside the extension at all.
  *
  *   // js/secrets.local.js   (never committed)

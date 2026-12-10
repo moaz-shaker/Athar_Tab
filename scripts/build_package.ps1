@@ -14,13 +14,22 @@ foreach ($item in $itemsToCopy) {
     }
 }
 
-if (-not (Test-Path (Join-Path $scriptDir 'js/secrets.local.js'))) {
-    Write-Warning 'js/secrets.local.js not found: weather and Pixabay backgrounds need a key or API_PROXY_BASE (see proxy/README.md).'
-}
-
-# Not referenced by the extension: keep them out of the package
-foreach ($unused in @('js/secrets.example.js')) {
+# Never ship API keys: drop the secrets file and the unused example from the package.
+# If a proxy URL is set locally, ship a stub that carries only that URL.
+foreach ($unused in @('js/secrets.example.js', 'js/secrets.local.js')) {
     Remove-Item -Path (Join-Path $buildDir $unused) -Force -ErrorAction SilentlyContinue
+}
+$secretsSrc = Join-Path $scriptDir 'js/secrets.local.js'
+$proxyBase = ''
+if (Test-Path $secretsSrc) {
+    $m = [regex]::Match((Get-Content $secretsSrc -Raw -Encoding UTF8), "API_PROXY_BASE\s*=\s*['""]([^'""]+)['""]")
+    if ($m.Success) { $proxyBase = $m.Groups[1].Value }
+}
+if ($proxyBase) {
+    $stub = "export const API_PROXY_BASE = '$proxyBase';`n"
+    [System.IO.File]::WriteAllText((Join-Path $buildDir 'js/secrets.local.js'), $stub, (New-Object System.Text.UTF8Encoding $false))
+} else {
+    Write-Warning 'No API_PROXY_BASE set: the package has no API keys, so weather and Pixabay backgrounds will not work (see proxy/README.md).'
 }
 
 $version = (Get-Content (Join-Path $scriptDir 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json).version
