@@ -1,4 +1,5 @@
 /** Toolbar popup: today's prayer times in a teal card layout with a live "time left" line. */
+import WeatherModule from './weather.js';
 const $ = (id) => document.getElementById(id);
 let snap = null;
 
@@ -132,5 +133,33 @@ chrome.storage.onChanged.addListener((ch, area) => {
 });
 const azanState = () => chrome.storage.session.get('azanPlaying').then((r) => showAzan(r.azanPlaying)).catch(() => {});
 
-load().then(azanState);
+/** Weather chip in the hero: cached value first, then a fresh fetch. Silent when unavailable or turned off. */
+function renderWeather(d, unit) {
+  const chip = $('pp-wx');
+  if (!d || d.tempC == null) return;
+  const f = unit === 'f';
+  const n = new Intl.NumberFormat(snap?.locale);
+  const deg = (c, fv) => n.format(Math.round(f ? fv : c)) + '°';
+  $('pp-wx-icon').innerHTML = WeatherModule.iconSvg(d.conditionCode, d.isDay);
+  $('pp-wx-temp').textContent = deg(d.tempC, d.tempF);
+  const hasRange = d.maxC != null && d.minC != null;
+  const range = hasRange ? deg(d.maxC, d.maxF) + ' / ' + deg(d.minC, d.minF) : '';
+  $('pp-wx-cond').textContent = range || d.conditionText || '';
+  const label = [d.cityName, deg(d.tempC, d.tempF) + (f ? 'F' : 'C'), d.conditionText, range].filter(Boolean).join(' · ');
+  chip.title = label;
+  chip.setAttribute('aria-label', label);
+  chip.className = 'pp-wx ' + WeatherModule.themeClass(d.conditionCode, d.isDay);
+  chip.hidden = false;
+}
+async function loadWeather() {
+  try {
+    const { settings: s = {} } = await chrome.storage.sync.get('settings');
+    if (s.showWeather === false) return;
+    const unit = s.weatherUnit || 'c';
+    renderWeather(await WeatherModule.getCachedWeather(true), unit);
+    renderWeather(await WeatherModule.getWeather(false, snap?.lang || 'ar'), unit);
+  } catch (_) { /* no key, offline or no location: keep the chip hidden */ }
+}
+
+load().then(() => { azanState(); loadWeather(); });
 setInterval(tick, 1000);
