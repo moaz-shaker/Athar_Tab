@@ -824,7 +824,11 @@ const TOAST_ICONS = {
   success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
   error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="16.5" x2="12.01" y2="16.5"/></svg>',
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="11"/><line x1="12" y1="7.5" x2="12.01" y2="7.5"/></svg>',
-  wallpaper: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3.5" fill="currentColor" fill-opacity=".18"/><circle cx="15.5" cy="9" r="1.8" fill="currentColor" stroke="none"/><path d="M3.5 17.5l5.2-5.4a1.6 1.6 0 0 1 2.3 0l3.4 3.6"/><path d="M12.6 13.9l1.6-1.6a1.6 1.6 0 0 1 2.3 0l4 4"/></svg>'
+  wallpaper: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3.5" fill="currentColor" fill-opacity=".18"/><circle cx="15.5" cy="9" r="1.8" fill="currentColor" stroke="none"/><path d="M3.5 17.5l5.2-5.4a1.6 1.6 0 0 1 2.3 0l3.4 3.6"/><path d="M12.6 13.9l1.6-1.6a1.6 1.6 0 0 1 2.3 0l4 4"/></svg>',
+  light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity=".18"/><path d="M12 2.8v1.9M12 19.3v1.9M2.8 12h1.9M19.3 12h1.9M5.5 5.5l1.35 1.35M17.15 17.15l1.35 1.35M5.5 18.5l1.35-1.35M17.15 6.85l1.35-1.35"/></svg>',
+  dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8z" fill="currentColor" fill-opacity=".18"/><path d="M16.6 4.2v2.6M15.3 5.5h2.6"/></svg>',
+  saved: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3s-7.6-4.6-7.6-10.1A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.6 2.6c0 5.5-7.6 10.1-7.6 10.1z" fill="currentColor" fill-opacity=".18"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6l-.9 5.2 3.4 3.3v1.6h-11V12l3.4-3.3z" fill="currentColor" fill-opacity=".18"/><path d="M12 13.6v6.9"/></svg>'
 };
 
 function dismissToast(entry) {
@@ -1507,7 +1511,7 @@ class AtharApp {
   toggleThemeMode() {
     const nextMode = this.themeMode === 'dark' ? 'light' : 'dark';
     this.applyThemeMode(nextMode);
-    showToast(nextMode === 'dark' ? T('toastDarkOn') : T('toastLightOn'), 'info', 2000);
+    showToast(nextMode === 'dark' ? T('toastDarkOn') : T('toastLightOn'), nextMode, 2000);
   }
 
   // ─── BACKGROUND SYSTEM (PIXABAY NATURE & ISLAMIC) ────────────────────────────
@@ -1818,7 +1822,7 @@ class AtharApp {
     if (!loved) {
       await this.saveBgFavorites([{ id: photo.id, url: photo.url, thumb: photo.thumb || photo.url }].concat(favs));
       await SettingsModule.setSetting('bgPinned', { id: photo.id, url: photo.url, thumb: photo.thumb || photo.url });
-      showToast(T('bgLovedFixed'), 'success', 3200);
+      showToast(T('bgLovedFixed'), 'saved', 3200);
       btns.forEach((btn) => { btn.classList.remove('love-pop'); void btn.offsetWidth; btn.classList.add('love-pop'); });
     } else {
       await this.saveBgFavorites(favs.filter((p) => p.url !== photo.url));
@@ -1831,7 +1835,7 @@ class AtharApp {
   async pinFavorite(photo) {
     await SettingsModule.setSetting('bgPinned', { id: photo.id, url: photo.url, thumb: photo.thumb || photo.url });
     await this.applyBackground();
-    showToast(T('bgFixedNow'), 'success', 2000);
+    showToast(T('bgFixedNow'), 'pin', 2000);
   }
 
   async unpinBackground() {
@@ -1945,7 +1949,7 @@ class AtharApp {
         });
         const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
         const themeLabel = UI_TRANSLATIONS[lang]?.themeNames?.[nextPreset] || THEMES[nextPreset]?.name || nextPreset;
-        showToast(T('toastThemeOn', { name: themeLabel }), 'success', 2000);
+        showToast(T('toastThemeOn', { name: themeLabel }), 'wallpaper', 2000);
       } else {
         await this.applyBackground(true);
         showToast(T('toastBgRefreshed'), 'wallpaper', 2000);
