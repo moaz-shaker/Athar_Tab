@@ -140,7 +140,9 @@ function renderWeather(d, unit) {
   const f = unit === 'f';
   const n = new Intl.NumberFormat(snap?.locale);
   const deg = (c, fv) => n.format(Math.round(f ? fv : c)) + '°';
-  $('pp-wx-icon').innerHTML = WeatherModule.iconSvg(d.conditionCode, d.isDay);
+  // explicit size + namespace so the glyph renders even before CSS applies
+  $('pp-wx-icon').innerHTML = WeatherModule.iconSvg(d.conditionCode, d.isDay)
+    .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" ');
   $('pp-wx-temp').textContent = deg(d.tempC, d.tempF);
   const hasRange = d.maxC != null && d.minC != null;
   const range = hasRange ? deg(d.maxC, d.maxF) + ' / ' + deg(d.minC, d.minF) : '';
