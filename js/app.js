@@ -823,7 +823,8 @@ const activeToasts = new Map();
 const TOAST_ICONS = {
   success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
   error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="16.5" x2="12.01" y2="16.5"/></svg>',
-  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="11"/><line x1="12" y1="7.5" x2="12.01" y2="7.5"/></svg>'
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="11"/><line x1="12" y1="7.5" x2="12.01" y2="7.5"/></svg>',
+  wallpaper: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3.5" fill="currentColor" fill-opacity=".18"/><circle cx="15.5" cy="9" r="1.8" fill="currentColor" stroke="none"/><path d="M3.5 17.5l5.2-5.4a1.6 1.6 0 0 1 2.3 0l3.4 3.6"/><path d="M12.6 13.9l1.6-1.6a1.6 1.6 0 0 1 2.3 0l4 4"/></svg>'
 };
 
 function dismissToast(entry) {
@@ -1947,7 +1948,7 @@ class AtharApp {
         showToast(T('toastThemeOn', { name: themeLabel }), 'success', 2000);
       } else {
         await this.applyBackground(true);
-        showToast(T('toastBgRefreshed'), 'success', 2000);
+        showToast(T('toastBgRefreshed'), 'wallpaper', 2000);
       }
     } catch {
       showToast(T('toastBgRefreshFail'), 'error');

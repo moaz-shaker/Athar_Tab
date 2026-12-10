@@ -2002,6 +2002,10 @@ input[type="checkbox"] {
   color: var(--color-accent);
 }
 
+.toast.wallpaper .toast-icon {
+  color: #38bdf8;
+}
+
 @keyframes toastIn {
   from {
     opacity: 0;
@@ -5666,6 +5670,7 @@ body.has-bg-image .background-overlay {
 .toast.success { --toast-accent: #34d399; }
 .toast.error { --toast-accent: #f87171; }
 .toast.info { --toast-accent: var(--color-accent); }
+.toast.wallpaper { --toast-accent: #38bdf8; }
 .toast-icon-wrap {
   flex: none;
   width: 32px;
