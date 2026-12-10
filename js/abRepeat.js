@@ -2,6 +2,9 @@
  * A-B repeat for memorization: loop the part of the current ayah between two points (in seconds).
  * Works with both players through their shared seekToFraction() and onProgress(cur, total) contract.
  */
+const END_MARGIN = 0.4;      // seconds kept before the ayah end, where the player auto-advances
+const TICK_TOLERANCE = 0.12; // about one progress tick
+
 export class ABRepeat {
   /**
    * @param {{getPlayer: () => any, getKey: () => string, onChange?: () => void}} opts
@@ -30,7 +33,10 @@ export class ABRepeat {
     if (this.key !== null && this.getKey() !== this.key) { this.clear(); return; }
     if (!this.enabled || !this.ready || !this.total) return;
     if (performance.now() < this.guardUntil) return;
-    if (this.cur < this.b) return;
+    // Loop a little before B: progress ticks are 60-250 ms apart and the players move to the next ayah
+    // just before its end, so an exact "cur >= b" check missed a B near the end and the loop never fired.
+    const endB = Math.max(this.a + 0.3, Math.min(this.b, this.total - END_MARGIN));
+    if (this.cur < endB - TICK_TOLERANCE) return;
     if (this.remaining > 1) {
       if (this.remaining !== Infinity) this.remaining -= 1;
       this.guardUntil = performance.now() + 400;
@@ -53,15 +59,22 @@ export class ABRepeat {
     return Math.max(0, Math.min(Math.max(0, this.total - 0.1), Math.round(sec * 10) / 10));
   }
 
+  /** Marks belong to one ayah: starting a mark on another ayah drops the old pair. */
+  adoptKey() {
+    const k = this.getKey();
+    if (this.key !== null && this.key !== k) { this.a = null; this.b = null; this.enabled = false; }
+    this.key = k;
+  }
+
   setA(sec = this.cur) {
-    this.key = this.getKey();
+    this.adoptKey();
     this.a = this.clampSec(sec);
     if (this.b !== null && this.b <= this.a) this.b = null;
     this.onChange();
   }
 
   setB(sec = this.cur) {
-    this.key = this.getKey();
+    this.adoptKey();
     const v = this.clampSec(sec);
     if (this.a !== null && v <= this.a) return;
     this.b = v;

@@ -5658,7 +5658,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.48'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.49'; }
   }
 
   /** Red dot on the What's New button when an update exists. */
@@ -5826,6 +5826,9 @@ class AtharApp {
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const latestItems = (lang === 'ar') ? [
+      { icon: '⚙️', title: 'إعدادات بتصميم احترافي جديد', desc: 'أُعيد تصميم لوحة الإعدادات: أقسام أوضح، مفاتيح وأشرطة تمرير حديثة، وتباين أفضل في الوضعين الفاتح والداكن.' },
+      { icon: '🪟', title: 'نوافذ تأكيد أوضح وأسهل', desc: 'نوافذ التأكيد والحوار أصبحت مصوّرة بأيقونات، بأزرار أكبر، ودعم كامل للوحة المفاتيح وقارئ الشاشة.' },
+      { icon: '🔁', title: 'إصلاح تكرار مقطع A-B', desc: 'المقطع يعود الآن إلى A بدقة عند الوصول إلى B دون تجاوزه إلى الآية التالية.' },
       { icon: '🔕', title: 'إغلاق إشعار الأذان يوقف الأذان', desc: 'أُصلح خطأ كان يُبقي الأذان يعمل بعد إغلاق إشعاره بزر X؛ الآن أي إغلاق للإشعار يوقف الأذان فوراً.' },
       { icon: '📢', title: 'الأذان يظهر في نافذة الإضافة', desc: 'أثناء رفع الأذان تعرض نافذة أيقونة الإضافة شريطاً «الأذان يُرفع الآن» مع زر «إيقاف» لإيقافه بضغطة.' },
       { icon: '🔁', title: 'ظهور زرّي التكرار وA-B وتحديد أي عدد', desc: 'عاد زرّا «تكرار الآية» و«A-B» إلى بطاقة الآية بجوار زر الاستماع ثم التفسير. والآن يمكنك اختيار أي عدد تكرار من ١ إلى ٩٩٩ (أو بلا نهاية) للآية ولمقطع A-B، مع ألوان واضحة في الوضعين الليلي والنهاري.' },
@@ -5872,6 +5875,9 @@ class AtharApp {
       { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
+      { icon: '⚙️', title: 'Redesigned, more professional Settings', desc: 'The Settings panel was redesigned: clearer sections, modern switches and sliders, and better contrast in light and dark themes.' },
+      { icon: '🪟', title: 'Clearer, illustrated dialogs', desc: 'Confirmation and modal dialogs now have icons, larger buttons, and full keyboard and screen-reader support.' },
+      { icon: '🔁', title: 'A-B repeat fix', desc: 'The A-B loop now jumps back to A exactly at B, without spilling into the next ayah.' },
       { icon: '🔕', title: 'Closing the Azan notification stops the Azan', desc: 'Fixed a bug where the Azan kept playing after closing its notification with X; any close of the notification now stops it right away.' },
       { icon: '📢', title: 'Azan shown in the popup', desc: 'While the Azan plays, the toolbar popup shows an “Azan playing” banner with a Stop button.' },
       { icon: '🔁', title: 'Repeat and A-B buttons are back, with any count', desc: 'The “Repeat verse” and “A-B” buttons are back on the verse card beside Listen and Tafseer. You can now pick any repeat count from 1 to 999 (or endless) for the verse and for the A-B part, with readable colors in both dark and light modes.' },
@@ -5921,7 +5927,7 @@ class AtharApp {
     ];
     // Only this release's entries (the first CURRENT_RELEASE_ITEMS of latestItems) carry the "New" badge;
     // everything from older releases goes into the collapsed "Earlier updates" list.
-    const CURRENT_RELEASE_ITEMS = 2;
+    const CURRENT_RELEASE_ITEMS = 3;
     const newItems = latestItems.slice(0, CURRENT_RELEASE_ITEMS);
     const earlier = latestItems.slice(CURRENT_RELEASE_ITEMS).concat(oldNew, prevItems, (lang === 'ar' || lang === 'en') ? olderItems : []);
 

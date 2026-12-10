@@ -1,12 +1,14 @@
 {
-  "latest_version": "1.1.48",
+  "latest_version": "1.1.49",
   "release_notes_ar": [
-    "إغلاق إشعار الأذان بزر X يوقف الأذان فوراً.",
-    "نافذة أيقونة الإضافة تعرض شريط «الأذان يُرفع الآن» مع زر إيقاف."
+    "تصميم جديد واحترافي للوحة الإعدادات.",
+    "نوافذ تأكيد مصوّرة وأوضح مع دعم لوحة المفاتيح وقارئ الشاشة.",
+    "إصلاح تكرار مقطع A-B ليعود إلى A بدقة."
   ],
   "release_notes_en": [
-    "Closing the Azan notification with X now stops the Azan right away.",
-    "The toolbar popup shows an “Azan playing” banner with a Stop button."
+    "Redesigned, more professional Settings panel.",
+    "Clearer, illustrated dialogs with keyboard and screen-reader support.",
+    "A-B repeat now loops back to A exactly at B."
   ],
   "download_url": "https://github.com/moaz-shaker/Athar_Tab"
 }

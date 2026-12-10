@@ -7005,3 +7005,305 @@ body.footer-frameless .bottom-bar { background: none; border-color: transparent;
 [data-theme-mode="light"] .rp-chip { border-color: rgba(107,79,8,.3); }
 [data-theme-mode="light"] .rp-chip.on, [data-theme-mode="light"] .ab-mini.on { color: #6b4f08; border-color: #a07a10; }
 .quran-actions .rp-wrap { align-items: center; }
+
+/* =========================================
+   HeroUI-style Settings layer (v1.1.49)
+   Plain-CSS take on HeroUI: soft surfaces, filled inputs, pill segments, focus rings.
+   ========================================= */
+.settings-panel {
+  --hui-surface-1: rgba(255, 255, 255, 0.035);
+  --hui-surface-2: rgba(255, 255, 255, 0.07);
+  --hui-surface-3: rgba(255, 255, 255, 0.11);
+  --hui-border: rgba(255, 255, 255, 0.08);
+  --hui-focus: 0 0 0 2px var(--color-bg-primary), 0 0 0 4px var(--color-accent);
+  --hui-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px -12px rgba(0, 0, 0, 0.45);
+  --hui-radius: 14px;
+  --hui-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 24px 80px -20px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Header */
+.settings-panel .panel-header { background: transparent; border-bottom-color: var(--hui-border); }
+.settings-panel .panel-title { font-family: var(--font-arabic-ui); font-weight: 700; font-size: 1.15rem; letter-spacing: 0.01em; }
+.settings-panel .panel-title svg {
+  box-sizing: content-box; padding: 8px; border-radius: 12px;
+  background: rgba(212, 175, 55, 0.12); box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.25);
+}
+.settings-panel .btn-panel-close {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: var(--hui-surface-1); border: 1px solid var(--hui-border);
+  transition: background 0.2s var(--hui-ease), transform 0.2s var(--hui-ease);
+}
+.settings-panel .btn-panel-close:hover { background: var(--hui-surface-3); }
+.settings-panel .btn-panel-close:active { transform: scale(0.94); }
+.settings-panel .btn-panel-close:focus-visible { outline: none; box-shadow: var(--hui-focus); }
+
+/* Group cards */
+.settings-content .settings-group {
+  background: var(--hui-surface-1);
+  border: 1px solid var(--hui-border);
+  border-radius: 18px;
+  box-shadow: var(--hui-shadow);
+}
+.settings-content .settings-group-title { font-family: var(--font-arabic-ui); font-weight: 700; font-size: 0.95rem; border-bottom: none; padding-bottom: 4px; }
+.settings-content .settings-item { border-top-color: var(--hui-border); }
+.settings-content .settings-label { color: var(--color-text-primary); font-size: 0.88rem; }
+
+/* Sub-sections */
+.settings-sub { background: var(--hui-surface-1); border: 1px solid var(--hui-border); border-radius: var(--hui-radius); }
+.settings-sub-title { text-transform: none; letter-spacing: 0.02em; font-weight: 700; }
+
+/* Filled inputs: select + search */
+.settings-select,
+.settings-search-input {
+  background-color: var(--hui-surface-2);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  color: var(--color-text-primary);
+  min-height: 44px;
+  transition: background-color 0.2s var(--hui-ease), border-color 0.2s var(--hui-ease), box-shadow 0.2s var(--hui-ease);
+}
+.settings-select:hover,
+.settings-search-input:hover { background-color: var(--hui-surface-3); }
+.settings-select:focus,
+.settings-select:focus-visible,
+.settings-search-input:focus,
+.settings-search-input:focus-visible {
+  outline: none;
+  border-color: var(--color-accent);
+  background-color: var(--hui-surface-2);
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.16);
+}
+.settings-select option { background: var(--color-bg-secondary); color: var(--color-text-primary); }
+
+/* Section nav chips */
+.settings-nav button {
+  min-height: 36px; border-radius: 999px;
+  background: var(--hui-surface-1); border: 1px solid var(--hui-border);
+  transition: background 0.2s var(--hui-ease), color 0.2s var(--hui-ease), transform 0.2s var(--hui-ease);
+}
+.settings-nav button:hover { background: var(--hui-surface-3); }
+.settings-nav button:active { transform: scale(0.96); }
+.settings-nav button[aria-current="true"] {
+  background: var(--color-accent); border-color: var(--color-accent);
+  color: #1a1404; font-weight: 700;
+  box-shadow: 0 4px 14px -4px rgba(212, 175, 55, 0.55);
+}
+.settings-nav button:focus-visible { outline: none; box-shadow: var(--hui-focus); }
+
+/* Segmented control (HeroUI Tabs, variant "solid") */
+.settings-toggle-group {
+  gap: 4px; padding: 4px;
+  background: var(--hui-surface-2);
+  border: none; border-radius: 12px;
+}
+.settings-toggle {
+  flex: 1 1 auto;
+  min-height: 36px;
+  border: none !important;
+  border-radius: 9px;
+  font-weight: 600;
+  transition: background 0.2s var(--hui-ease), color 0.2s var(--hui-ease), box-shadow 0.2s var(--hui-ease);
+}
+.settings-toggle:hover:not(.active) { background: var(--hui-surface-2); color: var(--color-text-primary); }
+.settings-toggle.active {
+  background: var(--color-bg-tertiary);
+  color: var(--color-accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(212, 175, 55, 0.35);
+}
+.settings-toggle:focus-visible { outline: none; box-shadow: var(--hui-focus); }
+
+/* Switch (geometry unchanged so the per-direction knob offsets still apply) */
+.switch-slider {
+  background: var(--hui-surface-3);
+  border-color: transparent;
+  transition: background 0.25s var(--hui-ease);
+}
+.switch-slider::before {
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s var(--hui-ease), width 0.2s var(--hui-ease);
+}
+.switch input:checked + .switch-slider { background: var(--color-accent); border-color: var(--color-accent); }
+.switch input:checked + .switch-slider::before { background: #ffffff; }
+.switch input:focus-visible + .switch-slider { outline: none; box-shadow: var(--hui-focus); }
+
+/* Slider */
+.settings-range { height: 8px; background: var(--hui-surface-3); }
+.settings-range::-webkit-slider-thumb {
+  width: 20px; height: 20px;
+  background: #ffffff;
+  border: 3px solid var(--color-accent);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.settings-range:focus-visible { outline: none; }
+.settings-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.3); }
+.range-val {
+  padding: 2px 8px; border-radius: 8px;
+  background: var(--hui-surface-2); font-variant-numeric: tabular-nums; font-weight: 600;
+}
+
+/* Buttons (HeroUI variant "flat", primary) */
+.btn-settings-action {
+  min-height: 40px; border-radius: 12px;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid transparent;
+  color: var(--color-accent);
+  font-weight: 600;
+  transition: background 0.2s var(--hui-ease), transform 0.15s var(--hui-ease);
+}
+.btn-settings-action:hover { background: rgba(212, 175, 55, 0.24); }
+.btn-settings-action:active { transform: scale(0.97); }
+.btn-settings-action:focus-visible { outline: none; box-shadow: var(--hui-focus); }
+
+/* Light theme */
+[data-theme-mode="light"] .settings-panel {
+  --hui-surface-1: rgba(15, 23, 42, 0.03);
+  --hui-surface-2: rgba(15, 23, 42, 0.06);
+  --hui-surface-3: rgba(15, 23, 42, 0.1);
+  --hui-border: rgba(15, 23, 42, 0.09);
+  --hui-focus: 0 0 0 2px #ffffff, 0 0 0 4px #a07a10;
+  --hui-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px -14px rgba(15, 23, 42, 0.2);
+  box-shadow: 0 24px 80px -24px rgba(15, 23, 42, 0.35);
+}
+[data-theme-mode="light"] .settings-content .settings-group { background: rgba(255, 255, 255, 0.72); }
+[data-theme-mode="light"] .settings-toggle.active { background: #ffffff; color: #6b4f08; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.15), inset 0 0 0 1px rgba(160, 122, 16, 0.35); }
+[data-theme-mode="light"] .settings-nav button[aria-current="true"] { background: #a07a10; border-color: #a07a10; color: #ffffff; }
+[data-theme-mode="light"] .btn-settings-action { background: rgba(160, 122, 16, 0.12); color: #6b4f08; }
+[data-theme-mode="light"] .btn-settings-action:hover { background: rgba(160, 122, 16, 0.2); }
+[data-theme-mode="light"] .switch-slider { background: rgba(15, 23, 42, 0.18); border-color: transparent; }
+[data-theme-mode="light"] .switch input:checked + .switch-slider { background: #a07a10; border-color: #a07a10; }
+[data-theme-mode="light"] .settings-range::-webkit-slider-thumb { border-color: #a07a10; }
+[data-theme-mode="light"] .settings-select option { background: #ffffff; color: #1e293b; }
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-panel *, .settings-panel *::before { transition-duration: 0.01ms !important; }
+}
+
+/* ==========================================================================
+   Hero polish + responsiveness (v1.1.49)
+   ========================================================================== */
+/* Fixed-width digits so the clock does not jitter every second */
+.clock-display,
+.clock-seconds {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keyboard focus for elements that have no component-level ring */
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Lighter glass blur on small screens: backdrop-filter is costly to repaint */
+@media (max-width: 768px) {
+  .quran-card,
+  .settings-panel {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}
+
+/* ===== HeroUI-style Dialogs layer (v1.1.49) ===== */
+.custom-modal-backdrop {
+  background: rgba(5, 8, 15, 0.78);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+.custom-modal-card {
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 24px 60px -12px rgba(0, 0, 0, 0.6), 0 8px 20px -8px rgba(0, 0, 0, 0.4);
+}
+.custom-modal-header { gap: 12px; padding-block: 18px; }
+.custom-modal-title { gap: 12px; font-weight: 700; line-height: 1.4; }
+/* Illustrated badge: the header icon sits in a tinted tile with a soft halo ring */
+.custom-modal-title svg {
+  box-sizing: content-box;
+  flex-shrink: 0;
+  padding: 11px;
+  border-radius: 12px;
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 6%, transparent);
+}
+.btn-modal-close,
+.fd-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 999px;
+  line-height: 1;
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.btn-modal-close:focus-visible,
+.fd-x:focus-visible,
+.btn-save-modal-action:focus-visible,
+.fd-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.16);
+}
+.btn-save-modal-action {
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px -6px rgba(212, 175, 55, 0.45);
+}
+.btn-save-modal-action:active { transform: translateY(1px); }
+
+/* Floating (confirm / network) dialog: illustrated icon with concentric halos */
+.fd-icon {
+  position: relative;
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--fd-accent) 8%, transparent),
+    0 0 0 12px color-mix(in srgb, var(--fd-accent) 4%, transparent);
+}
+.fd-btn { min-height: 44px; border-radius: 12px; font-weight: 600; }
+.fd-btn-primary {
+  background: var(--color-accent);
+  color: #0b0f19;
+  box-shadow: 0 6px 18px -6px rgba(212, 175, 55, 0.45);
+}
+.fd-btn-primary:hover { background: var(--color-accent-hover); }
+@media (prefers-reduced-motion: no-preference) {
+  .fd-icon::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    border: 2px solid var(--fd-accent);
+    opacity: 0;
+    animation: fdRipple 2.4s ease-out 0.4s infinite;
+    pointer-events: none;
+  }
+  @keyframes fdRipple {
+    0% { transform: scale(1); opacity: 0.45; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+}
+
+/* Light theme */
+[data-theme-mode="light"] .custom-modal-backdrop { background: rgba(15, 23, 42, 0.45); }
+[data-theme-mode="light"] .custom-modal-card {
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08), 0 24px 60px -12px rgba(15, 23, 42, 0.28);
+}
+[data-theme-mode="light"] .custom-modal-title svg {
+  color: #6b4f08;
+  background: rgba(160, 122, 16, 0.12);
+  border-color: rgba(160, 122, 16, 0.3);
+  box-shadow: 0 0 0 4px rgba(160, 122, 16, 0.06);
+}
+[data-theme-mode="light"] .btn-modal-close:focus-visible,
+[data-theme-mode="light"] .fd-x:focus-visible,
+[data-theme-mode="light"] .btn-save-modal-action:focus-visible,
+[data-theme-mode="light"] .fd-btn:focus-visible {
+  outline-color: #a07a10;
+  box-shadow: 0 0 0 4px rgba(160, 122, 16, 0.18);
+}

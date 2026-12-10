@@ -1810,13 +1810,13 @@
 
   <!-- ========== ADD CUSTOM ZIKR MODAL ========== -->
   <div class="custom-modal-backdrop" id="custom-zikr-modal" style="display:none;">
-    <div class="custom-modal-card">
+    <div class="custom-modal-card" role="dialog" aria-modal="true" aria-labelledby="custom-zikr-modal-heading">
       <div class="custom-modal-header">
-        <h3 class="custom-modal-title">
+        <h3 class="custom-modal-title" id="custom-zikr-modal-heading">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           إضافة ذكر أو دعاء مخصص
         </h3>
-        <button class="btn-modal-close" id="btn-close-custom-modal">&times;</button>
+        <button class="btn-modal-close" id="btn-close-custom-modal" aria-label="إغلاق">&times;</button>
       </div>
       <div class="custom-modal-body">
         <div class="modal-form-group">
@@ -1852,7 +1852,7 @@
           <h3 class="wn-title" id="whats-new-modal-title">ما الجديد في أثر تاب</h3>
           <p class="wn-sub" id="wn-sub"></p>
         </div>
-        <span class="wn-version" id="wn-version">v1.1.48</span>
+        <span class="wn-version" id="wn-version">v1.1.49</span>
       </div>
       <div class="custom-modal-body whats-new-body" id="whats-new-body"></div>
       <div class="wn-footer" id="wn-footer" aria-live="polite"></div>
@@ -1860,13 +1860,13 @@
   </div>
 
   <div class="custom-modal-backdrop" id="quick-link-modal" style="display:none;">
-    <div class="custom-modal-card">
+    <div class="custom-modal-card" role="dialog" aria-modal="true" aria-labelledby="quick-link-modal-heading">
       <div class="custom-modal-header">
-        <h3 class="custom-modal-title">
+        <h3 class="custom-modal-title" id="quick-link-modal-heading">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
           إضافة رابط سريع جديد
         </h3>
-        <button class="btn-modal-close" id="btn-close-quick-link">&times;</button>
+        <button class="btn-modal-close" id="btn-close-quick-link" aria-label="إغلاق">&times;</button>
       </div>
       <div class="custom-modal-body">
         <div class="custom-modal-field">
