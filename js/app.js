@@ -5703,7 +5703,7 @@ class AtharApp {
 
   /** Version straight from the manifest so UI text can never go stale. */
   getAppVersion() {
-    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.50'; }
+    try { return chrome.runtime.getManifest().version; } catch (_) { return '1.1.51'; }
   }
 
   /** Red dot on the What's New button when an update exists. */
@@ -5871,6 +5871,7 @@ class AtharApp {
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     const latestItems = (lang === 'ar') ? [
+      { icon: '🎛️', title: 'إعدادات الشريط العلوي والسفلي أوضح', desc: 'مفاتيح أزرار الشريط العلوي والسفلي صارت في قائمة مجمّعة أنيقة، وأُزيل الخط الجانبي الذي كان يغطي أسماءها.' },
       { icon: '✨', title: 'أيقونات مصوّرة بنمط موحّد', desc: 'أيقونات «ما الجديد» ونوافذ التأكيد وشريط الأذان صارت رسومات احترافية بنمط واحد متناسق بدل الرموز التعبيرية.' },
       { icon: '🎛️', title: 'زر التأكيد واضح في الوضع الفاتح', desc: 'أُصلح زر التأكيد الرئيسي في النوافذ ليظهر بلون واضح ونص مقروء في الوضع الفاتح.' },
       { icon: '🔕', title: 'زر إيقاف الأذان بأيقونة', desc: 'زر «إيقاف» في نافذة الإضافة أثناء الأذان صار بأيقونة واضحة وحجم أنسب للضغط.' },
@@ -5923,6 +5924,7 @@ class AtharApp {
       { icon: '🕋', title: 'مواقيت صحيحة لأي منطقة زمنية', desc: 'العدّاد والتنبيهات وأيقونة المتصفح تحسب الآن بتوقيت المدينة التي اخترتها حتى لو كانت خارج منطقتك الزمنية.' },
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
+      { icon: '🎛️', title: 'Clearer Top bar and Bottom bar settings', desc: 'The per-button switches of the Top bar and Bottom bar now sit in a neat grouped list, and the side line that covered their labels is gone.' },
       { icon: '✨', title: 'Illustrated icons in one style', desc: 'What’s New, dialogs and the Azan banner now use professional illustrated icons in one consistent style instead of emoji.' },
       { icon: '🎛️', title: 'Readable dialog button in light theme', desc: 'Fixed the main dialog button so it shows a clear color and readable text in the light theme.' },
       { icon: '🔕', title: 'Azan Stop button with an icon', desc: 'The popup’s Stop button during the Azan now has a clear icon and a larger tap area.' },
@@ -5978,7 +5980,7 @@ class AtharApp {
     ];
     // Only this release's entries (the first CURRENT_RELEASE_ITEMS of latestItems) carry the "New" badge;
     // everything from older releases goes into the collapsed "Earlier updates" list.
-    const CURRENT_RELEASE_ITEMS = 3;
+    const CURRENT_RELEASE_ITEMS = 1;
     const newItems = latestItems.slice(0, CURRENT_RELEASE_ITEMS);
     const earlier = latestItems.slice(CURRENT_RELEASE_ITEMS).concat(oldNew, prevItems, (lang === 'ar' || lang === 'en') ? olderItems : []);
 

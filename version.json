@@ -1,14 +1,14 @@
 {
-  "latest_version": "1.1.50",
+  "latest_version": "1.1.51",
   "release_notes_ar": [
-    "أيقونات مصوّرة احترافية بنمط موحّد في «ما الجديد» والنوافذ وشريط الأذان.",
-    "إصلاح زر التأكيد في الوضع الفاتح.",
-    "زر إيقاف الأذان صار بأيقونة واضحة."
+    "تصميم أوضح لإعدادات الشريط العلوي والسفلي في قائمة مجمّعة.",
+    "إزالة الخط الجانبي الذي كان يغطي أسماء أزرار الشريط.",
+    "تباعد ومساحات ضغط أنسب لمفاتيح أزرار الشريط."
   ],
   "release_notes_en": [
-    "Professional illustrated icons in one style across What’s New, dialogs and the Azan banner.",
-    "Fixed the dialog button in the light theme.",
-    "The Azan Stop button now has a clear icon."
+    "Cleaner Top bar and Bottom bar settings in a grouped list.",
+    "Removed the side line that covered the bar button labels.",
+    "Better spacing and larger tap areas for the bar button switches."
   ],
   "download_url": "https://github.com/moaz-shaker/Athar_Tab"
 }
