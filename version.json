@@ -1,14 +1,18 @@
 {
-  "latest_version": "1.1.51",
+  "latest_version": "1.1.52",
   "release_notes_ar": [
-    "تصميم أوضح لإعدادات الشريط العلوي والسفلي في قائمة مجمّعة.",
-    "إزالة الخط الجانبي الذي كان يغطي أسماء أزرار الشريط.",
-    "تباعد ومساحات ضغط أنسب لمفاتيح أزرار الشريط."
+    "قراءة السورة آيتين آيتين بنمط المصحف، ورقم الآية بين الآيتين.",
+    "خط أوضح لنص التفسير، مع تمييز آيات القرآن المقتبسة بخط المصحف ولون مختلف في كل التفاسير.",
+    "عرض حالة الطقس في النافذة المنبثقة لشريط الأدوات.",
+    "أيقونة جديدة لإشعار الأذان وزر «إيقاف الأذان» بكل اللغات.",
+    "أيقونات أوضح لإشعارات تغيير الخلفية والوضع الفاتح والداكن والحفظ والتثبيت."
   ],
   "release_notes_en": [
-    "Cleaner Top bar and Bottom bar settings in a grouped list.",
-    "Removed the side line that covered the bar button labels.",
-    "Better spacing and larger tap areas for the bar button switches."
+    "Surah reading in Mushaf-style pairs of two ayahs, with the ayah number between them.",
+    "A clearer tafseer font, with quoted Quran verses shown in the Mushaf font and a distinct colour in every tafseer.",
+    "Current weather in the toolbar popup.",
+    "A new azan notification icon and a \"Stop Azan\" button in every language.",
+    "Clearer icons for the wallpaper, light/dark, save and pin notices."
   ],
   "download_url": "https://github.com/moaz-shaker/Athar_Tab"
 }
