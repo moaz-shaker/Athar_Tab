@@ -5306,10 +5306,15 @@ class AtharApp {
     const tempSymbol = unit === 'f' ? '°F' : '°C';
 
     if (tempEl) tempEl.textContent = `${tempVal}${tempSymbol}`;
-    if (cityEl) cityEl.textContent = `${data.cityName || ''} • ${data.conditionText || ''}`;
+    if (cityEl) cityEl.textContent = [data.cityName, data.conditionText].filter(Boolean).join(' • ');
 
-    if (iconEl && data.conditionIcon) {
-      if (/^(https:|\/\/)/i.test(String(data.conditionIcon || ''))) iconEl.src = data.conditionIcon;
+    if (iconEl) {
+      // Open-Meteo sends no icon URL, so draw our own SVG; an <img> needs xmlns and a concrete colour.
+      iconEl.src = /^(https:|\/\/)/i.test(data.conditionIcon || '')
+        ? data.conditionIcon
+        : 'data:image/svg+xml,' + encodeURIComponent(WeatherModule.iconSvg(data.conditionCode, data.isDay)
+          .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" ')
+          .replaceAll('currentColor', getComputedStyle(iconEl).color));
       iconEl.style.display = 'block';
     }
 

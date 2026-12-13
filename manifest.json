@@ -39,6 +39,6 @@
     "default_popup": "popup.html"
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https://api.alquran.cloud https://api.aladhan.com https://cdn.aladhan.com https://cdn.islamic.network https://cdn.jsdelivr.net https://raw.githubusercontent.com https://qul.tarteel.ai https://pixabay.com https://*.pixabay.com https://everyayah.com https://*.everyayah.com https://api.weatherapi.com https://www.mp3quran.net;"
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https://api.alquran.cloud https://api.aladhan.com https://cdn.aladhan.com https://cdn.islamic.network https://cdn.jsdelivr.net https://raw.githubusercontent.com https://qul.tarteel.ai https://pixabay.com https://*.pixabay.com https://everyayah.com https://*.everyayah.com https://api.weatherapi.com https://api.open-meteo.com https://www.mp3quran.net;"
   }
 }

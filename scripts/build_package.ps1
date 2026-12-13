@@ -29,7 +29,7 @@ if ($proxyBase) {
     $stub = "export const API_PROXY_BASE = '$proxyBase';`n"
     [System.IO.File]::WriteAllText((Join-Path $buildDir 'js/secrets.local.js'), $stub, (New-Object System.Text.UTF8Encoding $false))
 } else {
-    Write-Warning 'No API_PROXY_BASE set: the package has no API keys, so weather and Pixabay backgrounds will not work (see proxy/README.md).'
+    Write-Warning 'No API_PROXY_BASE set: the package has no API keys, so Pixabay backgrounds will not work (weather falls back to Open-Meteo) (see proxy/README.md).'
 }
 
 $version = (Get-Content (Join-Path $scriptDir 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json).version

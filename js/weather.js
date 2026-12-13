@@ -4,6 +4,7 @@
  */
 
 import { getApiConfig } from './apiConfig.js';
+import { openMeteoUrl, normalizeOpenMeteo } from './openMeteo.js';
 
 const WEATHER_BASE_URL = 'https://api.weatherapi.com/v1/forecast.json';
 const CACHE_KEY = 'athar_weather_cache';
@@ -33,7 +34,7 @@ class WeatherModule {
 
     try {
       const coords = await this.getUserCoordinates();
-      const data = await this.fetchWeather(coords.latitude, coords.longitude, lang);
+      const data = await this.fetchWeather(coords.latitude, coords.longitude, lang, coords.city || coords.name);
       if (data) {
         data.lang = lang;
         this.currentData = data;
@@ -84,10 +85,25 @@ class WeatherModule {
     });
   }
 
-  async fetchWeather(lat, lon, lang = 'ar') {
-    const q = `${lat},${lon}`;
+  // Release builds ship no key, so Open-Meteo is the normal source there.
+  async fetchWeather(lat, lon, lang = 'ar', cityName = '') {
     const cfg = await getApiConfig();
-    if (!cfg.proxyBase && !cfg.weatherKey) throw new Error('Weather API not configured');
+    if (cfg.proxyBase || cfg.weatherKey) {
+      try {
+        return await this.fetchWeatherApi(cfg, lat, lon, lang);
+      } catch (error) {
+        console.warn('[WeatherModule] WeatherAPI failed, using Open-Meteo:', error.message);
+      }
+    }
+    const response = await fetch(openMeteoUrl(lat, lon));
+    if (!response.ok) {
+      throw new Error(`Open-Meteo HTTP error: ${response.status}`);
+    }
+    return normalizeOpenMeteo(await response.json(), lang, cityName || '');
+  }
+
+  async fetchWeatherApi(cfg, lat, lon, lang) {
+    const q = `${lat},${lon}`;
     const base = cfg.proxyBase ? cfg.proxyBase + '/weather' : WEATHER_BASE_URL;
     const keyParam = cfg.proxyBase ? '' : 'key=' + cfg.weatherKey + '&';
     const url = `${base}?${keyParam}q=${encodeURIComponent(q)}&lang=${lang}&days=2&aqi=no&alerts=no`;
