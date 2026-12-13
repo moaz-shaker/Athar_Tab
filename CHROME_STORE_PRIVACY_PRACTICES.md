@@ -23,7 +23,7 @@ Athar Tab provides an Islamic new tab dashboard that offers users inspirational 
 **Field:** `storage justification` (0 / 1,000 chars)
 
 ```text
-Used strictly via chrome.storage.local to save user preferences locally on their device, such as selected Quran reciter, translation language, UI language, prayer calculation method, custom Azkar, bookmarked verses, and interface settings (such as dark/light mode and clock format). No user data is ever sent to any external server.
+Used strictly via chrome.storage.local to save user preferences locally on their device, such as selected Quran reciter, translation language, UI language, prayer calculation method, custom Azkar, bookmarked verses, and interface settings (such as dark/light mode and clock format). These are stored on the device. Only what is needed to fetch prayer times and weather (location coordinates, calculation settings, language) is sent to those services.
 ```
 
 ---
@@ -32,7 +32,7 @@ Used strictly via chrome.storage.local to save user preferences locally on their
 **Field:** `geolocation justification` (0 / 1,000 chars)
 
 ```text
-Used solely when the user clicks 'Auto-Detect Location' or grants permission on first launch to determine their geographical coordinates (latitude and longitude). These coordinates are required strictly on-device to calculate precise local Islamic prayer times (Fajr, Dhuhr, Asr, Maghrib, Isha) and fetch local weather conditions. Location coordinates are stored locally on the user's device and are never shared, sold, or transmitted to any third-party or developer server.
+Used solely when the user clicks 'Auto-Detect Location' or grants permission on first launch to determine their geographical coordinates (latitude and longitude). These coordinates are required to get local Islamic prayer times (Fajr, Dhuhr, Asr, Maghrib, Isha) and local weather conditions. They are stored on the user's device and sent to Aladhan (prayer times) and to WeatherAPI or Open-Meteo (weather). Some builds route the WeatherAPI request through a proxy server operated by the developer. Coordinates are never sold or used for tracking.
 ```
 
 ---
@@ -95,7 +95,7 @@ Used only when the user explicitly clicks the 'Copy Verse' or 'Copy Link' button
 **Field:** `Host permission justification`
 
 ```text
-Not applicable since v1.1.6: the extension declares NO host_permissions. All requests go to public CORS-enabled APIs/CDNs (Quran text and tafseer, prayer times, weather, recitation audio, background images) and send no user identifiers, telemetry, or personal data.
+Not applicable since v1.1.6: the extension declares NO host_permissions. All requests go to public CORS-enabled APIs/CDNs (Quran text and tafseer, prayer times, weather, recitation audio, background images) and send no user identifiers or telemetry. Location coordinates are sent to the prayer-time and weather services.
 ```
 
 ---
@@ -123,7 +123,7 @@ Not applicable since v1.1.6: the extension declares NO host_permissions. All req
 > 2. ضع علامة صح أمام: **The data is not used for purposes unrelated to the core function**.
 > 3. في صندوق التبرير اكتب:
 > ```text
-> Location is used strictly on-device to calculate local prayer times and retrieve local weather. It is never transmitted to any server or used for tracking.
+> Location is used only to get local prayer times and weather. Coordinates are sent to Aladhan (prayer times) and to WeatherAPI or Open-Meteo (weather), in some builds through the developer's proxy. They are never sold or used for tracking.
 > ```
 
 ---

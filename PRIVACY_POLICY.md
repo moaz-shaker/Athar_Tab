@@ -1,6 +1,6 @@
 # Privacy Policy for Athar Tab (أثر تاب)
 
-**Last Updated:** November 2026
+**Last Updated:** December 2026
 
 Athar Tab ("we", "our", or "the extension") is a free, privacy-first Islamic new tab extension dedicated to providing daily Quranic verses, prayer times, Azkar, and productivity tools. We respect your privacy and are committed to protecting it.
 
@@ -8,12 +8,12 @@ Athar Tab ("we", "our", or "the extension") is a free, privacy-first Islamic new
 
 ## 1. Information Collection and Use
 
-Athar Tab does **not** collect, sell, or transmit any personally identifiable information (PII) to our own or third-party tracking servers. All core features run entirely locally inside your browser.
+Athar Tab does **not** collect, sell, or transmit any personally identifiable information (PII) to our own or third-party tracking servers. Your settings stay in your browser; some features call the third-party services listed in section 3.
 
 ### A. Geolocation Data
-- **How it is used:** Only when you explicitly permit or click "Auto-Detect Location", your device's geographical coordinates (latitude and longitude) are accessed via the browser's standard Geolocation API.
-- **Purpose:** Used strictly on-device to calculate astronomical prayer times (Fajr, Dhuhr, Asr, Maghrib, Isha) and fetch local weather conditions.
-- **Storage:** Stored locally in your browser via `chrome.storage.local`. Coordinates are never transmitted to our servers or sold to any third parties.
+- **How it is used:** Your device's geographical coordinates (latitude and longitude) are accessed via the browser's standard Geolocation API, subject to the browser's location permission.
+- **Purpose:** Used to get prayer times (Fajr, Dhuhr, Asr, Maghrib, Isha) and local weather conditions. To do this, the coordinates are sent to Aladhan (prayer times) and to WeatherAPI or Open-Meteo (weather). Some builds route the WeatherAPI request through a proxy server operated by the developer.
+- **Storage:** Stored locally in your browser via `chrome.storage.local`. Coordinates are never sold.
 
 ### B. User Preferences and Settings
 - All your settings (selected reciter, translation language, prayer calculation method, custom Azkar, bookmarked verses, and theme preferences) are stored strictly on your local machine using Chrome's local storage API (`chrome.storage.local`).
@@ -42,10 +42,11 @@ Athar Tab communicates with vetted, public APIs solely to deliver Quranic conten
 - **Aladhan API & Islamic Network**: For prayer calculation schedules, Hijri dates, and audio streams.
 - **Al-Quran Cloud, EveryAyah & MP3Quran**: For Quranic text, translations, audio recitations and ayah timings.
 - **Tarteel / QUL**: For verse commentary (Tafseer) and word meanings.
-- **WeatherAPI**: For local temperature and weather status.
+- **WeatherAPI**: For local temperature and weather status. Receives your coordinates.
+- **[Open-Meteo](https://open-meteo.com/)**: Backup weather source, used when WeatherAPI is unavailable. Receives your coordinates.
 - **Pixabay**: For high-definition Islamic architecture and nature backgrounds.
 
-No personal data, user identifiers, or cookies are shared with these services.
+Apart from the coordinates described above, no personal data, user identifiers, or cookies are shared with these services. As with any web request, they can see your IP address.
 
 ---
 
