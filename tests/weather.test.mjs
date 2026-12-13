@@ -21,6 +21,7 @@ test('normalizeOpenMeteo maps to the widget shape', () => {
   assert.equal(data.tempF, 68);
   assert.equal(data.conditionCode, 1183);
   assert.equal(data.cityName, 'Cairo');
+  assert.equal(data.source, 'open-meteo');
   assert.deepEqual(data.forecast.map((f) => f.tempC), [15, 18, 21, 24]);
   assert.equal(normalizeOpenMeteo(sample, 'xx').conditionText, data.conditionText);
 });

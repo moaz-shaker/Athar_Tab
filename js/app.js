@@ -5344,6 +5344,9 @@ class AtharApp {
       popover.classList.add(WeatherModule.themeClass(data.conditionCode, data.isDay));
     }
 
+    const credit = document.getElementById('weather-credit');
+    if (credit) credit.hidden = data.source !== 'open-meteo';
+
     // City date/time and today's range
     const uiLang = SettingsModule.getSetting('uiLanguage') || 'ar';
     const timeFmt = SettingsModule.getSetting('timeFormat') || '12';

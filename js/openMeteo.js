@@ -81,6 +81,7 @@ export function normalizeOpenMeteo(json, lang = 'ar', cityName = '') {
     uv: hourly.uv_index?.[now] ?? 0,
     pressureMb: Math.round(cur.surface_pressure || 0),
     visibilityKm: Math.round((hourly.visibility?.[now] || 0) / 1000),
-    timestamp: Date.now()
+    timestamp: Date.now(),
+    source: 'open-meteo'
   };
 }

@@ -5327,6 +5327,9 @@ body.has-bg-image .background-overlay {
 .wx-more[open] summary::after { transform: rotate(180deg); }
 .wx-more summary:hover { background: rgba(255, 255, 255, 0.12); }
 .wx-more summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.wx-credit { display: block; margin-top: 8px; padding: 4px; font-size: 0.75rem; text-align: center; color: rgba(255, 255, 255, 0.85); }
+.wx-credit[hidden] { display: none; }
+.wx-credit:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .wx-card .weather-popover-grid { margin-top: 8px; }
 .wx-card .popover-stat-card,
 [data-theme-mode="light"] .wx-card .popover-stat-card { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.18); }

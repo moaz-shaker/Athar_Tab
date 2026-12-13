@@ -108,6 +108,7 @@ Athar_Tab/
 - **Quran Audio:** [Islamic Network](https://islamic.network/) & [Quranic Audio](https://quranicaudio.com/)
 - **Quran Translation:** [The Noble Qur'an Encyclopedia](https://quranenc.com/en/home)
 - **Prayer Times API:** [Aladhan API](https://aladhan.com/)
+- **Weather Data:** [Open-Meteo](https://open-meteo.com/) (CC BY 4.0)
 - **Fonts:** [Google Fonts](https://fonts.google.com/) (Amiri & Readex Pro)
 - **Design System Inspiration:** [Chakra-UI](https://chakra-ui.com/)
 - **Icons:** [React Icons](https://react-icons.github.io/react-icons/)
