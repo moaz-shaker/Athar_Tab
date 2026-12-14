@@ -20,6 +20,7 @@ import { STREAM_RECITERS, LIMITED_RECITERS } from './streamReciters.js';
 const TOTAL_VERSES = 6236;
 
 // fawazahmed0/quran-api CDN base
+const SPA5K_TAFSIR_BASE = 'https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir';
 const FAWAZ_CDN_BASE = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1';
 const FAWAZ_RAW_BASE = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1';
 
@@ -681,7 +682,8 @@ export async function fetchVerse(verseNumber, translationKey = currentTranslatio
 
 /**
  * Available tafseer sources. "cloud" sources come from Al-Quran Cloud (one
- * small request per ayah); "fawaz" sources come from the static CDN dataset.
+ * small request per ayah); "fawaz" and "spa5k" sources come from static CDN datasets.
+ * "lang" marks a non-Arabic text, offered only under that UI language.
  */
 export const TAFSEER_SOURCES = [
   { id: 'muyassar', cloud: 'ar.muyassar', ar: 'التفسير الميسر', en: 'Al-Tafsir Al-Muyassar' },
@@ -689,7 +691,8 @@ export const TAFSEER_SOURCES = [
   { id: 'siraj', fawaz: 'ara-sirajtafseer', ar: 'التفسير (معاني الكلمات)', en: 'Tafsir with word meanings' },
   { id: 'waseet', cloud: 'ar.waseet', ar: 'التفسير الوسيط', en: 'Al-Tafsir Al-Waseet' },
   { id: 'qurtubi', cloud: 'ar.qurtubi', ar: 'تفسير القرطبي', en: 'Tafsir Al-Qurtubi' },
-  { id: 'baghawi', cloud: 'ar.baghawi', ar: 'تفسير البغوي', en: 'Tafsir Al-Baghawi' }
+  { id: 'baghawi', cloud: 'ar.baghawi', ar: 'تفسير البغوي', en: 'Tafsir Al-Baghawi' },
+  { id: 'mukhtasar-en', spa5k: 'en-tafsir-al-mukhtasar', lang: 'en', ar: 'المختصر (بالإنجليزية)', en: 'Al-Mukhtasar (English)' }
 ];
 export const DEFAULT_TAFSEER_SOURCE = 'muyassar';
 
@@ -724,6 +727,9 @@ export async function getTafseer(chapterNumber, verseInChapter, sourceId = DEFAU
     if (src.fawaz) {
       const data = await fetchChapter(src.fawaz, chapterNumber, 12000);
       text = data?.chapter?.[verseInChapter - 1]?.text || null;
+    } else if (src.spa5k) {
+      const json = await fetchJsonRetry(SPA5K_TAFSIR_BASE + '/' + src.spa5k + '/' + chapterNumber + '/' + verseInChapter + '.json');
+      text = json?.text || null;
     } else {
       const global = surahAyahToGlobalVerse(chapterNumber, verseInChapter);
       const json = await fetchJsonRetry(ALQURAN_CLOUD_BASE + '/ayah/' + global + '/' + src.cloud);
@@ -734,7 +740,8 @@ export async function getTafseer(chapterNumber, verseInChapter, sourceId = DEFAU
   }
 
   // Cross-source fallback so the drawer is never empty while online.
-  if (!text && src.id !== 'siraj') {
+  // Not for non-Arabic sources: an Arabic text would be the wrong language there.
+  if (!text && !src.lang && src.id !== 'siraj') {
     try {
       const data = await fetchChapter('ara-sirajtafseer', chapterNumber, 12000);
       text = data?.chapter?.[verseInChapter - 1]?.text || null;

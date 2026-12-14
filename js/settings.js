@@ -10,6 +10,7 @@ const DEFAULT_SETTINGS = {
   translation: 'eng-abdelhaleem',
   reciter: 'ar.alafasy',
   tafseerSource: 'muyassar',
+  tafseerSourceEn: 'mukhtasar-en',
   audioRepeat: '1',
   autoPlaySurah: true,
   azanVoice: 'qatami',

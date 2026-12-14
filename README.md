@@ -103,7 +103,7 @@ Athar_Tab/
 ## 🌟 شكر خاص للمشاريع مفتوحة المصدر (Credits to Open Source Projects)
 
 - **Qurani.ai MCP Integration:** [https://qurani.ai/en/docs/mcp](https://qurani.ai/en/docs/mcp)
-- **Quran Text, and Tafseer:** [AlQuran Cloud](https://alquran.cloud/) & [fawazahmed0/quran-api](https://github.com/fawazahmed0/quran-api)
+- **Quran Text, and Tafseer:** [AlQuran Cloud](https://alquran.cloud/) & [fawazahmed0/quran-api](https://github.com/fawazahmed0/quran-api); English tafsir (Al-Mukhtasar) from [spa5k/tafsir_api](https://github.com/spa5k/tafsir_api)
 - **Quranic Universal Library:** [Tarteel QUL](https://qul.tarteel.ai/)
 - **Quran Audio:** [Islamic Network](https://islamic.network/) & [Quranic Audio](https://quranicaudio.com/)
 - **Quran Translation:** [The Noble Qur'an Encyclopedia](https://quranenc.com/en/home)

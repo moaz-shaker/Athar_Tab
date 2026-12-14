@@ -42,6 +42,7 @@ Athar Tab communicates with vetted, public APIs solely to deliver Quranic conten
 - **Aladhan API & Islamic Network**: For prayer calculation schedules, Hijri dates, and audio streams.
 - **Al-Quran Cloud, EveryAyah & MP3Quran**: For Quranic text, translations, audio recitations and ayah timings.
 - **Tarteel / QUL**: For verse commentary (Tafseer) and word meanings.
+- **jsDelivr**: For static Quran and Tafseer text files, including the English Tafseer.
 - **WeatherAPI**: For local temperature and weather status. Receives your coordinates.
 - **[Open-Meteo](https://open-meteo.com/)**: Backup weather source, used when WeatherAPI is unavailable. Receives your coordinates.
 - **Pixabay**: For high-definition Islamic architecture and nature backgrounds.

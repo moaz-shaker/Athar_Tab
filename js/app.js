@@ -2595,19 +2595,28 @@ class AtharApp {
     return tt[key] || UI_TRANSLATIONS.en[key] || UI_TRANSLATIONS.ar[key] || '';
   }
 
+  // The English UI keeps its own choice (default: an English tafsir), so the Arabic one stays untouched.
+  tafseerChoice() {
+    const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
+    const key = lang === 'en' ? 'tafseerSourceEn' : 'tafseerSource';
+    const list = QuranModule.TAFSEER_SOURCES.filter((t) => !t.lang || t.lang === lang);
+    const fallback = lang === 'en' ? 'mukhtasar-en' : QuranModule.DEFAULT_TAFSEER_SOURCE;
+    const src = list.find((t) => t.id === SettingsModule.getSetting(key)) || list.find((t) => t.id === fallback) || list[0];
+    return { lang, key, list, src };
+  }
+
   populateTafseerSources() {
     const sel = document.getElementById('tafseer-source-select');
     if (!sel) return;
-    const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
-    const current = SettingsModule.getSetting('tafseerSource') || QuranModule.DEFAULT_TAFSEER_SOURCE;
+    const { lang, list, src } = this.tafseerChoice();
     sel.innerHTML = '';
-    QuranModule.TAFSEER_SOURCES.forEach((t) => {
+    list.forEach((t) => {
       const opt = document.createElement('option');
       opt.value = t.id;
       opt.textContent = lang === 'ar' ? t.ar : t.en;
       sel.appendChild(opt);
     });
-    sel.value = QuranModule.TAFSEER_SOURCES.some((t) => t.id === current) ? current : QuranModule.DEFAULT_TAFSEER_SOURCE;
+    sel.value = src.id;
     sel.setAttribute('aria-label', this.tafseerText('tafseerSourceLabel'));
     this.updateTafseerBadge();
   }
@@ -2615,9 +2624,7 @@ class AtharApp {
   updateTafseerBadge() {
     const badge = document.querySelector('.tafseer-badge');
     if (!badge) return;
-    const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
-    const id = SettingsModule.getSetting('tafseerSource') || QuranModule.DEFAULT_TAFSEER_SOURCE;
-    const src = QuranModule.TAFSEER_SOURCES.find((t) => t.id === id) || QuranModule.TAFSEER_SOURCES[0];
+    const { lang, src } = this.tafseerChoice();
     badge.textContent = lang === 'ar' ? src.ar : src.en;
   }
 
@@ -2626,9 +2633,8 @@ class AtharApp {
     if (!bodyText || !verse) return;
     const surahNum = verse.surah?.number || 1;
     const ayahNum = verse.numberInSurah || 1;
-    const source = SettingsModule.getSetting('tafseerSource') || QuranModule.DEFAULT_TAFSEER_SOURCE;
+    const { lang, src } = this.tafseerChoice();
     const token = (this._tafseerToken = (this._tafseerToken || 0) + 1);
-    const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
 
     // Reference chip: which verse this tafseer belongs to
     const refEl = document.getElementById('tafseer-ref');
@@ -2644,18 +2650,18 @@ class AtharApp {
     if (!hadContent) bodyText.textContent = this.tafseerText('tafseerLoading');
 
     let taf = null;
-    if (navigator.onLine !== false) taf = await QuranModule.getTafseer(surahNum, ayahNum, source);
+    if (navigator.onLine !== false) taf = await QuranModule.getTafseer(surahNum, ayahNum, src.id);
     if (token !== this._tafseerToken) return; // a newer request superseded this one
     bodyText.classList.remove('is-loading');
-    bodyText.setAttribute('dir', 'rtl'); // tafseer text is always Arabic
-    bodyText.setAttribute('lang', 'ar');
+    bodyText.setAttribute('dir', src.lang ? 'ltr' : 'rtl');
+    bodyText.setAttribute('lang', src.lang || 'ar');
 
     if (taf) {
       // Escape first, then mark Quran quotes so they render in the Mushaf font. Each source marks them differently:
       // «…» jalalayn, ﴿…﴾ / {…} baghawi, "( … )" with inner spaces waseet/qurtubi, leading Uthmani-script ayah in siraj.
       // shortcut: unmarked Quran text (muyassar, parts of qurtubi) stays plain; tight "(…)" asides are left alone.
       const q = '<span class="tafseer-quote">$&</span>';
-      bodyText.innerHTML = escapeHtml(String(taf))
+      bodyText.innerHTML = src.lang ? escapeHtml(String(taf)) : escapeHtml(String(taf))
         .replace(/^[^(]*[ۖ-ۭ][^(]*/, q)
         .replace(/«[^»]+»|﴿[^﴾]+﴾|\{[^}]+\}|\(\s[^()]+?\s\)/g, q);
       bodyText.dataset.loaded = '1';
@@ -6952,7 +6958,7 @@ class AtharApp {
     this.initABPanel();
     document.getElementById('btn-tafseer')?.addEventListener('click', () => this.toggleTafseer());
     document.getElementById('tafseer-source-select')?.addEventListener('change', async (e) => {
-      await SettingsModule.setSetting('tafseerSource', e.target.value);
+      await SettingsModule.setSetting(this.tafseerChoice().key, e.target.value);
       this.loadTafseer();
     });
     document.getElementById('btn-tafseer-close')?.addEventListener('click', () => {
