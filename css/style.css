@@ -6512,6 +6512,9 @@ body.hide-footer .bottom-bar { display: none; }
 .settings-float:hover, .settings-float:focus-visible { opacity: 1; color: var(--color-accent); border-color: var(--color-accent); transform: rotate(30deg); }
 .settings-float:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 body.hide-footer .settings-float { display: flex; }
+body.footer-weather-only .bottom-bar { display: block; position: fixed; z-index: var(--z-topbar); right: 16px; left: auto; bottom: 16px; padding: 0; border: 0; }
+body.footer-weather-only .footer-weather { position: static; }
+body.footer-weather-only .bottom-bar > :not(.footer-weather) { display: none; }
 .settings-float.whats-new-float { left: 68px; }
 .settings-float.whats-new-float:hover, .settings-float.whats-new-float:focus-visible { transform: none; }
 .whats-new-float.has-update { opacity: 1; }

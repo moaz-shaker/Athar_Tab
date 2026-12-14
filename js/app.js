@@ -3934,8 +3934,9 @@ class AtharApp {
   isBarItemOn(group, key) {
     const map = SettingsModule.getSetting('barItems') || {};
     if (typeof map[key] === 'boolean') return map[key];
-    const bar = SettingsModule.getSetting(group === 'header' ? 'showHeader' : 'showFooter') === true;
-    return key === 'ftrWeather' ? bar && SettingsModule.getSetting('showWeather') !== false : bar;
+    // Weather is on by default, even though the bars are off (it then shows on its own, frameless).
+    if (key === 'ftrWeather') return SettingsModule.getSetting('showWeather') !== false;
+    return SettingsModule.getSetting(group === 'header' ? 'showHeader' : 'showFooter') === true;
   }
 
   async setBarItems(group, patch) {
@@ -4001,7 +4002,10 @@ class AtharApp {
         const lbl = box?.closest('.settings-item')?.querySelector('.settings-label');
         if (lbl) lbl.textContent = T(it.label);
       });
-      document.body.classList.toggle('hide-' + group, !any);
+      // A footer holding only the weather counts as hidden (floating settings button stays); the weather floats.
+      const weatherOnly = any && items.every((it, i) => !states[i] || it.key === 'ftrWeather');
+      if (group === 'footer') document.body.classList.toggle('footer-weather-only', weatherOnly);
+      document.body.classList.toggle('hide-' + group, !any || weatherOnly);
       document.body.classList.toggle(group + '-frameless', any && !all);
       const master = document.getElementById('setting-show-' + group);
       if (master) master.checked = any;
