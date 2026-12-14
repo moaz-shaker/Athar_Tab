@@ -12,7 +12,15 @@ const ALLOWED_HOSTS = new Set(['github.com', 'raw.githubusercontent.com', 'chrom
 
 const TEXT = {
   ar: { title: 'تحديث جديد متاح', current: 'الإصدار الحالي', latest: 'الإصدار الجديد', notes: 'ما الجديد', download: 'تحميل التحديث', later: 'لاحقاً', skip: 'تجاهل هذا الإصدار' },
-  en: { title: 'A new version is available', current: 'Current version', latest: 'New version', notes: 'What’s new', download: 'Download update', later: 'Later', skip: 'Skip this version' }
+  en: { title: 'A new version is available', current: 'Current version', latest: 'New version', notes: 'What’s new', download: 'Download update', later: 'Later', skip: 'Skip this version' },
+  fr: { title: 'Nouvelle version disponible', current: 'Version actuelle', latest: 'Nouvelle version', notes: 'Nouveautés', download: 'Télécharger la mise à jour', later: 'Plus tard', skip: 'Ignorer cette version' },
+  tr: { title: 'Yeni bir sürüm mevcut', current: 'Mevcut sürüm', latest: 'Yeni sürüm', notes: 'Yenilikler', download: 'Güncellemeyi indir', later: 'Sonra', skip: 'Bu sürümü atla' },
+  ur: { title: 'نیا ورژن دستیاب ہے', current: 'موجودہ ورژن', latest: 'نیا ورژن', notes: 'نیا کیا ہے', download: 'اپ ڈیٹ ڈاؤن لوڈ کریں', later: 'بعد میں', skip: 'یہ ورژن چھوڑ دیں' },
+  hi: { title: 'नया संस्करण उपलब्ध है', current: 'मौजूदा संस्करण', latest: 'नया संस्करण', notes: 'नया क्या है', download: 'अपडेट डाउनलोड करें', later: 'बाद में', skip: 'यह संस्करण छोड़ें' },
+  id: { title: 'Versi baru tersedia', current: 'Versi saat ini', latest: 'Versi baru', notes: 'Yang baru', download: 'Unduh pembaruan', later: 'Nanti', skip: 'Lewati versi ini' },
+  es: { title: 'Hay una nueva versión', current: 'Versión actual', latest: 'Nueva versión', notes: 'Novedades', download: 'Descargar actualización', later: 'Más tarde', skip: 'Omitir esta versión' },
+  de: { title: 'Neue Version verfügbar', current: 'Aktuelle Version', latest: 'Neue Version', notes: 'Neuigkeiten', download: 'Update herunterladen', later: 'Später', skip: 'Diese Version überspringen' },
+  ru: { title: 'Доступна новая версия', current: 'Текущая версия', latest: 'Новая версия', notes: 'Что нового', download: 'Скачать обновление', later: 'Позже', skip: 'Пропустить эту версию' }
 };
 
 /** Compare dotted numeric versions: 1 if a > b, -1 if a < b, 0 if equal. */
@@ -59,7 +67,8 @@ function showDialog(info, current, lang) {
   card.setAttribute('role', 'dialog');
   card.setAttribute('aria-modal', 'true');
   card.setAttribute('aria-labelledby', 'update-title');
-  card.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const rtl = lang === 'ar' || lang === 'ur';
+  card.dir = rtl ? 'rtl' : 'ltr';
 
   const head = document.createElement('div');
   head.className = 'update-head';
@@ -68,7 +77,7 @@ function showDialog(info, current, lang) {
   h.textContent = t.title;
   const ver = document.createElement('div');
   ver.className = 'update-versions';
-  ver.textContent = `${t.current}: v${current}  →  ${t.latest}: v${info.latest_version}`;
+  ver.textContent = `${t.current}: v${current}  ${rtl ? '←' : '→'}  ${t.latest}: v${info.latest_version}`;
   head.append(h, ver);
 
   const body = document.createElement('div');
@@ -169,7 +178,7 @@ export async function checkForUpdate({ lang = 'ar', current } = {}) {
     const info = await fetchManifest();
     if (!info || compareVersions(info.latest_version, cur) <= 0) return;
     if (state.skipped && compareVersions(info.latest_version, state.skipped) <= 0) return;
-    showDialog(info, cur, lang === 'ar' ? 'ar' : 'en');
+    showDialog(info, cur, lang);
   } catch {
     /* offline or blocked: stay silent */
   }

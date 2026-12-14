@@ -12,7 +12,7 @@ function arUnit(n, one, two, few, many, f) {
 
 const T = {
   ar: {
-    today: 'اليوم', open: 'فتح أثر تاب', azan: 'الأذان يُرفع الآن', stop: 'إيقاف',
+    open: 'فتح أثر تاب', azan: 'الأذان يُرفع الآن', stop: 'إيقاف',
     left: (h, m, name, f, key) => {
       const parts = [];
       if (h) parts.push(arUnit(h, 'ساعة', 'ساعتان', 'ساعات', 'ساعة', f));
@@ -22,13 +22,45 @@ const T = {
     }
   },
   en: {
-    today: 'Today', open: 'Open Athar Tab', azan: 'Azan playing', stop: 'Stop',
+    open: 'Open Athar Tab', azan: 'Azan playing', stop: 'Stop',
     left: (h, m, name, f) => {
       const parts = [];
       if (h) parts.push(f.format(h) + (h === 1 ? ' hour' : ' hours'));
       if (m || !h) parts.push(f.format(m) + ' min');
       return parts.join(' ') + ' left until ' + name;
     }
+  },
+  fr: {
+    open: 'Ouvrir Athar Tab', azan: 'Azan en cours', stop: 'Arrêter',
+    left: (h, m, name, f) => `Encore ${h ? f.format(h) + ' h ' : ''}${f.format(m)} min avant ${name}`
+  },
+  tr: {
+    open: 'Athar Tab’ı aç', azan: 'Ezan okunuyor', stop: 'Durdur',
+    left: (h, m, name, f) => `${name} vaktine ${h ? f.format(h) + ' sa ' : ''}${f.format(m)} dk kaldı`
+  },
+  ur: {
+    open: 'اثر ٹیب کھولیں', azan: 'اذان جاری ہے', stop: 'روکیں',
+    left: (h, m, name, f) => `${name} میں ${h ? f.format(h) + ' گھنٹے ' : ''}${f.format(m)} منٹ باقی`
+  },
+  hi: {
+    open: 'Athar Tab खोलें', azan: 'अज़ान जारी है', stop: 'रोकें',
+    left: (h, m, name, f) => `${name} में ${h ? f.format(h) + ' घंटे ' : ''}${f.format(m)} मिनट बाकी`
+  },
+  id: {
+    open: 'Buka Athar Tab', azan: 'Azan sedang diputar', stop: 'Hentikan',
+    left: (h, m, name, f) => `${h ? f.format(h) + ' jam ' : ''}${f.format(m)} menit lagi menuju ${name}`
+  },
+  es: {
+    open: 'Abrir Athar Tab', azan: 'Sonando el azan', stop: 'Detener',
+    left: (h, m, name, f) => `Faltan ${h ? f.format(h) + ' h ' : ''}${f.format(m)} min para ${name}`
+  },
+  de: {
+    open: 'Athar Tab öffnen', azan: 'Azan läuft', stop: 'Stoppen',
+    left: (h, m, name, f) => `Noch ${h ? f.format(h) + ' Std. ' : ''}${f.format(m)} Min. bis ${name}`
+  },
+  ru: {
+    open: 'Открыть Athar Tab', azan: 'Звучит азан', stop: 'Стоп',
+    left: (h, m, name, f) => `До ${name}: ${h ? f.format(h) + ' ч ' : ''}${f.format(m)} мин`
   }
 };
 
@@ -66,7 +98,7 @@ function tick() {
   const now = Date.now();
   if (now >= snap.nextAt) { load(); return; }
   const mins = Math.max(1, Math.ceil((snap.nextAt - now) / 60000));
-  const t = snap.lang === 'ar' ? T.ar : T.en;
+  const t = T[snap.lang] || T.en;
   const h = Math.floor(mins / 60);
   const m = mins % 60;
   const n = nf();
@@ -78,7 +110,7 @@ function tick() {
 }
 
 function render() {
-  const t = snap.lang === 'ar' ? T.ar : T.en;
+  const t = T[snap.lang] || T.en;
   document.documentElement.dir = snap.rtl ? 'rtl' : 'ltr';
   document.documentElement.lang = snap.lang;
   // Hero photo mood follows the current prayer period (next prayer -> period we are in)
@@ -118,7 +150,7 @@ $('pp-open').addEventListener('click', async () => {
 
 /** Azan banner: background.js sets session.azanPlaying while the offscreen audio runs. */
 function showAzan(a) {
-  const t = snap?.lang === 'ar' || (!snap && navigator.language.startsWith('ar')) ? T.ar : T.en;
+  const t = T[snap?.lang || navigator.language.slice(0, 2)] || T.en;
   $('pp-azan').hidden = !a;
   if (!a) return;
   $('pp-azan-text').textContent = t.azan + (a.prayer ? ' · ' + a.prayer : '');
