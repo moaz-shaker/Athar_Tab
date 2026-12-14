@@ -3,6 +3,7 @@
  * Uses WeatherAPI (https://www.weatherapi.com/)
  */
 
+import { localizedPlace } from './place.js';
 import { getApiConfig } from './apiConfig.js';
 import { openMeteoUrl, normalizeOpenMeteo } from './openMeteo.js';
 
@@ -34,7 +35,7 @@ class WeatherModule {
 
     try {
       const coords = await this.getUserCoordinates();
-      const data = await this.fetchWeather(coords.latitude, coords.longitude, lang, coords.city || coords.name);
+      const data = await this.fetchWeather(coords.latitude, coords.longitude, lang, localizedPlace(coords, lang).city);
       if (data) {
         data.lang = lang;
         this.currentData = data;

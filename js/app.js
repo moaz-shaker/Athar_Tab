@@ -15,6 +15,7 @@
  * - 6 Luxury Geometric Themes & Ambient Glow Customization
  */
 
+import { localizedPlace } from './place.js';
 import SettingsModule, { BG_GRADIENTS, THEMES } from './settings.js';
 import PrayerModule, { PRAYER_NAMES_AR, CALCULATION_METHODS } from './prayer.js';
 import QuranModule from './quran.js';
@@ -2073,9 +2074,63 @@ class AtharApp {
     }
   }
 
+  /** Labels that exist only in Arabic in newtab.html: English for other UI languages, original for Arabic. */
+  localizeLocationSelects(lang) {
+    const isAr = lang === 'ar';
+    const swap = (el, attr, english) => {
+      if (!el) return;
+      const key = 'ar' + attr.replace('-', '');
+      const current = attr === 'text' ? el.textContent : el.getAttribute(attr);
+      if (el.dataset[key] === undefined) el.dataset[key] = current || '';
+      const value = isAr || !english ? el.dataset[key] : english;
+      if (attr === 'text') el.textContent = value; else el.setAttribute(attr, value);
+    };
+
+    const DST = {
+      auto: 'Automatic (follows your device clock)',
+      winter: 'Standard winter time (no shift)',
+      summer: 'Summer time (+1 hour)',
+      plus1: 'Manual +1 hour',
+      minus1: 'Manual -1 hour'
+    };
+    document.querySelectorAll('#setting-dst-mode option').forEach((o) => swap(o, 'text', DST[o.value]));
+
+    const COUNTRIES = { 'السعودية': 'Saudi Arabia', 'فلسطين': 'Palestine', 'الإمارات': 'UAE', 'الكويت': 'Kuwait', 'قطر': 'Qatar', 'الأردن': 'Jordan', 'العراق': 'Iraq', 'المغرب': 'Morocco', 'الجزائر': 'Algeria', 'تونس': 'Tunisia', 'تركيا': 'Turkey', 'مصر': 'Egypt' };
+    document.querySelectorAll('#setting-city-preset option').forEach((o) => {
+      const preset = PrayerModule.CITY_PRESETS[o.value];
+      let english = o.value === 'auto' ? 'Automatic (GPS and network)' : o.value === 'custom' ? 'Custom location' : '';
+      if (preset) english = preset.country === 'مصر' || o.value === 'kuwait' ? preset.nameEn : `${preset.nameEn}, ${COUNTRIES[preset.country]}`;
+      swap(o, 'text', english);
+    });
+    document.querySelectorAll('#setting-city-preset optgroup').forEach((g, i) => swap(g, 'label', ['Egypt', 'Other major cities'][i]));
+
+    const ARIA = {
+      'link-feedback': ['title', 'Send feedback'],
+      'link-rate': ['title', 'Rate the extension'],
+      'btn-whats-new-float': ['title', "What's new", 'aria-label'],
+      'settings-nav': ['aria-label', 'Settings sections'],
+      'prayer-strip': ['aria-label', 'Prayer times'],
+      'quran-footer': ['aria-label', 'Verse'],
+      'repeat-panel': ['aria-label', 'Repeat verse'],
+      'ab-panel': ['aria-label', 'Repeat a section'],
+      'audio-ab-btn': ['title', 'Repeat section A-B (memorization)', 'aria-label']
+    };
+    for (const [id, [attr, english, also]] of Object.entries(ARIA)) {
+      const el = document.getElementById(id);
+      if (el?.hasAttribute(attr)) swap(el, attr, english);
+      if (also && el?.hasAttribute(also)) swap(el, also, english);
+    }
+  }
+
   updateHijriDate(hijriData) {
     const el = document.getElementById('hijri-date-text');
     if (!el) return;
+
+    const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
+    if (lang !== 'ar') {
+      el.textContent = PrayerModule.getHijriDate(lang);
+      return;
+    }
 
     // Never render [object Object]
     if (typeof hijriData === 'string') {
@@ -2445,9 +2500,7 @@ class AtharApp {
       if (uiLang === 'ar') {
         surahNameEl.textContent = verse.surah ? (verse.surah.name || verse.surah.englishName) : '';
       } else {
-        const eng = verse.surah?.englishName || verse.surah?.name || '';
-        const ar = verse.surah?.name || '';
-        surahNameEl.textContent = eng && ar && eng !== ar ? `${eng} (${ar})` : (eng || ar);
+        surahNameEl.textContent = verse.surah?.englishName || verse.surah?.name || '';
       }
     }
     if (verseNumEl) {
@@ -2915,7 +2968,7 @@ class AtharApp {
       if (uiLang === 'ar') {
         surahNameEl.textContent = surahName;
       } else {
-        surahNameEl.textContent = engName && surahName && engName !== surahName ? `${engName} (${surahName})` : engName;
+        surahNameEl.textContent = engName;
       }
     }
 
@@ -3549,7 +3602,7 @@ class AtharApp {
       domain = link.url;
     }
 
-    const firstLetter = (link.title || domain).charAt(0).toUpperCase();
+    const firstLetter = (this.localizedQuickLinkTitle(link) || domain).charAt(0).toUpperCase();
     const fallback = document.createElement('span');
     fallback.className = 'quick-link-icon-fallback';
     fallback.textContent = firstLetter;
@@ -3685,7 +3738,10 @@ class AtharApp {
       const card = document.createElement('div');
       card.className = 'bookmark-item';
 
-      const surahName = item.surah ? (item.surah.name || item.surah.englishName) : '';
+      const surahName = !item.surah ? ''
+        : (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar'
+          ? (item.surah.name || item.surah.englishName)
+          : (QuranModule.getSurah(item.surah.number)?.nameEnglish || item.surah.englishName);
       const ayahNum = item.numberInSurah || item.number;
 
       card.innerHTML = `
@@ -4540,7 +4596,7 @@ class AtharApp {
       const country = regionName(currentCc);
       const name = cityLabel(c);
       await PrayerModule.setCustomLocation({
-        latitude: c[2], longitude: c[3], city: name, country, countryCode: currentCc, timezone: tz
+        latitude: c[2], longitude: c[3], city: name, cityEn: c[0], country, countryCode: currentCc, timezone: tz
       });
       await SettingsModule.updateSettings({
         latitude: c[2], longitude: c[3], locationName: name + ' (' + country + ')', cityPreset: 'custom'
@@ -4573,8 +4629,9 @@ class AtharApp {
     const savedLoc = SettingsModule.getSetting('locationName');
 
     if (storedLoc && storedLoc.city && !storedLoc.isDefault) {
-      locEl.textContent = `${storedLoc.city} (${storedLoc.country || (storedLoc.isEgypt ? 'مصر' : '')})`;
-    } else if (savedLoc && savedLoc !== 'default' && !/مكة|makkah/i.test(savedLoc)) {
+      const place = localizedPlace(storedLoc, lang);
+      locEl.textContent = `${place.city} (${place.country || (storedLoc.isEgypt ? (isAr ? 'مصر' : 'Egypt') : '')})`;
+    } else if (savedLoc && savedLoc !== 'default' && !/مكة|makkah/i.test(savedLoc) && (isAr || !/[\u0600-\u06FF]/.test(savedLoc))) {
       locEl.textContent = savedLoc;
     } else if (storedLoc && storedLoc.isEgypt) {
       locEl.textContent = isAr ? 'القاهرة، مصر' : 'Cairo, Egypt';
@@ -4600,7 +4657,7 @@ class AtharApp {
     if (metaEl) {
       metaEl.textContent = lang === 'ar'
         ? `${place} • ${T('ayahsCount', { n: surah.totalVerses })} • ${surah.nameEnglish}`
-        : `${place} • ${T('ayahsCount', { n: surah.totalVerses })} • ${surah.nameArabic}`;
+        : `${place} • ${T('ayahsCount', { n: surah.totalVerses })}`;
     }
   }
 
@@ -4656,6 +4713,25 @@ class AtharApp {
 
   translateAzkarSource(text, lang) {
     if (lang === 'ar') return text;
+    // Sources with extra notes that the book-name rules below cannot express
+    const NOTES = {
+      'متفق عليه': 'Agreed upon (Bukhari & Muslim)',
+      'مسلم - تمام المئة': 'Muslim - completing the hundred',
+      'آية الكرسي - النسائي': "Ayat al-Kursi - An-Nasa'i",
+      'آية الكرسي - البخاري': 'Ayat al-Kursi - Al-Bukhari',
+      'سورة البقرة - ٢٠١': 'Al-Baqarah 201',
+      'سورة طه - ٢٥-٢٨': 'Ta-Ha 25-28',
+      'سورة الإخلاص - مرة بعد كل صلاة، و٣ مرات بعد الفجر والمغرب': 'Al-Ikhlas - once after each prayer, 3 times after Fajr and Maghrib',
+      'سورة الفلق - مرة بعد كل صلاة، و٣ مرات بعد الفجر والمغرب': 'Al-Falaq - once after each prayer, 3 times after Fajr and Maghrib',
+      'سورة الناس - مرة بعد كل صلاة، و٣ مرات بعد الفجر والمغرب': 'An-Nas - once after each prayer, 3 times after Fajr and Maghrib',
+      'ابن ماجه - بعد سلام الفجر': 'Ibn Majah - after the Fajr prayer',
+      'آخر آيتين من سورة البقرة - متفق عليه': 'Last two verses of Al-Baqarah - agreed upon',
+      'الإخلاص والمعوذتان، تُقرأ ثم يُنفث في الكفين ويُمسح بهما الجسد - البخاري': 'Al-Ikhlas, Al-Falaq and An-Nas: recite, blow into the palms and wipe over the body - Al-Bukhari',
+      'البخاري - عند الاستيقاظ': 'Al-Bukhari - on waking',
+      'الترمذي - عند الاستيقاظ': 'At-Tirmidhi - on waking'
+    };
+    const note = NOTES[text.trim()];
+    if (note) return note;
     const BOOKS = [
       ['أبو داود', 'bookAbuDawud'], ['ابن ماجه', 'bookIbnMajah'], ['حصن المسلم', 'bookHisn'],
       ['الترمذي', 'bookTirmidhi'], ['البخاري', 'bookBukhari'], ['مسلم', 'bookMuslim']
@@ -4747,7 +4823,10 @@ class AtharApp {
       'sp-ayah-prev': { 'aria-label': 'prevAyah' },
       'sp-ayah-next': { 'aria-label': 'nextAyah' },
       'btn-support-toggle': { title: 'support', 'aria-label': 'support' },
-      'btn-settings-bottom': { title: 'settings', 'aria-label': 'settings' }
+      'btn-settings-bottom': { title: 'settings', 'aria-label': 'settings' },
+      'btn-settings-float': { title: 'settings', 'aria-label': 'settings' },
+      'btn-close-custom-modal': { 'aria-label': 'btnClose' },
+      'btn-close-quick-link': { 'aria-label': 'btnClose' }
     };
     Object.entries(ATTR).forEach(([id, attrs]) => {
       const el = document.getElementById(id);
@@ -4794,6 +4873,14 @@ class AtharApp {
     // Re-render pieces that are generated (not static markup) so they pick up the new language
     try { this.loadQuickLinks?.(); } catch {}
     try { this.updateAutoplayUI?.(this.autoPlaySurah !== false); } catch {}
+    try { this.renderRepeatPanel?.(true); } catch {}
+    try { if (this.abRepeat) this.renderABPanel?.(true); } catch {}
+    this.localizeLocationSelects(lang);
+    document.querySelectorAll('.sp-ayah.juz-start').forEach(x => { x.title = T('juzStartTitle', {}, lang); });
+    const tafseerLoading = document.getElementById('tafseer-body-text');
+    if (tafseerLoading && /جارٍ تحميل التفسير|^Loading tafsir/.test(tafseerLoading.textContent.trim())) {
+      tafseerLoading.textContent = lang === 'ar' ? 'جارٍ تحميل التفسير ومعاني الكلمات...' : 'Loading tafsir and word meanings...';
+    }
     const cite = document.getElementById('share-verse-preview-cite');
     if (cite && !this.currentVerse) cite.textContent = T('citation', { name: lang === 'ar' ? 'الفاتحة' : 'Al-Fatihah', n: 1 }, lang);
   }
@@ -7397,7 +7484,7 @@ class AtharApp {
           this.updatePrayerTimesDisplay();
           this.tickCountdown();
           this.refreshWeather(true);
-          showToast(isAr ? `تم تحديد موقعك تلقائياً: ${loc.city}` : `Location detected: ${loc.city}`, 'success');
+          showToast(isAr ? `تم تحديد موقعك تلقائياً: ${loc.city}` : `Location detected: ${localizedPlace(loc, 'en').city}`, 'success');
         } else if (PrayerModule.CITY_PRESETS && PrayerModule.CITY_PRESETS[val]) {
           const preset = PrayerModule.CITY_PRESETS[val];
           await PrayerModule.setLocationPreset(val);
@@ -7458,7 +7545,7 @@ class AtharApp {
 
           const toastMsg = isAr
             ? `تم تحديد موقعك بدقة: ${loc.city} (${loc.country}) وتحديث مواقيت الصلاة والطقس`
-            : `Location detected: ${loc.city} (${loc.country}), prayer times updated`;
+            : `Location detected: ${localizedPlace(loc, 'en').city} (${localizedPlace(loc, 'en').country}), prayer times updated`;
           showToast(toastMsg, 'success');
         } catch (err) {
           console.error('Location error:', err);

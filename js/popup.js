@@ -2,6 +2,7 @@
 import WeatherModule from './weather.js';
 const $ = (id) => document.getElementById(id);
 let snap = null;
+let uiLang = 'ar'; // the user's UI language, used until a snapshot arrives
 
 /** Arabic number + noun agreement: 1 / 2 / 3-10 / 11+ */
 function arUnit(n, one, two, few, many, f) {
@@ -12,7 +13,7 @@ function arUnit(n, one, two, few, many, f) {
 
 const T = {
   ar: {
-    open: 'فتح أثر تاب', azan: 'الأذان يُرفع الآن', stop: 'إيقاف',
+    next: 'الصلاة القادمة', open: 'فتح أثر تاب', azan: 'الأذان يُرفع الآن', stop: 'إيقاف',
     left: (h, m, name, f, key) => {
       const parts = [];
       if (h) parts.push(arUnit(h, 'ساعة', 'ساعتان', 'ساعات', 'ساعة', f));
@@ -22,7 +23,7 @@ const T = {
     }
   },
   en: {
-    open: 'Open Athar Tab', azan: 'Azan playing', stop: 'Stop',
+    next: 'Next prayer', open: 'Open Athar Tab', azan: 'Azan playing', stop: 'Stop',
     left: (h, m, name, f) => {
       const parts = [];
       if (h) parts.push(f.format(h) + (h === 1 ? ' hour' : ' hours'));
@@ -31,35 +32,35 @@ const T = {
     }
   },
   fr: {
-    open: 'Ouvrir Athar Tab', azan: 'Azan en cours', stop: 'Arrêter',
+    next: 'Prochaine prière', open: 'Ouvrir Athar Tab', azan: 'Azan en cours', stop: 'Arrêter',
     left: (h, m, name, f) => `Encore ${h ? f.format(h) + ' h ' : ''}${f.format(m)} min avant ${name}`
   },
   tr: {
-    open: 'Athar Tab’ı aç', azan: 'Ezan okunuyor', stop: 'Durdur',
+    next: 'Sıradaki namaz', open: 'Athar Tab’ı aç', azan: 'Ezan okunuyor', stop: 'Durdur',
     left: (h, m, name, f) => `${name} vaktine ${h ? f.format(h) + ' sa ' : ''}${f.format(m)} dk kaldı`
   },
   ur: {
-    open: 'اثر ٹیب کھولیں', azan: 'اذان جاری ہے', stop: 'روکیں',
+    next: 'اگلی نماز', open: 'اثر ٹیب کھولیں', azan: 'اذان جاری ہے', stop: 'روکیں',
     left: (h, m, name, f) => `${name} میں ${h ? f.format(h) + ' گھنٹے ' : ''}${f.format(m)} منٹ باقی`
   },
   hi: {
-    open: 'Athar Tab खोलें', azan: 'अज़ान जारी है', stop: 'रोकें',
+    next: 'अगली नमाज़', open: 'Athar Tab खोलें', azan: 'अज़ान जारी है', stop: 'रोकें',
     left: (h, m, name, f) => `${name} में ${h ? f.format(h) + ' घंटे ' : ''}${f.format(m)} मिनट बाकी`
   },
   id: {
-    open: 'Buka Athar Tab', azan: 'Azan sedang diputar', stop: 'Hentikan',
+    next: 'Salat berikutnya', open: 'Buka Athar Tab', azan: 'Azan sedang diputar', stop: 'Hentikan',
     left: (h, m, name, f) => `${h ? f.format(h) + ' jam ' : ''}${f.format(m)} menit lagi menuju ${name}`
   },
   es: {
-    open: 'Abrir Athar Tab', azan: 'Sonando el azan', stop: 'Detener',
+    next: 'Próxima oración', open: 'Abrir Athar Tab', azan: 'Sonando el azan', stop: 'Detener',
     left: (h, m, name, f) => `Faltan ${h ? f.format(h) + ' h ' : ''}${f.format(m)} min para ${name}`
   },
   de: {
-    open: 'Athar Tab öffnen', azan: 'Azan läuft', stop: 'Stoppen',
+    next: 'Nächstes Gebet', open: 'Athar Tab öffnen', azan: 'Azan läuft', stop: 'Stoppen',
     left: (h, m, name, f) => `Noch ${h ? f.format(h) + ' Std. ' : ''}${f.format(m)} Min. bis ${name}`
   },
   ru: {
-    open: 'Открыть Athar Tab', azan: 'Звучит азан', stop: 'Стоп',
+    next: 'Следующий намаз', open: 'Открыть Athar Tab', azan: 'Звучит азан', stop: 'Стоп',
     left: (h, m, name, f) => `До ${name}: ${h ? f.format(h) + ' ч ' : ''}${f.format(m)} мин`
   }
 };
@@ -150,7 +151,7 @@ $('pp-open').addEventListener('click', async () => {
 
 /** Azan banner: background.js sets session.azanPlaying while the offscreen audio runs. */
 function showAzan(a) {
-  const t = T[snap?.lang || navigator.language.slice(0, 2)] || T.en;
+  const t = T[snap?.lang || uiLang] || T.en;
   $('pp-azan').hidden = !a;
   if (!a) return;
   $('pp-azan-text').textContent = t.azan + (a.prayer ? ' · ' + a.prayer : '');
@@ -191,9 +192,22 @@ async function loadWeather() {
     if (s.showWeather === false) return;
     const unit = s.weatherUnit || 'c';
     renderWeather(await WeatherModule.getCachedWeather(true), unit);
-    renderWeather(await WeatherModule.getWeather(false, snap?.lang || 'ar'), unit);
+    renderWeather(await WeatherModule.getWeather(false, snap?.lang || uiLang), unit);
   } catch (_) { /* no key, offline or no location: keep the chip hidden */ }
 }
 
-load().then(() => { azanState(); loadWeather(); });
+/** popup.html ships in Arabic: switch the static text before the snapshot (which may never come). */
+async function applyStaticLang() {
+  try {
+    const { settings: s = {} } = await chrome.storage.sync.get('settings');
+    uiLang = s.uiLanguage || 'ar';
+  } catch (_) { /* keep Arabic */ }
+  const t = T[uiLang] || T.en;
+  document.documentElement.lang = uiLang;
+  document.documentElement.dir = uiLang === 'ar' || uiLang === 'ur' ? 'rtl' : 'ltr';
+  $('pp-next-label').textContent = t.next;
+  $('pp-open').textContent = t.open;
+}
+
+applyStaticLang().then(load).then(() => { azanState(); loadWeather(); });
 setInterval(tick, 1000);

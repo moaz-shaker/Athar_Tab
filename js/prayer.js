@@ -856,6 +856,8 @@ export async function setCustomLocation(input) {
     timezone: input.timezone,
     presetKey: 'custom',
     isEgypt: input.countryCode === 'EG',
+    cityEn: input.cityEn,
+    countryCode: input.countryCode,
   };
   if (!Number.isFinite(loc.latitude) || !Number.isFinite(loc.longitude)) return null;
 

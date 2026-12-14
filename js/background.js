@@ -3,6 +3,7 @@
  * Manages prayer notifications, alarms, badge updates, and background Azan audio playback.
  */
 
+import { localizedPlace } from './place.js';
 import { AZAN_AUDIO_URLS } from './config.js';
 import { shiftTimeString, locationInstant } from './timeutil.js';
 
@@ -74,8 +75,14 @@ const AZKAR_ICON_URL = chrome.runtime.getURL('icons/azkar-notif.png');
 const UPDATE_ICON_URL = chrome.runtime.getURL('icons/update-notif.png');
 const TEST_ICON_URL = chrome.runtime.getURL('icons/test-notif.png');
 
-function notify(id, options) {
-  const full = { type: 'basic', iconUrl: ICON_URL, contextMessage: 'Athar Tab • أثر تاب', ...options };
+async function uiLang() {
+  const { settings = {} } = await chrome.storage.sync.get(['settings']);
+  return settings.uiLanguage || 'ar';
+}
+
+async function notify(id, options) {
+  const contextMessage = (await uiLang()) === 'ar' ? 'Athar Tab • أثر تاب' : 'Athar Tab';
+  const full = { type: 'basic', iconUrl: ICON_URL, contextMessage, ...options };
   return new Promise((resolve) => {
     chrome.notifications.create(id, full, (createdId) => {
       const err = chrome.runtime.lastError;
@@ -205,7 +212,7 @@ async function buildPrayerSnapshot() {
   }
   return {
     lang, rtl: lang === 'ar' || lang === 'ur', title: BADGE_TEXT[lang][0], nowText: BADGE_TEXT[lang][3],
-    units: [BADGE_TEXT[lang][1], BADGE_TEXT[lang][2]], city: (data.savedLocation && (data.savedLocation.city || data.savedLocation.name)) || '',
+    units: [BADGE_TEXT[lang][1], BADGE_TEXT[lang][2]], city: data.savedLocation ? localizedPlace(data.savedLocation, lang).city : '',
     list, nextName: next.name, nextAt, nextLabel: next.label, nextTime: fmt(nextAt), locale
   };
 }
@@ -461,10 +468,11 @@ async function announceUpdate(version) {
   await chrome.storage.local.set({ pendingUpdate: version });
   chrome.action.setBadgeText({ text: 'NEW' });
   chrome.action.setBadgeBackgroundColor({ color: '#d4af37' });
+  const isAr = (await uiLang()) === 'ar';
   notify('update_available', {
     iconUrl: UPDATE_ICON_URL,
-    title: 'Athar Tab – تحديث جديد / Update available',
-    message: `v${version} — انقر للتحديث الآن / Click to update now`,
+    title: isAr ? 'أثر تاب – تحديث جديد' : 'Athar Tab – Update available',
+    message: isAr ? `v${version} — انقر للتحديث الآن` : `v${version} — Click to update now`,
     requireInteraction: true
   });
 }
@@ -789,12 +797,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     // Spam protection: one test notification per 4 seconds, always replacing the previous one
     if (Date.now() - (globalThis.__lastTestNotif || 0) < 4000) { sendResponse({ success: true, throttled: true }); return true; }
     globalThis.__lastTestNotif = Date.now();
-    notify('test_notification', {
+    uiLang().then((lang) => notify('test_notification', {
       iconUrl: TEST_ICON_URL,
-      title: 'أثر تاب - تجربة الإشعار',
-      message: 'إشعارات مواقيت الصلاة تعمل بنجاح',
+      title: lang === 'ar' ? 'أثر تاب - تجربة الإشعار' : 'Athar Tab - Test notification',
+      message: lang === 'ar' ? 'إشعارات مواقيت الصلاة تعمل بنجاح' : 'Prayer time notifications are working',
       priority: 1
-    });
+    }));
     sendResponse({ success: true });
     return true;
   }
