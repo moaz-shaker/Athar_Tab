@@ -6177,19 +6177,72 @@ class AtharApp {
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
     // Current release entry for the languages other than Arabic and English
     const CURRENT_LOCAL = {
-      fr: ['Réglages des barres supérieure et inférieure plus clairs', 'Les interrupteurs de chaque bouton sont désormais regroupés dans une liste nette, et la ligne latérale qui masquait leurs libellés a disparu.'],
-      tr: ['Daha net üst ve alt çubuk ayarları', 'Her düğmenin anahtarı artık düzenli, gruplu bir listede; etiketlerin üzerini kapatan yan çizgi de kaldırıldı.'],
-      ur: ['اوپری اور نچلی پٹی کی ترتیبات زیادہ واضح', 'ہر بٹن کے سوئچ اب ایک صاف ستھری فہرست میں ہیں، اور ان کے نام ڈھانپنے والی کنارے کی لکیر ہٹا دی گئی ہے۔'],
-      id: ['Pengaturan bilah atas dan bawah lebih jelas', 'Sakelar tiap tombol kini berada dalam daftar berkelompok yang rapi, dan garis samping yang menutupi labelnya sudah dihapus.'],
-      es: ['Ajustes de las barras superior e inferior más claros', 'Los interruptores de cada botón están ahora en una lista agrupada y ordenada, y se quitó la línea lateral que tapaba sus nombres.'],
-      de: ['Übersichtlichere Einstellungen für obere und untere Leiste', 'Die Schalter der einzelnen Schaltflächen stehen jetzt in einer ordentlich gruppierten Liste, und die Seitenlinie über den Beschriftungen ist weg.'],
-      ru: ['Настройки верхней и нижней панели стали понятнее', 'Переключатели кнопок теперь собраны в аккуратный список, а боковая линия, закрывавшая подписи, убрана.'],
-      hi: ['ऊपरी और निचली पट्टी की सेटिंग्स अब अधिक स्पष्ट', 'हर बटन के स्विच अब एक साफ़ समूहबद्ध सूची में हैं, और उनके नाम ढकने वाली किनारे की रेखा हटा दी गई है।']
+      fr: [
+        ['Réglages des barres supérieure et inférieure plus clairs', 'Les interrupteurs de chaque bouton sont désormais regroupés dans une liste nette, et la ligne latérale qui masquait leurs libellés a disparu.'],
+        ['Une visite guidée sur les vrais boutons', 'Au premier lancement, l’extension met en évidence les boutons et réglages réels et les explique étape par étape.'],
+        ['Des tailles de texte nommées', 'Réglez séparément la taille du texte de l’interface et celle du verset : très petit, petit, moyen, grand ou très grand, avec réinitialisation.'],
+        ['Une seule langue partout', 'Changer de langue met à jour les réglages, les fenêtres, les noms des sourates et les voix de l’adhan. Le Coran et les adhkar restent en arabe.'],
+        ['Tafsir en anglais', 'L’interface en anglais affiche désormais le tafsir du verset (Al-Mukhtasar) en anglais.'],
+      ],
+      tr: [
+        ['Daha net üst ve alt çubuk ayarları', 'Her düğmenin anahtarı artık düzenli, gruplu bir listede; etiketlerin üzerini kapatan yan çizgi de kaldırıldı.'],
+        ['Gerçek düğmeler üzerinde rehberli tur', 'İlk açılışta eklenti gerçek düğmeleri ve ayarları vurgulayıp adım adım anlatır.'],
+        ['Adlandırılmış yazı boyutları', 'Arayüz ve ayet yazı boyutunu ayrı ayrı seçin: çok küçük, küçük, orta, büyük veya çok büyük; sıfırlama düğmesiyle.'],
+        ['Her yerde tek dil', 'Dil değiştirince ayarlar, pencereler, sure adları ve ezan sesleri de o dile geçer. Kur’an ve zikirler Arapça kalır.'],
+        ['İngilizce tefsir', 'İngilizce arayüzde ayetin tefsiri artık Al-Mukhtasar’dan İngilizce gösterilir.'],
+      ],
+      ur: [
+        ['اوپری اور نچلی پٹی کی ترتیبات زیادہ واضح', 'ہر بٹن کے سوئچ اب ایک صاف ستھری فہرست میں ہیں، اور ان کے نام ڈھانپنے والی کنارے کی لکیر ہٹا دی گئی ہے۔'],
+        ['اصل بٹنوں پر رہنمائی کا دورہ', 'پہلی بار کھولنے پر ایکسٹینشن اصل بٹنوں اور ترتیبات کو نمایاں کر کے مرحلہ وار سمجھاتی ہے۔'],
+        ['واضح ناموں والے فونٹ سائز', 'انٹرفیس اور آیت کے فونٹ کا سائز الگ الگ چنیں: بہت چھوٹا، چھوٹا، درمیانہ، بڑا یا بہت بڑا، ری سیٹ بٹن کے ساتھ۔'],
+        ['ہر جگہ ایک ہی زبان', 'زبان بدلنے پر ترتیبات، ونڈوز، سورتوں کے نام اور اذان کی آوازوں کے نام بھی بدل جاتے ہیں۔ قرآن اور اذکار عربی ہی میں رہتے ہیں۔'],
+        ['انگریزی تفسیر', 'انگریزی انٹرفیس میں اب آیت کی تفسیر المختصر سے انگریزی میں دکھائی جاتی ہے۔'],
+      ],
+      id: [
+        ['Pengaturan bilah atas dan bawah lebih jelas', 'Sakelar tiap tombol kini berada dalam daftar berkelompok yang rapi, dan garis samping yang menutupi labelnya sudah dihapus.'],
+        ['Tur terpandu pada tombol asli', 'Saat pertama dijalankan, ekstensi menyorot tombol dan pengaturan yang sebenarnya lalu menjelaskannya langkah demi langkah.'],
+        ['Ukuran teks dengan nama yang jelas', 'Pilih ukuran teks antarmuka dan ayat secara terpisah: sangat kecil, kecil, sedang, besar, atau sangat besar, dengan tombol atur ulang.'],
+        ['Satu bahasa di mana saja', 'Mengganti bahasa kini juga mengubah pengaturan, jendela, nama surah, dan nama suara azan. Al-Qur’an dan zikir tetap dalam bahasa Arab.'],
+        ['Tafsir dalam bahasa Inggris', 'Antarmuka bahasa Inggris kini menampilkan tafsir ayat dari Al-Mukhtasar dalam bahasa Inggris.'],
+      ],
+      es: [
+        ['Ajustes de las barras superior e inferior más claros', 'Los interruptores de cada botón están ahora en una lista agrupada y ordenada, y se quitó la línea lateral que tapaba sus nombres.'],
+        ['Visita guiada sobre los botones reales', 'En el primer inicio, la extensión resalta los botones y ajustes reales y los explica paso a paso.'],
+        ['Tamaños de texto con nombre', 'Elige por separado el tamaño del texto de la interfaz y el del versículo: muy pequeño, pequeño, mediano, grande o muy grande, con botón de restablecer.'],
+        ['Un solo idioma en todo', 'Al cambiar de idioma también cambian los ajustes, las ventanas, los nombres de las suras y las voces del adhan. El Corán y los adhkar siguen en árabe.'],
+        ['Tafsir en inglés', 'La interfaz en inglés muestra ahora el tafsir del versículo (Al-Mukhtasar) en inglés.'],
+      ],
+      de: [
+        ['Übersichtlichere Einstellungen für obere und untere Leiste', 'Die Schalter der einzelnen Schaltflächen stehen jetzt in einer ordentlich gruppierten Liste, und die Seitenlinie über den Beschriftungen ist weg.'],
+        ['Geführte Tour an den echten Schaltflächen', 'Beim ersten Start hebt die Erweiterung die echten Schaltflächen und Einstellungen hervor und erklärt sie Schritt für Schritt.'],
+        ['Schriftgrößen mit klaren Namen', 'Wähle Oberflächen- und Versschrift getrennt: sehr klein, klein, mittel, groß oder sehr groß, mit Zurücksetzen.'],
+        ['Überall eine Sprache', 'Beim Sprachwechsel folgen Einstellungen, Fenster, Surennamen und die Namen der Gebetsrufstimmen. Koran und Adhkar bleiben arabisch.'],
+        ['Tafsir auf Englisch', 'Die englische Oberfläche zeigt die Vers-Erklärung aus Al-Mukhtasar jetzt auf Englisch.'],
+      ],
+      ru: [
+        ['Настройки верхней и нижней панели стали понятнее', 'Переключатели кнопок теперь собраны в аккуратный список, а боковая линия, закрывавшая подписи, убрана.'],
+        ['Обучающий тур по настоящим кнопкам', 'При первом запуске расширение подсвечивает настоящие кнопки и настройки и объясняет их шаг за шагом.'],
+        ['Размеры шрифта с понятными названиями', 'Отдельно выбирайте размер шрифта интерфейса и аята: очень мелкий, мелкий, средний, крупный или очень крупный, с кнопкой сброса.'],
+        ['Один язык везде', 'При смене языка меняются настройки, окна, названия сур и голосов азана. Коран и азкары остаются на арабском.'],
+        ['Тафсир на английском', 'В английском интерфейсе тафсир аята из «Аль-Мухтасар» теперь показывается на английском.'],
+      ],
+      hi: [
+        ['ऊपरी और निचली पट्टी की सेटिंग्स अब अधिक स्पष्ट', 'हर बटन के स्विच अब एक साफ़ समूहबद्ध सूची में हैं, और उनके नाम ढकने वाली किनारे की रेखा हटा दी गई है।'],
+        ['असली बटनों पर मार्गदर्शित टूर', 'पहली बार खोलने पर एक्सटेंशन असली बटनों और सेटिंग्स को उभारकर चरण-दर-चरण समझाता है।'],
+        ['साफ़ नामों वाले फ़ॉन्ट आकार', 'इंटरफ़ेस और आयत का फ़ॉन्ट आकार अलग-अलग चुनें: बहुत छोटा, छोटा, मध्यम, बड़ा या बहुत बड़ा, रीसेट बटन के साथ।'],
+        ['हर जगह एक ही भाषा', 'भाषा बदलने पर सेटिंग्स, विंडो, सूरह के नाम और अज़ान की आवाज़ों के नाम भी बदलते हैं। क़ुरआन और अज़कार अरबी में ही रहते हैं।'],
+        ['अंग्रेज़ी तफ़सीर', 'अंग्रेज़ी इंटरफ़ेस में आयत की तफ़सीर अब अल-मुख़्तसर से अंग्रेज़ी में दिखती है।'],
+      ],
     };
+    const LOCAL_ICONS = ['🎛️', '🧭', '👁', '🌐', '📖'];
     const latestItems = CURRENT_LOCAL[lang]
-      ? [{ icon: '🎛️', title: CURRENT_LOCAL[lang][0], desc: CURRENT_LOCAL[lang][1] }]
+      ? CURRENT_LOCAL[lang].map(([title, desc], i) => ({ icon: LOCAL_ICONS[i], title, desc }))
       : (lang === 'ar') ? [
       { icon: '🎛️', title: 'إعدادات الشريط العلوي والسفلي أوضح', desc: 'مفاتيح أزرار الشريط العلوي والسفلي صارت في قائمة مجمّعة أنيقة، وأُزيل الخط الجانبي الذي كان يغطي أسماءها.' },
+      { icon: '🧭', title: 'جولة إرشادية على الأزرار الحقيقية', desc: 'عند أول تشغيل تضيء الإضافة على الأزرار والإعدادات نفسها وتشرحها خطوة بخطوة، مع فتح الإعدادات عند الحاجة.' },
+      { icon: '👁', title: 'حجم الخط بأسماء واضحة', desc: 'اختر حجم خط الواجهة وحجم خط الآية كلاً على حدة: صغير جداً، صغير، متوسط، كبير، كبير جداً، مع زر للعودة إلى الافتراضي.' },
+      { icon: '🌐', title: 'لغة واحدة في كل مكان', desc: 'عند تغيير اللغة تتبعها الإعدادات والنوافذ وأسماء السور وأصوات الأذان، ويبقى نص القرآن والأذكار بالعربية.' },
+      { icon: '📖', title: 'تفسير بالإنجليزية', desc: 'في الواجهة الإنجليزية يظهر تفسير الآية من «المختصر في التفسير» بالإنجليزية.' },
       { icon: '✨', title: 'أيقونات مصوّرة بنمط موحّد', desc: 'أيقونات «ما الجديد» ونوافذ التأكيد وشريط الأذان صارت رسومات احترافية بنمط واحد متناسق بدل الرموز التعبيرية.' },
       { icon: '🎛️', title: 'زر التأكيد واضح في الوضع الفاتح', desc: 'أُصلح زر التأكيد الرئيسي في النوافذ ليظهر بلون واضح ونص مقروء في الوضع الفاتح.' },
       { icon: '🔕', title: 'زر إيقاف الأذان بأيقونة', desc: 'زر «إيقاف» في نافذة الإضافة أثناء الأذان صار بأيقونة واضحة وحجم أنسب للضغط.' },
@@ -6201,7 +6254,6 @@ class AtharApp {
       { icon: '🔁', title: 'ظهور زرّي التكرار وA-B وتحديد أي عدد', desc: 'عاد زرّا «تكرار الآية» و«A-B» إلى بطاقة الآية بجوار زر الاستماع ثم التفسير. والآن يمكنك اختيار أي عدد تكرار من ١ إلى ٩٩٩ (أو بلا نهاية) للآية ولمقطع A-B، مع ألوان واضحة في الوضعين الليلي والنهاري.' },
       { icon: '💬', title: 'إشعارات أوضح', desc: 'تظهر الإشعارات الآن أعلى الصفحة، واحداً في كل مرة، ويحلّ الجديد محلّ القديم بدل التكدّس أو عدّاد التكرار.' },
       { icon: '🇮🇳', title: 'اللغة الهندية', desc: 'أُضيفت واجهة بالهندية (हिन्दी) مع ترجمة معاني القرآن، وتنبيهات الصلاة والأذكار بها. (الأردية متوفرة سابقاً.)' },
-      { icon: '👋', title: 'دليل ترحيبي عند أول تشغيل', desc: 'عند تثبيت الإضافة لأول مرة تظهر جولة تفاعلية تضيء على الأزرار والإعدادات الحقيقية خطوة بخطوة.' },
       { icon: '🧭', title: 'إعدادات الواجهة بترتيب أوضح', desc: '«تخصيص الواجهة والعرض» صار مقسّماً إلى بطاقات: الوقت والأرقام، شريط الصلاة، الآيات والخطوط، الشريط العلوي، الشريط السفلي، الروابط السريعة، والطقس.' },
       { icon: '🎛️', title: 'فعّل أي زر دون إظهار الشريط كاملاً', desc: 'لكل زر في الشريط العلوي والسفلي (التاريخ، المظهر، تغيير الخلفية، القلب، ما الجديد، الدعم، المشاركة، الأذكار، الطقس) مفتاح مستقل. وعند إخفاء الشريطين يبقى زر القلب وزر «ما الجديد» عائمين. وزال خطأ ظهور الطقس مفعّلاً في الإعدادات وهو مخفي.' },
       { icon: '🔴', title: 'تحديث الإضافة من «ما الجديد»', desc: 'نافذة «ما الجديد» تعرض الآن زر «تحديث» عند وجود إصدار أحدث، أو «أنت على أحدث إصدار» إن كنت محدّثاً، وتظهر نقطة حمراء على زر «ما الجديد» كإشعار بوجود تحديث.' },
@@ -6223,7 +6275,6 @@ class AtharApp {
       { icon: '🎙️', title: 'القارئ عبدالرحمن مسعد', desc: 'أُضيف الشيخ عبدالرحمن مسعد (من مصر) بالسور المتاحة له كاملة: العنكبوت والسجدة والحجرات والمزمل والنبأ والأعلى والغاشية والعاديات والماعون. ومواضع الآيات أثناء التلاوة تقديرية لأن الموقع لا ينشر توقيت الآيات.' },
       { icon: '🎧', title: '٣٨ قارئاً جديداً', desc: 'أُضيف كل قارئ متاح بتلاوة كاملة وتوقيت للآيات، فصار العدد ١٢٦ قارئاً، منهم روايات ورش وقالون والدوري والسوسي والبزي وشعبة والمصحف المجوّد. وتظهر الآيات مع التلاوة كالمعتاد.' },
       { icon: '⏭️', title: 'السورة التالية تلقائياً', desc: 'عند انتهاء السورة تبدأ السورة التي تليها تلقائياً بصوت القارئ نفسه (تعمل مع «إكمال السورة تلقائياً»)، وتظهر البسملة في بداية كل سورة فقط مع تلاوتها بصوت القارئ المختار.' },
-      { icon: '🔠', title: 'تحكّم في حجم الخط', desc: 'من الإعدادات يمكنك اختيار حجم خط الواجهة وحجم خط الآية كلٌّ على حدة: صغير جداً، صغير، متوسط، كبير، كبير جداً، مع زر لإعادة الحجم الافتراضي.' },
       { icon: '☀️', title: 'وضع نهاري أوضح وأعمق', desc: 'تحسين شامل للوضع الفاتح: تباين أعلى للنصوص، وبطاقات بحواف وظلال واضحة، وأسهم قوائم ومفاتيح تبديل أوضح، وخلفية أكثر حيوية بدل الغشاوة البيضاء، وعدّادات الأذكار وبطاقة الصلاة الحالية أوضح.' },
       { icon: '🧰', title: 'تذييل جديد لبطاقة الآية', desc: 'صار القارئ واختيار السورة في شريط واحد أنيق أسفل البطاقة (وبقي «حفظ» و«مشاركة» مع أزرار الاستماع والتفسير)، وقائمة القرّاء متاحة دائماً (وليس أثناء التلاوة فقط). وشارة حالة التلاوة صارت أوضح مع شريط تقدّم وحالة «جارٍ التحميل».' },
       { icon: '👁️', title: 'تحكّم في أسماء الصلوات والساعة', desc: 'من الإعدادات يمكنك إخفاء الساعة أو أسماء الصلوات ، ويمكنك إخفاء الاثنين لتبقى الأيقونات فقط. وعند تمرير الماوس على أي بطاقة صلاة تظهر التفاصيل كاملة. كما أُصلح خيار «إظهار شريط مواقيت الصلاة» ليعمل.' },
@@ -6243,6 +6294,10 @@ class AtharApp {
       { icon: '⚡', title: 'أداء وأمان أفضل', desc: 'توقف المؤقّت في التبويبات الخلفية، وتقليل الكتابة في التخزين، وإصلاح سباقات التحميل، وحماية الروابط والصور، وخصوصية أفضل لأيقونات الروابط السريعة.' }
     ] : [
       { icon: '🎛️', title: 'Clearer Top bar and Bottom bar settings', desc: 'The per-button switches of the Top bar and Bottom bar now sit in a neat grouped list, and the side line that covered their labels is gone.' },
+      { icon: '🧭', title: 'A guided tour on the real buttons', desc: 'On first run the extension highlights the actual buttons and settings and explains them step by step, opening Settings when needed.' },
+      { icon: '👁', title: 'Text sizes with clear names', desc: 'Choose the interface text size and the verse text size separately: very small, small, medium, large or very large, with a reset button.' },
+      { icon: '🌐', title: 'One language everywhere', desc: 'Switching language now updates settings, dialogs, surah names and azan voice names. The Quran and adhkar stay in Arabic.' },
+      { icon: '📖', title: 'Tafsir in English', desc: 'The English interface now shows the verse tafsir from Al-Mukhtasar in English.' },
       { icon: '✨', title: 'Illustrated icons in one style', desc: 'What’s New, dialogs and the Azan banner now use professional illustrated icons in one consistent style instead of emoji.' },
       { icon: '🎛️', title: 'Readable dialog button in light theme', desc: 'Fixed the main dialog button so it shows a clear color and readable text in the light theme.' },
       { icon: '🔕', title: 'Azan Stop button with an icon', desc: 'The popup’s Stop button during the Azan now has a clear icon and a larger tap area.' },
@@ -6254,7 +6309,6 @@ class AtharApp {
       { icon: '🔁', title: 'Repeat and A-B buttons are back, with any count', desc: 'The “Repeat verse” and “A-B” buttons are back on the verse card beside Listen and Tafseer. You can now pick any repeat count from 1 to 999 (or endless) for the verse and for the A-B part, with readable colors in both dark and light modes.' },
       { icon: '💬', title: 'Clearer notifications', desc: 'Notifications now appear at the top of the page, one at a time; a new one replaces the old instead of stacking or showing a counter.' },
       { icon: '🇮🇳', title: 'Hindi language', desc: 'Added a Hindi (हिन्दी) interface with the Hindi Quran translation, plus prayer and azkar alerts in Hindi. (Urdu was already available.)' },
-      { icon: '👋', title: 'A welcome guide on first run', desc: 'After installing, an interactive tour highlights the real buttons and settings step by step.' },
       { icon: '🧭', title: 'Clearer interface settings', desc: '“Display & Interface” is now split into cards: Time & numerals, Prayer bar, Verses & fonts, Top bar, Bottom bar, Quick links and Weather.' },
       { icon: '🎛️', title: 'Turn on any button without showing the whole bar', desc: 'Every button in the top and bottom bars (dates, theme, change background, heart, What’s New, support, share, azkar, weather) has its own switch. With both bars hidden, the heart and What’s New buttons stay floating. The bug where Weather looked on in Settings while hidden is fixed.' },
       { icon: '🔴', title: 'Update from What’s New', desc: 'The What’s New dialog now shows an Update button when a newer version exists, or “You’re up to date” when you are current, and a red dot on the What’s New button signals an available update.' },
@@ -6277,7 +6331,6 @@ class AtharApp {
       { icon: '🎙️', title: 'Reciter Abdulrahman Mosad', desc: 'Sheikh Abdulrahman Mosad (Egypt) is added for the surahs available in full: Al-Ankabut, As-Sajdah, Al-Hujurat, Al-Muzzammil, An-Naba, Al-A\'la, Al-Ghashiyah, Al-Adiyat and Al-Ma\'un. Ayah positions while reciting are estimated, because the source publishes no ayah timings.' },
       { icon: '🎧', title: '38 new reciters', desc: 'Every available reciter with a complete recitation and ayah timings is now included, bringing the total to 126, with Warsh, Qalun, Ad-Duri, As-Susi, Al-Bazzi, Shu\'bah and Mujawwad recitations. Verses follow the recitation as usual.' },
       { icon: '⏭️', title: 'Next surah plays automatically', desc: 'When a surah ends, the next one starts on its own in the same reciter’s voice (with “continue the surah” on), and the Bismillah appears only at the start of a surah, recited in the selected reciter’s voice.' },
-      { icon: '🔠', title: 'Adjustable text size', desc: 'In Settings you can choose the interface text size and the verse text size separately: very small, small, medium, large or very large, with a reset button.' },
       { icon: '☀️', title: 'Clearer, richer light mode', desc: 'A full polish of light mode: higher text contrast, cards with defined edges and shadows, visible dropdown arrows and switches, a livelier background instead of the white haze, and clearer azkar counters and current-prayer card.' },
       { icon: '🧰', title: 'New verse-card footer', desc: 'The reciter and the surah picker now sit in one tidy bar at the bottom of the card (Save and Share stay beside Listen and Tafseer), and the reciter list is always available (not only while playing). The recitation status chip is clearer too, with a progress line and a “Loading” state.' },
       { icon: '👁️', title: 'Control prayer names and times', desc: 'In Settings you can hide the times and/or the prayer names (hide both to keep just the icons), and hovering any prayer card shows the full details. The “Show prayer times bar” option now works too.' },
@@ -6298,7 +6351,7 @@ class AtharApp {
     ];
     // Only this release's entries (the first CURRENT_RELEASE_ITEMS of latestItems) carry the "New" badge;
     // everything from older releases goes into the collapsed "Earlier updates" list.
-    const CURRENT_RELEASE_ITEMS = 1;
+    const CURRENT_RELEASE_ITEMS = 5;
     const newItems = latestItems.slice(0, CURRENT_RELEASE_ITEMS);
     const earlier = latestItems.slice(CURRENT_RELEASE_ITEMS).concat(oldNew, prevItems, (lang === 'ar' || lang === 'en') ? olderItems : []);
 
