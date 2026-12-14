@@ -364,7 +364,7 @@ const RUNTIME = {
   bgRemoveFav: ['إزالة', 'Remove', 'Retirer', 'Kaldır', 'ہٹائیں', 'Hapus', 'Quitar', 'Entfernen', 'Удалить'],
   bgThemePick: ['اختر الثيم', 'Choose theme', 'Choisir le thème', 'Tema seç', 'تھیم چنیں', 'Pilih tema', 'Elegir tema', 'Design wählen', 'Выбрать тему'],
   labelDstMode: [
-    'التوقيت الصيفي والشتوي (Daylight Saving)',
+    'التوقيت الصيفي والشتوي',
     'Daylight Saving Time (DST)',
     'Heure d’été et d’hiver (DST)',
     'Yaz ve Kış Saati (DST)',

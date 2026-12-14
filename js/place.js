@@ -16,6 +16,12 @@ const EN = {
   'الجزائر': 'Algeria', 'تونس': 'Tunisia', 'تركيا': 'Turkey',
 };
 
+// Country codes, so other languages can name a saved country themselves.
+const CODES = {
+  Egypt: 'EG', 'Saudi Arabia': 'SA', Palestine: 'PS', UAE: 'AE', Kuwait: 'KW', Qatar: 'QA',
+  Jordan: 'JO', Iraq: 'IQ', Morocco: 'MA', Algeria: 'DZ', Tunisia: 'TN', Turkey: 'TR',
+};
+
 export function placeName(name, lang) {
   return lang === 'ar' ? name : (EN[name] || name);
 }
@@ -28,8 +34,9 @@ export function localizedPlace(loc, lang) {
     city = loc.cityEn || placeName(city, lang);
     country = EN[country] || country;
     // Manually picked cities store the country name in the language used while picking.
-    if (loc.countryCode && /[\u0600-\u06FF]/.test(country)) {
-      country = new Intl.DisplayNames([lang], { type: 'region' }).of(loc.countryCode);
+    const code = loc.countryCode || CODES[country];
+    if (code && (lang !== 'en' || /[\u0600-\u06FF]/.test(country))) {
+      country = new Intl.DisplayNames([lang], { type: 'region' }).of(code);
     }
   }
   return { city, country };

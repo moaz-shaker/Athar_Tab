@@ -3331,7 +3331,7 @@ body.has-bg-image .background-overlay {
   flex-direction: column;
 }
 
-html:not([lang="ar"]) .sp-name-ar { display: none; }
+html:not([lang="ar"]):not([lang="ur"]) .sp-name-ar { display: none; }
 
 .sp-name-ar {
   font-family: var(--font-arabic);
@@ -5095,12 +5095,12 @@ html:not([lang="ar"]) .sp-name-ar { display: none; }
 }
 
 .range-val {
-  min-width: 44px;
+  min-width: 72px;
+  white-space: nowrap;
   text-align: center;
   font-size: 13px;
   font-weight: 600;
   color: var(--color-accent, #d4af37);
-  direction: ltr;
 }
 
 [data-theme-mode="light"] .settings-range {
@@ -6114,7 +6114,9 @@ html[dir="ltr"] .azkar-tabs-header,
 html[dir="ltr"] .azkar-item,
 html[dir="ltr"] .custom-zikr-card,
 html[dir="ltr"] .tafseer-header,
-html[dir="ltr"] .azkar-panel .panel-header { direction: ltr; text-align: left; }
+html[dir="ltr"] .azkar-panel .panel-header,
+html[dir="ltr"] .settings-panel,
+html[dir="ltr"] .bookmarks-panel { direction: ltr; text-align: left; }
 html[dir="ltr"] .azkar-item .azkar-text { direction: rtl; text-align: right; }
 html[dir="ltr"] .azkar-index { inset-inline-start: auto; inset-inline-end: 12px; }
 
@@ -6713,6 +6715,8 @@ body.footer-weather-only .bottom-bar > :not(.footer-weather) { display: none; }
 .quran-footer .btn-footer-action { min-height: 30px; padding: 2px 10px; font-size: .76rem; gap: 6px; }
 .quran-footer .btn-footer-action svg { width: 14px; height: 14px; }
 .quran-footer .btn-surah-select { max-width: 150px; }
+/* Cut long surah names at the end of the word, not the start, in left-to-right languages */
+html:not([lang="ar"]):not([lang="ur"]) #btn-select-surah-label { direction: ltr; }
 .qf-sep { height: 16px; }
 .reciter-opt { min-height: 34px; padding: 6px 10px; font-size: .84rem; }
 .reciter-search { font-size: .84rem; }
@@ -6962,53 +6966,54 @@ body.footer-frameless .bottom-bar { background: none; border-color: transparent;
 [data-theme-mode="light"] .settings-sub { background: rgba(0, 0, 0, 0.03); }
 [data-theme-mode="light"] .settings-sub .settings-item { border-top-color: rgba(0, 0, 0, 0.06); }
 
-/* ===== Welcome guide ===== */
-.wg-backdrop {
-  position: fixed; inset: 0; z-index: 100000; display: flex; align-items: center; justify-content: center;
-  padding: 16px; background: rgba(6, 10, 18, 0.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  animation: wgFade 0.25s ease;
-}
-.wg-backdrop.wg-out { opacity: 0; transition: opacity 0.2s ease; }
+/* ===== Welcome guide (spotlight tour) ===== */
+.wg-root { position: fixed; inset: 0; z-index: 100000; animation: wgFade 0.25s ease; }
+.wg-root.wg-out { opacity: 0; transition: opacity 0.2s ease; }
 @keyframes wgFade { from { opacity: 0; } to { opacity: 1; } }
-.wg-card {
-  position: relative; width: min(460px, 100%); padding: 34px 28px 22px; text-align: center; border-radius: 24px;
-  color: var(--color-text-primary, #fff); font-family: var(--font-arabic-ui);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--color-accent) 16%, #141a26), #0f1420 70%);
-  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
-  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7);
+.wg-spot {
+  position: fixed; border-radius: 16px; border: 2px solid var(--color-accent); pointer-events: none;
+  box-shadow: 0 0 0 200vmax rgba(6, 10, 18, 0.68);
+  transition: left 0.25s ease, top 0.25s ease, width 0.25s ease, height 0.25s ease;
 }
-.wg-card.wg-swap .wg-art, .wg-card.wg-swap .wg-title, .wg-card.wg-swap .wg-body { animation: wgRise 0.35s ease both; }
-@keyframes wgRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.wg-card {
+  position: fixed; width: min(370px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto;
+  padding: 18px 20px 16px; border-radius: 20px; text-align: start;
+  color: #fff; font-family: var(--font-arabic-ui);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--color-accent) 16%, #141a26), #0f1420 70%);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+  box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.75);
+  transition: left 0.25s ease, top 0.25s ease;
+}
 .wg-x {
-  position: absolute; top: 10px; inset-inline-end: 14px; width: 34px; height: 34px; border: 0; border-radius: 50%;
-  background: transparent; color: inherit; font-size: 1.6rem; line-height: 1; cursor: pointer; opacity: 0.6;
+  position: absolute; top: 8px; inset-inline-end: 10px; width: 30px; height: 30px; border: 0; border-radius: 50%;
+  background: transparent; color: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; opacity: 0.6;
 }
 .wg-x:hover { opacity: 1; background: rgba(255, 255, 255, 0.08); }
+.wg-head { display: flex; align-items: center; gap: 12px; padding-inline-end: 28px; margin-bottom: 10px; }
 .wg-art {
-  width: 84px; height: 84px; margin: 0 auto 14px; border-radius: 26px; display: flex; align-items: center; justify-content: center;
-  color: #1a1408; background: var(--gradient-accent); box-shadow: 0 16px 34px -14px color-mix(in srgb, var(--color-accent) 80%, transparent);
+  flex: none; width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  color: #1a1408; background: var(--gradient-accent);
 }
-.wg-art svg { width: 42px; height: 42px; }
-.wg-count { font-size: 0.75rem; letter-spacing: 0.06em; opacity: 0.6; margin-bottom: 6px; }
-.wg-title { margin: 0 0 10px; font-size: 1.4rem; font-weight: 800; }
-.wg-body { margin: 0 auto; max-width: 38ch; font-size: 0.95rem; line-height: 1.85; opacity: 0.86; min-height: 8.5em; }
-.wg-dots { display: flex; justify-content: center; gap: 7px; margin: 16px 0 18px; }
-.wg-dots i { width: 7px; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); transition: all 0.25s ease; }
-.wg-dots i.on { width: 22px; background: var(--color-accent); }
-.wg-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wg-art svg { width: 24px; height: 24px; }
+.wg-count { font-size: 0.72rem; opacity: 0.6; }
+.wg-title { margin: 0; font-size: 1.1rem; font-weight: 800; }
+.wg-body { margin: 0; font-size: 0.9rem; line-height: 1.75; opacity: 0.88; }
+.wg-dots { display: flex; justify-content: center; gap: 6px; margin: 12px 0; }
+.wg-dots i { width: 6px; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); transition: all 0.25s ease; }
+.wg-dots i.on { width: 18px; background: var(--color-accent); }
+.wg-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .wg-spacer { flex: 1; }
 .wg-actions button {
-  font: inherit; font-size: 0.9rem; font-weight: 700; border-radius: 12px; padding: 10px 18px; cursor: pointer;
-  border: 1px solid transparent; transition: transform 0.15s ease, filter 0.15s ease;
+  font: inherit; font-size: 0.85rem; font-weight: 700; border-radius: 10px; padding: 8px 14px; cursor: pointer;
+  border: 1px solid transparent; transition: filter 0.15s ease;
 }
 .wg-skip { background: transparent; color: inherit; opacity: 0.65; }
 .wg-skip:hover { opacity: 1; }
 .wg-back, .wg-more { background: rgba(255, 255, 255, 0.08); color: inherit; border-color: rgba(255, 255, 255, 0.12) !important; }
 .wg-next { color: #1a1408; background: var(--gradient-accent); font-weight: 800 !important; }
-.wg-actions button:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.wg-actions button:hover { filter: brightness(1.08); }
 .wg-actions button:focus-visible, .wg-x:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-@media (max-width: 480px) { .wg-card { padding: 28px 18px 18px; } .wg-actions { justify-content: center; } .wg-spacer { display: none; } }
-@media (prefers-reduced-motion: reduce) { .wg-backdrop, .wg-card.wg-swap * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .wg-root, .wg-spot, .wg-card { animation: none !important; transition: none !important; } }
 
 /* Repeat and A-B live in the action row (the old bottom player is hidden) */
 .quran-actions .qa-round { width: 40px; height: 40px; background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--color-text-muted); cursor: pointer; }

@@ -1,5 +1,5 @@
 /**
- * First-run welcome guide: a short, skippable tour shown once after installing.
+ * First-run welcome guide: a short, skippable spotlight tour shown once after installing.
  * It can be reopened from Settings > About. Text exists in all ten interface
  * languages; nothing here touches the network.
  */
@@ -126,6 +126,20 @@ const TEXT = {
   }
 };
 
+/** Extra tour steps that point inside the Settings panel: [title, body]. */
+const PANEL_TEXT = {
+  ar: { lang: ['لغة الواجهة', 'اختر لغتك من هنا، وتتحول كل نصوص الإضافة إليها.'], location: ['موقعك', 'حدد مدينتك هنا ليكون حساب مواقيت الصلاة والطقس دقيقاً.'], font: ['حجم الخط', 'حرّك الشريط لتختار من «صغير جداً» إلى «كبير جداً» لخط الواجهة وخط الآية.'], themes: ['المظهر والخلفيات', 'اختر الألوان والخلفيات التي تريح عينك.'] },
+  en: { lang: ['Interface language', 'Pick your language here and all of the extension’s text switches to it.'], location: ['Your location', 'Set your city here so prayer times and weather are accurate.'], font: ['Text size', 'Slide from “Very small” to “Very large” for the interface and the verse.'], themes: ['Themes & backgrounds', 'Choose the colours and backgrounds that are easy on your eyes.'] },
+  fr: { lang: ['Langue de l’interface', 'Choisissez votre langue ici : tous les textes de l’extension changent.'], location: ['Votre position', 'Indiquez votre ville pour des horaires de prière et une météo précis.'], font: ['Taille du texte', 'Réglez de « Très petit » à « Très grand » pour l’interface et le verset.'], themes: ['Thèmes et arrière-plans', 'Choisissez les couleurs et les fonds agréables à vos yeux.'] },
+  tr: { lang: ['Arayüz dili', 'Dilinizi buradan seçin; eklentideki tüm metinler o dile geçer.'], location: ['Konumunuz', 'Namaz vakitleri ve hava durumu doğru olsun diye şehrinizi buradan seçin.'], font: ['Yazı boyutu', 'Arayüz ve ayet için “Çok küçük”ten “Çok büyük”e kaydırın.'], themes: ['Temalar ve arka planlar', 'Gözünüze hoş gelen renkleri ve arka planları seçin.'] },
+  ur: { lang: ['انٹرفیس کی زبان', 'یہاں اپنی زبان منتخب کریں، ایکسٹینشن کا تمام متن اسی زبان میں ہو جائے گا۔'], location: ['آپ کا مقام', 'اپنا شہر یہاں طے کریں تاکہ نماز کے اوقات اور موسم درست ہوں۔'], font: ['متن کا سائز', 'انٹرفیس اور آیت کے لیے «بہت چھوٹا» سے «بہت بڑا» تک منتخب کریں۔'], themes: ['تھیمز اور پس منظر', 'اپنی آنکھوں کو بھانے والے رنگ اور پس منظر منتخب کریں۔'] },
+  hi: { lang: ['इंटरफ़ेस की भाषा', 'यहाँ अपनी भाषा चुनें, एक्सटेंशन का सारा टेक्स्ट उसी भाषा में हो जाएगा।'], location: ['आपका स्थान', 'नमाज़ के समय और मौसम सही रहें, इसलिए अपना शहर यहाँ चुनें।'], font: ['अक्षरों का आकार', 'इंटरफ़ेस और आयत के लिए “बहुत छोटा” से “बहुत बड़ा” तक चुनें।'], themes: ['थीम और पृष्ठभूमि', 'आँखों को सुकून देने वाले रंग और पृष्ठभूमि चुनें।'] },
+  id: { lang: ['Bahasa antarmuka', 'Pilih bahasa Anda di sini, semua teks ekstensi akan berganti.'], location: ['Lokasi Anda', 'Atur kota Anda agar jadwal salat dan cuaca akurat.'], font: ['Ukuran teks', 'Geser dari “Sangat kecil” hingga “Sangat besar” untuk antarmuka dan ayat.'], themes: ['Tema & latar belakang', 'Pilih warna dan latar yang nyaman di mata.'] },
+  es: { lang: ['Idioma de la interfaz', 'Elige tu idioma aquí y todos los textos de la extensión cambiarán.'], location: ['Tu ubicación', 'Indica tu ciudad para que los horarios de oración y el tiempo sean precisos.'], font: ['Tamaño del texto', 'Desliza de “Muy pequeño” a “Muy grande” para la interfaz y la aleya.'], themes: ['Temas y fondos', 'Elige los colores y fondos que te resulten agradables.'] },
+  de: { lang: ['Sprache der Oberfläche', 'Wähle hier deine Sprache – alle Texte der Erweiterung wechseln mit.'], location: ['Dein Standort', 'Lege hier deine Stadt fest, damit Gebetszeiten und Wetter stimmen.'], font: ['Textgröße', 'Wähle von „Sehr klein“ bis „Sehr groß“ für Oberfläche und Vers.'], themes: ['Designs & Hintergründe', 'Wähle Farben und Hintergründe, die angenehm für die Augen sind.'] },
+  ru: { lang: ['Язык интерфейса', 'Выберите язык здесь — все тексты расширения переключатся на него.'], location: ['Ваше местоположение', 'Укажите город, чтобы время намаза и погода были точными.'], font: ['Размер текста', 'Выберите от «Очень мелкий» до «Очень крупный» для интерфейса и аята.'], themes: ['Темы и фоны', 'Выберите цвета и фоны, приятные для глаз.'] }
+};
+
 export async function shouldShowWelcome() {
   try {
     const r = await chrome.storage.local.get([STORE_KEY, 'showWelcome']);
@@ -137,26 +151,58 @@ async function markDone() {
   try { await chrome.storage.local.set({ [STORE_KEY]: true }); await chrome.storage.local.remove('showWelcome'); } catch { /* ignore */ }
 }
 
-/** @param {{lang?: string, onOpenSettings?: () => void}} opts */
-export function showWelcomeGuide({ lang = 'ar', onOpenSettings } = {}) {
+/** First selector that matches an element which is actually on screen (or scrollable to, inside the panel). */
+function findTarget(selectors) {
+  for (const sel of selectors) {
+    const el = document.querySelector(sel);
+    if (el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden') return el;
+  }
+  return null;
+}
+
+/**
+ * Coach-mark tour: dims the page, spotlights a real control and explains it.
+ * @param {{lang?: string, onOpenSettings?: () => void, onCloseSettings?: () => void}} opts
+ */
+export function showWelcomeGuide({ lang = 'ar', onOpenSettings, onCloseSettings } = {}) {
   if (document.getElementById('welcome-guide')) return;
   const t = TEXT[lang] || TEXT.en;
+  const p = PANEL_TEXT[lang] || PANEL_TEXT.en;
   const rtl = lang === 'ar' || lang === 'ur';
-  const total = t.steps.length;
+  const [hello, quran, prayer, tune, done] = t.steps;
+  const inPanel = (key, icon, selectors) => ({ icon, title: p[key][0], body: p[key][1], panel: true, selectors });
+  const steps = [
+    hello,
+    { ...quran, selectors: ['#quran-footer', '#quran-section'] },
+    { ...prayer, selectors: ['#prayer-strip'] },
+    { ...tune, selectors: ['#btn-settings-float', '#btn-settings-bottom'] },
+    inPanel('lang', 'tune', ['.settings-item:has(#setting-ui-lang)', '#setting-ui-lang']),
+    inPanel('location', 'prayer', ['.settings-group:has(#title-group-location)']),
+    inPanel('font', 'quran', ['.settings-item:has(#setting-ui-font)', '#sub-verse']),
+    inPanel('themes', 'hello', ['.settings-group:has(#title-group-themes)']),
+    done
+  ];
+  const total = steps.length;
   let i = 0;
+  let target = null;
+  let panelOpen = false;
+  let timer = 0;
   const prevFocus = document.activeElement;
 
   const root = document.createElement('div');
   root.id = 'welcome-guide';
-  root.className = 'wg-backdrop';
+  root.className = 'wg-root';
   root.dir = rtl ? 'rtl' : 'ltr';
+  root.lang = lang;
   root.innerHTML = `
-    <div class="wg-card" role="dialog" aria-modal="true" aria-labelledby="wg-title">
+    <div class="wg-spot"></div>
+    <div class="wg-card" role="dialog" aria-modal="true" aria-labelledby="wg-title" aria-describedby="wg-body">
       <button type="button" class="wg-x" aria-label="${t.close}">&times;</button>
-      <div class="wg-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></svg></div>
-      <div class="wg-count"></div>
-      <h2 class="wg-title" id="wg-title"></h2>
-      <p class="wg-body"></p>
+      <div class="wg-head">
+        <div class="wg-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></svg></div>
+        <div><div class="wg-count"></div><h2 class="wg-title" id="wg-title"></h2></div>
+      </div>
+      <p class="wg-body" id="wg-body"></p>
       <div class="wg-dots" role="presentation"></div>
       <div class="wg-actions">
         <button type="button" class="wg-skip"></button>
@@ -167,19 +213,76 @@ export function showWelcomeGuide({ lang = 'ar', onOpenSettings } = {}) {
     </div>`;
 
   const $ = (sel) => root.querySelector(sel);
+  const spot = $('.wg-spot');
+  const card = $('.wg-card');
   const dots = $('.wg-dots');
   for (let k = 0; k < total; k++) dots.appendChild(document.createElement('i'));
 
+  const acquire = () => {
+    const s = steps[i];
+    target = s.selectors ? findTarget(s.selectors) : null;
+    if (s.panel) { target?.scrollIntoView({ block: target.offsetHeight < window.innerHeight * 0.4 ? 'center' : 'start' }); return; }
+    // the page itself can be taller than the window (the prayer strip in Arabic)
+    window.scrollTo(0, 0);
+    target?.scrollIntoView({ block: 'nearest' });
+  };
+
+  /** Puts the spotlight on the target and the bubble next to it, never outside the window. */
+  const place = () => {
+    // the settings panel is still hidden while it opens, so keep looking
+    if (!target && steps[i].selectors) acquire();
+    const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    const cw = card.offsetWidth;
+    const ch = card.offsetHeight;
+    const gap = 16;
+    const clampX = (x) => Math.max(12, Math.min(vw - cw - 12, x));
+    const clampY = (y) => Math.max(12, Math.min(vh - ch - 12, y));
+    const r = target?.getBoundingClientRect();
+    if (!r || !r.width) {
+      spot.style.cssText = `left:${vw / 2}px;top:${vh / 2}px;width:0;height:0;border-color:transparent`;
+      card.style.left = `${clampX((vw - cw) / 2)}px`;
+      card.style.top = `${clampY((vh - ch) / 2)}px`;
+      return;
+    }
+    const box = steps[i].panel ? document.getElementById('settings-panel').getBoundingClientRect() : { left: 0, top: 0, right: vw, bottom: vh };
+    const left = Math.max(r.left - 8, box.left, 4);
+    const top = Math.max(r.top - 8, box.top, 4);
+    const right = Math.min(r.right + 8, box.right, vw - 4);
+    // tall sections are cut short so the bubble still has room
+    const bottom = Math.min(r.bottom + 8, box.bottom, vh - 4, top + vh * 0.45);
+    spot.style.cssText = `left:${left}px;top:${top}px;width:${right - left}px;height:${Math.max(0, bottom - top)}px`;
+
+    const centerX = clampX((left + right - cw) / 2);
+    let x = centerX;
+    let y;
+    if (vh - bottom >= ch + gap) y = bottom + gap;
+    else if (top >= ch + gap) y = top - gap - ch;
+    else if (vw - right >= cw + gap) { x = right + gap; y = clampY(top); }
+    else if (left >= cw + gap) { x = left - gap - cw; y = clampY(top); }
+    else y = vh - ch - 12;
+    card.style.left = `${x}px`;
+    card.style.top = `${clampY(y)}px`;
+  };
+
   const finish = async (openSettings) => {
     document.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('resize', place);
+    clearInterval(timer);
+    window.scrollTo(0, 0);
     root.classList.add('wg-out');
+    if (panelOpen && !openSettings) onCloseSettings?.();
     await markDone();
     setTimeout(() => { root.remove(); try { prevFocus?.focus?.(); } catch { /* ignore */ } }, 220);
-    if (openSettings && typeof onOpenSettings === 'function') onOpenSettings();
+    if (openSettings) onOpenSettings?.();
   };
 
   const render = () => {
-    const s = t.steps[i];
+    const s = steps[i];
+    if (s.panel && !panelOpen) { onOpenSettings?.(); panelOpen = true; }
+    else if (!s.panel && panelOpen) { onCloseSettings?.(); panelOpen = false; }
+    acquire();
+
     $('.wg-art svg').innerHTML = ICONS[s.icon] || '';
     $('.wg-count').textContent = t.count(i + 1, total);
     $('.wg-title').textContent = s.title;
@@ -200,29 +303,36 @@ export function showWelcomeGuide({ lang = 'ar', onOpenSettings } = {}) {
       more.addEventListener('click', () => finish(true));
       $('.wg-actions').insertBefore(more, $('.wg-back'));
     } else if (!last && more) more.remove();
-    const body = $('.wg-card');
-    body.classList.remove('wg-swap'); void body.offsetWidth; body.classList.add('wg-swap');
+    place();
   };
 
   const go = (d) => {
     if (d > 0 && i === total - 1) { finish(false); return; }
     i = Math.max(0, Math.min(total - 1, i + d));
     render();
+    $('.wg-next').focus({ preventScroll: true });
   };
 
   function onKey(e) {
-    if (e.key === 'Escape') { e.stopPropagation(); finish(false); }
+    // the page's own shortcuts stay quiet while the tour is up
+    if (e.key === 'Tab') return;
+    e.stopPropagation();
+    if (e.key === 'Escape') finish(false);
     else if (e.key === 'ArrowRight') { e.preventDefault(); go(rtl ? -1 : 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); go(rtl ? 1 : -1); }
-    else if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') { go(1); }
+    else if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') go(1);
   }
 
+  root.addEventListener('click', (e) => e.stopPropagation());
   $('.wg-next').addEventListener('click', () => go(1));
   $('.wg-back').addEventListener('click', () => go(-1));
   $('.wg-skip').addEventListener('click', () => finish(false));
   $('.wg-x').addEventListener('click', () => finish(false));
   document.addEventListener('keydown', onKey, true);
+  window.addEventListener('resize', place);
   document.body.appendChild(root);
   render();
-  $('.wg-next').focus();
+  // follows the panel's slide-in and late layout shifts (prayer times, verse text)
+  timer = setInterval(place, 200);
+  $('.wg-next').focus({ preventScroll: true });
 }

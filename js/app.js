@@ -27,14 +27,34 @@ import AzkarModule from './azkar.js';
 import PixabayModule from './pixabay.js';
 import WeatherModule from './weather.js';
 import { SUPPORT_CONFIG, AZAN_AUDIO_URLS, AZAN_VOICES } from './config.js';
+import { azanLabel } from './azan_names.js';
+import { surahLabel } from './surah_names.js';
 import { GaplessQuranPlayer } from './gaplessPlayer.js';
 import { SurahStreamPlayer } from './streamPlayer.js';
 import { buildExtraLocales, intlLocale, defaultTranslationFor } from './i18n_extra.js';
 import { RUNTIME_LOCALES } from './i18n_full.js';
+import { HI_LOCALE } from './i18n_hi.js';
 
 const SOON_THRESHOLD_SEC = 15 * 60;
 const URGENT_THRESHOLD_SEC = 5 * 60;
 const QUICK_LINKS_LIMIT = 8;
+/** Five named text sizes; the slider value is the index into these steps. */
+const UI_FONT_STEPS = [0.85, 0.9, 1, 1.15, 1.3];
+const VERSE_FONT_STEPS = [0.8, 0.9, 1, 1.3, 1.6];
+const FONT_SIZE_NAMES = {
+  ar: ["صغير جداً","صغير","متوسط","كبير","كبير جداً"],
+  en: ["Very small","Small","Medium","Large","Very large"],
+  fr: ["Très petit","Petit","Moyen","Grand","Très grand"],
+  tr: ["Çok küçük","Küçük","Orta","Büyük","Çok büyük"],
+  ur: ["بہت چھوٹا","چھوٹا","درمیانہ","بڑا","بہت بڑا"],
+  id: ["Sangat kecil","Kecil","Sedang","Besar","Sangat besar"],
+  es: ["Muy pequeño","Pequeño","Mediano","Grande","Muy grande"],
+  de: ["Sehr klein","Klein","Mittel","Groß","Sehr groß"],
+  ru: ["Очень мелкий","Мелкий","Средний","Крупный","Очень крупный"],
+  hi: ["बहुत छोटा","छोटा","मध्यम","बड़ा","बहुत बड़ा"]
+};
+const fontSizeName = (idx) => (FONT_SIZE_NAMES[(SettingsModule.getSetting('uiLanguage') || 'ar')] || FONT_SIZE_NAMES.en)[idx];
+const nearestStep = (steps, v) => steps.reduce((best, s, i) => (Math.abs(s - v) < Math.abs(steps[best] - v) ? i : best), 0);
 
 /** Header / footer items the user can switch on individually (no need to show the whole bar). */
 const BAR_ITEMS = {
@@ -89,6 +109,8 @@ const DEFAULT_QUICK_LINKS = [
  */
 const UI_TRANSLATIONS = {
   ar: {
+    surahPickerTitle: 'اختيار السورة والآية',
+    labelAutoPlaySurah: 'إكمال السورة تلقائياً (التلاوة المستمرة)',
     dir: 'rtl',
     appName: 'أثر تاب',
     hijriSuffix: 'هـ',
@@ -145,14 +167,14 @@ const UI_TRANSLATIONS = {
     groupPrayer: 'مواقيت الصلاة والأذان (١٢ طريقة)',
     groupLocation: 'الموقع الجغرافي',
     groupDisplay: 'تخصيص الواجهة والعرض',
-    groupThemes: 'المظهر والخلفيات (Themes)',
+    groupThemes: 'المظهر والخلفيات',
     groupNotifications: 'الإشعارات والتنبيهات',
     groupAbout: 'التحديثات والمصادر',
-    labelUiLang: 'لغة الواجهة (UI Language)',
+    labelUiLang: 'لغة الواجهة',
     labelTranslation: 'ترجمة معاني القرآن (+40 لغة)',
-    labelThemeMode: 'نمط الإضاءة (Theme Mode)',
+    labelThemeMode: 'نمط الإضاءة',
     labelBgSource: 'نوع ومصدر الخلفية',
-    labelBgBlur: 'تغبيش الخلفية (Background Blur)',
+    labelBgBlur: 'تغبيش الخلفية',
     labelBgPreset: 'الثيمات الملكية (عند اختيار التدرجات)',
     btnRefreshBgSettings: 'تغيير الخلفية الآن',
     labelReciter: 'القارئ الصوتي (تلاوات عالية الجودة - ١٢٨ قارئاً)',
@@ -177,7 +199,7 @@ const UI_TRANSLATIONS = {
     labelShowBismillah: 'إظهار البسملة في الآيات',
     labelShowWeather: 'إظهار حالة الطقس (Weather)',
     labelWeatherUnit: 'وحدة درجة الحرارة',
-    labelShowQuickLinks: 'إظهار الروابط السريعة (Quick Links)',
+    labelShowQuickLinks: 'إظهار الروابط السريعة',
     labelQuickLinksSource: 'مصدر الروابط السريعة',
     labelAutoVerse: 'آية جديدة تلقائياً مع كل تبويب',
     labelAzkarNotification: 'تنبيه أذكار الصباح والمساء',
@@ -245,14 +267,14 @@ const UI_TRANSLATIONS = {
     },
     quickLinksSourceOptions: {
       custom: 'روابطي المخصصة',
-      recent: 'آخر التبويبات المفتوحة (Recent Tabs)',
-      top: 'الأكثر زيارة (Most Visited)'
+      recent: 'آخر التبويبات المفتوحة',
+      top: 'الأكثر زيارة'
     },
     bgSourceOptions: {
-      gradient: 'التدرجات الملكية الفاخرة (Luxury Gradients)',
-      pixabay_nature: 'صور طبيعة فائقة الدقة (Nature)',
-      pixabay_islamic: 'معالم ومساجد إسلامية (Islamic)',
-      pixabay_all: 'خليط طبيعة وإسلامي (Nature & Islamic)'
+      gradient: 'التدرجات الملكية الفاخرة',
+      pixabay_nature: 'صور طبيعة فائقة الدقة',
+      pixabay_islamic: 'معالم ومساجد إسلامية',
+      pixabay_all: 'خليط طبيعة وإسلامي'
     },
     themeListAria: 'الثيمات الملكية',
     themeNames: {
@@ -265,6 +287,7 @@ const UI_TRANSLATIONS = {
     }
   },
   en: {
+    surahPickerTitle: 'Select Surah & Ayah',
     dir: 'ltr',
     appName: 'Athar TAB',
     hijriSuffix: 'AH',
@@ -324,7 +347,7 @@ const UI_TRANSLATIONS = {
     groupThemes: 'Appearance & Themes',
     groupNotifications: 'Notifications & Alerts',
     groupAbout: 'Updates & Resources',
-    labelUiLang: 'Interface Language (UI Language)',
+    labelUiLang: 'Interface Language',
     labelTranslation: 'Quran Translation (+40 Languages)',
     labelThemeMode: 'Theme Mode',
     labelBgSource: 'Background Type & Source',
@@ -800,6 +823,7 @@ const UI_TRANSLATIONS = {
 // Extra UI languages (Urdu, Indonesian, Spanish, German, Russian) fall back to English for untranslated keys
 for (const l of ['ar', 'en', 'fr', 'tr']) Object.assign(UI_TRANSLATIONS[l], RUNTIME_LOCALES[l]);
 Object.assign(UI_TRANSLATIONS, buildExtraLocales(UI_TRANSLATIONS.en));
+Object.assign(UI_TRANSLATIONS.hi, HI_LOCALE);
 
 /** Translate a runtime phrase for the current UI language. {vars} are substituted. */
 function T(key, vars = {}, langOverride) {
@@ -883,7 +907,7 @@ function showToast(message, type = 'info', duration = 2600) {
     el.innerHTML =
       '<span class="toast-icon-wrap">' + TOAST_ICONS[type] + '</span>' +
       '<span class="toast-msg"></span>' +
-      '<button type="button" class="toast-close" aria-label="Close">&times;</button>' +
+      '<button type="button" class="toast-close" aria-label="' + T('btnClose') + '">&times;</button>' +
       '<span class="toast-progress"></span>';
     el.querySelector('.toast-msg').textContent = message;
     container.appendChild(el);
@@ -966,7 +990,7 @@ function showFloatingDialog({ tone = 'error', icon = 'error', title = '', messag
       '<div class="fd-icon fd-icon-' + icon + '">' + (DIALOG_ICONS[icon] || DIALOG_ICONS.error) + '</div>' +
       '<div class="fd-body"><h4 class="fd-title"></h4><p class="fd-msg"></p>' +
       '<div class="fd-status" hidden><span class="fd-dot"></span><span class="fd-status-text"></span></div></div>' +
-      '<button type="button" class="fd-x" aria-label="Close">&times;</button>' +
+      '<button type="button" class="fd-x" aria-label="' + T('btnClose') + '">&times;</button>' +
       '<div class="fd-actions"></div>' +
     '</div>';
   const q = (s) => root.querySelector(s);
@@ -1016,6 +1040,18 @@ function showFloatingDialog({ tone = 'error', icon = 'error', title = '', messag
 
 if (typeof window !== 'undefined') {
   window.showToast = showToast;
+}
+
+/** Picker row names: one language only (Arabic keeps its original two-name layout). */
+function paintSurahRowNames(row, surah, lang) {
+  const ar = row.querySelector('.sp-name-ar');
+  const en = row.querySelector('.sp-name-en');
+  const arabicScript = lang === 'ar' || lang === 'ur';
+  if (ar) ar.style.display = arabicScript ? '' : 'none';
+  if (en) {
+    en.style.display = lang === 'ur' ? 'none' : '';
+    en.textContent = lang === 'ar' ? surah.nameEnglish : surahLabel(surah.number, lang);
+  }
 }
 
 class AtharApp {
@@ -1083,8 +1119,8 @@ class AtharApp {
     const search = pop.querySelector('#reciter-search');
     const empty = pop.querySelector('#reciter-empty');
     pop.setAttribute('dir', rtl ? 'rtl' : 'ltr');
-    search.placeholder = { ar: 'ابحث عن قارئ…', fr: 'Rechercher un récitateur…', tr: 'Kari ara…' }[lang] || 'Search reciter…';
-    empty.textContent = { ar: 'لا توجد نتائج', fr: 'Aucun résultat', tr: 'Sonuç yok' }[lang] || 'No results';
+    search.placeholder = { ar: 'ابحث عن قارئ…', fr: 'Rechercher un récitateur…', tr: 'Kari ara…', ur: 'قاری تلاش کریں…', id: 'Cari qari…', es: 'Buscar recitador…', de: 'Rezitator suchen…', ru: 'Поиск чтеца…', hi: 'क़ारी खोजें…' }[lang] || 'Search reciter…';
+    empty.textContent = { ar: 'لا توجد نتائج', fr: 'Aucun résultat', tr: 'Sonuç yok', ur: 'کوئی نتیجہ نہیں', id: 'Tidak ada hasil', es: 'Sin resultados', de: 'Keine Ergebnisse', ru: 'Ничего не найдено', hi: 'कोई परिणाम नहीं' }[lang] || 'No results';
     list.setAttribute('aria-label', T('labelReciter'));
 
     // Rebuild the rows from the Settings select (same groups and order)
@@ -1247,7 +1283,8 @@ class AtharApp {
       id: ['Bahasa', 'Qari', 'Salat', 'Lokasi', 'Tampilan', 'Tema', 'Notifikasi'],
       es: ['Idioma', 'Recitador', 'Oración', 'Ubicación', 'Pantalla', 'Tema', 'Avisos'],
       de: ['Sprache', 'Rezitator', 'Gebet', 'Standort', 'Anzeige', 'Design', 'Hinweise'],
-      ru: ['Язык', 'Чтец', 'Намаз', 'Место', 'Экран', 'Тема', 'Уведомления']
+      ru: ['Язык', 'Чтец', 'Намаз', 'Место', 'Экран', 'Тема', 'Уведомления'],
+      hi: ['भाषा', 'क़ारी', 'नमाज़', 'स्थान', 'डिस्प्ले', 'थीम', 'अलर्ट']
     };
     const PH = {
       ar: ['ابحث في الإعدادات…', 'لا توجد إعدادات مطابقة'],
@@ -1258,7 +1295,8 @@ class AtharApp {
       id: ['Cari pengaturan…', 'Tidak ada pengaturan'],
       es: ['Buscar ajustes…', 'Sin resultados'],
       de: ['Einstellungen suchen…', 'Keine Treffer'],
-      ru: ['Поиск настроек…', 'Ничего не найдено']
+      ru: ['Поиск настроек…', 'Ничего не найдено'],
+      hi: ['सेटिंग्स खोजें…', 'कोई सेटिंग नहीं मिली']
     };
     const groups = () => Array.from(content.querySelectorAll('.settings-group'));
     let spy = null;
@@ -1346,7 +1384,8 @@ class AtharApp {
       id: ['Versi baru tersedia', 'Perbarui sekarang', 'Nanti'],
       es: ['Nueva versión disponible', 'Actualizar ahora', 'Después'],
       de: ['Neue Version verfügbar', 'Jetzt aktualisieren', 'Später'],
-      ru: ['Доступна новая версия', 'Обновить', 'Позже']
+      ru: ['Доступна новая версия', 'Обновить', 'Позже'],
+      hi: ['नया संस्करण उपलब्ध है', 'अभी अपडेट करें', 'बाद में']
     };
     const { pendingUpdate, showWhatsNew } = await chrome.storage.local.get(['pendingUpdate', 'showWhatsNew']);
     const current = chrome.runtime.getManifest().version;
@@ -1355,7 +1394,7 @@ class AtharApp {
       await chrome.storage.local.remove('showWhatsNew');
       setTimeout(() => showWelcomeGuide({
         lang: SettingsModule.getSetting('uiLanguage') || 'ar',
-        onOpenSettings: () => this.openPanel('settings-panel')
+        onOpenSettings: () => this.openPanel('settings-panel'), onCloseSettings: () => this.closeAllPanels()
       }), 700);
     } else if (showWhatsNew) {
       await chrome.storage.local.remove('showWhatsNew');
@@ -1660,7 +1699,8 @@ class AtharApp {
       id: { opt: 'Wallpaper saya (unggah atau tautan)', title: 'Wallpaper Anda', apply: 'Pakai tautan', upload: 'Unggah dari perangkat', remove: 'Hapus gambar', hint: 'Tempel tautan gambar https atau unggah dari perangkat. Disimpan hanya di perangkat ini.', https: 'Tautan harus diawali https://', load: 'Gambar tidak dapat dimuat', file: 'Pilih file gambar yang valid (PNG, JPG, WebP)', big: 'Gambar terlalu besar (maks 20 MB)', ok: 'Wallpaper diterapkan', removed: 'Gambar dihapus', refresh: 'Wallpaper Anda tetap.' },
       es: { opt: 'Mi fondo (subir o enlace)', title: 'Tu fondo de pantalla', apply: 'Usar enlace', upload: 'Subir desde el dispositivo', remove: 'Quitar imagen', hint: 'Pega un enlace https o sube una imagen. Se guarda solo en este dispositivo.', https: 'El enlace debe empezar por https://', load: 'No se pudo cargar la imagen', file: 'Elige una imagen válida (PNG, JPG, WebP)', big: 'Imagen demasiado grande (máx. 20 MB)', ok: 'Fondo aplicado', removed: 'Imagen eliminada', refresh: 'Tu fondo es fijo.' },
       de: { opt: 'Mein Hintergrund (Upload oder Link)', title: 'Dein Hintergrundbild', apply: 'Link verwenden', upload: 'Vom Gerät hochladen', remove: 'Bild entfernen', hint: 'https-Bildlink einfügen oder vom Gerät hochladen. Nur auf diesem Gerät gespeichert.', https: 'Der Link muss mit https:// beginnen', load: 'Bild konnte nicht geladen werden', file: 'Gültige Bilddatei wählen (PNG, JPG, WebP)', big: 'Bild zu groß (max. 20 MB)', ok: 'Hintergrund angewendet', removed: 'Bild entfernt', refresh: 'Dein Hintergrund ist festgelegt.' },
-      ru: { opt: 'Мои обои (загрузка или ссылка)', title: 'Ваши обои', apply: 'Использовать ссылку', upload: 'Загрузить с устройства', remove: 'Удалить изображение', hint: 'Вставьте https-ссылку или загрузите изображение. Хранится только на этом устройстве.', https: 'Ссылка должна начинаться с https://', load: 'Не удалось загрузить изображение', file: 'Выберите корректный файл (PNG, JPG, WebP)', big: 'Файл слишком большой (макс. 20 МБ)', ok: 'Обои применены', removed: 'Изображение удалено', refresh: 'Ваши обои закреплены.' }
+      ru: { opt: 'Мои обои (загрузка или ссылка)', title: 'Ваши обои', apply: 'Использовать ссылку', upload: 'Загрузить с устройства', remove: 'Удалить изображение', hint: 'Вставьте https-ссылку или загрузите изображение. Хранится только на этом устройстве.', https: 'Ссылка должна начинаться с https://', load: 'Не удалось загрузить изображение', file: 'Выберите корректный файл (PNG, JPG, WebP)', big: 'Файл слишком большой (макс. 20 МБ)', ok: 'Обои применены', removed: 'Изображение удалено', refresh: 'Ваши обои закреплены.' },
+      hi: { opt: 'मेरा अपना वॉलपेपर (अपलोड या लिंक)', title: 'आपका वॉलपेपर', apply: 'लिंक लगाएँ', upload: 'डिवाइस से अपलोड करें', remove: 'चित्र हटाएँ', hint: 'https चित्र लिंक चिपकाएँ या डिवाइस से अपलोड करें। केवल इसी डिवाइस पर सहेजा जाता है।', https: 'लिंक https:// से शुरू होना चाहिए', load: 'इस लिंक से चित्र लोड नहीं हो सका', file: 'मान्य चित्र फ़ाइल चुनें (PNG, JPG या WebP)', big: 'चित्र बहुत बड़ा है (अधिकतम 20 MB)', ok: 'वॉलपेपर लगा दिया गया', removed: 'चित्र हटा दिया गया', refresh: 'आपका वॉलपेपर स्थिर है। लिंक या अपलोड से बदलें।' }
     };
     const lang = () => SettingsModule.getSetting('uiLanguage') || 'ar';
     const tx = (k) => (TXT[lang()] || TXT.en)[k];
@@ -2074,52 +2114,94 @@ class AtharApp {
     }
   }
 
-  /** Labels that exist only in Arabic in newtab.html: English for other UI languages, original for Arabic. */
+  /**
+   * Labels that exist only in Arabic in newtab.html: the original for Arabic,
+   * a translation for every other UI language.
+   */
   localizeLocationSelects(lang) {
+    // Value order: en, fr, tr, ur, id, es, de, ru, hi
+    const TXT = {
+      dstAuto: ["Automatic (follows your device clock)","Automatique (suit l’heure de l’appareil)","Otomatik (cihaz saatine göre)","خودکار (آپ کے آلے کی گھڑی کے مطابق)","Otomatis (mengikuti jam perangkat)","Automático (según el reloj del dispositivo)","Automatisch (nach der Geräteuhr)","Автоматически (по часам устройства)","स्वचालित (आपके डिवाइस की घड़ी के अनुसार)"],
+      dstWinter: ["Standard winter time (no shift)","Heure d’hiver standard (sans décalage)","Standart kış saati (kaydırma yok)","معیاری سرمائی وقت (بغیر تبدیلی)","Waktu standar musim dingin (tanpa geser)","Horario de invierno (sin cambio)","Normale Winterzeit (keine Verschiebung)","Зимнее время (без сдвига)","मानक शीतकालीन समय (कोई बदलाव नहीं)"],
+      dstSummer: ["Summer time (+1 hour)","Heure d’été (+1 heure)","Yaz saati (+1 saat)","گرمائی وقت (+1 گھنٹہ)","Waktu musim panas (+1 jam)","Horario de verano (+1 hora)","Sommerzeit (+1 Stunde)","Летнее время (+1 час)","ग्रीष्मकालीन समय (+1 घंटा)"],
+      dstPlus: ["Manual +1 hour","Manuel +1 heure","Elle +1 saat","دستی +1 گھنٹہ","Manual +1 jam","Manual +1 hora","Manuell +1 Stunde","Вручную +1 час","मैन्युअल +1 घंटा"],
+      dstMinus: ["Manual -1 hour","Manuel -1 heure","Elle -1 saat","دستی -1 گھنٹہ","Manual -1 jam","Manual -1 hora","Manuell -1 Stunde","Вручную -1 час","मैन्युअल -1 घंटा"],
+      cityAuto: ["Automatic (GPS and network)","Automatique (GPS et réseau)","Otomatik (GPS ve ağ)","خودکار (GPS اور نیٹ ورک)","Otomatis (GPS dan jaringan)","Automático (GPS y red)","Automatisch (GPS und Netzwerk)","Автоматически (GPS и сеть)","स्वचालित (GPS और नेटवर्क)"],
+      cityCustom: ["Custom location","Emplacement personnalisé","Özel konum","حسبِ ضرورت مقام","Lokasi khusus","Ubicación personalizada","Eigener Standort","Своё местоположение","कस्टम स्थान"],
+      groupEgypt: ["Egypt","Égypte","Mısır","مصر","Mesir","Egipto","Ägypten","Египет","मिस्र"],
+      groupOther: ["Other major cities","Autres grandes villes","Diğer büyük şehirler","دیگر بڑے شہر","Kota besar lainnya","Otras ciudades importantes","Weitere große Städte","Другие крупные города","अन्य प्रमुख शहर"],
+      feedback: ["Send feedback","Envoyer un avis","Geri bildirim gönder","رائے بھیجیں","Kirim masukan","Enviar comentarios","Feedback senden","Отправить отзыв","प्रतिक्रिया भेजें"],
+      rate: ["Rate the extension","Noter l’extension","Eklentiyi değerlendir","ایکسٹینشن کی درجہ بندی کریں","Beri nilai ekstensi","Valorar la extensión","Erweiterung bewerten","Оценить расширение","एक्सटेंशन को रेट करें"],
+      whatsNew: ["What's new","Nouveautés","Yenilikler","نیا کیا ہے","Yang baru","Novedades","Neuigkeiten","Что нового","नया क्या है"],
+      sections: ["Settings sections","Sections des paramètres","Ayar bölümleri","ترتیبات کے حصے","Bagian pengaturan","Secciones de ajustes","Einstellungsbereiche","Разделы настроек","सेटिंग्स के अनुभाग"],
+      prayers: ["Prayer times","Horaires de prière","Namaz vakitleri","اوقاتِ نماز","Jadwal salat","Horarios de oración","Gebetszeiten","Время намазов","नमाज़ के समय"],
+      verse: ["Verse","Verset","Ayet","آیت","Ayat","Aleya","Vers","Аят","आयत"],
+      repeatVerse: ["Repeat verse","Répéter le verset","Ayeti tekrarla","آیت دہرائیں","Ulangi ayat","Repetir aleya","Vers wiederholen","Повторять аят","आयत दोहराएँ"],
+      repeatSection: ["Repeat a section","Répéter un passage","Bölüm tekrarla","حصہ دہرائیں","Ulangi bagian","Repetir un fragmento","Abschnitt wiederholen","Повторять отрывок","हिस्सा दोहराएँ"],
+      abRepeat: ["Repeat section A-B (memorization)","Répéter le passage A-B (mémorisation)","A-B bölümünü tekrarla (ezber)","حصہ A-B دہرائیں (حفظ)","Ulangi bagian A-B (hafalan)","Repetir fragmento A-B (memorización)","Abschnitt A-B wiederholen (Auswendiglernen)","Повтор отрывка A-B (заучивание)","A-B हिस्सा दोहराएँ (हिफ़्ज़)"]
+    };
+    const i = Math.max(0, ['en', 'fr', 'tr', 'ur', 'id', 'es', 'de', 'ru', 'hi'].indexOf(lang));
     const isAr = lang === 'ar';
-    const swap = (el, attr, english) => {
+    const swap = (el, attr, text) => {
       if (!el) return;
       const key = 'ar' + attr.replace('-', '');
       const current = attr === 'text' ? el.textContent : el.getAttribute(attr);
       if (el.dataset[key] === undefined) el.dataset[key] = current || '';
-      const value = isAr || !english ? el.dataset[key] : english;
+      const value = isAr || !text ? el.dataset[key] : text;
       if (attr === 'text') el.textContent = value; else el.setAttribute(attr, value);
     };
+    const t = (k) => TXT[k][i];
 
-    const DST = {
-      auto: 'Automatic (follows your device clock)',
-      winter: 'Standard winter time (no shift)',
-      summer: 'Summer time (+1 hour)',
-      plus1: 'Manual +1 hour',
-      minus1: 'Manual -1 hour'
+    const DST = { auto: 'dstAuto', winter: 'dstWinter', summer: 'dstSummer', plus1: 'dstPlus', minus1: 'dstMinus' };
+    document.querySelectorAll('#setting-dst-mode option').forEach((o) => {
+      if (DST[o.value]) swap(o, 'text', t(DST[o.value]));
+    });
+
+    // City names have no Intl source; Latin-script languages share the English spelling.
+    const CITIES = {
+      fr: { kuwait: 'Koweït' },
+      tr: { kuwait: 'Kuveyt' },
+      id: { kuwait: 'Kota Kuwait' },
+      es: { kuwait: 'Ciudad de Kuwait' },
+      de: { kuwait: 'Kuwait-Stadt' },
+      ru: {"cairo":"Каир","giza":"Гиза и Докки","alexandria":"Александрия","mansoura":"Мансура","tanta":"Танта","port_said":"Порт-Саид","suez":"Суэц","ismailia":"Исмаилия","faiyum":"Эль-Файюм","zagazig":"Эз-Заказик","damanhour":"Даманхур","shebin":"Шибин-эль-Ком","beni_suef":"Бени-Суэйф","minya":"Эль-Минья","asyut":"Асьют","sohag":"Сохаг","qena":"Кена","luxor":"Луксор","aswan":"Асуан","hurghada":"Хургада","sharm":"Шарм-эш-Шейх","arish":"Эль-Ариш","marsa_matruh":"Марса-Матрух","makkah":"Мекка","madinah":"Медина","riyadh":"Эр-Рияд","jerusalem":"Иерусалим","dubai":"Дубай","kuwait":"Эль-Кувейт","doha":"Доха","amman":"Амман","baghdad":"Багдад","casablanca":"Касабланка","algiers":"Алжир","tunis":"Тунис","istanbul":"Стамбул"},
+      hi: {"cairo":"काहिरा","giza":"गीज़ा और दोक्की","alexandria":"अलेक्ज़ेंड्रिया","mansoura":"मंसूरा","tanta":"तांता","port_said":"पोर्ट सईद","suez":"स्वेज़","ismailia":"इस्माइलिया","faiyum":"फ़य्यूम","zagazig":"ज़गाज़िग","damanhour":"दमनहूर","shebin":"शिबीन अल-कौम","beni_suef":"बनी सुएफ़","minya":"मिन्या","asyut":"अस्यूत","sohag":"सोहाग","qena":"क़ेना","luxor":"लक्सर","aswan":"असवान","hurghada":"हुरघादा","sharm":"शर्म अल-शेख़","arish":"अरीश","marsa_matruh":"मर्सा मतरूह","makkah":"मक्का","madinah":"मदीना","riyadh":"रियाद","jerusalem":"यरूशलम","dubai":"दुबई","kuwait":"कुवैत सिटी","doha":"दोहा","amman":"अम्मान","baghdad":"बग़दाद","casablanca":"कासाब्लांका","algiers":"अल्जीयर्स","tunis":"ट्यूनिस","istanbul":"इस्तांबुल"}
     };
-    document.querySelectorAll('#setting-dst-mode option').forEach((o) => swap(o, 'text', DST[o.value]));
-
-    const COUNTRIES = { 'السعودية': 'Saudi Arabia', 'فلسطين': 'Palestine', 'الإمارات': 'UAE', 'الكويت': 'Kuwait', 'قطر': 'Qatar', 'الأردن': 'Jordan', 'العراق': 'Iraq', 'المغرب': 'Morocco', 'الجزائر': 'Algeria', 'تونس': 'Tunisia', 'تركيا': 'Turkey', 'مصر': 'Egypt' };
+    const REGIONS = { 'السعودية': 'SA', 'فلسطين': 'PS', 'الإمارات': 'AE', 'الكويت': 'KW', 'قطر': 'QA', 'الأردن': 'JO', 'العراق': 'IQ', 'المغرب': 'MA', 'الجزائر': 'DZ', 'تونس': 'TN', 'تركيا': 'TR' };
+    const regionNames = new Intl.DisplayNames([isAr ? 'ar' : lang || 'en'], { type: 'region' });
     document.querySelectorAll('#setting-city-preset option').forEach((o) => {
       const preset = PrayerModule.CITY_PRESETS[o.value];
-      let english = o.value === 'auto' ? 'Automatic (GPS and network)' : o.value === 'custom' ? 'Custom location' : '';
-      if (preset) english = preset.country === 'مصر' || o.value === 'kuwait' ? preset.nameEn : `${preset.nameEn}, ${COUNTRIES[preset.country]}`;
-      swap(o, 'text', english);
+      let text = o.value === 'auto' ? t('cityAuto') : o.value === 'custom' ? t('cityCustom') : '';
+      // Urdu reads the Arabic originals natively.
+      if (preset && lang !== 'ur') {
+        const name = CITIES[lang]?.[o.value] || preset.nameEn;
+        const region = o.value === 'kuwait' ? null : REGIONS[preset.country];
+        text = region ? `${name} (${regionNames.of(region)})` : name;
+      }
+      swap(o, 'text', text);
     });
-    document.querySelectorAll('#setting-city-preset optgroup').forEach((g, i) => swap(g, 'label', ['Egypt', 'Other major cities'][i]));
+    document.querySelectorAll('#setting-city-preset optgroup').forEach((g, n) => swap(g, 'label', t(['groupEgypt', 'groupOther'][n])));
 
     const ARIA = {
-      'link-feedback': ['title', 'Send feedback'],
-      'link-rate': ['title', 'Rate the extension'],
-      'btn-whats-new-float': ['title', "What's new", 'aria-label'],
-      'settings-nav': ['aria-label', 'Settings sections'],
-      'prayer-strip': ['aria-label', 'Prayer times'],
-      'quran-footer': ['aria-label', 'Verse'],
-      'repeat-panel': ['aria-label', 'Repeat verse'],
-      'ab-panel': ['aria-label', 'Repeat a section'],
-      'audio-ab-btn': ['title', 'Repeat section A-B (memorization)', 'aria-label']
+      'link-feedback': ['title', 'feedback'],
+      'link-rate': ['title', 'rate'],
+      'btn-whats-new-top': ['title', 'whatsNew', 'aria-label'],
+      'btn-whats-new-float': ['title', 'whatsNew', 'aria-label'],
+      'settings-nav': ['aria-label', 'sections'],
+      'prayer-strip': ['aria-label', 'prayers'],
+      'quran-footer': ['aria-label', 'verse'],
+      'repeat-panel': ['aria-label', 'repeatVerse'],
+      'ab-panel': ['aria-label', 'repeatSection'],
+      'audio-ab-btn': ['title', 'abRepeat', 'aria-label']
     };
-    for (const [id, [attr, english, also]] of Object.entries(ARIA)) {
+    for (const [id, [attr, k, also]] of Object.entries(ARIA)) {
       const el = document.getElementById(id);
-      if (el?.hasAttribute(attr)) swap(el, attr, english);
-      if (also && el?.hasAttribute(also)) swap(el, also, english);
+      if (el?.hasAttribute(attr)) swap(el, attr, t(k));
+      if (also && el?.hasAttribute(also)) swap(el, also, t(k));
     }
+    document.getElementById('btn-close-whats-new')?.setAttribute('aria-label', T('btnClose', {}, lang));
+    // Dialogs and toasts built before a language switch keep their close label otherwise.
+    document.querySelectorAll('.fd-x, .toast-close').forEach((b) => b.setAttribute('aria-label', T('btnClose', {}, lang)));
   }
 
   updateHijriDate(hijriData) {
@@ -2500,7 +2582,7 @@ class AtharApp {
       if (uiLang === 'ar') {
         surahNameEl.textContent = verse.surah ? (verse.surah.name || verse.surah.englishName) : '';
       } else {
-        surahNameEl.textContent = verse.surah?.englishName || verse.surah?.name || '';
+        surahNameEl.textContent = surahLabel(verse.surah?.number, uiLang) || verse.surah?.englishName || verse.surah?.name || '';
       }
     }
     if (verseNumEl) {
@@ -2517,7 +2599,7 @@ class AtharApp {
 
     const surahBtnLabel = document.getElementById('btn-select-surah-label');
     if (surahBtnLabel) {
-      const nm = uiLang === 'ar' ? verse.surah?.name : verse.surah?.englishName;
+      const nm = uiLang === 'ar' ? verse.surah?.name : (surahLabel(verse.surah?.number, uiLang) || verse.surah?.englishName);
       surahBtnLabel.textContent = nm ? T('surahWord', { name: nm }, uiLang) : T('surahsFallback', {}, uiLang);
     }
 
@@ -2639,7 +2721,8 @@ class AtharApp {
     // Reference chip: which verse this tafseer belongs to
     const refEl = document.getElementById('tafseer-ref');
     if (refEl) {
-      const nm = lang === 'ar' ? (verse.surah?.name || '') : (verse.surah?.englishName || verse.surah?.name || '');
+      const uiL = SettingsModule.getSetting('uiLanguage') || 'ar';
+      const nm = uiL === 'ar' ? (verse.surah?.name || '') : (surahLabel(verse.surah?.number, uiL) || verse.surah?.englishName || verse.surah?.name || '');
       refEl.textContent = nm + ' • ' + this.azkarNum(ayahNum) + (this._tafseerWord ? ' • «' + this._tafseerWord + '»' : '');
     }
     this.updateTafseerBadge();
@@ -2751,8 +2834,7 @@ class AtharApp {
     const repeatBtn = document.getElementById('audio-repeat-btn');
     const badge = document.getElementById('repeat-badge');
     const select = document.getElementById('setting-audio-repeat');
-    const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
-
+    
     if (select) {
       const val = String(this.repeatTarget);
       if (!Array.from(select.options).some((o) => o.value === val)) {
@@ -2760,7 +2842,7 @@ class AtharApp {
         const o = document.createElement('option');
         o.value = val;
         o.dataset.custom = '1';
-        o.textContent = val + (isAr ? ' مرة (مخصص)' : '× (custom)');
+        o.textContent = val + T('repeatCustomSuffix');
         select.appendChild(o);
       }
       if (select.value !== val) select.value = val;
@@ -2835,10 +2917,19 @@ class AtharApp {
     const panel = document.getElementById('repeat-panel');
     if (!panel || (panel.hidden && !force)) return;
     if (panel.contains(document.activeElement) && document.activeElement.matches('[data-rp-input]')) return;
-    const ar = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
-    const L = ar
-      ? { title: 'تكرار الآية', off: 'إيقاف', times: 'مرات', custom: 'عدد مخصص', hint: 'اختر عدداً جاهزاً أو اكتب أي رقم من ١ إلى ٩٩٩' }
-      : { title: 'Repeat verse', off: 'Off', times: 'times', custom: 'Custom number', hint: 'Pick a preset or type any number from 1 to 999' };
+    const REPEAT_TXT = {
+      ar: { title: "تكرار الآية", off: "إيقاف", times: "مرات", custom: "عدد مخصص", hint: "اختر عدداً جاهزاً أو اكتب أي رقم من ١ إلى ٩٩٩" },
+      en: { title: "Repeat verse", off: "Off", times: "times", custom: "Custom number", hint: "Pick a preset or type any number from 1 to 999" },
+      fr: { title: "Répéter le verset", off: "Désactivé", times: "fois", custom: "Nombre personnalisé", hint: "Choisissez un préréglage ou saisissez un nombre de 1 à 999" },
+      tr: { title: "Ayeti tekrarla", off: "Kapalı", times: "kez", custom: "Özel sayı", hint: "Hazır bir değer seçin veya 1 ile 999 arasında bir sayı yazın" },
+      ur: { title: "آیت دہرائیں", off: "بند", times: "بار", custom: "اپنی تعداد", hint: "کوئی تعداد چنیں یا 1 سے 999 تک کوئی عدد لکھیں" },
+      id: { title: "Ulangi ayat", off: "Mati", times: "kali", custom: "Jumlah khusus", hint: "Pilih angka yang tersedia atau ketik angka 1 sampai 999" },
+      es: { title: "Repetir aleya", off: "No", times: "veces", custom: "Número personalizado", hint: "Elige un valor o escribe un número del 1 al 999" },
+      de: { title: "Vers wiederholen", off: "Aus", times: "Mal", custom: "Eigene Anzahl", hint: "Vorgabe wählen oder eine Zahl von 1 bis 999 eingeben" },
+      ru: { title: "Повтор аята", off: "Выкл.", times: "раз", custom: "Своё число", hint: "Выберите вариант или введите число от 1 до 999" },
+      hi: { title: "आयत दोहराएँ", off: "बंद", times: "बार", custom: "अपनी संख्या", hint: "कोई संख्या चुनें या 1 से 999 तक कोई भी अंक लिखें" }
+    };
+    const L = REPEAT_TXT[(SettingsModule.getSetting('uiLanguage') || 'ar')] || REPEAT_TXT.en;
     const inf = this.repeatTarget === 'infinite';
     const n = inf ? 1 : (parseInt(this.repeatTarget, 10) || 1);
     const chip = (key, label, on) => '<button type="button" class="rp-chip' + (on ? ' on' : '') + '" data-rp="' + key + '" aria-pressed="' + on + '">' + label + '</button>';
@@ -2905,10 +2996,19 @@ class AtharApp {
     if (btn) btn.classList.toggle('active', ab.enabled);
     if (!panel || (panel.hidden && !force)) return;
     if (panel.contains(document.activeElement) && document.activeElement.matches('[data-ab-count]')) return;
-    const ar = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
-    const L = ar
-      ? { set: 'تعيين', go: 'تشغيل التكرار', stop: 'إيقاف التكرار', clear: 'مسح', times: 'مرات', inf: 'بلا نهاية', hint: 'حدّد A ثم B أثناء التلاوة (ضمن الآية الحالية)', on: 'يتكرر الآن', left: 'متبقٍ', sec: 'ث' }
-      : { set: 'Set', go: 'Start loop', stop: 'Stop loop', clear: 'Clear', times: 'times', inf: 'Endless', hint: 'Mark A then B while playing (within the current ayah)', on: 'Looping', left: 'left', sec: 's' };
+    const AB_TXT = {
+      ar: { set: "تعيين", go: "تشغيل التكرار", stop: "إيقاف التكرار", clear: "مسح", times: "مرات", inf: "بلا نهاية", hint: "حدّد A ثم B أثناء التلاوة (ضمن الآية الحالية)", on: "يتكرر الآن", left: "متبقٍ", sec: "ث" },
+      en: { set: "Set", go: "Start loop", stop: "Stop loop", clear: "Clear", times: "times", inf: "Endless", hint: "Mark A then B while playing (within the current ayah)", on: "Looping", left: "left", sec: "s" },
+      fr: { set: "Définir", go: "Lancer la boucle", stop: "Arrêter la boucle", clear: "Effacer", times: "fois", inf: "Sans fin", hint: "Marquez A puis B pendant la lecture (dans le verset en cours)", on: "En boucle", left: "restantes", sec: "s" },
+      tr: { set: "Ayarla", go: "Döngüyü başlat", stop: "Döngüyü durdur", clear: "Temizle", times: "kez", inf: "Sonsuz", hint: "Çalarken önce A, sonra B noktasını işaretleyin (geçerli ayet içinde)", on: "Tekrarlanıyor", left: "kaldı", sec: "sn" },
+      ur: { set: "مقرر کریں", go: "تکرار شروع کریں", stop: "تکرار روکیں", clear: "صاف کریں", times: "بار", inf: "لامتناہی", hint: "تلاوت کے دوران پہلے A پھر B مقرر کریں (موجودہ آیت میں)", on: "تکرار جاری ہے", left: "باقی", sec: "سیکنڈ" },
+      id: { set: "Atur", go: "Mulai ulang", stop: "Hentikan ulang", clear: "Hapus", times: "kali", inf: "Tanpa henti", hint: "Tandai A lalu B saat memutar (dalam ayat ini)", on: "Mengulang", left: "tersisa", sec: "dtk" },
+      es: { set: "Marcar", go: "Iniciar bucle", stop: "Detener bucle", clear: "Borrar", times: "veces", inf: "Sin fin", hint: "Marca A y luego B durante la reproducción (en la aleya actual)", on: "Repitiendo", left: "restantes", sec: "s" },
+      de: { set: "Setzen", go: "Schleife starten", stop: "Schleife stoppen", clear: "Löschen", times: "Mal", inf: "Endlos", hint: "Während der Wiedergabe erst A, dann B setzen (im aktuellen Vers)", on: "Wiederholt", left: "übrig", sec: "s" },
+      ru: { set: "Задать", go: "Запустить повтор", stop: "Остановить повтор", clear: "Очистить", times: "раз", inf: "Бесконечно", hint: "Во время воспроизведения отметьте A, затем B (в текущем аяте)", on: "Повторяется", left: "осталось", sec: "с" },
+      hi: { set: "तय करें", go: "दोहराव शुरू करें", stop: "दोहराव रोकें", clear: "साफ़ करें", times: "बार", inf: "अनंत", hint: "चलते समय पहले A फिर B तय करें (वर्तमान आयत के भीतर)", on: "दोहराया जा रहा है", left: "शेष", sec: "से" }
+    };
+    const L = AB_TXT[(SettingsModule.getSetting('uiLanguage') || 'ar')] || AB_TXT.en;
     const fmt = (v) => (v === null ? '—' : v.toFixed(1) + L.sec);
     const row = (k, val) => {
       const K = k.toUpperCase();
@@ -2934,15 +3034,27 @@ class AtharApp {
 
   /** Contributors card strings (Arabic / English). */
   refreshContributorText() {
-    const ar = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
+    const TXT = {
+      ar: { head: "المساهمون", role: "المطوّر", fb: "ملاحظات", rate: "تقييم" },
+      en: { head: "Contributors", role: "Developer", fb: "Feedback", rate: "Rate" },
+      fr: { head: "Contributeurs", role: "Développeur", fb: "Commentaires", rate: "Noter" },
+      tr: { head: "Katkıda bulunanlar", role: "Geliştirici", fb: "Geri bildirim", rate: "Puanla" },
+      ur: { head: "معاونین", role: "ڈویلپر", fb: "رائے", rate: "درجہ دیں" },
+      id: { head: "Kontributor", role: "Pengembang", fb: "Masukan", rate: "Beri nilai" },
+      es: { head: "Colaboradores", role: "Desarrollador", fb: "Comentarios", rate: "Valorar" },
+      de: { head: "Mitwirkende", role: "Entwickler", fb: "Feedback", rate: "Bewerten" },
+      ru: { head: "Участники", role: "Разработчик", fb: "Отзыв", rate: "Оценить" },
+      hi: { head: "योगदानकर्ता", role: "डेवलपर", fb: "सुझाव", rate: "रेटिंग दें" }
+    };
+    const c = TXT[(SettingsModule.getSetting('uiLanguage') || 'ar')] || TXT.en;
     const head = document.getElementById('contrib-head');
     const role = document.getElementById('contrib-role');
-    if (head) head.textContent = ar ? 'المساهمون' : 'Contributors';
-    if (role) role.textContent = ar ? 'المطوّر' : 'Developer';
+    if (head) head.textContent = c.head;
+    if (role) role.textContent = c.role;
     const fb = document.getElementById('support-feedback-name');
     const rate = document.getElementById('support-rate-name');
-    if (fb) fb.textContent = ar ? 'ملاحظات' : 'Feedback';
-    if (rate) rate.textContent = ar ? 'تقييم' : 'Rate';
+    if (fb) fb.textContent = c.fb;
+    if (rate) rate.textContent = c.rate;
   }
 
   cycleRepeatMode() {
@@ -2961,7 +3073,7 @@ class AtharApp {
     const aNum = parseInt(ayahNumber, 10) || 1;
     const meta = QuranModule.getSurah(sNum);
     const surahName = meta?.nameArabic || this.currentVerse?.surah?.name || '';
-    const engName = meta?.nameEnglish || this.currentVerse?.surah?.englishName || surahName;
+    const engName = surahLabel(meta?.number || this.currentVerse?.surah?.number, SettingsModule.getSetting('uiLanguage') || 'ar') || meta?.nameEnglish || this.currentVerse?.surah?.englishName || surahName;
     const uiLang = SettingsModule.getSetting('uiLanguage') || 'ar';
 
     const verseNumEl = document.getElementById('verse-number-display');
@@ -3206,7 +3318,7 @@ class AtharApp {
         }
         const meta = QuranModule.getSurah(surahNum);
         const surahName = meta?.nameArabic || this.currentVerse?.surah?.name || '';
-        const surahEn = meta?.nameEnglish || '';
+        const surahEn = surahLabel(surahNum, SettingsModule.getSetting('uiLanguage') || 'ar') || meta?.nameEnglish || '';
         const uiL = SettingsModule.getSetting('uiLanguage') || 'ar';
         showToast(
           T('toastSurahDone', { name: uiL === 'ar' ? surahName : (surahEn || surahName) }),
@@ -3747,7 +3859,7 @@ class AtharApp {
       const surahName = !item.surah ? ''
         : (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar'
           ? (item.surah.name || item.surah.englishName)
-          : (QuranModule.getSurah(item.surah.number)?.nameEnglish || item.surah.englishName);
+          : (surahLabel(item.surah.number, SettingsModule.getSetting('uiLanguage') || 'ar') || item.surah.englishName);
       const ayahNum = item.numberInSurah || item.number;
 
       card.innerHTML = `
@@ -3791,7 +3903,7 @@ class AtharApp {
 
     let citation = '';
     if (surahName && ayahNum) {
-      citation = T('citation', { name: (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar' ? surahName : (this.currentVerse?.surah?.englishName || surahName), n: ayahNum });
+      citation = T('citation', { name: (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar' ? surahName : (surahLabel(this.currentVerse?.surah?.number, SettingsModule.getSetting('uiLanguage')) || this.currentVerse?.surah?.englishName || surahName), n: ayahNum });
     } else if (refText) {
       citation = `[${refText}]`;
     }
@@ -3883,7 +3995,7 @@ class AtharApp {
     const citeEl = document.getElementById('share-verse-preview-cite');
     if (citeEl) {
       if (surahName && ayahNum) {
-        citeEl.textContent = T('citation', { name: (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar' ? surahName : (this.currentVerse?.surah?.englishName || surahName), n: ayahNum });
+        citeEl.textContent = T('citation', { name: (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar' ? surahName : (surahLabel(this.currentVerse?.surah?.number, SettingsModule.getSetting('uiLanguage')) || this.currentVerse?.surah?.englishName || surahName), n: ayahNum });
       } else if (refText) {
         citeEl.textContent = `[${refText}]`;
       }
@@ -3966,11 +4078,14 @@ class AtharApp {
     const root = document.documentElement.style;
     root.setProperty('--ui-scale', String(ui));
     root.setProperty('--verse-scale', String(verse));
-    [['setting-ui-font', ui], ['setting-verse-font', verse]].forEach(([id, v]) => {
+    [['setting-ui-font', ui, UI_FONT_STEPS], ['setting-verse-font', verse, VERSE_FONT_STEPS]].forEach(([id, v, steps]) => {
       const el = document.getElementById(id);
       const out = document.getElementById(id + '-val');
-      if (el && String(el.value) !== String(Math.round(v * 100))) el.value = Math.round(v * 100);
-      if (out) out.textContent = Math.round(v * 100) + '%';
+      const idx = nearestStep(steps, v);
+      if (el) { el.value = idx; el.setAttribute('aria-valuetext', fontSizeName(idx)); }
+      if (out) out.textContent = fontSizeName(idx);
+      const reset = document.getElementById(id + '-reset');
+      if (reset) { reset.title = fontSizeName(2); reset.setAttribute('aria-label', fontSizeName(2)); }
     });
   }
 
@@ -4237,6 +4352,8 @@ class AtharApp {
       let remaining = Number.isFinite(this.azkarProgress[key]) ? Math.min(total, Math.max(0, this.azkarProgress[key])) : total;
       this.paintAzkarCounter(btn, total, remaining);
 
+      btn._repaint = () => this.paintAzkarCounter(btn, total, remaining);
+
       btn._reset = () => {
         remaining = total;
         delete this.azkarProgress[key];
@@ -4364,6 +4481,7 @@ class AtharApp {
 
   updateAzkarProgress() {
     const btns = Array.from(document.querySelectorAll('.azkar-counter-btn'));
+    btns.forEach((b) => b._repaint?.()); // digits and aria-label follow the UI language
     const totalItems = btns.length;
     const completedItems = btns.filter((b) => b.classList.contains('done')).length;
     const pct = totalItems ? Math.round((completedItems / totalItems) * 100) : 0;
@@ -4497,9 +4615,10 @@ class AtharApp {
       id: ['Pilih negara', 'Pilih kota', 'Saring kota…', 'Tidak ada kota untuk negara ini', 'Tambah lokasi manual', 'Gagal memuat daftar kota'],
       es: ['Elegir país', 'Elegir ciudad', 'Filtrar ciudades…', 'Sin ciudades para este país', 'Añadir ubicación manualmente', 'No se pudo cargar la lista'],
       de: ['Land wählen', 'Stadt wählen', 'Städte filtern…', 'Keine Städte für dieses Land', 'Standort manuell hinzufügen', 'Städteliste nicht ladbar'],
-      ru: ['Выберите страну', 'Выберите город', 'Фильтр городов…', 'Нет городов для этой страны', 'Добавить местоположение вручную', 'Не удалось загрузить список']
+      ru: ['Выберите страну', 'Выберите город', 'Фильтр городов…', 'Нет городов для этой страны', 'Добавить местоположение вручную', 'Не удалось загрузить список'],
+      hi: ['देश चुनें', 'शहर चुनें', 'शहर छाँटें…', 'इस देश के लिए कोई शहर सूचीबद्ध नहीं', 'स्थान मैन्युअल रूप से जोड़ें (पहले देश, फिर शहर)', 'शहरों की सूची लोड नहीं हो सकी']
     };
-    const PALESTINE = { ar: 'فلسطين', en: 'Palestine', fr: 'Palestine', tr: 'Filistin', ur: 'فلسطین', id: 'Palestina', es: 'Palestina', de: 'Palästina', ru: 'Палестина' };
+    const PALESTINE = { ar: 'فلسطين', en: 'Palestine', fr: 'Palestine', tr: 'Filistin', ur: 'فلسطین', id: 'Palestina', es: 'Palestina', de: 'Palästina', ru: 'Палестина', hi: 'फ़िलिस्तीन' };
     const CODES = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
     const tx = (i) => (TXT[lang()] || TXT.en)[i];
     const regionName = (c) => {
@@ -4531,6 +4650,8 @@ class AtharApp {
       opts.forEach(({ c, n }) => { const o = document.createElement('option'); o.value = c; o.textContent = n; countrySel.appendChild(o); });
       countrySel.value = prev;
       filter.placeholder = tx(2);
+      countrySel.setAttribute('aria-label', tx(0));
+      cityList.setAttribute('aria-label', tx(1));
       const lbl = document.getElementById('lbl-manual-location');
       if (lbl) lbl.textContent = tx(4);
       const rtl = (l === 'ar' || l === 'ur') ? 'rtl' : 'ltr';
@@ -4615,7 +4736,7 @@ class AtharApp {
       this.tickCountdown();
       this.refreshWeather(true);
       try { chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' }); } catch (_) {}
-      showToast(isAr ? ('تم ضبط الموقع على: ' + name) : ('Location set to: ' + name), 'success');
+      showToast(T('toastLocSet', { name }, curLang), 'success');
     });
   }
 
@@ -4636,11 +4757,11 @@ class AtharApp {
 
     if (storedLoc && storedLoc.city && !storedLoc.isDefault) {
       const place = localizedPlace(storedLoc, lang);
-      locEl.textContent = `${place.city} (${place.country || (storedLoc.isEgypt ? (isAr ? 'مصر' : 'Egypt') : '')})`;
+      locEl.textContent = `${place.city} (${place.country || (storedLoc.isEgypt ? T('countryEgypt', {}, lang) : '')})`;
     } else if (savedLoc && savedLoc !== 'default' && !/مكة|makkah/i.test(savedLoc) && (isAr || !/[\u0600-\u06FF]/.test(savedLoc))) {
       locEl.textContent = savedLoc;
     } else if (storedLoc && storedLoc.isEgypt) {
-      locEl.textContent = isAr ? 'القاهرة، مصر' : 'Cairo, Egypt';
+      locEl.textContent = T('locCairo', {}, lang);
     } else {
       const trans = UI_TRANSLATIONS[lang] || UI_TRANSLATIONS.ar;
       locEl.textContent = trans.locationDefault || (isAr ? 'مكة المكرمة (افتراضي)' : 'Makkah (Default)');
@@ -4659,10 +4780,10 @@ class AtharApp {
     const nameEl = document.getElementById('sp-selected-name');
     const metaEl = document.getElementById('sp-selected-meta');
     const place = T(surah.revelationPlace === 'مكية' ? 'meccan' : 'medinan');
-    if (nameEl) nameEl.textContent = T('surahWord', { name: lang === 'ar' ? surah.nameArabic : surah.nameEnglish });
+    if (nameEl) nameEl.textContent = T('surahWord', { name: surahLabel(surah.number, lang) });
     if (metaEl) {
       metaEl.textContent = lang === 'ar'
-        ? `${place} • ${T('ayahsCount', { n: surah.totalVerses })} • ${surah.nameEnglish}`
+        ? `${place} • ${T('ayahsCount', { n: surah.totalVerses })} • ${surahLabel(surah.number, 'en')}`
         : `${place} • ${T('ayahsCount', { n: surah.totalVerses })}`;
     }
   }
@@ -4673,14 +4794,14 @@ class AtharApp {
     if (!sel) return;
     const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
     const label = document.getElementById('picker-juz-label');
-    if (label) label.textContent = lang === 'ar' ? 'الجزء' : 'Juz';
+    if (label) label.textContent = T('juzWord', {}, lang);
     const cur = sel.value;
     sel.replaceChildren(...JUZ_STARTS.map(([s, a], i) => {
       const meta = QuranModule.getSurah(s);
       const o = document.createElement('option');
       o.value = String(i + 1);
-      const nm = lang === 'ar' ? meta.nameArabic : meta.nameEnglish;
-      o.textContent = lang === 'ar' ? `الجزء ${toArabicNumerals(i + 1)} — ${nm} ${toArabicNumerals(a)}` : `Juz ${i + 1} — ${nm} ${a}`;
+      const nm = surahLabel(meta.number, lang);
+      o.textContent = T('juzOption', { n: i + 1, name: nm, a }, lang);
       return o;
     }));
     if (cur) sel.value = cur;
@@ -4746,7 +4867,7 @@ class AtharApp {
     if (sura) {
       const meta = QuranModule.getAllSurahs().find((s) => this.normalizeSurahQuery(s.nameArabic).replace(/^ال/, '') === this.normalizeSurahQuery(sura[1]).replace(/^ال/, ''));
       const ayat = sura[2].replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-      return T('surahWord', { name: meta ? meta.nameEnglish : sura[1] }, lang) + ' - ' + ayat;
+      return T('surahWord', { name: meta ? surahLabel(meta.number, lang) : sura[1] }, lang) + ' - ' + ayat;
     }
     if (text.includes('الصلاة على النبي')) return T('salawat', {}, lang);
     const parts = [];
@@ -4850,6 +4971,7 @@ class AtharApp {
       const v = row.querySelector('.sp-verses');
       if (t) t.textContent = T(meta.revelationPlace === 'مكية' ? 'meccan' : 'medinan', {}, lang);
       if (v) v.textContent = T('ayahsCount', { n: meta.totalVerses }, lang);
+      paintSurahRowNames(row, meta, lang);
     });
     const sel = document.querySelector('.sp-row.selected');
     if (sel) this.updatePickerSelectedLabels(QuranModule.getSurah(Number(sel.dataset.surah)));
@@ -4884,8 +5006,8 @@ class AtharApp {
     this.localizeLocationSelects(lang);
     document.querySelectorAll('.sp-ayah.juz-start').forEach(x => { x.title = T('juzStartTitle', {}, lang); });
     const tafseerLoading = document.getElementById('tafseer-body-text');
-    if (tafseerLoading && /جارٍ تحميل التفسير|^Loading tafsir/.test(tafseerLoading.textContent.trim())) {
-      tafseerLoading.textContent = lang === 'ar' ? 'جارٍ تحميل التفسير ومعاني الكلمات...' : 'Loading tafsir and word meanings...';
+    if (tafseerLoading && Object.values(UI_TRANSLATIONS).some((d) => d.tafseerLoading === tafseerLoading.textContent.trim())) {
+      tafseerLoading.textContent = T('tafseerLoading', {}, lang);
     }
     const cite = document.getElementById('share-verse-preview-cite');
     if (cite && !this.currentVerse) cite.textContent = T('citation', { name: lang === 'ar' ? 'الفاتحة' : 'Al-Fatihah', n: 1 }, lang);
@@ -4929,8 +5051,8 @@ class AtharApp {
 
     // Quran Actions
     this.setAudioButtonState(this.currentAudioState || 'idle');
-    const surahLabel = document.getElementById('btn-select-surah-label');
-    if (surahLabel) surahLabel.textContent = trans.surahs;
+    const surahBtn = document.getElementById('btn-select-surah-label');
+    if (surahBtn) surahBtn.textContent = trans.surahs;
 
     const setBtnText = (id, text) => {
       const el = document.getElementById(id);
@@ -5000,7 +5122,8 @@ class AtharApp {
       id: ['Setelah Shalat', 'Tidur & Bangun'],
       es: ['Después de la oración', 'Dormir y despertar'],
       de: ['Nach dem Gebet', 'Schlaf & Erwachen'],
-      ru: ['После молитвы', 'Сон и пробуждение']
+      ru: ['После молитвы', 'Сон и пробуждение'],
+      hi: ['नमाज़ के बाद', 'नींद और जागना']
     };
     const tabExtra = TAB_EXTRA[SettingsModule.getSetting('uiLanguage') || 'ar'] || TAB_EXTRA.en;
     const tabSalah = document.querySelector('.azkar-tab[data-tab="salah"] .azkar-tab-label');
@@ -5054,7 +5177,7 @@ class AtharApp {
       'setting-audio-repeat': trans.labelAudioRepeat,
       'setting-azan-voice': trans.labelAzanVoice,
       'setting-calc-method': trans.labelCalcMethod,
-      'setting-dst-mode': trans.labelDstMode || (lang === 'ar' ? 'التوقيت الصيفي والشتوي (Daylight Saving)' : 'Daylight Saving Time (DST)'),
+      'setting-dst-mode': trans.labelDstMode || (lang === 'ar' ? 'التوقيت الصيفي والشتوي' : 'Daylight Saving Time (DST)'),
       'setting-city-preset': trans.labelCityPreset || (lang === 'ar' ? 'اختيار المدينة أو المحافظة' : 'Choose City / Governorate'),
       'setting-time-format': trans.labelTimeFormat,
       'setting-weather-unit': trans.labelWeatherUnit,
@@ -5176,7 +5299,8 @@ class AtharApp {
         id: ['Terpopuler', 'Qari (Hafs)', 'Qari lainnya', 'Riwayat Warsh'],
         es: ['Más populares', 'Recitadores (Hafs)', 'Más recitadores', 'Recitación Warsh'],
         de: ['Beliebteste', 'Rezitatoren (Hafs)', 'Weitere Rezitatoren', 'Warsh-Rezitation'],
-        ru: ['Популярные', 'Чтецы (Хафс)', 'Другие чтецы', 'Чтение Варш']
+        ru: ['Популярные', 'Чтецы (Хафс)', 'Другие чтецы', 'Чтение Варш'],
+        hi: ['लोकप्रिय', 'क़ारी (हफ़्स)', 'अन्य क़ारी', 'वर्श पाठ']
       };
       const gt = GROUP_TXT[lang] || GROUP_TXT.en;
       const POPULAR = ['ar.alafasy', 'ar.abdurrahmaansudais', 'ar.mahermuaiqly', 'ar.saoodshuraym', 'ar.abdulbasitmurattal', 'ar.minshawi', 'ar.husary', 'ar.yasseraddossari', 'ar.saadghamidi', 'ar.hudhaify', 'ar.nasserqatami', 'ar.salahbudair', 'mq.273'];
@@ -5215,14 +5339,14 @@ class AtharApp {
         AZAN_VOICES.forEach((v) => {
           const opt = document.createElement('option');
           opt.value = v.id;
-          opt.textContent = lang === 'ar' ? v.name : (v.nameEn || v.name);
+          opt.textContent = azanLabel(v, lang);
           azanSelectEl.appendChild(opt);
         });
       } else {
         AZAN_VOICES.forEach((v, idx) => {
           const opt = azanSelectEl.options[idx];
           if (opt && opt.value === v.id) {
-            opt.textContent = lang === 'ar' ? v.name : (v.nameEn || v.name);
+            opt.textContent = azanLabel(v, lang);
           }
         });
       }
@@ -5775,7 +5899,7 @@ class AtharApp {
       this.closeAllPanels();
       showWelcomeGuide({
         lang: SettingsModule.getSetting('uiLanguage') || 'ar',
-        onOpenSettings: () => this.openPanel('settings-panel')
+        onOpenSettings: () => this.openPanel('settings-panel'), onCloseSettings: () => this.closeAllPanels()
       });
     });
     document.getElementById('btn-whats-new-float')?.addEventListener('click', openWhatsNew);
@@ -5826,7 +5950,12 @@ class AtharApp {
       if (navigator.share) {
         try {
           await navigator.share({
-            title: surahName ? `سورة ${surahName} - أثر تاب` : 'أثر تاب - القرآن الكريم',
+            title: (() => {
+              const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
+              if (lang === 'ar') return surahName ? `سورة ${surahName} - أثر تاب` : 'أثر تاب - القرآن الكريم';
+              const name = surahLabel(this.currentVerse?.surah?.number, lang);
+              return name ? `${T('surahWord', { name }, lang)} - Athar TAB` : 'Athar TAB';
+            })(),
             text
           });
           showToast(T('toastShared'), 'success');
@@ -5899,7 +6028,8 @@ class AtharApp {
       id: ['Anda sudah terbaru', 'Perbarui', 'Memeriksa pembaruan…', 'Versi baru'],
       es: ['Estás al día', 'Actualizar', 'Buscando actualizaciones…', 'Nueva versión'],
       de: ['Sie sind auf dem neuesten Stand', 'Aktualisieren', 'Suche nach Updates…', 'Neue Version'],
-      ru: ['У вас последняя версия', 'Обновить', 'Проверка обновлений…', 'Новая версия']
+      ru: ['У вас последняя версия', 'Обновить', 'Проверка обновлений…', 'Новая версия'],
+      hi: ['आप नवीनतम संस्करण पर हैं', 'अपडेट करें', 'अपडेट जाँचे जा रहे हैं…', 'नया संस्करण']
     };
     const [upToDate, updateTxt, checking, newVer] = L[lang] || L.en;
     const footer = document.getElementById('wn-footer');
@@ -6045,7 +6175,20 @@ class AtharApp {
     const oldNew = [{ n: 13, i: '⭐' }, { n: 12, i: '🕌' }, { n: 9, i: '❤️' }, { n: 10, i: '🎨' }, { n: 5, i: '✨' }, { n: 6, i: '📖' }, { n: 7, i: '📡' }, { n: 8, i: '🔔' }].map(pick);
     // Previous release notes: localized highlights for every language, plus the full legacy list in Arabic / English
     const prevItems = [{ n: 11, i: '☕' }, { n: 4, i: '⏰' }, { n: 1, i: '📚' }, { n: 2, i: '🌍' }, { n: 3, i: '🔒' }].map(pick);
-    const latestItems = (lang === 'ar') ? [
+    // Current release entry for the languages other than Arabic and English
+    const CURRENT_LOCAL = {
+      fr: ['Réglages des barres supérieure et inférieure plus clairs', 'Les interrupteurs de chaque bouton sont désormais regroupés dans une liste nette, et la ligne latérale qui masquait leurs libellés a disparu.'],
+      tr: ['Daha net üst ve alt çubuk ayarları', 'Her düğmenin anahtarı artık düzenli, gruplu bir listede; etiketlerin üzerini kapatan yan çizgi de kaldırıldı.'],
+      ur: ['اوپری اور نچلی پٹی کی ترتیبات زیادہ واضح', 'ہر بٹن کے سوئچ اب ایک صاف ستھری فہرست میں ہیں، اور ان کے نام ڈھانپنے والی کنارے کی لکیر ہٹا دی گئی ہے۔'],
+      id: ['Pengaturan bilah atas dan bawah lebih jelas', 'Sakelar tiap tombol kini berada dalam daftar berkelompok yang rapi, dan garis samping yang menutupi labelnya sudah dihapus.'],
+      es: ['Ajustes de las barras superior e inferior más claros', 'Los interruptores de cada botón están ahora en una lista agrupada y ordenada, y se quitó la línea lateral que tapaba sus nombres.'],
+      de: ['Übersichtlichere Einstellungen für obere und untere Leiste', 'Die Schalter der einzelnen Schaltflächen stehen jetzt in einer ordentlich gruppierten Liste, und die Seitenlinie über den Beschriftungen ist weg.'],
+      ru: ['Настройки верхней и нижней панели стали понятнее', 'Переключатели кнопок теперь собраны в аккуратный список, а боковая линия, закрывавшая подписи, убрана.'],
+      hi: ['ऊपरी और निचली पट्टी की सेटिंग्स अब अधिक स्पष्ट', 'हर बटन के स्विच अब एक साफ़ समूहबद्ध सूची में हैं, और उनके नाम ढकने वाली किनारे की रेखा हटा दी गई है।']
+    };
+    const latestItems = CURRENT_LOCAL[lang]
+      ? [{ icon: '🎛️', title: CURRENT_LOCAL[lang][0], desc: CURRENT_LOCAL[lang][1] }]
+      : (lang === 'ar') ? [
       { icon: '🎛️', title: 'إعدادات الشريط العلوي والسفلي أوضح', desc: 'مفاتيح أزرار الشريط العلوي والسفلي صارت في قائمة مجمّعة أنيقة، وأُزيل الخط الجانبي الذي كان يغطي أسماءها.' },
       { icon: '✨', title: 'أيقونات مصوّرة بنمط موحّد', desc: 'أيقونات «ما الجديد» ونوافذ التأكيد وشريط الأذان صارت رسومات احترافية بنمط واحد متناسق بدل الرموز التعبيرية.' },
       { icon: '🎛️', title: 'زر التأكيد واضح في الوضع الفاتح', desc: 'أُصلح زر التأكيد الرئيسي في النوافذ ليظهر بلون واضح ونص مقروء في الوضع الفاتح.' },
@@ -6058,7 +6201,7 @@ class AtharApp {
       { icon: '🔁', title: 'ظهور زرّي التكرار وA-B وتحديد أي عدد', desc: 'عاد زرّا «تكرار الآية» و«A-B» إلى بطاقة الآية بجوار زر الاستماع ثم التفسير. والآن يمكنك اختيار أي عدد تكرار من ١ إلى ٩٩٩ (أو بلا نهاية) للآية ولمقطع A-B، مع ألوان واضحة في الوضعين الليلي والنهاري.' },
       { icon: '💬', title: 'إشعارات أوضح', desc: 'تظهر الإشعارات الآن أعلى الصفحة، واحداً في كل مرة، ويحلّ الجديد محلّ القديم بدل التكدّس أو عدّاد التكرار.' },
       { icon: '🇮🇳', title: 'اللغة الهندية', desc: 'أُضيفت واجهة بالهندية (हिन्दी) مع ترجمة معاني القرآن، وتنبيهات الصلاة والأذكار بها. (الأردية متوفرة سابقاً.)' },
-      { icon: '👋', title: 'دليل ترحيبي عند أول تشغيل', desc: 'عند تثبيت الإضافة لأول مرة تظهر جولة قصيرة من خمس خطوات تشرح الآيات والتلاوة ومواقيت الصلاة وتخصيص الواجهة. يمكنك تخطيها، وإعادة فتحها من الإعدادات › حول الإضافة.' },
+      { icon: '👋', title: 'دليل ترحيبي عند أول تشغيل', desc: 'عند تثبيت الإضافة لأول مرة تظهر جولة تفاعلية تضيء على الأزرار والإعدادات الحقيقية خطوة بخطوة.' },
       { icon: '🧭', title: 'إعدادات الواجهة بترتيب أوضح', desc: '«تخصيص الواجهة والعرض» صار مقسّماً إلى بطاقات: الوقت والأرقام، شريط الصلاة، الآيات والخطوط، الشريط العلوي، الشريط السفلي، الروابط السريعة، والطقس.' },
       { icon: '🎛️', title: 'فعّل أي زر دون إظهار الشريط كاملاً', desc: 'لكل زر في الشريط العلوي والسفلي (التاريخ، المظهر، تغيير الخلفية، القلب، ما الجديد، الدعم، المشاركة، الأذكار، الطقس) مفتاح مستقل. وعند إخفاء الشريطين يبقى زر القلب وزر «ما الجديد» عائمين. وزال خطأ ظهور الطقس مفعّلاً في الإعدادات وهو مخفي.' },
       { icon: '🔴', title: 'تحديث الإضافة من «ما الجديد»', desc: 'نافذة «ما الجديد» تعرض الآن زر «تحديث» عند وجود إصدار أحدث، أو «أنت على أحدث إصدار» إن كنت محدّثاً، وتظهر نقطة حمراء على زر «ما الجديد» كإشعار بوجود تحديث.' },
@@ -6080,7 +6223,7 @@ class AtharApp {
       { icon: '🎙️', title: 'القارئ عبدالرحمن مسعد', desc: 'أُضيف الشيخ عبدالرحمن مسعد (من مصر) بالسور المتاحة له كاملة: العنكبوت والسجدة والحجرات والمزمل والنبأ والأعلى والغاشية والعاديات والماعون. ومواضع الآيات أثناء التلاوة تقديرية لأن الموقع لا ينشر توقيت الآيات.' },
       { icon: '🎧', title: '٣٨ قارئاً جديداً', desc: 'أُضيف كل قارئ متاح بتلاوة كاملة وتوقيت للآيات، فصار العدد ١٢٦ قارئاً، منهم روايات ورش وقالون والدوري والسوسي والبزي وشعبة والمصحف المجوّد. وتظهر الآيات مع التلاوة كالمعتاد.' },
       { icon: '⏭️', title: 'السورة التالية تلقائياً', desc: 'عند انتهاء السورة تبدأ السورة التي تليها تلقائياً بصوت القارئ نفسه (تعمل مع «إكمال السورة تلقائياً»)، وتظهر البسملة في بداية كل سورة فقط مع تلاوتها بصوت القارئ المختار.' },
-      { icon: '🔠', title: 'تحكّم في حجم الخط', desc: 'من الإعدادات يمكنك تكبير أو تصغير خط الواجهة كلها (٨٥٪ إلى ١٣٠٪) وخط الآية على حدة (٨٠٪ إلى ١٦٠٪)، مع زر لإعادة الحجم الافتراضي.' },
+      { icon: '🔠', title: 'تحكّم في حجم الخط', desc: 'من الإعدادات يمكنك اختيار حجم خط الواجهة وحجم خط الآية كلٌّ على حدة: صغير جداً، صغير، متوسط، كبير، كبير جداً، مع زر لإعادة الحجم الافتراضي.' },
       { icon: '☀️', title: 'وضع نهاري أوضح وأعمق', desc: 'تحسين شامل للوضع الفاتح: تباين أعلى للنصوص، وبطاقات بحواف وظلال واضحة، وأسهم قوائم ومفاتيح تبديل أوضح، وخلفية أكثر حيوية بدل الغشاوة البيضاء، وعدّادات الأذكار وبطاقة الصلاة الحالية أوضح.' },
       { icon: '🧰', title: 'تذييل جديد لبطاقة الآية', desc: 'صار القارئ واختيار السورة في شريط واحد أنيق أسفل البطاقة (وبقي «حفظ» و«مشاركة» مع أزرار الاستماع والتفسير)، وقائمة القرّاء متاحة دائماً (وليس أثناء التلاوة فقط). وشارة حالة التلاوة صارت أوضح مع شريط تقدّم وحالة «جارٍ التحميل».' },
       { icon: '👁️', title: 'تحكّم في أسماء الصلوات والساعة', desc: 'من الإعدادات يمكنك إخفاء الساعة أو أسماء الصلوات ، ويمكنك إخفاء الاثنين لتبقى الأيقونات فقط. وعند تمرير الماوس على أي بطاقة صلاة تظهر التفاصيل كاملة. كما أُصلح خيار «إظهار شريط مواقيت الصلاة» ليعمل.' },
@@ -6111,7 +6254,7 @@ class AtharApp {
       { icon: '🔁', title: 'Repeat and A-B buttons are back, with any count', desc: 'The “Repeat verse” and “A-B” buttons are back on the verse card beside Listen and Tafseer. You can now pick any repeat count from 1 to 999 (or endless) for the verse and for the A-B part, with readable colors in both dark and light modes.' },
       { icon: '💬', title: 'Clearer notifications', desc: 'Notifications now appear at the top of the page, one at a time; a new one replaces the old instead of stacking or showing a counter.' },
       { icon: '🇮🇳', title: 'Hindi language', desc: 'Added a Hindi (हिन्दी) interface with the Hindi Quran translation, plus prayer and azkar alerts in Hindi. (Urdu was already available.)' },
-      { icon: '👋', title: 'A welcome guide on first run', desc: 'After installing, a short five-step tour explains verses and recitation, prayer times and how to customize the interface. Skip it any time, and reopen it from Settings › About.' },
+      { icon: '👋', title: 'A welcome guide on first run', desc: 'After installing, an interactive tour highlights the real buttons and settings step by step.' },
       { icon: '🧭', title: 'Clearer interface settings', desc: '“Display & Interface” is now split into cards: Time & numerals, Prayer bar, Verses & fonts, Top bar, Bottom bar, Quick links and Weather.' },
       { icon: '🎛️', title: 'Turn on any button without showing the whole bar', desc: 'Every button in the top and bottom bars (dates, theme, change background, heart, What’s New, support, share, azkar, weather) has its own switch. With both bars hidden, the heart and What’s New buttons stay floating. The bug where Weather looked on in Settings while hidden is fixed.' },
       { icon: '🔴', title: 'Update from What’s New', desc: 'The What’s New dialog now shows an Update button when a newer version exists, or “You’re up to date” when you are current, and a red dot on the What’s New button signals an available update.' },
@@ -6134,7 +6277,7 @@ class AtharApp {
       { icon: '🎙️', title: 'Reciter Abdulrahman Mosad', desc: 'Sheikh Abdulrahman Mosad (Egypt) is added for the surahs available in full: Al-Ankabut, As-Sajdah, Al-Hujurat, Al-Muzzammil, An-Naba, Al-A\'la, Al-Ghashiyah, Al-Adiyat and Al-Ma\'un. Ayah positions while reciting are estimated, because the source publishes no ayah timings.' },
       { icon: '🎧', title: '38 new reciters', desc: 'Every available reciter with a complete recitation and ayah timings is now included, bringing the total to 126, with Warsh, Qalun, Ad-Duri, As-Susi, Al-Bazzi, Shu\'bah and Mujawwad recitations. Verses follow the recitation as usual.' },
       { icon: '⏭️', title: 'Next surah plays automatically', desc: 'When a surah ends, the next one starts on its own in the same reciter’s voice (with “continue the surah” on), and the Bismillah appears only at the start of a surah, recited in the selected reciter’s voice.' },
-      { icon: '🔠', title: 'Adjustable text size', desc: 'In Settings you can enlarge or shrink the whole interface text (85% to 130%) and the verse text on its own (80% to 160%), with a reset button for the default size.' },
+      { icon: '🔠', title: 'Adjustable text size', desc: 'In Settings you can choose the interface text size and the verse text size separately: very small, small, medium, large or very large, with a reset button.' },
       { icon: '☀️', title: 'Clearer, richer light mode', desc: 'A full polish of light mode: higher text contrast, cards with defined edges and shadows, visible dropdown arrows and switches, a livelier background instead of the white haze, and clearer azkar counters and current-prayer card.' },
       { icon: '🧰', title: 'New verse-card footer', desc: 'The reciter and the surah picker now sit in one tidy bar at the bottom of the card (Save and Share stay beside Listen and Tafseer), and the reciter list is always available (not only while playing). The recitation status chip is clearer too, with a progress line and a “Loading” state.' },
       { icon: '👁️', title: 'Control prayer names and times', desc: 'In Settings you can hide the times and/or the prayer names (hide both to keep just the icons), and hovering any prayer card shows the full details. The “Show prayer times bar” option now works too.' },
@@ -6213,13 +6356,7 @@ class AtharApp {
     await SettingsModule.setSetting('autoPlaySurah', this.autoPlaySurah);
     this.quranPlayer?.rescheduleNext();
     const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
-    showToast(
-      this.autoPlaySurah
-        ? (isAr ? 'سيتم إكمال السورة تلقائياً (التلاوة المستمرة)' : 'Continuous recitation enabled')
-        : (isAr ? 'سيتم تشغيل الآية الحالية فقط' : 'Single verse recitation only'),
-      'info',
-      2000
-    );
+    showToast(T(this.autoPlaySurah ? 'toastContinuousOn' : 'toastContinuousOff'), 'info', 2000);
   }
 
   /**
@@ -6388,7 +6525,7 @@ class AtharApp {
           b.textContent = toArabicNumerals(i);
           if (JUZ_STARTS.some(([s, a]) => s === surah.number && a === i)) {
             b.classList.add('juz-start');
-            b.title = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar' ? 'بداية جزء' : 'Start of a juz';
+            b.title = T('juzStartTitle');
           }
           frag.appendChild(b);
         }
@@ -6465,10 +6602,22 @@ class AtharApp {
     const lang = SettingsModule.getSetting('uiLanguage') || 'ar';
     this.pickerGoto = { surah: surah.number, ayah: ref.ayah };
     this.setPickerSelection(surah.number, ref.ayah, true);
-    const name = lang === 'ar' ? surah.nameArabic : surah.nameEnglish;
-    box.textContent = lang === 'ar'
-      ? `الانتقال إلى سورة ${name} • الآية ${toArabicNumerals(ref.ayah)}  ↵`
-      : `Go to ${name} • Ayah ${ref.ayah}  ↵`;
+    const name = surahLabel(surah.number, lang);
+    const GOTO_TXT = {
+        ar: "الانتقال إلى سورة {name} • الآية {ayah}",
+        en: "Go to {name} • Ayah {ayah}",
+        fr: "Aller à {name} • Verset {ayah}",
+        tr: "{name} • {ayah}. ayete git",
+        ur: "{name} • آیت {ayah} پر جائیں",
+        id: "Buka {name} • Ayat {ayah}",
+        es: "Ir a {name} • Aleya {ayah}",
+        de: "Zu {name} • Vers {ayah}",
+        ru: "Перейти: {name} • Аят {ayah}",
+        hi: "{name} • आयत {ayah} पर जाएँ"
+      };
+      box.textContent = (GOTO_TXT[lang] || GOTO_TXT.en)
+        .replace('{name}', name)
+        .replace('{ayah}', lang === 'ar' ? toArabicNumerals(ref.ayah) : ref.ayah) + '  ↵';
     box.hidden = false;
   }
 
@@ -6530,7 +6679,7 @@ class AtharApp {
       const normAr = this.normalizeSurahQuery(s.nameArabic);
       const withoutAl = normAr.replace(/^ال/, '');
       const aliasStr = (SURAH_ALIASES[s.number] || []).map(a => this.normalizeSurahQuery(a)).join(' ');
-      row.dataset.search = `${normAr} ${withoutAl} ${s.nameArabic.toLowerCase()} ${s.nameEnglish.toLowerCase()} ${s.number} ${toArabicNumerals(s.number)} ${aliasStr}`.toLowerCase();
+      row.dataset.search = `${normAr} ${withoutAl} ${s.nameArabic.toLowerCase()} ${s.nameEnglish.toLowerCase()} ${surahLabel(s.number, 'ru')} ${surahLabel(s.number, 'hi')} ${s.number} ${toArabicNumerals(s.number)} ${aliasStr}`.toLowerCase();
 
       const num = document.createElement('span');
       num.className = 'sp-num';
@@ -6545,6 +6694,8 @@ class AtharApp {
       en.className = 'sp-name-en';
       en.textContent = s.nameEnglish;
       names.append(ar, en);
+      row.append(names);
+      paintSurahRowNames(row, s, SettingsModule.getSetting('uiLanguage') || 'ar');
 
       const meta = document.createElement('span');
       meta.className = 'sp-meta';
@@ -6663,13 +6814,7 @@ class AtharApp {
         this.updateAutoplayUI(this.autoPlaySurah);
         this.quranPlayer?.rescheduleNext();
         const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
-        showToast(
-          this.autoPlaySurah
-            ? (isAr ? 'تم تفعيل التلاوة المستمرة وإكمال السورة تلقائياً' : 'Continuous recitation enabled')
-            : (isAr ? 'تم تعطيل التلاوة المستمرة (تشغيل آية واحدة فقط)' : 'Continuous recitation disabled'),
-          'info',
-          2000
-        );
+        showToast(T(this.autoPlaySurah ? 'toastContinuousOn' : 'toastContinuousOff'), 'info', 2000);
       });
     }
 
@@ -6833,12 +6978,7 @@ class AtharApp {
         await SettingsModule.setSetting('prayerSoonNotification', e.target.checked);
         chrome.runtime?.sendMessage?.({ action: 'refreshPrayerAlarms' });
         const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
-        showToast(
-          e.target.checked
-            ? (isAr ? 'تم تفعيل التنبيه قبل الأذان بـ ١٥ و ٥ دقائق' : 'Pre-prayer reminders (15 & 5 min) enabled')
-            : (isAr ? 'تم تعطيل التنبيه قبل الأذان' : 'Pre-prayer reminders disabled'),
-          'info'
-        );
+        showToast(T(e.target.checked ? 'toastPrePrayerOn' : 'toastPrePrayerOff'), 'info');
       });
     }
   }
@@ -7054,6 +7194,7 @@ class AtharApp {
 
     // Apply UI translations to all DOM elements
     this.applyUILanguage(lang);
+    this.applyBarsVisibility();
     this.startClock();
     this.updatePrayerTimesDisplay();
     this.tickCountdown();
@@ -7080,14 +7221,8 @@ class AtharApp {
       }
     }
 
-    const toastMsg = lang === 'ar' 
-      ? 'تم تغيير لغة الواجهة والترجمة إلى العربية' 
-      : (lang === 'fr' 
-        ? 'Langue et traduction mises à jour en Français' 
-        : (lang === 'tr' 
-          ? 'Arayüz ve çeviri Türkçe olarak güncellendi' 
-          : 'Interface language and verse translation updated to English'));
-    showToast(toastMsg, 'success');
+    this.applyFontScales();
+    showToast(T('toastLangChanged', {}, lang), 'success');
   }
 
   bindSettingsEvents() {
@@ -7110,7 +7245,7 @@ class AtharApp {
         this.updateThemeListVisibility();
         await this.applyBackground();
         const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
-        showToast(isAr ? 'تم حفظ مصدر الخلفية' : 'Background source updated', 'success');
+        showToast(T('toastBgSaved'), 'success');
       });
     }
 
@@ -7158,7 +7293,7 @@ class AtharApp {
             }
           }
         }
-        showToast(SettingsModule.getSetting('uiLanguage') === 'ar' ? 'تم حفظ ترجمة القرآن المختارة' : 'Quran translation updated', 'success');
+        showToast(T('toastTranslationSaved'), 'success');
       });
     }
 
@@ -7188,7 +7323,7 @@ class AtharApp {
           if (this.isPaused) this.stopAudio();
           this.preloadNextAyah();
         }
-        showToast(activeLang === 'ar' ? 'تم تغيير القارئ بنجاح' : 'Reciter updated successfully', 'success');
+        showToast(T('toastReciterSaved'), 'success');
       });
     }
 
@@ -7202,13 +7337,7 @@ class AtharApp {
         this.updateAutoplayUI(this.autoPlaySurah);
         this.quranPlayer?.rescheduleNext();
         const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
-        showToast(
-          this.autoPlaySurah
-            ? (isAr ? 'تم تفعيل إكمال السورة تلقائياً (التلاوة المستمرة)' : 'Continuous recitation enabled')
-            : (isAr ? 'تم تعطيل إكمال السورة تلقائياً' : 'Continuous recitation disabled'),
-          'info',
-          2000
-        );
+        showToast(T(this.autoPlaySurah ? 'toastContinuousOn' : 'toastContinuousOff'), 'info', 2000);
       });
     }
 
@@ -7228,7 +7357,7 @@ class AtharApp {
       azanVoiceSelect.addEventListener('change', async (e) => {
         const activeLang = SettingsModule.getSetting('uiLanguage') || 'ar';
         await SettingsModule.setSetting('azanVoice', e.target.value);
-        showToast(activeLang === 'ar' ? 'تم اختيار صوت الأذان' : 'Azan voice updated', 'success');
+        showToast(T('toastAzanVoiceSaved'), 'success');
       });
     }
 
@@ -7248,7 +7377,7 @@ class AtharApp {
           chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
         }
         const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
-        showToast(isAr ? 'تم تحديث طريقة حساب المواقيت' : 'Prayer calculation method updated', 'success');
+        showToast(T('toastCalcSaved'), 'success');
       });
     }
 
@@ -7268,12 +7397,7 @@ class AtharApp {
           chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
         }
         const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
-        const msg = mode === 'winter'
-          ? (isAr ? 'تم تفعيل التوقيت الشتوي القياسي' : 'Standard Winter Time enabled')
-          : mode === 'summer'
-          ? (isAr ? 'تم تفعيل التوقيت الصيفي (+1 ساعة)' : 'Summer Time (+1 hour) enabled')
-          : (isAr ? 'تم تفعيل الضبط التلقائي لمزامنة التوقيت الصيفي/الشتوي' : 'Auto Daylight Saving sync enabled');
-        showToast(msg, 'success');
+        showToast(T(mode === 'winter' ? 'toastDstWinter' : mode === 'summer' ? 'toastDstSummer' : 'toastDstAuto'), 'success');
       });
     }
 
@@ -7395,19 +7519,19 @@ class AtharApp {
     [['setting-ui-font', 'uiFontScale'], ['setting-verse-font', 'verseFontScale']].forEach(([id, key]) => {
       const el = document.getElementById(id);
       if (!el) return;
+      const steps = key === 'uiFontScale' ? UI_FONT_STEPS : VERSE_FONT_STEPS;
+      const stepValue = () => steps[parseInt(el.value, 10)] ?? 1;
       const live = () => {
-        const v = (parseInt(el.value, 10) || 100) / 100;
-        document.documentElement.style.setProperty(key === 'uiFontScale' ? '--ui-scale' : '--verse-scale', String(v));
+        document.documentElement.style.setProperty(key === 'uiFontScale' ? '--ui-scale' : '--verse-scale', String(stepValue()));
         const out = document.getElementById(id + '-val');
-        if (out) out.textContent = Math.round(v * 100) + '%';
+        if (out) out.textContent = fontSizeName(parseInt(el.value, 10));
       };
       el.addEventListener('input', live);
       el.addEventListener('change', async () => {
-        await SettingsModule.setSetting(key, (parseInt(el.value, 10) || 100) / 100);
+        await SettingsModule.setSetting(key, stepValue());
         this.applyFontScales();
       });
       document.getElementById(id + '-reset')?.addEventListener('click', async () => {
-        el.value = 100;
         await SettingsModule.setSetting(key, 1);
         this.applyFontScales();
       });
@@ -7477,7 +7601,7 @@ class AtharApp {
         const isAr = curLang === 'ar';
 
         if (val === 'auto') {
-          if (locText) locText.textContent = isAr ? 'جاري تحديد الموقع...' : 'Detecting location...';
+          if (locText) locText.textContent = T('toastLocDetecting', {}, curLang);
           const loc = await PrayerModule.detectUserLocation(true);
           await SettingsModule.updateSettings({
             latitude: loc.latitude,
@@ -7490,7 +7614,7 @@ class AtharApp {
           this.updatePrayerTimesDisplay();
           this.tickCountdown();
           this.refreshWeather(true);
-          showToast(isAr ? `تم تحديد موقعك تلقائياً: ${loc.city}` : `Location detected: ${localizedPlace(loc, 'en').city}`, 'success');
+          showToast(T('toastLocDetected', { city: localizedPlace(loc, curLang).city }, curLang), 'success');
         } else if (PrayerModule.CITY_PRESETS && PrayerModule.CITY_PRESETS[val]) {
           const preset = PrayerModule.CITY_PRESETS[val];
           await PrayerModule.setLocationPreset(val);
@@ -7508,7 +7632,7 @@ class AtharApp {
           this.updatePrayerTimesDisplay();
           this.tickCountdown();
           this.refreshWeather(true);
-          showToast(isAr ? `تم ضبط الموقع على: ${preset.name}` : `Location set to: ${preset.nameEn || preset.name}`, 'success');
+          showToast(T('toastLocSet', { name: isAr ? preset.name : (preset.nameEn || preset.name) }, curLang), 'success');
         }
       });
     }
@@ -7520,7 +7644,7 @@ class AtharApp {
         const curLang = SettingsModule.getSetting('uiLanguage') || 'ar';
         const isAr = curLang === 'ar';
 
-        if (locText) locText.textContent = isAr ? 'جاري تحديد الموقع بدقة...' : 'Detecting location...';
+        if (locText) locText.textContent = T('toastLocDetecting', {}, curLang);
 
         try {
           const loc = await PrayerModule.detectUserLocation(true);
@@ -7549,13 +7673,11 @@ class AtharApp {
             chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
           }
 
-          const toastMsg = isAr
-            ? `تم تحديد موقعك بدقة: ${loc.city} (${loc.country}) وتحديث مواقيت الصلاة والطقس`
-            : `Location detected: ${localizedPlace(loc, 'en').city} (${localizedPlace(loc, 'en').country}), prayer times updated`;
-          showToast(toastMsg, 'success');
+          const place = localizedPlace(loc, curLang);
+          showToast(T('toastLocDetectedFull', { city: place.city, country: place.country }, curLang), 'success');
         } catch (err) {
           console.error('Location error:', err);
-          showToast(isAr ? 'تعذر تحديد الموقع، يرجى اختيار مدينتك من القائمة' : 'Could not detect location, please pick your city from the list', 'error');
+          showToast(T('toastLocFail', {}, curLang), 'error');
         }
       });
     }
@@ -7570,12 +7692,7 @@ class AtharApp {
           chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
         }
         const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
-        showToast(
-          e.target.checked
-            ? (isAr ? 'تم تفعيل إشعارات الصلاة' : 'Prayer time notifications enabled')
-            : (isAr ? 'تم تعطيل إشعارات الصلاة' : 'Prayer time notifications disabled'),
-          'info'
-        );
+        showToast(T(e.target.checked ? 'toastNotifOn' : 'toastNotifOff'), 'info');
       });
     }
 
@@ -7589,12 +7706,7 @@ class AtharApp {
           chrome.runtime.sendMessage({ action: 'refreshPrayerAlarms' });
         }
         const isAr = (SettingsModule.getSetting('uiLanguage') || 'ar') === 'ar';
-        showToast(
-          e.target.checked
-            ? (isAr ? 'تم تفعيل تشغيل الأذان في المتصفح تلقائياً' : 'Automatic browser Azan sound enabled')
-            : (isAr ? 'تم تعطيل صوت الأذان التلقائي' : 'Automatic browser Azan sound disabled'),
-          'info'
-        );
+        showToast(T(e.target.checked ? 'toastAutoAzanOn' : 'toastAutoAzanOff'), 'info');
       });
     }
 

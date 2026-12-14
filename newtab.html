@@ -299,7 +299,7 @@
     <footer class="bottom-bar">
       <!-- Footer actions (left side of footer) -->
       <div class="footer-support" id="footer-support">
-        <button class="btn-icon" id="btn-whats-new-top" aria-label="ما الجديد" title="ما الجديد (What's New)">
+        <button class="btn-icon" id="btn-whats-new-top" aria-label="ما الجديد" title="ما الجديد">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
         </button>
         <button class="btn-support" id="btn-support-toggle" aria-haspopup="true" aria-expanded="false" title="ادعم المطوّر وتواصل معه">
@@ -500,7 +500,7 @@
     <button type="button" class="btn-icon btn-love-bg love-float" id="btn-love-float" aria-pressed="false" aria-label="Love this photo" title="Love this photo">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
     </button>
-    <button type="button" class="settings-float whats-new-float" id="btn-whats-new-float" aria-label="ما الجديد" title="ما الجديد (What's New)">
+    <button type="button" class="settings-float whats-new-float" id="btn-whats-new-float" aria-label="ما الجديد" title="ما الجديد">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
     </button>
     <button type="button" class="settings-float" id="btn-settings-float" aria-label="الإعدادات" title="الإعدادات">
@@ -1135,7 +1135,7 @@
       <div class="settings-group">
         <h3 class="settings-group-title" id="title-group-lang">اللغات والترجمة</h3>
         <div class="settings-item">
-          <label class="settings-label" for="setting-ui-lang">لغة الواجهة (UI Language)</label>
+          <label class="settings-label" for="setting-ui-lang">لغة الواجهة</label>
           <select class="settings-select" id="setting-ui-lang">
             <option value="ar" selected>العربية</option>
             <option value="en">English</option>
@@ -1297,7 +1297,7 @@
 
         <!-- Daylight Saving Time (Winter / Summer) -->
         <div class="settings-item">
-          <label class="settings-label" for="setting-dst-mode" id="lbl-setting-dst">التوقيت الصيفي والشتوي (Daylight Saving)</label>
+          <label class="settings-label" for="setting-dst-mode" id="lbl-setting-dst">التوقيت الصيفي والشتوي</label>
           <select class="settings-select" id="setting-dst-mode">
             <option value="auto" selected>تلقائي (مزامنة ذكية مع توقيت وساعة جهازك)</option>
             <option value="winter">التوقيت الشتوي القياسي (بدون تقديم)</option>
@@ -1529,9 +1529,9 @@
         <div class="settings-item">
           <label class="settings-label" for="setting-ui-font">حجم خط الواجهة</label>
           <div class="range-slider-container">
-            <input type="range" class="settings-range" id="setting-ui-font" min="85" max="130" step="5" value="100">
-            <span class="range-val" id="setting-ui-font-val">100%</span>
-            <button type="button" class="range-reset" id="setting-ui-font-reset" title="100%" aria-label="100%">
+            <input type="range" class="settings-range" id="setting-ui-font" min="0" max="4" step="1" value="2">
+            <span class="range-val" id="setting-ui-font-val">متوسط</span>
+            <button type="button" class="range-reset" id="setting-ui-font-reset" title="متوسط" aria-label="متوسط">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
             </button>
           </div>
@@ -1539,9 +1539,9 @@
         <div class="settings-item">
           <label class="settings-label" for="setting-verse-font">حجم خط الآية</label>
           <div class="range-slider-container">
-            <input type="range" class="settings-range" id="setting-verse-font" min="80" max="160" step="5" value="100">
-            <span class="range-val" id="setting-verse-font-val">100%</span>
-            <button type="button" class="range-reset" id="setting-verse-font-reset" title="100%" aria-label="100%">
+            <input type="range" class="settings-range" id="setting-verse-font" min="0" max="4" step="1" value="2">
+            <span class="range-val" id="setting-verse-font-val">متوسط</span>
+            <button type="button" class="range-reset" id="setting-verse-font-reset" title="متوسط" aria-label="متوسط">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
             </button>
           </div>
@@ -1576,7 +1576,7 @@
         <section class="settings-sub" id="sub-links">
           <h4 class="settings-sub-title" data-sub-key="subLinks">الروابط السريعة</h4>
         <div class="settings-item">
-          <label class="settings-label" for="setting-show-quick-links">إظهار الروابط السريعة (Quick Links)</label>
+          <label class="settings-label" for="setting-show-quick-links">إظهار الروابط السريعة</label>
           <div class="switch-container">
             <label class="switch">
               <input type="checkbox" id="setting-show-quick-links" checked>
@@ -1588,8 +1588,8 @@
           <label class="settings-label" for="setting-quick-links-source">مصدر الروابط السريعة</label>
           <select class="settings-select" id="setting-quick-links-source">
             <option value="custom">روابطي المخصصة</option>
-            <option value="recent">آخر التبويبات المفتوحة (Recent Tabs)</option>
-            <option value="top">الأكثر زيارة (Most Visited)</option>
+            <option value="recent">آخر التبويبات المفتوحة</option>
+            <option value="top">الأكثر زيارة</option>
           </select>
         </div>
         </section>
@@ -1607,9 +1607,9 @@
 
       <!-- Appearance & Backgrounds (Themes) -->
       <div class="settings-group">
-        <h3 class="settings-group-title" id="title-group-themes">المظهر والخلفيات (Themes)</h3>
+        <h3 class="settings-group-title" id="title-group-themes">المظهر والخلفيات</h3>
         <div class="settings-item">
-          <label class="settings-label" id="lbl-setting-theme-mode">نمط الإضاءة (Theme Mode)</label>
+          <label class="settings-label" id="lbl-setting-theme-mode">نمط الإضاءة</label>
           <div class="settings-toggle-group">
             <button class="settings-toggle active" data-theme="dark" id="toggle-dark-mode">الوضع الليلي 🌙</button>
             <button class="settings-toggle" data-theme="light" id="toggle-light-mode">الوضع النهاري ☀️</button>
@@ -1618,10 +1618,10 @@
         <div class="settings-item">
           <label class="settings-label" for="setting-bg-source">نوع ومصدر الخلفية</label>
           <select class="settings-select" id="setting-bg-source">
-            <option value="gradient">التدرجات الملكية الفاخرة (Luxury Gradients)</option>
-            <option value="pixabay_nature">صور طبيعة فائقة الدقة (Nature)</option>
-            <option value="pixabay_islamic">معالم ومساجد إسلامية (Islamic)</option>
-            <option value="pixabay_all" selected>خليط طبيعة وإسلامي (Nature & Islamic)</option>
+            <option value="gradient">التدرجات الملكية الفاخرة</option>
+            <option value="pixabay_nature">صور طبيعة فائقة الدقة</option>
+            <option value="pixabay_islamic">معالم ومساجد إسلامية</option>
+            <option value="pixabay_all" selected>خليط طبيعة وإسلامي</option>
             <option value="custom">خلفيتي الخاصة (رفع صورة أو رابط)</option>
           </select>
         </div>
@@ -1640,14 +1640,14 @@
           <div class="manual-loc-hint" id="custom-bg-msg" role="status" aria-live="polite"></div>
         </div>
         <div class="settings-item">
-          <label class="settings-label" for="setting-bg-blur">تغبيش الخلفية (Background Blur)</label>
+          <label class="settings-label" for="setting-bg-blur">تغبيش الخلفية</label>
           <div class="range-slider-container">
             <input type="range" class="settings-range" id="setting-bg-blur" min="0" max="25" step="1" value="3">
             <span class="range-val" id="setting-bg-blur-val">3px</span>
           </div>
         </div>
         <div class="settings-item settings-item-column" id="bg-presets-container">
-          <label class="settings-label" id="lbl-setting-bg-preset">الثيمات (Themes)</label>
+          <label class="settings-label" id="lbl-setting-bg-preset">الثيمات</label>
           <div class="theme-select-wrap" id="theme-select-wrap">
             <button type="button" class="theme-select-btn" id="theme-select-btn" aria-haspopup="listbox" aria-expanded="false">
               <span class="theme-swatch" id="theme-select-swatch"></span>
